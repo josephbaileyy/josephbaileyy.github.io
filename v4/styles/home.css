@@ -1769,3 +1769,24 @@ time,
     flex-wrap: wrap;
   }
 }
+
+/* One plain sentence, then up to two fact bullets */
+.entry-points {
+  max-width: 70ch;
+  margin: 8px 0 0;
+  padding-left: 1.15em;
+  line-height: 1.55;
+}
+.entry-points li + li {
+  margin-top: 4px;
+}
+.entry-points li::marker {
+  color: var(--home-secondary);
+}
+#research .entry-points,
+#experience .entry-points {
+  font-size: 15px;
+}
+.project-copy .entry-points {
+  font-size: 14px;
+}

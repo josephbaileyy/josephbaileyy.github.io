@@ -21,6 +21,12 @@ function link({ href, label }) {
   return `<a href="${escape(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(label)}</a>`;
 }
 
+function points(items = []) {
+  return items.length
+    ? `<ul class="entry-points">${items.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>`
+    : '';
+}
+
 function links(items) {
   return `<ul class="evidence-links">${items.map((item) => `<li>${link(item)}</li>`).join('')}</ul>`;
 }
@@ -29,27 +35,46 @@ const sentences = {
   'minerva-omnifold': {
     title: 'Neutrino unfolding with machine learning',
     brief:
-      'Experiments like DUNE measure how neutrinos change type, and their results depend on knowing how neutrinos hit atomic nuclei. With Prof. Benjamin Nachman, I measure that from MINERvA data using OmniFold, a machine-learning method that works without sorting the data into bins. I reproduced MINERvA’s published double-differential cross section, then extended the measurement to five observables at once and tested event-generator predictions against it. I presented the work at a MINERvA collaboration meeting, and a paper is in preparation.',
+      'Neutrino experiments like DUNE depend on knowing how neutrinos hit atomic nuclei. I measure that from MINERvA data with OmniFold, an unbinned machine-learning method.',
+    points: [
+      'Reproduced MINERvA’s published double-differential cross section, then extended it to five observables',
+      'With Prof. Benjamin Nachman · presented to the MINERvA collaboration · paper in preparation',
+    ],
   },
   'x17-bump-hunting': {
     title: 'Searching for the hypothetical X17 particle',
     brief:
-      'A Hungarian experiment saw an unexplained excess in certain nuclear decays, which might be a new particle, the X17, carrying a fifth force. Jefferson Lab is building an experiment to check. I wrote software for it that looks for a small bump in the data without assuming the shape of the background, tested it on simulated data, and presented it at the APS Far West Section meeting.',
+      'An unexplained excess in nuclear decays might be a new particle, the X17, carrying a fifth force. Jefferson Lab is building an experiment to check.',
+    points: [
+      'Built a Gaussian-process bump hunt, extending an existing implementation, that finds a small excess without assuming the background’s shape',
+      'In collaboration with Jefferson Lab’s X17 experiment · APS Far West Section talk',
+    ],
   },
   'collider-ml-slac': {
     title: 'Pileup at a proposed Higgs factory',
     brief:
-      'A Higgs factory would produce Higgs bosons in large numbers to measure how the Higgs interacts with itself. At SLAC National Accelerator Laboratory, I studied a proposed design where extra collisions happening at the same time (“pileup”) can hide the signal. I found that a simple rule, ignoring particles that fly out close to the beam line, removed most of the pileup while keeping the signal.',
+      'A Higgs factory would make Higgs bosons in large numbers. At SLAC, I studied how overlapping collisions (“pileup”) could hide the signal.',
+    points: [
+      'Pileup subtraction plus ignoring particles near the beam line (|cos θ| > 0.8) worked best',
+      'Did most of the pileup study on the four-person XCC team · Delphes fast simulation',
+    ],
   },
   'am-cvn-photometry': {
     title: 'Measuring the variability of AM CVn',
     brief:
-      'For Stanford’s observational astrophysics course, from a single night’s 111-minute observation of 140 V-band CCD images, we recovered AM CVn’s known 1051-second (about 17.5-minute) superhump signal, caused by tidal interactions and the precession of its helium-rich accretion disc.',
+      'AM CVn is two stars so close that one pulls helium off the other, and its brightness rises and falls every 17.5 minutes.',
+    points: [
+      'In only one night, we took 140 V-band CCD images, and recovered the known 1051-second superhump',
+    ],
   },
   'ligo-interferometry': {
     title: 'Interferometry at Caltech LIGO',
     brief:
-      'At Caltech’s LIGO Laboratory, I modeled the interference of Gaussian laser beams in a Michelson interferometer to infer a mirror’s focal length from a single photograph of the fringe pattern, building the analysis in Python. Tested on a known 100.0 mm lens, it recovered 98.3 mm. I wrote the work up as a LIGO technical note.',
+      'At Caltech’s LIGO Laboratory, I measured a lens’s focal length from how it reshapes a laser beam.',
+    points: [
+      'Modeled Gaussian-beam propagation and interference in Python',
+      'Recovered 98.3 mm on a known 100.0 mm lens · LIGO technical note',
+    ],
   },
 };
 
@@ -156,7 +181,7 @@ function researchList() {
       }
       return `<li><article id="${id}">
       <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
-      <p>${escape(copy.brief)}</p>
+      <p>${escape(copy.brief)}</p>${points(copy.points)}
       ${copy.status ? `<p class="research-status">${escape(copy.status)}</p>` : ''}
       ${links(evidence)}
       ${id === 'am-cvn-photometry' ? `<figure class="research-figure-wrap"><img class="research-figure" src="./img/home/amcvn-fit.png" alt="AM CVn V-band light curve over about 111 minutes: brightness varies by a few percent, with a two-harmonic fit at a 1050-second period" width="1180" height="330" loading="lazy"><figcaption>AM CVn’s brightness over about 111 minutes of V-band imaging, with a two-harmonic (double-wave) fit at the superhump period. PHYSICS 100, spring 2026.</figcaption></figure>` : ''}
@@ -168,19 +193,51 @@ function researchList() {
 
 function projectList(items, featured = false) {
   const descriptions = {
-    'neutrino-video':
-      'A five-minute animated film about how MINERvA measures the proton’s weak-force response inside a plastic detector. I narrated it and animated it in Manim, with AI help on the script and storyboard.',
-    splora:
-      'Fine-tuning GPT-2 with LoRA while training about 1% of its parameters. It reached 0.888 dev accuracy on paraphrase detection and 41.94 chrF on Shakespearean sonnet generation.',
-    lord: 'Matching the same person across video from different cameras, using DINOv2 vision transformers with LoRA adapters. On the MARS benchmark, simple mean pooling over frames beat a learned temporal-attention head, pointing to per-frame features as the bottleneck.',
-    'soccer-gnn':
-      'Predicting the next action in a soccer match by treating each possession as a graph. We compared GraphSAGE with a Relational Graph Transformer and wrote a blog post about it.',
-    'minerva-omnifold-pipeline':
-      'The code behind my neutrino-unfolding research: OmniFold on MINERvA data, with closure tests, generator stress tests, bootstrap resampling, and bias–variance checks.',
-    'lol-match-prediction':
-      'Predicting professional League of Legends match outcomes before the game starts, from each team’s draft and its players’ win rates on the champions they picked. With Joshua Hsieh, I compared logistic regression, gradient boosting, random forests and a neural network.',
-    'systems-security':
-      'A 2-of-3 multisig Ethereum wallet in Solidity, an end-to-end encrypted chat client using the Double Ratchet, and Pintos operating-system work on scheduling, system calls, and virtual memory.',
+    'neutrino-video': {
+      brief:
+        'A five-minute animated film about how MINERvA measures the proton’s weak-force response inside a plastic detector.',
+      points: ['Narrated and animated in Manim, with AI help on the script and storyboard'],
+    },
+    splora: {
+      brief: 'Fine-tuning GPT-2 with LoRA while training only about 1% of its parameters.',
+      points: [
+        '0.888 dev accuracy on paraphrase detection · 41.94 chrF on Shakespearean sonnet generation',
+      ],
+    },
+    lord: {
+      brief:
+        'Matching the same person across video from different cameras, using DINOv2 vision transformers with LoRA adapters.',
+      points: [
+        'On the MARS benchmark, simple mean pooling over frames beat a learned temporal-attention head, pointing to per-frame features as the bottleneck',
+      ],
+    },
+    'soccer-gnn': {
+      brief: 'Predicting the next action in a soccer match by treating each possession as a graph.',
+      points: [
+        'Compared GraphSAGE with a Relational Graph Transformer · wrote a blog post about it',
+      ],
+    },
+    'minerva-omnifold-pipeline': {
+      brief: 'The code behind my neutrino-unfolding research: OmniFold on MINERvA data.',
+      points: [
+        'Closure tests, generator stress tests, bootstrap resampling and bias–variance checks',
+      ],
+    },
+    'lol-match-prediction': {
+      brief:
+        'Predicting professional League of Legends matches before they start, from each team’s draft and its players’ win rates on the champions they picked.',
+      points: [
+        'With Joshua Hsieh · compared logistic regression, gradient boosting, random forests and a neural network',
+      ],
+    },
+    'systems-security': {
+      brief: 'Three systems and security builds:',
+      points: [
+        'A 2-of-3 multisig Ethereum wallet in Solidity',
+        'An end-to-end encrypted chat client using the Double Ratchet',
+        'Pintos operating-system work on scheduling, system calls and virtual memory',
+      ],
+    },
   };
   return `<ul class="work-list${featured ? ' project-grid' : ''}">${items
     .map(
@@ -189,7 +246,7 @@ function projectList(items, featured = false) {
       ) => `<li><article id="${item.id}"${featured ? ` class="project-card${item.id === 'neutrino-video' ? ' video-project' : ''}"` : ''}>
     ${featured ? projectPreview(item) : ''}
     <div class="project-copy"><header class="entry-heading"><h3>${escape(item.title)}</h3></header>
-    <p>${escape(descriptions[item.id])}</p>
+    <p>${escape(descriptions[item.id].brief)}</p>${points(descriptions[item.id].points)}
     ${links(item.links)}</div>
   </article></li>`,
     )
@@ -259,16 +316,24 @@ function personalList() {
 
 function experienceList() {
   const brief = {
-    wisdomtree:
-      'In WisdomTree’s Digital Assets division, I worked on WisdomTree Connect, the institutional platform for WisdomTree’s tokenized funds, including WTGXX, a tokenized government money-market fund. WisdomTree’s tokenized fund assets are now upwards of $1.2 billion. I did product management and market research, wrote internal documentation, and took part in product-development discussions.',
-    polytec:
-      'I wrote Python, MATLAB, and Octave tools that customers used to analyze vibration data, and I modeled and 3D-printed tools for the lab.',
+    wisdomtree: {
+      brief:
+        'In the Digital Assets division, I worked on WisdomTree Connect, the platform for WisdomTree’s tokenized funds.',
+      points: [
+        'Product management, market research and internal documentation',
+        'WisdomTree’s tokenized fund assets, including the WTGXX money-market fund, are now upwards of $1.2 billion',
+      ],
+    },
+    polytec: {
+      brief:
+        'I wrote Python, MATLAB and Octave tools that customers used to analyze vibration data, and modeled and 3D-printed tools for the lab.',
+    },
   };
   return `<ul class="work-list">${experience
     .map(
       (item) => `<li><article id="${item.id}">
     <header class="entry-heading"><h3>${escape(item.role)} at ${item.id === 'wisdomtree' ? 'WisdomTree' : escape(item.org)}</h3><p class="entry-date">${escape(item.period)}</p></header>
-    <p>${escape(brief[item.id])}</p>
+    <p>${escape(brief[item.id].brief)}</p>${points(brief[item.id].points)}
   </article></li>`,
     )
     .join('')}</ul>`;

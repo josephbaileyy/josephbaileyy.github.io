@@ -115,9 +115,9 @@ export const research = Object.freeze([
     period: '2023',
     current: false,
     question:
-      'Can the interference pattern of two Gaussian laser beams be used to infer a mirror’s focal length?',
+      'Can modeling how a Gaussian laser beam passes through optics be used to infer focal length?',
     method:
-      'Modeled a Michelson interferometer with one flat and one concave mirror in Python, using ABCD ray-transfer matrices, the complex beam parameter and Gouy phase, and detected fringe centroids in a single interference photograph.',
+      'Modeled Gaussian-beam propagation through a lens in Python, using ABCD ray-transfer matrices, the complex beam parameter and Gouy phase, then extended the model to a Michelson interferometer with one flat and one concave mirror and detected fringe centroids in a single interference photograph.',
     result:
       'Recovered 98.3 mm for a known 100.0 mm lens, and documented the method in LIGO technical note LIGO-T2300319.',
     tags: Object.freeze([
