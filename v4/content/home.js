@@ -70,10 +70,10 @@ const sentences = {
   'ligo-interferometry': {
     title: 'Interferometry at Caltech LIGO',
     brief:
-      'At Caltech’s LIGO Laboratory, I measured a lens’s focal length from how it reshapes a laser beam.',
+      'At Caltech’s LIGO Laboratory, I modeled how two laser beams interfere, so a single photo of the fringes can reveal an optic’s focal length.',
     points: [
-      'Modeled Gaussian-beam propagation and interference in Python',
-      'Recovered 98.3 mm on a known 100.0 mm lens · LIGO technical note',
+      'Validated the beam model on a known 100.0 mm lens: it recovered 98.3 mm',
+      'From one fringe photo, measured a curved mirror’s focal length at 668 mm, matching 670 mm from direct beam profiling · LIGO technical note',
     ],
   },
 };
