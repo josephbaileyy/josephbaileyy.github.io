@@ -38,7 +38,7 @@ const sentences = {
       'Neutrino experiments like DUNE depend on knowing how neutrinos hit atomic nuclei. I measure that from MINERvA data with OmniFold, an unbinned machine-learning method.',
     points: [
       'Reproduced MINERvA’s published double-differential cross section, then extended it to five observables',
-      'With Prof. Benjamin Nachman · presented to the MINERvA collaboration · paper in preparation',
+      'With Prof. Benjamin Nachman · presented to the MINERvA collaboration · analysis note in preparation',
     ],
   },
   'x17-bump-hunting': {
@@ -318,10 +318,10 @@ function experienceList() {
   const brief = {
     wisdomtree: {
       brief:
-        'In the Digital Assets division, I worked on WisdomTree Connect, the platform for WisdomTree’s tokenized funds.',
+        'In the Digital Assets division, I worked on WisdomTree Connect, the platform for WisdomTree’s tokenized funds (upwards of $1.2 billion in assets).',
       points: [
-        'Product management, market research and internal documentation',
-        'WisdomTree’s tokenized fund assets, including the WTGXX money-market fund, are now upwards of $1.2 billion',
+        'Produced the firm’s competitor analysis on tokenized money-market funds for its President and COO',
+        'Built a prototype that flags large on-chain redemptions and links cross-chain asset flows',
       ],
     },
     polytec: {
