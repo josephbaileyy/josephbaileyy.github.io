@@ -1,14 +1,14 @@
 {
-  "sourceCommit": "e15a30bf2a48164ba76b69a6c0279ffd91286538",
+  "sourceCommit": "796216a69d28387bd491a42e77975b5070a0548b",
   "url": "https://josephrbailey.com/probability/",
   "files": [
     {
       "file": "app.js",
-      "sha256": "e5a56fbfe7f354ccaedc821744784cd89e27e4e0432e9ead97d77bc431b5b62e"
+      "sha256": "153216eab1cb68787d14466bb28c044bac0c0b72b371ba70dd398f9539a2c3ea"
     },
     {
       "file": "appearance.css",
-      "sha256": "22bba69ef470f3fdd4ca3ee0030bd83befb1598b65f1d98fc4233cb3a7aa95ce"
+      "sha256": "8cec42eec8d4540785008ec3dbf37c8aa939a722d9d17c163600777d8afb7e44"
     },
     {
       "file": "appearance.js",
@@ -100,7 +100,7 @@
     },
     {
       "file": "content/section-3-3.js",
-      "sha256": "160e0b7ae1ea205925bae08e465b851fce570da89abbee10414d1bfa0c2411aa"
+      "sha256": "ba669830c3cfb16c31d73ae89e4ec6f195b09cd3a2a2e58d1b5ef1af6f414f96"
     },
     {
       "file": "content/section-3-4.js",
@@ -276,7 +276,7 @@
     },
     {
       "file": "reader.css",
-      "sha256": "98bdc369126aa8c1a4fc2099deefce753987faa09604d2087d65900165602806"
+      "sha256": "f77fcff4a47d4a6d993fb6e3b687769eea86822ba9e5897e7b8c7bfdd1478368"
     },
     {
       "file": "reader.js",
@@ -312,7 +312,7 @@
     },
     {
       "file": "style.css",
-      "sha256": "13de0102b2b96dbfc7b14d2169b0611a170847c4fdae320da587a9d8127ac295"
+      "sha256": "6b313a6851ec36ba46e26b6c8c03eeb73edd8a1cee0fd121386c2e2ececdad35"
     },
     {
       "file": "vendor/KATEX-LICENSE",
@@ -1552,7 +1552,7 @@
     },
     {
       "file": "visuals-weak.js",
-      "sha256": "c8e8110728e4073e46b5796d97a5d701e37e0babef494e950b1a789e584df65b"
+      "sha256": "86e6815893873455777cf869b0248c64eeb1c473d0576a73de46f785d727bfd5"
     },
     {
       "file": "visuals.css",

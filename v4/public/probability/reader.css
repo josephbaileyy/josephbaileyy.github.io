@@ -105,7 +105,7 @@ body.print-layout{overflow:auto;height:auto}.print-layout .main-wrap,.print-layo
  .split-view .statement{padding:16px}
  .controls label{max-width:100%}
  .proof-step{min-width:0}
- .hint-content,.source-remark{overflow-wrap:break-word}
+ .hint-content,.source-remark,.why-matters{overflow-wrap:break-word}
 }
 @media print{.definition-link{color:inherit;text-decoration:none}}
 .print-layout .definition-link{color:inherit;text-decoration:none}

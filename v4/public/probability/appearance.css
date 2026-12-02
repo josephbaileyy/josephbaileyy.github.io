@@ -77,7 +77,7 @@ html[data-theme=minimal] .caption { padding-left: 0; padding-right: 0; }
 html[data-theme=minimal] aside { background: var(--paper); }
 html[data-theme=paper] .entry h3 { font-size: 32px; }
 html[data-theme=studio] .entry h3 { font-weight: 600; letter-spacing: -.7px; font-size: 28px; }
-html[data-theme=studio] :is(.statement, .plain, .hint-content) { font-size: 16px; line-height: 1.85; }
+html[data-theme=studio] :is(.statement, .plain, .why-matters, .hint-content) { font-size: 16px; line-height: 1.85; }
 html[data-theme=studio] .visual-head { background: var(--soft); font-weight: 600; }
 /* Optional control treatments work with every palette. */
 html[data-buttons=outlined] :is(button, .import-button),
@@ -168,3 +168,4 @@ html[data-theme=night] .textLayer .source-entry-link { box-shadow: 0 0 0 2px #d3
 html[data-theme=night] .textLayer .source-entry-heading.selected { background: #8fc3a833; box-shadow: 0 0 0 2px #8fc3a866; }
 html[data-theme=night] .period { color: var(--gold); }
 .scheme-card.night { background: #161917; color: #8fc3a8; border-color: #4b5751; }
+html:not([data-theme=original]) .why-matters { border-color: var(--control-border); }
