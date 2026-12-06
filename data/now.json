@@ -1,1 +1,56 @@
-{"doing":[{"course":"Physics 330","due":"2026-12-05T21:00:00-08:00","due_display":"Sat Dec 5, 9:00 PM","source":"canvas","status":"upcoming","title":"Physics 330 Problem Set 7"},{"course":"CS 329Z","due":"2026-12-05T23:59:00-08:00","due_display":"Sat Dec 5, 11:59 PM","source":"course_site","status":"upcoming","title":"CS 329Z HW2 Peer Reviews"},{"course":"CS 329M","due":"2026-12-08T23:59:00-08:00","due_display":"Tue Dec 8, 11:59 PM","source":"canvas","status":"upcoming","title":"CS 329M Final Project Report"},{"course":"CS 329Z","due":"2026-12-09T15:30:00-08:00","due_display":"Wed Dec 9, 3:30 PM","source":"course_site","status":"upcoming","title":"CS 329Z Final Demo Day"},{"course":"CS 329Z","due":"2026-12-11T23:59:00-08:00","due_display":"Fri Dec 11, 11:59 PM","source":"course_site","status":"upcoming","title":"CS 329Z Final Report"}],"recently_completed":[{"completed_at":"2026-12-01","course":"CS 329M","due":"2026-12-01T16:00:00-08:00","due_display":"Tue Dec 1, 4:00 PM","status":"completed","title":"CS 329M Final Project Presentation"},{"completed_at":"2026-12-04","course":"CS 238","due":"2026-12-04T17:00:00-08:00","due_display":"Fri Dec 4, 5:00 PM","status":"completed","title":"CS 238 Final Project Report/Video"},{"completed_at":"2026-12-04","course":"Math 116","due":"2026-12-04T23:59:00-08:00","due_display":"Fri Dec 4, 11:59 PM (expected)","status":"completed","title":"Math 116 Homework 9"}],"updated_at":"2026-12-05T00:25:43-08:00","updated_by":"Muse"}
+{
+  "doing": [
+    {
+      "course": "CS 329M",
+      "due": "2026-12-08T23:59:00-08:00",
+      "due_display": "Tue Dec 8, 11:59 PM",
+      "source": "canvas",
+      "status": "upcoming",
+      "title": "CS 329M Final Project Report"
+    },
+    {
+      "course": "CS 329Z",
+      "due": "2026-12-09T15:30:00-08:00",
+      "due_display": "Wed Dec 9, 3:30 PM",
+      "source": "course_site",
+      "status": "upcoming",
+      "title": "CS 329Z Final Demo Day"
+    },
+    {
+      "course": "CS 329Z",
+      "due": "2026-12-11T23:59:00-08:00",
+      "due_display": "Fri Dec 11, 11:59 PM",
+      "source": "course_site",
+      "status": "upcoming",
+      "title": "CS 329Z Final Report"
+    }
+  ],
+  "recently_completed": [
+    {
+      "completed_at": "2026-12-04",
+      "course": "Math 116",
+      "due": "2026-12-04T23:59:00-08:00",
+      "due_display": "Fri Dec 4, 11:59 PM (expected)",
+      "status": "completed",
+      "title": "Math 116 Homework 9"
+    },
+    {
+      "completed_at": "2026-12-05",
+      "course": "Physics 330",
+      "due": "2026-12-05T21:00:00-08:00",
+      "due_display": "Sat Dec 5, 9:00 PM",
+      "status": "completed",
+      "title": "Physics 330 Problem Set 7"
+    },
+    {
+      "completed_at": "2026-12-05",
+      "course": "CS 329Z",
+      "due": "2026-12-05T23:59:00-08:00",
+      "due_display": "Sat Dec 5, 11:59 PM",
+      "status": "completed",
+      "title": "CS 329Z HW2 Peer Reviews"
+    }
+  ],
+  "updated_at": "2026-12-06T00:28:37-08:00",
+  "updated_by": "Muse"
+}
