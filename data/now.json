@@ -1,6 +1,14 @@
 {
   "doing": [
     {
+      "course": "Math 120",
+      "due": "2026-12-07T23:59:00-08:00",
+      "due_display": "Mon Dec 7, 11:59 PM (predicted)",
+      "source": "prediction",
+      "status": "upcoming",
+      "title": "Math 120 Homework 10"
+    },
+    {
       "course": "CS 329M",
       "due": "2026-12-08T23:59:00-08:00",
       "due_display": "Tue Dec 8, 11:59 PM",
@@ -15,6 +23,14 @@
       "source": "course_site",
       "status": "upcoming",
       "title": "CS 329Z Final Demo Day"
+    },
+    {
+      "course": "Math 230A",
+      "due": "2026-12-10T08:30:00-08:00",
+      "due_display": "Thu Dec 10, 8:30 AM",
+      "source": "syllabus",
+      "status": "upcoming",
+      "title": "Math 230A Final"
     },
     {
       "course": "CS 329Z",
@@ -51,6 +67,6 @@
       "title": "CS 329Z HW2 Peer Reviews"
     }
   ],
-  "updated_at": "2026-12-06T00:28:37-08:00",
+  "updated_at": "2026-12-07T08:08:50-08:00",
   "updated_by": "Muse"
 }
