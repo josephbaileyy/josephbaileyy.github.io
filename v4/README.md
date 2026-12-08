@@ -41,6 +41,19 @@ no unit counts. Full titles are available as native hover text, and exact quarte
 names remain in screen-reader text. Without JavaScript, all five areas remain
 available. AP credit is listed separately without units.
 
+## Live status card
+
+The first research entry ends with a small status card linking to `/status/`, the
+OmniFold analysis status page. `/status/` and its `status.json` are published by a
+separate Pages project on the same domain, not by this build. `js/components/status-card.js`
+fetches `/status/status.json` and shows only its top line, milestones done, the
+running/next jobs (with a bar when a job has done/total counts) and the check-in age.
+It marks the reading stale when the last check-in is older than two
+`heartbeat_interval_min`, the status page's rule. Without JavaScript the card is a
+plain link; a failed or slow (8 s) fetch shows "Status unavailable." with the link.
+The homepage e2e check serves a synthetic status file and skips `/status/` in its
+local-link check because the preview server does not have it.
+
 ## Probability reader
 
 `/probability/` is the standalone, login-free probability companion, linked from

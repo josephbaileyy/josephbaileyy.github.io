@@ -1,9 +1,11 @@
 import { mountInstagramCarousel } from './components/instagram.js';
 import mountPianoRoll from './components/piano-roll.js';
 import { mountCourseAtlas } from './components/course-atlas.js';
+import mountStatusCard from './components/status-card.js';
 
 mountInstagramCarousel(document.querySelector('[data-instagram]'));
 mountPianoRoll(document.querySelector('#music'));
+mountStatusCard(document.querySelector('[data-status-card]'));
 
 const nowItems = document.querySelector('[data-now-items]');
 if (nowItems) {
