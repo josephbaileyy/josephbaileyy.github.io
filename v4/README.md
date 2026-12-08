@@ -41,6 +41,13 @@ no unit counts. Full titles are available as native hover text, and exact quarte
 names remain in screen-reader text. Without JavaScript, all five areas remain
 available. AP credit is listed separately without units.
 
+## Status link
+
+The first research entry's evidence links include “Live analysis status”, a link to
+`/status/`. That page and its data are published by a separate Pages project on the
+same domain, not by this build, so the homepage e2e check skips `/status/` in its
+local-link check.
+
 ## Probability reader
 
 `/probability/` is the standalone, login-free probability companion, linked from

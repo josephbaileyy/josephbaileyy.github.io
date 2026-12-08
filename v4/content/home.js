@@ -178,6 +178,8 @@ function researchList() {
           ...projects.find((project) => project.id === 'minerva-omnifold-pipeline').links[0],
           label: 'Analysis code (GitHub)',
         });
+        // Published by a separate Pages project on the same domain, not this build.
+        evidence.push({ href: '/status/', label: 'Live analysis status' });
       }
       return `<li><article id="${id}">
       <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>

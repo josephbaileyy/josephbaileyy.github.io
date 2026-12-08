@@ -95,6 +95,11 @@ try {
   assert.equal(audioResponse.ok(), true);
   assert.match(audioResponse.headers()['content-type'], /audio\/(?:mp4|x-m4a)/);
   assert.equal(await page.locator('#research article').count(), 5);
+  const statusLink = page.locator('#minerva-omnifold > .evidence-links a', {
+    hasText: 'Live analysis status',
+  });
+  assert.equal(await statusLink.getAttribute('href'), '/status/');
+  assert.equal(await statusLink.getAttribute('target'), null);
   assert.equal(await page.locator('#projects article').count(), 7);
   assert.equal(await page.locator('#unfolding-machine').count(), 0);
   assert.equal(
@@ -272,19 +277,27 @@ try {
   assert.equal(await plain.locator('[data-instagram-slide]:not([hidden])').count(), 1);
   assert.equal(await plain.getByRole('button', { name: 'Next Instagram post' }).isVisible(), false);
   assert.equal(await plain.locator('.instagram-profile').isVisible(), true);
+  assert.equal(
+    await plain.locator('#minerva-omnifold > .evidence-links a[href="/status/"]').innerText(),
+    'Live analysis status',
+  );
   await plain.locator('#unfolding-explanation > summary').click();
   assert.equal(await plain.locator('.unfolding-story').isVisible(), true);
   assert.match(await plain.locator('#unfolding-explanation').innerText(), /needs JavaScript/);
   assert.equal(await plain.locator('[data-demo-view]').isVisible(), false);
-  const localLinks = await plain
-    .locator('a')
-    .evaluateAll((anchors) => [
-      ...new Set(
-        anchors
-          .map((a) => a.href)
-          .filter((href) => href.startsWith(location.origin) && !href.includes('#')),
-      ),
-    ]);
+  const localLinks = await plain.locator('a').evaluateAll((anchors) => [
+    ...new Set(
+      anchors
+        .map((a) => a.href)
+        .filter(
+          (href) =>
+            href.startsWith(location.origin) &&
+            !href.includes('#') &&
+            // Published by the separate status Pages project, not this build.
+            href !== `${location.origin}/status/`,
+        ),
+    ),
+  ]);
   for (const url of localLinks) {
     const response = await noJs.request.get(url);
     assert.equal(response.ok(), true, `${url} returned ${response.status()}`);
