@@ -154,15 +154,6 @@ function unfoldDisclosure() {
   </details>`;
 }
 
-// A link to the live /status/ page. js/components/status-card.js fills in the
-// summary from the public status file; without JavaScript only the link shows.
-function statusCard() {
-  return `<aside class="status-card" data-status-card aria-label="Live analysis status">
-      <a class="status-title" href="/status/">Live analysis status <span aria-hidden="true">→</span></a>
-      <template data-status-template><div class="status-body" data-status-body aria-live="polite"></div><p class="status-foot"><time data-status-updated></time></p></template>
-    </aside>`;
-}
-
 function researchList() {
   const order = [
     'minerva-omnifold',
@@ -187,13 +178,14 @@ function researchList() {
           ...projects.find((project) => project.id === 'minerva-omnifold-pipeline').links[0],
           label: 'Analysis code (GitHub)',
         });
+        // Published by a separate Pages project on the same domain, not this build.
+        evidence.push({ href: '/status/', label: 'Live analysis status' });
       }
       return `<li><article id="${id}">
       <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <p>${escape(copy.brief)}</p>${points(copy.points)}
       ${copy.status ? `<p class="research-status">${escape(copy.status)}</p>` : ''}
       ${links(evidence)}
-      ${id === 'minerva-omnifold' ? statusCard() : ''}
       ${id === 'am-cvn-photometry' ? `<figure class="research-figure-wrap"><img class="research-figure" src="./img/home/amcvn-fit.png" alt="AM CVn V-band light curve over about 111 minutes: brightness varies by a few percent, with a two-harmonic fit at a 1050-second period" width="1180" height="330" loading="lazy"><figcaption>AM CVn’s brightness over about 111 minutes of V-band imaging, with a two-harmonic (double-wave) fit at the superhump period. PHYSICS 100, spring 2026.</figcaption></figure>` : ''}
       ${id === 'minerva-omnifold' ? unfoldDisclosure() : ''}
     </article></li>`;

@@ -10,22 +10,6 @@ await mkdir(shotsDir, { recursive: true });
 
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
-  // /status/ is published by its own Pages project, so the preview server has no
-  // status file. Serve a public-shaped one for the homepage card.
-  await context.route('**/status/status.json', (route) =>
-    route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify({
-        schema: 'omnifold-status/3',
-        heartbeat_utc: new Date(Date.now() - 20 * 60_000).toISOString(),
-        heartbeat_interval_min: 60,
-        private_url: 'https://example-private.workers.dev',
-        top_line: { state: 'on_track', sentence: 'Test status sentence.' },
-        running: [{ label: 'Test fits', state: 'running', done: 3, total: 4, unit: 'fits' }],
-        milestones: [{ label: 'A', done_utc: '2026-12-08T01:43:21Z' }, { label: 'B' }],
-      }),
-    }),
-  );
   const page = await context.newPage();
   const errors = [];
   const requests = [];
@@ -111,16 +95,11 @@ try {
   assert.equal(audioResponse.ok(), true);
   assert.match(audioResponse.headers()['content-type'], /audio\/(?:mp4|x-m4a)/);
   assert.equal(await page.locator('#research article').count(), 5);
-  const statusCard = page.locator('#minerva-omnifold > .evidence-links + [data-status-card]');
-  await statusCard.locator('[data-status-updated]').waitFor();
-  assert.equal(await statusCard.getAttribute('data-state'), 'on_track');
-  assert.match(
-    await statusCard.innerText(),
-    /Test status sentence\.[\s\S]*1\/2 done[\s\S]*3\/4 fits/,
-  );
-  assert.match(await statusCard.innerText(), /updated 20 min ago/);
-  assert.doesNotMatch(await statusCard.innerHTML(), /workers\.dev/);
-  assert.equal(await statusCard.locator('a').getAttribute('href'), '/status/');
+  const statusLink = page.locator('#minerva-omnifold > .evidence-links a', {
+    hasText: 'Live analysis status',
+  });
+  assert.equal(await statusLink.getAttribute('href'), '/status/');
+  assert.equal(await statusLink.getAttribute('target'), null);
   assert.equal(await page.locator('#projects article').count(), 7);
   assert.equal(await page.locator('#unfolding-machine').count(), 0);
   assert.equal(
@@ -298,9 +277,10 @@ try {
   assert.equal(await plain.locator('[data-instagram-slide]:not([hidden])').count(), 1);
   assert.equal(await plain.getByRole('button', { name: 'Next Instagram post' }).isVisible(), false);
   assert.equal(await plain.locator('.instagram-profile').isVisible(), true);
-  const plainStatus = plain.locator('#minerva-omnifold [data-status-card]');
-  assert.equal(await plainStatus.innerText(), 'Live analysis status →');
-  assert.equal(await plainStatus.locator('a').getAttribute('href'), '/status/');
+  assert.equal(
+    await plain.locator('#minerva-omnifold > .evidence-links a[href="/status/"]').innerText(),
+    'Live analysis status',
+  );
   await plain.locator('#unfolding-explanation > summary').click();
   assert.equal(await plain.locator('.unfolding-story').isVisible(), true);
   assert.match(await plain.locator('#unfolding-explanation').innerText(), /needs JavaScript/);
@@ -347,11 +327,7 @@ try {
   const failed = await fallback.newPage();
   const replayPattern = '**/data/unfolding/hurdler-040.bin';
   await failed.route(replayPattern, (route) => route.abort());
-  await failed.route('**/status/status.json', (route) => route.abort());
   await failed.goto(baseUrl, { waitUntil: 'networkidle' });
-  const failedStatus = failed.locator('[data-status-card]');
-  await failedStatus.locator('text=Status unavailable.').waitFor();
-  assert.equal(await failedStatus.locator('a[href="/status/"]').isVisible(), true);
   await failed.locator('#unfolding-explanation > summary').click();
   await failed.locator('[data-demo-retry]').waitFor({ state: 'visible' });
   assert.match(await failed.locator('[data-demo-status]').innerText(), /could not load/);
