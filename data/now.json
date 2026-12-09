@@ -1,22 +1,6 @@
 {
   "doing": [
     {
-      "course": "Math 120",
-      "due": "2026-12-07T23:59:00-08:00",
-      "due_display": "Mon Dec 7, 11:59 PM (predicted)",
-      "source": "prediction",
-      "status": "upcoming",
-      "title": "Math 120 Homework 10"
-    },
-    {
-      "course": "CS 329M",
-      "due": "2026-12-08T23:59:00-08:00",
-      "due_display": "Tue Dec 8, 11:59 PM",
-      "source": "canvas",
-      "status": "upcoming",
-      "title": "CS 329M Final Project Report"
-    },
-    {
       "course": "CS 329Z",
       "due": "2026-12-09T15:30:00-08:00",
       "due_display": "Wed Dec 9, 3:30 PM",
@@ -43,30 +27,30 @@
   ],
   "recently_completed": [
     {
-      "completed_at": "2026-12-04",
-      "course": "Math 116",
-      "due": "2026-12-04T23:59:00-08:00",
-      "due_display": "Fri Dec 4, 11:59 PM (expected)",
-      "status": "completed",
-      "title": "Math 116 Homework 9"
-    },
-    {
-      "completed_at": "2026-12-05",
-      "course": "Physics 330",
-      "due": "2026-12-05T21:00:00-08:00",
-      "due_display": "Sat Dec 5, 9:00 PM",
-      "status": "completed",
-      "title": "Physics 330 Problem Set 7"
-    },
-    {
       "completed_at": "2026-12-05",
       "course": "CS 329Z",
       "due": "2026-12-05T23:59:00-08:00",
       "due_display": "Sat Dec 5, 11:59 PM",
       "status": "completed",
       "title": "CS 329Z HW2 Peer Reviews"
+    },
+    {
+      "completed_at": "2026-12-07",
+      "course": "Math 120",
+      "due": "2026-12-07T23:59:00-08:00",
+      "due_display": "Mon Dec 7, 11:59 PM (predicted)",
+      "status": "completed",
+      "title": "Math 120 Homework 10"
+    },
+    {
+      "completed_at": "2026-12-08",
+      "course": "CS 329M",
+      "due": "2026-12-08T23:59:00-08:00",
+      "due_display": "Tue Dec 8, 11:59 PM",
+      "status": "completed",
+      "title": "CS 329M Final Project Report"
     }
   ],
-  "updated_at": "2026-12-07T08:08:50-08:00",
+  "updated_at": "2026-12-09T00:28:04-08:00",
   "updated_by": "Muse"
 }
