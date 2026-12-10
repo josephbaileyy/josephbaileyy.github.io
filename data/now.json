@@ -1,14 +1,6 @@
 {
   "doing": [
     {
-      "course": "CS 329Z",
-      "due": "2026-12-09T15:30:00-08:00",
-      "due_display": "Wed Dec 9, 3:30 PM",
-      "source": "course_site",
-      "status": "upcoming",
-      "title": "CS 329Z Final Demo Day"
-    },
-    {
       "course": "Math 230A",
       "due": "2026-12-10T08:30:00-08:00",
       "due_display": "Thu Dec 10, 8:30 AM",
@@ -27,14 +19,6 @@
   ],
   "recently_completed": [
     {
-      "completed_at": "2026-12-05",
-      "course": "CS 329Z",
-      "due": "2026-12-05T23:59:00-08:00",
-      "due_display": "Sat Dec 5, 11:59 PM",
-      "status": "completed",
-      "title": "CS 329Z HW2 Peer Reviews"
-    },
-    {
       "completed_at": "2026-12-07",
       "course": "Math 120",
       "due": "2026-12-07T23:59:00-08:00",
@@ -49,8 +33,16 @@
       "due_display": "Tue Dec 8, 11:59 PM",
       "status": "completed",
       "title": "CS 329M Final Project Report"
+    },
+    {
+      "completed_at": "2026-12-09",
+      "course": "CS 329Z",
+      "due": "2026-12-09T15:30:00-08:00",
+      "due_display": "Wed Dec 9, 3:30 PM",
+      "status": "completed",
+      "title": "CS 329Z Final Demo Day"
     }
   ],
-  "updated_at": "2026-12-09T00:28:04-08:00",
+  "updated_at": "2026-12-10T00:30:00-08:00",
   "updated_by": "Muse"
 }
