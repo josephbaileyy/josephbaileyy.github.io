@@ -1,39 +1,6 @@
 {
-  "doing": [
-    {
-      "course": "Math 230A",
-      "due": "2026-12-10T08:30:00-08:00",
-      "due_display": "Thu Dec 10, 8:30 AM",
-      "source": "syllabus",
-      "status": "upcoming",
-      "title": "Math 230A Final"
-    },
-    {
-      "course": "CS 329Z",
-      "due": "2026-12-11T23:59:00-08:00",
-      "due_display": "Fri Dec 11, 11:59 PM",
-      "source": "course_site",
-      "status": "upcoming",
-      "title": "CS 329Z Final Report"
-    }
-  ],
+  "doing": [],
   "recently_completed": [
-    {
-      "completed_at": "2026-12-07",
-      "course": "Math 120",
-      "due": "2026-12-07T23:59:00-08:00",
-      "due_display": "Mon Dec 7, 11:59 PM (predicted)",
-      "status": "completed",
-      "title": "Math 120 Homework 10"
-    },
-    {
-      "completed_at": "2026-12-08",
-      "course": "CS 329M",
-      "due": "2026-12-08T23:59:00-08:00",
-      "due_display": "Tue Dec 8, 11:59 PM",
-      "status": "completed",
-      "title": "CS 329M Final Project Report"
-    },
     {
       "completed_at": "2026-12-09",
       "course": "CS 329Z",
@@ -41,8 +8,24 @@
       "due_display": "Wed Dec 9, 3:30 PM",
       "status": "completed",
       "title": "CS 329Z Final Demo Day"
+    },
+    {
+      "completed_at": "2026-12-10",
+      "course": "Math 230A",
+      "due": "2026-12-10T08:30:00-08:00",
+      "due_display": "Thu Dec 10, 8:30 AM",
+      "status": "completed",
+      "title": "Math 230A Final"
+    },
+    {
+      "completed_at": "2026-12-11",
+      "course": "CS 329Z",
+      "due": "2026-12-11T23:59:00-08:00",
+      "due_display": "Fri Dec 11, 11:59 PM",
+      "status": "completed",
+      "title": "CS 329Z Final Report"
     }
   ],
-  "updated_at": "2026-12-10T00:30:00-08:00",
+  "updated_at": "2026-12-12T00:26:00-08:00",
   "updated_by": "Muse"
 }
