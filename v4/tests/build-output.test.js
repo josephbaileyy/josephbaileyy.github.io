@@ -37,6 +37,7 @@ describe('v4 production output', () => {
 
     const files = listFiles(outputDir);
     [
+      'favicon.svg',
       'fonts/outfit-latin-variable.woff2',
       'fonts/google-sans-flex-latin-variable.woff2',
       'fonts/google-sans-code-latin-variable.woff2',
@@ -124,6 +125,11 @@ describe('v4 production output', () => {
     expect(html).toContain('Open the Case Explorer');
     expect(html).not.toContain('Details and links');
     const lab = readFileSync(path.join(outputDir, 'lab/index.html'), 'utf8');
+    const conceptSpace = readFileSync(path.join(outputDir, 'learning/space/index.html'), 'utf8');
+    for (const page of [html, about, note, notesIndex, lab, redirect, conceptSpace]) {
+      expect(page).toContain('href="/favicon.svg"');
+      expect(page.match(/rel="icon"/g)).toHaveLength(1);
+    }
     expect(lab).toContain('id="unfolding-machine"');
     expect(lab).toContain('href="../papers/neutrino-unfolding.pdf"');
     expect(lab).toContain('href="../resume.pdf"');

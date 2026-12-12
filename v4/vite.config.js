@@ -276,6 +276,17 @@ export default defineConfig({
   },
   plugins: [
     {
+      name: 'portfolio-favicon',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html) {
+          return html
+            .replace(/<link\b[^>]*\brel=["']icon["'][^>]*>\s*/gi, '')
+            .replace('</head>', '  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n  </head>');
+        },
+      },
+    },
+    {
       name: 'learning-atlas-route',
       configureServer: serveLearningAtlas,
       configurePreviewServer: serveLearningAtlas,
