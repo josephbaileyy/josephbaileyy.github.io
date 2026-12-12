@@ -37,6 +37,7 @@ describe('v4 production output', () => {
 
     const files = listFiles(outputDir);
     [
+      'favicon.svg',
       'fonts/outfit-latin-variable.woff2',
       'fonts/google-sans-flex-latin-variable.woff2',
       'fonts/google-sans-code-latin-variable.woff2',
@@ -52,6 +53,11 @@ describe('v4 production output', () => {
       'fonts/source-serif-4-regular.ttf',
       'fonts/source-serif-4-semibold.ttf',
       'fonts/LICENSE-SOURCE-SERIF-4.txt',
+      'case-explorer/index.html',
+      'case-explorer/app.js',
+      'case-explorer/trials.js',
+      'case-explorer/course.js',
+      'case-explorer/styles.css',
       'lab/index.html',
       'learning/index.html',
       'learning/data/concepts.public.json',
@@ -119,8 +125,15 @@ describe('v4 production output', () => {
     expect(note).toContain('earlier universe version');
     expect(note).not.toContain('<!-- NOTE_CONTENT:');
     expect(html).toContain('Try the interactive demo');
+    expect(html).toContain('href="./case-explorer/"');
+    expect(html).toContain('Open the Case Explorer');
     expect(html).not.toContain('Details and links');
     const lab = readFileSync(path.join(outputDir, 'lab/index.html'), 'utf8');
+    const conceptSpace = readFileSync(path.join(outputDir, 'learning/space/index.html'), 'utf8');
+    for (const page of [html, about, note, notesIndex, lab, redirect, conceptSpace]) {
+      expect(page).toContain('href="/favicon.svg"');
+      expect(page.match(/rel="icon"/g)).toHaveLength(1);
+    }
     expect(lab).toContain('id="unfolding-machine"');
     expect(lab).toContain('href="../papers/neutrino-unfolding.pdf"');
     expect(lab).toContain('href="../resume.pdf"');
