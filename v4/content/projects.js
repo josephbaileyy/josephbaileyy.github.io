@@ -1,7 +1,7 @@
 export const projects = Object.freeze([
   Object.freeze({
     id: 'knowing-when-to-push-back',
-    title: 'Knowing When to Push Back',
+    title: 'Do Agents Do Due Diligence Yet?',
     summary: 'Investigating when tool-using AI agents should act or pause to check workspace records.',
     work: 'Built paired simulated workflows in which the same request can be appropriate or conflict with the user’s goal, depending on the available records.',
     evidence: 'Explore 48 scenarios and replay recorded decisions from three models, including matched comparisons with records supplied up front.',
