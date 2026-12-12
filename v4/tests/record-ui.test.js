@@ -41,6 +41,7 @@ it('navigates between map, typed link explanation, search, index, timeline and p
     },
   );
   const ctx = {
+    createRadialGradient: () => ({ addColorStop() {} }),
     createLinearGradient: () => ({ addColorStop() {} }),
     measureText: (s) => ({ width: s.length * 8 }),
     arc: vi.fn(),
@@ -66,6 +67,13 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   expect(el('#detail').hidden).toBe(true);
   paint();
   expect(ctx.arc).toHaveBeenCalled();
+  expect(el('#globe').getAttribute('aria-pressed')).toBe('true');
+  el('#space').click();
+  paint();
+  expect(el('#space').getAttribute('aria-pressed')).toBe('true');
+  el('#globe').click();
+  ctx.fillText.mockClear();
+  paint();
   const label = ctx.fillText.mock.calls.find(([name]) => name === 'Fourier transform');
   expect(label).toBeTruthy();
   const event = { offsetX: label[1], offsetY: label[2], pointerId: 1, button: 0 };

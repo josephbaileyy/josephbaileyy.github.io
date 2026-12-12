@@ -646,3 +646,69 @@ select {
   color: var(--muted);
   margin: 0.5rem 0;
 }
+
+.modes {
+  position: absolute;
+  top: 3.1rem;
+  left: 2rem;
+  display: flex;
+  background: #101b29df;
+  border: 1px solid #303c4c;
+  border-radius: 9px;
+  padding: 3px;
+}
+.modes button {
+  padding: 0.35rem 0.85rem;
+  font-size: 0.86rem;
+  color: #b5c3d6;
+  border-radius: 6px;
+}
+.modes button[aria-pressed='true'] {
+  color: #e4fcff;
+  background: #2a4358;
+}
+@media (max-width: 610px) {
+  .modes {
+    top: 2.2rem;
+    left: 0.75rem;
+  }
+  .modes button {
+    font-size: 0.78rem;
+    padding: 0.3rem 0.65rem;
+  }
+  main:has(aside:not([hidden])) #totals {
+    display: none;
+  }
+  main:has(aside:not([hidden])) .modes {
+    top: 0.45rem;
+  }
+}
+.overviewKey,
+#key.reading .focusKey {
+  display: contents;
+}
+#key.reading .overviewKey,
+.focusKey {
+  display: none;
+}
+.focusKey i {
+  height: 0;
+  border-radius: 0;
+  width: 2rem;
+  border-top: 2px solid #bccfe3;
+}
+.focusKey i + i {
+  margin-left: 0.8rem;
+  border-top-style: dashed;
+}
+@media (max-width: 800px) {
+  .focusKey i + i {
+    margin-left: 0;
+  }
+  main:has(aside:not([hidden])) #key.reading {
+    visibility: visible;
+    background: #0b131dd9;
+    padding: 0.3rem;
+    border-radius: 5px;
+  }
+}

@@ -1,10 +1,14 @@
 # Concept Space
 
-The default reader at [/learning/space/](https://josephrbailey.com/learning/space/) uses one static resource, `learning/data/record.public.json`. A concept ID is shared across the map, index and timeline. Links such as `?c=fatou_lemma` still work. The opening view fits the whole graph. Drag to rotate, zoom to resolve crowded regions, or shift-drag to pan. Selecting a point brings up its dated work and every direct connection. The index orders concepts by how often they appear in the record. The original study atlas remains available through the guide.
+The default reader at [/learning/space/](https://josephrbailey.com/learning/space/) uses one static resource, `learning/data/record.public.json`. A concept ID is shared across the map, index and timeline. Links such as `?c=fatou_lemma` still work. Globe opens on the most frequently documented concept, using node degree to break ties. Space shows the full volume. Drag to rotate, zoom to resolve crowded regions, or shift-drag to pan. Selecting a point brings up its dated work and every direct connection. The index orders concepts by how often they appear in the record. The original study atlas remains available through the guide.
 
 ## Reading the graph
 
-Each distinct reviewed neighbor contributes one spring in 3D. Sampled repulsion keeps the work per iteration proportional to the number of concepts plus links. Nothing constrains the points to a sphere. The layout is deterministic for a given graph. Editing links or adding concepts can move points. Rotation and zoom only change the projection. Crowded screen cells favor nearby points, with recorded work, selections and highlighted connections kept visible. Labels use the available screen space.
+Each distinct reviewed neighbor contributes one spring in 3D. Space uses sampled repulsion to keep each iteration linear in nodes plus edges. Globe starts with the same embedding, moves the points onto a sphere and relaxes the springs with short-range repulsion. A sweep skips distant pairs. Both layouts are deterministic for the same graph. Edits can move existing points.
+
+Globe draws only links with both ends on the near hemisphere. An equal-area projection limits crowding at the rim. A line is a connector between its two endpoints. Its length is approximate and a crossing has no special meaning. Dragging rotates the sphere about the screen axes, including over either pole.
+
+Selecting a point temporarily spreads its direct neighbors around it, preserving their circular order. This makes the far side reachable in one selection. Routes are arranged in traversal order. A course or quarter brings its topics onto the front cap. These arrangements show membership and order, so distances within them have no quantitative meaning. Close the details to return to the previous globe view. Reset recenters a selection.
 
 Color comes from the 3D coordinates averaged with neighbors over three passes. It suggests local proximity. Distant regions can share a color, and disconnected components have no meaningful relative distance. Isolated points are gray. No discipline palette is required.
 

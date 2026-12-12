@@ -127,10 +127,28 @@ function explain(e) {
     '</small></section>'
   );
 }
-function showLink(next) {
-  const n = nodes.get(id),
+function courseTitle(title) {
+  if (title !== title.toUpperCase()) return title;
+  return title.toLowerCase().replace(/\b[a-z]+\b/g, (word, i) => {
+    if (['ai', 'i', 'ii', 'iii'].includes(word)) return word.toUpperCase();
+    if (i && ['of', 'to', 'and', 'in', 'the', 'with', 'for'].includes(word)) return word;
+    return word[0].toUpperCase() + word.slice(1);
+  });
+}
+function showLink(next, from = id) {
+  const n = nodes.get(from),
     other = nodes.get(next);
-  open('Connection', n.edges.get(next).map(explain).join('') + row(other, 'Explore'));
+  if (n.together.has(next)) {
+    const activities = n.entries.filter((e) => e.concepts.includes(next));
+    open('In the same work', row(n) + row(other) + activities.map((e) => entry(e)).join(''));
+    return;
+  }
+  open(
+    'Connection',
+    n.edges.get(next).map(explain).join('') +
+      (from === id ? '' : row(n, 'Explore')) +
+      row(other, 'Explore'),
+  );
 }
 const sources = {
   atlas: 'Mapped curriculum',
@@ -179,7 +197,7 @@ function quarters() {
                   '"><span>' +
                   esc(o.code) +
                   '<small>' +
-                  esc(o.title.toLowerCase()) +
+                  esc(courseTitle(o.title)) +
                   '</small></span><small>' +
                   o.members.size +
                   ' topic' +
@@ -231,7 +249,7 @@ function courseView(key) {
         '">' +
         date(o.when) +
         '</button><p class="courseTitle">' +
-        esc(o.title.toLowerCase()) +
+        esc(courseTitle(o.title)) +
         '</p>'
       : '<div class="classLinks">' +
         group
@@ -251,12 +269,13 @@ function courseView(key) {
         o.code.toLowerCase().replaceAll(' ', '-') +
         '">Stanford catalog</a> describes the course in general. The syllabus may have differed this quarter.</p>'
       : o?.source === 'research'
-        ? '<p class="scope">Project dates overlap this quarter. A specific assignment or deliverable has not been established.</p>'
+        ? '<p class="scope">Research is grouped by date. Course credit for individual projects is unconfirmed.</p>'
         : '') +
     '<p class="scope">Dot size counts entries across all years.</p>' +
     rows.join('');
   detail.scrollTop = 0;
   $('#dismiss').onclick = () => go(null);
+  $('#key').classList.remove('reading');
   map.set(null, [], members);
   document.title = name + ' · Concept Space';
   return true;
@@ -271,7 +290,7 @@ function renderDetail() {
   const links = [...n.edges]
     .map(([k, es]) => row(nodes.get(k), pretty(es[0].type), 'link'))
     .join('');
-  const shared = [...n.together].map(([k, e]) => row(nodes.get(k), date(e.when))).join('');
+  const shared = [...n.together].map(([k, e]) => row(nodes.get(k), date(e.when), 'link')).join('');
   const trail = route.length
     ? '<section><h2>Path · ' +
       (route.length - 1) +
@@ -369,7 +388,7 @@ function renderDetail() {
 function guide() {
   open(
     'Reading the map',
-    '<p>Drag to turn the graph. Zoom in for more names and connections. Shift-drag or use two fingers to pan. Select any point to see the work behind it or trace a path.</p>' +
+    '<p>Drag to rotate. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Select a line to see why two ideas connect.</p><p>Globe shows the near side. Pick a point to spread its connections around it, or trace a path to lay out the steps in order. Reset brings them back into view. Close the details to return to your place. Space shows all depths together.</p>' +
       '<h3>What the marks mean</h3><p>Each dot is a concept. Larger dots have more dated entries in my record. Small dots without entries show course or research context. The timeline groups courses by quarter. An assignment can establish an encounter even when there is no record of a solution. Missing evidence leaves my ability unknown.</p>' +
       '<p>Open circles mark encounters. Filled, enlarged dots show use in a project or exercise, which can include collaboration or guidance. An extra ring marks independent evidence. Retention requires a separate delayed test.</p>' +
       '<p>Reviewed links pull related ideas together. Color blends across their neighborhoods. Similar colors can recur in distant parts of the graph. Gray points have no reviewed links.</p>' +
@@ -490,6 +509,7 @@ function render() {
   if (!id && selection && courseView(selection)) return;
   selection = null;
   renderDetail();
+  $('#key').classList.toggle('reading', Boolean(id));
   map.set(id, route);
   document.title = (id ? nodes.get(id).name + ' · ' : '') + 'Concept Space · Joseph Bailey';
   if (params.has('c') && !id)
@@ -560,8 +580,11 @@ async function start() {
     ' links' +
     (documented ? ' · ' + documented + ' with entries' : '');
   $('#key').innerHTML =
-    '<span class="spectrum"></span>Graph proximity' +
-    (documented ? '<span class="sizes">•••</span>Recorded work' : '');
+    '<span class="overviewKey"><span class="spectrum"></span>Graph proximity' +
+    (documented ? '<span class="sizes">•••</span>Recorded work' : '') +
+    '</span><span class="focusKey"><i></i>Reviewed link' +
+    (documented ? '<i></i>Same work' : '') +
+    '</span>';
   map = createMap(
     host,
     nodes,
@@ -570,9 +593,21 @@ async function start() {
       if (k || id || selection) go(k);
     },
     (k) => {
-      $('#hint').textContent = k ? status(nodes.get(k)) : '';
+      $('#hint').textContent = Array.isArray(k)
+        ? k.map((key) => nodes.get(key).name).join(' ↔ ')
+        : k
+          ? status(nodes.get(k))
+          : '';
     },
+    (a, b) => (a === id ? showLink(b, a) : showLink(a, b)),
   );
+  for (const layout of ['globe', 'space']) {
+    $('#' + layout).onclick = () => {
+      map.mode(layout === 'globe');
+      for (const button of document.querySelectorAll('.modes button'))
+        button.setAttribute('aria-pressed', String(button.id === layout));
+    };
+  }
   $('#more').onclick = () => map.scale(1.35);
   $('#less').onclick = () => map.scale(1 / 1.35);
   $('#fit').onclick = () => map.home();

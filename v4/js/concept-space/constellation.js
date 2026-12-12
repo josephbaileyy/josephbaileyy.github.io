@@ -1,3 +1,4 @@
+import { surface, face, hemisphere, disk, inspect, turn, shade } from './globe.js';
 // The embedding depends only on the undirected, reviewed graph. Positions
 // are a view: never written to the ledger, inferred from evidence or courses.
 export function embed(nodes) {
@@ -141,14 +142,28 @@ export function placeLabels(points, width, height, measure, zoom) {
       h = 22;
     const margin = p.radius + 4;
     const x = Math.max(8, Math.min(width - w - 8, p.x - w / 2));
-    for (const [l, t] of [
+    const ways = [
       [x, p.y + margin],
       [x, p.y - h - margin],
       [p.x + margin, p.y - h / 2],
       [p.x - w - margin, p.y - h / 2],
-    ]) {
+    ];
+    if (p.outward) {
+      // Prefer the side away from the central spokes.
+      const [dx, dy] = p.outward;
+      ways.unshift([
+        x + Math.sign(dx) * Math.min(w / 2, Math.abs(dx)),
+        p.y + (dy >= 0 ? margin : -h - margin),
+      ]);
+      ways.sort(([a, b], [c, d]) => (c - a) * dx + (d - b) * dy);
+    }
+    for (const [l, t] of ways) {
       if (l < 5 || l + w > width - 5 || t < 4 || t + h > height - 5) continue;
-      if ((t < 45 && l < 390) || (t + h > height - 70 && (l < 320 || l + w > width - 160)))
+      if (
+        (t < 90 && l < 180) ||
+        (t < 45 && l < 390) ||
+        (t + h > height - 70 && (l < 320 || l + w > width - 160))
+      )
         continue;
       if (boxes.some((b) => b.l < l + w + 6 && b.r > l - 6 && b.t < t + h + 5 && b.b > t - 5))
         continue;
@@ -172,7 +187,24 @@ export function placeLabels(points, width, height, measure, zoom) {
   return labels;
 }
 
-export function createMap(canvas, nodes, points, select, describe) {
+export function connectionAt(lines, x, y) {
+  let best = null,
+    distance = 4;
+  for (const [a, b] of lines) {
+    const dx = b.x - a.x,
+      dy = b.y - a.y;
+    const t = ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy);
+    if (!(t > 0 && t < 1)) continue;
+    const d = Math.hypot(a.x + dx * t - x, a.y + dy * t - y);
+    if (d < distance) {
+      best = [a.id, b.id];
+      distance = d;
+    }
+  }
+  return best;
+}
+
+export function createMap(canvas, nodes, points, select, describe, explain) {
   const ctx = canvas.getContext('2d');
   const edges = [];
   const metrics = new Map();
@@ -181,6 +213,18 @@ export function createMap(canvas, nodes, points, select, describe) {
     for (const key of n.edges.keys()) if (id < key) edges.push([id, key]);
   }
   const showWork = [...metrics.values()].some((m) => m.count);
+  const anchor = [...nodes.keys()].sort(
+    (a, b) =>
+      metrics.get(b).count - metrics.get(a).count ||
+      nodes.get(b).edges.size - nodes.get(a).edges.size,
+  )[0];
+  const globe = face(surface(nodes, points), anchor);
+  let globeMode = true,
+    origin = globe,
+    view = origin,
+    lines = [],
+    link = null,
+    overviewCamera = homeCamera();
   let camera = homeCamera(),
     hover = null,
     focus = null,
@@ -208,15 +252,20 @@ export function createMap(canvas, nodes, points, select, describe) {
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const active = hover || focus;
+    const reading = globeMode && (focus || group);
+    const active = reading ? focus : hover || focus;
+    lines = [];
     const highlightGroup = group && !active;
     const path = new Set(route);
     const nearby = new Set(nodes.get(active)?.edges.keys());
     const shared = nodes.get(active)?.together;
 
-    const all = project(points, width, height, camera);
+    const circle = disk(width, height, camera);
+    if (globeMode) shade(ctx, circle);
+    const all = globeMode ? hemisphere(view, circle) : project(points, width, height, camera);
     const byId = new Map(all.map((p) => [p.id, p]));
     const zoom = camera.zoom;
+    const center = byId.get(focus);
     projected = [];
     for (const p of all) {
       if (p.x < -24 || p.y < -24 || p.x > width + 24 || p.y > height + 24) continue;
@@ -231,6 +280,8 @@ export function createMap(canvas, nodes, points, select, describe) {
         p.focus ? 6 : p.important ? 4 : 1,
         m.radius * (m.count ? 1 : Math.pow(zoom, 0.2) * p.scale),
       );
+      if (globeMode && !p.important)
+        p.radius *= Math.min(1, Math.max(0.45, circle.r / 395)) * (0.75 + 0.25 * p.z);
       const detail = Math.log2(zoom) + p.z;
       if (highlightGroup && !group.has(p.id)) {
         p.priority = 0;
@@ -262,11 +313,38 @@ export function createMap(canvas, nodes, points, select, describe) {
             : p.count
               ? 0.99
               : Math.min(0.96, 0.63 + 0.28 * p.z + 0.12 * Math.log2(zoom));
+      if (globeMode && !p.important && !p.member) {
+        p.alpha *= Math.min(1, 0.18 + 3 * p.z);
+        if (p.z < 0.16) p.priority = 0;
+        else if (p.priority) p.priority += p.z * 2;
+        if (reading) {
+          p.priority = 0;
+          p.alpha *= 0.15;
+        }
+      }
+      if (reading && p.important && !p.focus && center && !route.length)
+        p.outward = [p.x - center.x, p.y - center.y];
+      if (hover === p.id && reading) {
+        p.priority = 3e6;
+        p.alpha = 1;
+      }
+      if (link && link.includes(p.id)) {
+        p.important = true;
+        p.priority = 2e6;
+        p.alpha = 1;
+      }
       projected.push(p);
     }
     projected = resolveDetail(projected);
     const stroke = (a, b, bright, dashed = false) => {
-      if (!bright && (a.hidden || b.hidden)) return;
+      if (!a || !b || (!bright && (reading || a.hidden || b.hidden))) return;
+      const traced = link && link.includes(a.id) && link.includes(b.id);
+      if (
+        (!group || (group.has(a.id) && group.has(b.id))) &&
+        (!bright || reading || route.length || dashed)
+      )
+        lines.push([a, b]);
+      bright ||= traced;
       if (
         Math.max(a.x, b.x) < 0 ||
         Math.max(a.y, b.y) < 0 ||
@@ -281,12 +359,23 @@ export function createMap(canvas, nodes, points, select, describe) {
         : Math.min(0.53, 0.26 * depth ** 3 * Math.pow(zoom, 0.37)) *
           Math.min(1, length / 16) *
           (active || route.length ? 0.36 : 1);
+      if (
+        reading &&
+        !traced &&
+        (link || (hover && hover !== focus && a.id !== hover && b.id !== hover))
+      )
+        ctx.globalAlpha = 0.23;
+      if (globeMode && !bright)
+        ctx.globalAlpha =
+          Math.min(0.67, 0.52 * Math.pow(zoom, 0.24)) *
+          Math.min(1, 0.1 + Math.min(a.z, b.z) * 2.7) *
+          (active || link ? 0.23 : 1);
       if (highlightGroup && !bright) ctx.globalAlpha *= 0.16;
       const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
       grad.addColorStop(0, a.color);
       grad.addColorStop(1, b.color);
       ctx.strokeStyle = grad;
-      ctx.lineWidth = bright ? 1.9 : 1;
+      ctx.lineWidth = traced ? 3 : bright ? 1.9 : 1;
       if (dashed) ctx.setLineDash([4, 5]);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
@@ -303,6 +392,10 @@ export function createMap(canvas, nodes, points, select, describe) {
       for (const id of nearby) stroke(byId.get(active), byId.get(id), true);
       for (const id of shared.keys()) stroke(byId.get(active), byId.get(id), true, true);
     }
+    // Keep a hovered co-use line selectable after leaving its source dot.
+    if (link && !reading && nodes.get(link[0]).together.has(link[1])) {
+      stroke(byId.get(link[0]), byId.get(link[1]), true, true);
+    }
     const mark = (p) => {
       ctx.globalAlpha = p.alpha;
       const circle = (r) => {
@@ -311,8 +404,8 @@ export function createMap(canvas, nodes, points, select, describe) {
       };
       ctx.strokeStyle = p.color;
       ctx.fillStyle = p.color;
-      if (p.count || p.important) {
-        ctx.shadowBlur = ratio * (p.focus ? 18 : 10);
+      if (p.important || (p.count && !reading)) {
+        ctx.shadowBlur = ratio * (p.focus ? 14 : globeMode ? 5 : 10);
         ctx.shadowColor = p.color;
       }
       circle(p.radius);
@@ -363,17 +456,19 @@ export function createMap(canvas, nodes, points, select, describe) {
       min = Infinity;
     for (const p of projected) {
       if (group && !group.has(p.id)) continue;
+      if (globeMode && focus && !p.important) continue;
       const d = Math.hypot(x - p.x, y - p.y);
       if (d < Math.max(10, p.radius + 4) && d < min) {
         min = d;
         result = p.id;
       }
     }
-    return result;
+    return result || connectionAt(lines, x, y);
   }
   function highlight(id) {
-    if (hover === id) return;
-    hover = id;
+    if ((hover === id && !link) || (link && link[0] === id?.[0] && link[1] === id?.[1])) return;
+    link = Array.isArray(id) ? id : null;
+    hover = link ? null : id;
     canvas.style.cursor = id ? 'pointer' : 'grab';
     describe(id);
     schedule();
@@ -389,8 +484,22 @@ export function createMap(canvas, nodes, points, select, describe) {
     camera.zoom = next;
     schedule();
   }
+  function rotate(x, y) {
+    if (globeMode) {
+      view = turn(view, x, y);
+      if (!focus && !group) origin = view;
+    } else {
+      camera.yaw += x;
+      camera.pitch += y;
+    }
+  }
   function home() {
     camera = homeCamera();
+    if (!focus && !group) {
+      origin = globe;
+      overviewCamera = homeCamera();
+    }
+    view = inspect(origin, nodes, focus, route, group);
     highlight(null);
     schedule();
   }
@@ -440,8 +549,10 @@ export function createMap(canvas, nodes, points, select, describe) {
       camera.panX += x - p.x;
       camera.panY += y - p.y;
     } else {
-      camera.yaw += ((x - p.x) * 0.007) / camera.zoom;
-      camera.pitch -= ((y - p.y) * 0.007) / camera.zoom;
+      const step = globeMode
+        ? Math.SQRT2 / disk(canvas.clientWidth, canvas.clientHeight, camera).r
+        : 0.007 / camera.zoom;
+      rotate((x - p.x) * step, (p.y - y) * step);
     }
     p.x = x;
     p.y = y;
@@ -452,7 +563,8 @@ export function createMap(canvas, nodes, points, select, describe) {
     pointers.delete(e.pointerId);
     if (p && !p.moved) {
       highlight(null);
-      select(p.target);
+      if (Array.isArray(p.target)) explain(...p.target);
+      else select(p.target);
     }
   };
   canvas.onpointerleave = () => highlight(null);
@@ -466,8 +578,7 @@ export function createMap(canvas, nodes, points, select, describe) {
     }[e.key];
     if (delta) {
       e.preventDefault();
-      camera.yaw += delta[0];
-      camera.pitch += delta[1];
+      rotate(...delta);
       schedule();
     }
     if (e.key === '+' || e.key === '=') scale(1.3);
@@ -479,7 +590,12 @@ export function createMap(canvas, nodes, points, select, describe) {
   return {
     home,
     scale,
+    mode(useGlobe) {
+      globeMode = useGlobe;
+      home();
+    },
     set(id, trail = [], members = null) {
+      if (globeMode && !focus && !group) overviewCamera = { ...camera };
       group = members;
       if (group) {
         camera.zoom = 1;
@@ -488,6 +604,12 @@ export function createMap(canvas, nodes, points, select, describe) {
       focus = id;
       route = trail;
       highlight(null);
+      if (globeMode) {
+        camera = id || members ? homeCamera() : { ...overviewCamera };
+        view = inspect(origin, nodes, id, trail, group);
+        schedule();
+        return;
+      }
       // Keep the same orientation. A search result should remain discoverable
       // even after the viewer previously zoomed away from its region.
       if (id && (camera.zoom > 1 || camera.panX || camera.panY)) {
