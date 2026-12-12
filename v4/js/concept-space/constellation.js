@@ -1,187 +1,485 @@
-import { field } from './record.js';
-
-export const colors = {
-  Analysis: '#54e3cc',
-  Probability: '#bd99ff',
-  Physics: '#ffb263',
-  Algebra: '#f78ba9',
-  Other: '#b1bfce',
-  Computing: '#75adff',
-};
-export const color = (n) => colors[field(n)];
-const tau = 2 * Math.PI;
-// A bounded breadth-first tree allocates angular sectors. Draw additional
-// real links between visible nodes, never inferred links based on proximity.
-export function neighborhood(nodes, root, mobile) {
-  const center = nodes.get(root);
-  const near = [...center.edges.keys(), ...center.together.keys()];
-  const direct = near.slice(0, mobile ? 4 : 8);
-  const points = new Map([[root, { id: root, x: 0, y: 0, depth: 0 }]]);
-  const positions = [-0.57, 0.68, 1.68, 3.57, 2.66];
-  const put = (id, a, r, depth, span) => {
-    points.set(id, { id, x: r * Math.cos(a), y: r * Math.sin(a), a, depth, span });
-  };
-  direct.forEach((id, i) => {
-    const angle = direct.length === 5 ? positions[i] : -0.8 + (i * tau) / direct.length;
-    put(id, angle, [0.55, 0.56, 0.58, 0.61, 0.56][i % 5], 1, tau / direct.length);
-  });
-  for (let depth = 1; depth < 4; depth++) {
-    for (const p of [...points.values()].filter((x) => x.depth === depth)) {
-      const n = nodes.get(p.id);
-      const next = [...n.edges.keys()]
-        .filter((k) => !points.has(k) && !near.includes(k))
-        .slice(0, depth === 1 ? 7 : 4);
-      const span = Math.min(1.24, p.span);
-      next.forEach((k, j) => {
-        const a = p.a + span * ((j + 0.5) / next.length - 0.5);
-        const r = [0, 0.86, 1.12, 1.32, 1.53][depth] + 0.14 * Math.sin(13 * j + 7 * p.a);
-        put(k, a, r, depth + 1, (span / next.length) * 1.14);
-      });
+// The embedding depends only on the undirected, reviewed graph. Positions
+// are a view: never written to the ledger, inferred from evidence or courses.
+export function embed(nodes) {
+  const ids = [...nodes.keys()].sort();
+  const index = new Map(ids.map((id, i) => [id, i]));
+  const adjacent = ids.map((id) =>
+    [...nodes.get(id).edges.keys()].map((k) => index.get(k)).sort((a, b) => a - b),
+  );
+  const n = ids.length;
+  if (!n) return new Map();
+  const points = new Map();
+  let seed = 73;
+  function random() {
+    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  // Use stable starting points independent of input file order.
+  const pos = new Float64Array(3 * n),
+    force = new Float64Array(3 * n),
+    velocity = new Float64Array(3 * n);
+  const extent = Math.cbrt(n);
+  for (let i = 0; i < pos.length; i++) pos[i] = (random() - 0.5) * extent;
+  function pair(i, j, spring, weight) {
+    const x = pos[i] - pos[j],
+      y = pos[i + 1] - pos[j + 1],
+      z = pos[i + 2] - pos[j + 2];
+    const d2 = 0.06 + x * x + y * y + z * z;
+    const f = spring ? 0.12 * (1 / Math.sqrt(d2) - 1) : weight / (d2 * Math.sqrt(d2));
+    force[i] += x * f;
+    force[i + 1] += y * f;
+    force[i + 2] += z * f;
+    force[j] -= x * f;
+    force[j + 1] -= y * f;
+    force[j + 2] -= z * f;
+  }
+  // Exact springs. Estimate repulsion with fresh pairs at each step rather
+  // than materializing every possible pair. Weak gravity stops islands drifting.
+  const samples = Math.min(n, 16);
+  const rounds = 260;
+  for (let t = 0; t < rounds; t++) {
+    force.fill(0);
+    for (let i = 0; i < n; i++) {
+      for (const j of adjacent[i]) if (j > i) pair(i * 3, j * 3, true);
+      for (let s = 0; s < samples; s++)
+        pair(i * 3, Math.floor(random() * n) * 3, false, (0.055 * n) / (2 * samples));
     }
+    const cool = (1 - t / rounds) ** 1.4;
+    for (let i = 0; i < pos.length; i++) {
+      velocity[i] = velocity[i] * 0.72 + (force[i] - 0.009 * pos[i]) * cool;
+      pos[i] += Math.max(-0.3, Math.min(0.3, velocity[i]));
+    }
+  }
+  // Smooth the embedding through the links. Similar neighborhoods get
+  // similar colors. Use these fixed coordinates even when the camera turns.
+  let signal = pos;
+  for (let pass = 0; pass < 3; pass++) {
+    const prev = signal;
+    signal = prev.map((x, i) => {
+      const neighbors = adjacent[Math.floor(i / 3)];
+      return neighbors.length
+        ? 0.5 *
+            (x + neighbors.reduce((sum, j) => sum + prev[3 * j + (i % 3)], 0) / neighbors.length)
+        : x;
+    });
+  }
+  let max = 0;
+  for (let i = 0; i < n; i++) max = Math.max(max, Math.hypot(...pos.subarray(i * 3, i * 3 + 3)));
+  for (let i = 0; i < n; i++) {
+    const [x, y, z] = pos.subarray(i * 3, i * 3 + 3).map((v) => v / (max || 1));
+    const [a, b, c] = signal.subarray(i * 3, i * 3 + 3).map((v) => v / (max || 1));
+    const hue = 210 + (Math.atan2(b, a) * 180) / Math.PI;
+    const chroma = Math.min(0.15, 0.03 + 0.26 * Math.hypot(a, b));
+    const color = adjacent[i].length
+      ? 'oklch(' + (80 + c * 12) + '% ' + chroma + ' ' + hue + ')'
+      : '#b8c5d6';
+    points.set(ids[i], { x, y, z, color });
   }
   return points;
 }
 
-export function drawChart(host, nodes, root, escape, zoom, offset) {
-  const w = host.clientWidth,
-    h = host.clientHeight;
-  if (!w || !h) return;
-  const mobile = w < 570;
-  const points = neighborhood(nodes, root, mobile);
-  const rx = w * 0.47 * zoom,
-    ry = Math.min(h * 0.46, w * 0.52) * zoom;
-  const cx = w / 2 + offset.x,
-    cy = h * 0.49 + offset.y;
-  const lines = [],
-    dots = [],
-    labels = [],
-    boxes = [];
-  const center = nodes.get(root);
-  const arc = (a, b, kind) => {
-    const x = (a.x + b.x) / 2 + (a.y - b.y) * 0.06,
-      y = (a.y + b.y) / 2 + (b.x - a.x) * 0.06;
-    lines.push(
-      '<path d="M' +
-        a.x +
-        ' ' +
-        a.y +
-        ' Q' +
-        x +
-        ' ' +
-        y +
-        ' ' +
-        b.x +
-        ' ' +
-        b.y +
-        '" stroke="' +
-        color(nodes.get(b.id)) +
-        '" ' +
-        kind +
-        '/>',
-    );
-  };
-  for (const p of points.values()) {
-    p.x = cx + p.x * rx;
-    p.y = cy + p.y * ry;
+export function evidence(n) {
+  const count = n.entries.length;
+  const independent = n.entries.some((e) => e.kind === 'demonstrated' || e.kind === 'retained');
+  const applied = n.entries.some((e) => e.kind === 'applied');
+  return { count, independent, applied, radius: Math.sqrt(6 + 33 * count) };
+}
+
+export function project(points, width, height, camera) {
+  const { yaw, pitch, zoom, panX, panY } = camera;
+  const cy = Math.cos(yaw),
+    sy = Math.sin(yaw),
+    cx = Math.cos(pitch),
+    sx = Math.sin(pitch);
+  const visible = [];
+  const unit = 0.475 * Math.min(width, height) * zoom;
+  for (const [id, p] of points) {
+    const x = p.x * cy + p.z * sy,
+      z0 = p.z * cy - p.x * sy;
+    const y = p.y * cx - z0 * sx,
+      z = p.y * sx + z0 * cx;
+    const scale = 1 / (1 - z * 0.28);
+    const u = width / 2 + panX + x * unit * scale,
+      v = height / 2 + panY + y * unit * scale;
+    visible.push({ id, x: u, y: v, z, scale, color: p.color });
   }
-  for (const p of points.values()) {
-    const n = nodes.get(p.id),
-      c = color(n),
-      d = p.depth;
-    if (d === 1)
-      arc(points.get(root), p, center.edges.has(p.id) ? 'class="strong"' : 'class="shared"');
-    for (const id of n.edges.keys()) {
-      const q = points.get(id);
-      if (q && d && q.depth && p.id < id)
-        arc(p, q, 'opacity="' + (0.38 / Math.max(d, q.depth)) * 1.38 + '"');
+  return visible.sort((a, b) => a.z - b.z);
+}
+
+export const homeCamera = () => ({ yaw: -0.5, pitch: 0, zoom: 1, panX: 0, panY: 0 });
+
+// The nearest mark wins a crowded screen cell. Keep all documented,
+// selected and directly highlighted points, even when superimposed.
+// Panning and zooming only change the projection, never the embedding.
+export function resolveDetail(projected) {
+  const cells = new Set();
+  const diameter = 2 * Math.sqrt(6);
+  const cell = (p) => Math.floor(p.x / diameter) + ',' + Math.floor(p.y / diameter);
+  for (const p of projected) if (p.count || p.important) cells.add(cell(p));
+  for (let i = projected.length - 1; i >= 0; i--) {
+    const p = projected[i],
+      k = cell(p);
+    p.hidden = !p.count && !p.important && cells.has(k);
+    cells.add(k);
+  }
+  return projected.filter((p) => !p.hidden);
+}
+
+// Pick labels by projected screen space, so detailed neighborhoods resolve
+// continuously as they grow. Never hide a selected point for its depth.
+export function placeLabels(points, width, height, measure, zoom) {
+  const boxes = [],
+    labels = [];
+  const ordered = points
+    .filter((p) => p.priority > 0 && p.x > 0 && p.x < width && p.y > 0 && p.y < height)
+    .sort((a, b) => b.priority - a.priority || b.z - a.z);
+  const obstacles = ordered.filter((p) => p.count || p.important);
+  const max = Math.max(1, Math.round((width * height * Math.sqrt(zoom)) / 65000));
+  for (const p of ordered) {
+    if (!p.important && labels.length >= max) break;
+    const w = Math.max(10, Math.min(width - 20, measure(p.name) + 10)),
+      h = 22;
+    const margin = p.radius + 4;
+    const x = Math.max(8, Math.min(width - w - 8, p.x - w / 2));
+    for (const [l, t] of [
+      [x, p.y + margin],
+      [x, p.y - h - margin],
+      [p.x + margin, p.y - h / 2],
+      [p.x - w - margin, p.y - h / 2],
+    ]) {
+      if (l < 5 || l + w > width - 5 || t < 4 || t + h > height - 5) continue;
+      if ((t < 45 && l < 390) || (t + h > height - 70 && (l < 320 || l + w > width - 160)))
+        continue;
+      if (boxes.some((b) => b.l < l + w + 6 && b.r > l - 6 && b.t < t + h + 5 && b.b > t - 5))
+        continue;
+      if (
+        !p.focus &&
+        obstacles.some(
+          (q) =>
+            q !== p &&
+            q.x + q.radius > l &&
+            q.x - q.radius < l + w &&
+            q.y + q.radius > t &&
+            q.y - q.radius < t + h,
+        )
+      )
+        continue;
+      boxes.push({ l, t, r: l + w, b: t + h });
+      labels.push({ p, l, t, w, h });
+      break;
     }
-    const size = [13, 7, 4, 2.7, 1.9][d] * (mobile ? 0.8 : 1);
-    const label = escape(n.name);
-    dots.push(
-      '<g transform="translate(' +
-        p.x +
-        ',' +
-        p.y +
-        ')" style="color:' +
-        c +
-        '" ' +
-        (d ? 'data-id="' + escape(p.id) + '"' : '') +
-        '><title>' +
-        label +
-        '</title>' +
-        (d === 0 ? '<circle r="35" class="pulse"/><circle r="25" class="halo"/>' : '') +
-        '<circle fill="currentColor" r="' +
-        size * 3.6 +
-        '" opacity="' +
-        (d < 2 ? 0.17 : 0.09) +
-        '" filter="url(#blur)"/>' +
-        '<circle r="' +
-        size +
-        '" class="star d' +
-        d +
-        '"/><circle r="' +
-        Math.max(10, size) +
-        '" fill="transparent"/></g>',
-    );
-    const name = n.name
-      .replace('Mode expansion of a free field', 'Mode expansion')
-      .replace('Momentum-space Feynman rules', 'Feynman rules');
-    const width = Math.min(
-      mobile ? 109 : 176,
-      name.length * (d === 0 ? 9 : d === 1 ? 7.6 : 6.9) + 16,
-    );
-    const top = p.y + (d === 0 ? 37 : d === 1 ? 14 : 10);
-    const x = Math.max(width / 2 + 4, Math.min(w - width / 2 - 4, p.x));
-    const box = {
-      left: x - width / 2,
-      right: x + width / 2,
-      top,
-      bottom: top + (name.length * 7 > width - 14 ? 39 : 22),
-    };
-    const overlaps = boxes.some(
-      (b) =>
-        box.left < b.right + 6 &&
-        box.right > b.left - 6 &&
-        box.top < b.bottom + 3 &&
-        box.bottom > b.top - 3,
-    );
-    if (
-      d > 2 ||
-      (d === 1 && overlaps) ||
-      (d === 2 &&
-        (mobile ||
-          overlaps ||
-          top < 80 ||
-          top > h - 108 ||
-          Math.abs(p.x - x) > 22 ||
-          name.length > 25)) ||
-      Math.abs(p.x - x) > 100
-    )
-      continue;
-    boxes.push(box);
-    labels.push(
-      '<button class="label level' +
-        d +
-        '" style="left:' +
-        x +
-        'px;top:' +
-        top +
-        'px;width:' +
-        width +
-        'px;--c:' +
-        c +
-        '" ' +
-        (d ? 'data-id="' + escape(p.id) + '"' : 'disabled') +
-        '>' +
-        escape(name) +
-        '</button>',
-    );
   }
-  host.innerHTML =
-    '<svg width="100%" height="100%" aria-hidden="true"><defs><filter id="blur" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter></defs><g fill="none">' +
-    lines.join('') +
-    '</g>' +
-    dots.reverse().join('') +
-    '</svg>' +
-    labels.join('');
+  return labels;
+}
+
+export function createMap(canvas, nodes, points, select, describe) {
+  const ctx = canvas.getContext('2d');
+  const edges = [];
+  const metrics = new Map();
+  for (const [id, n] of nodes) {
+    metrics.set(id, evidence(n));
+    for (const key of n.edges.keys()) if (id < key) edges.push([id, key]);
+  }
+  const showWork = [...metrics.values()].some((m) => m.count);
+  let camera = homeCamera(),
+    hover = null,
+    focus = null,
+    route = [],
+    projected = [],
+    labels = [],
+    frame = 0;
+  const pointers = new Map();
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(paint);
+  }
+  function paint() {
+    frame = 0;
+    const width = canvas.clientWidth,
+      height = canvas.clientHeight;
+    if (!width || !height || !ctx) return;
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    if (
+      canvas.width !== Math.round(width * ratio) ||
+      canvas.height !== Math.round(height * ratio)
+    ) {
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const active = hover || focus;
+    const path = new Set(route);
+    const nearby = new Set(nodes.get(active)?.edges.keys());
+    const shared = nodes.get(active)?.together;
+
+    const all = project(points, width, height, camera);
+    const byId = new Map(all.map((p) => [p.id, p]));
+    const zoom = camera.zoom;
+    projected = [];
+    for (const p of all) {
+      if (p.x < -24 || p.y < -24 || p.x > width + 24 || p.y > height + 24) continue;
+      const m = metrics.get(p.id);
+      const n = nodes.get(p.id);
+      Object.assign(p, m);
+      p.name = n.name;
+      p.focus = p.id === active || p.id === focus;
+      p.important =
+        p.focus || path.has(p.id) || (!route.length && (nearby.has(p.id) || shared?.has(p.id)));
+      p.radius = Math.max(
+        p.focus ? 6 : p.important ? 4 : 1,
+        m.radius * (m.count ? 1 : Math.pow(zoom, 0.2) * p.scale),
+      );
+      const detail = Math.log2(zoom) + p.z;
+      p.priority = p.focus
+        ? 1e6
+        : p.important
+          ? 1e5
+          : p.count
+            ? 100 * p.count + Number(p.applied) + 2 * Number(p.independent)
+            : !showWork || detail > 1
+              ? 1 + Math.log1p(n.edges.size)
+              : 0;
+      p.alpha = p.important
+        ? 1
+        : active || route.length
+          ? p.count
+            ? 0.53
+            : 0.19
+          : p.count
+            ? 0.99
+            : Math.min(0.96, 0.63 + 0.28 * p.z + 0.12 * Math.log2(zoom));
+      projected.push(p);
+    }
+    projected = resolveDetail(projected);
+    const stroke = (a, b, bright, dashed = false) => {
+      if (!bright && (a.hidden || b.hidden)) return;
+      if (
+        Math.max(a.x, b.x) < 0 ||
+        Math.max(a.y, b.y) < 0 ||
+        Math.min(a.x, b.x) > width ||
+        Math.min(a.y, b.y) > height
+      )
+        return;
+      const length = Math.hypot(a.x - b.x, a.y - b.y);
+      const depth = (a.scale + b.scale) / 2;
+      ctx.globalAlpha = bright
+        ? 0.94
+        : Math.min(0.53, 0.26 * depth ** 3 * Math.pow(zoom, 0.37)) *
+          Math.min(1, length / 16) *
+          (active || route.length ? 0.36 : 1);
+      const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      grad.addColorStop(0, a.color);
+      grad.addColorStop(1, b.color);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = bright ? 1.9 : 1;
+      if (dashed) ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      if (dashed) ctx.setLineDash([]);
+    };
+    for (const [a, b] of edges) stroke(byId.get(a), byId.get(b), false);
+    if (route.length) {
+      for (let i = 1; i < route.length; i++)
+        stroke(byId.get(route[i - 1]), byId.get(route[i]), true);
+    } else if (active) {
+      for (const id of nearby) stroke(byId.get(active), byId.get(id), true);
+      for (const id of shared.keys()) stroke(byId.get(active), byId.get(id), true, true);
+    }
+    const mark = (p) => {
+      ctx.globalAlpha = p.alpha;
+      const circle = (r) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, 2 * Math.PI);
+      };
+      ctx.strokeStyle = p.color;
+      ctx.fillStyle = p.color;
+      if (p.count || p.important) {
+        ctx.shadowBlur = ratio * (p.focus ? 18 : 10);
+        ctx.shadowColor = p.color;
+      }
+      circle(p.radius);
+      if (p.count && !p.applied && !p.independent) {
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#0b131d';
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      if (p.independent) {
+        circle(p.radius + 3);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = p.color;
+        ctx.stroke();
+      }
+      if (p.focus) {
+        circle(p.radius + 7);
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    };
+    for (const p of projected) if (!p.count && !p.important) mark(p);
+    for (const p of projected) if ((p.count || p.important) && !p.focus) mark(p);
+    for (const p of projected) if (p.focus) mark(p);
+    const size = width < 540 ? 13 : 15;
+    ctx.font = '500 ' + size + 'px Outfit, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    labels = placeLabels(projected, width, height, (s) => ctx.measureText(s).width, zoom);
+    for (const { p, l, t, w, h } of labels) {
+      ctx.globalAlpha = p.important ? 1 : active ? 0.59 : 0.96;
+      ctx.strokeStyle = '#080d16';
+      ctx.lineWidth = 5;
+      ctx.strokeText(p.name, l + w / 2, t + h / 2, w - 8);
+      ctx.fillStyle = p.focus ? '#fff' : p.important || p.count ? '#e7edf7' : '#bfcfe4';
+      ctx.fillText(p.name, l + w / 2, t + h / 2, w - 8);
+    }
+  }
+  function hit(x, y) {
+    const label = labels.find((b) => x >= b.l && x <= b.l + b.w && y >= b.t && y <= b.t + b.h);
+    if (label) return label.p.id;
+    let result = null,
+      min = Infinity;
+    for (const p of projected) {
+      const d = Math.hypot(x - p.x, y - p.y);
+      if (d < Math.max(10, p.radius + 4) && d < min) {
+        min = d;
+        result = p.id;
+      }
+    }
+    return result;
+  }
+  function highlight(id) {
+    if (hover === id) return;
+    hover = id;
+    canvas.style.cursor = id ? 'pointer' : 'grab';
+    describe(id);
+    schedule();
+  }
+  function scale(f, x, y) {
+    const selected = projected.find((p) => p.id === focus);
+    x ??= selected?.x ?? canvas.clientWidth / 2;
+    y ??= selected?.y ?? canvas.clientHeight / 2;
+    const next = Math.max(0.5, Math.min(16, camera.zoom * f));
+    const step = next / camera.zoom;
+    camera.panX += (x - canvas.clientWidth / 2 - camera.panX) * (1 - step);
+    camera.panY += (y - canvas.clientHeight / 2 - camera.panY) * (1 - step);
+    camera.zoom = next;
+    schedule();
+  }
+  function home() {
+    camera = homeCamera();
+    highlight(null);
+    schedule();
+  }
+  function pinch() {
+    const [a, b] = [...pointers.values()];
+    return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  }
+  canvas.onwheel = (e) => {
+    if (e.metaKey) return;
+    e.preventDefault();
+    highlight(null);
+    scale(Math.exp(-e.deltaY * 0.0018), e.offsetX, e.offsetY);
+  };
+  canvas.oncontextmenu = (e) => e.preventDefault();
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, {
+      x: e.offsetX,
+      y: e.offsetY,
+      startX: e.offsetX,
+      startY: e.offsetY,
+      target: hit(e.offsetX, e.offsetY),
+      pan: e.shiftKey || e.button !== 0,
+    });
+    if (pointers.size > 1) for (const p of pointers.values()) p.moved = true;
+  };
+  canvas.onpointermove = (e) => {
+    const p = pointers.get(e.pointerId);
+    const x = e.offsetX,
+      y = e.offsetY;
+    if (!p) {
+      if (!pointers.size && e.pointerType !== 'touch') highlight(hit(x, y));
+      return;
+    }
+    if (!p.moved && Math.hypot(x - p.startX, y - p.startY) < 4) return;
+    p.moved = true;
+    highlight(null);
+    if (pointers.size === 2) {
+      const old = pinch();
+      p.x = x;
+      p.y = y;
+      const now = pinch();
+      scale(now.d / Math.max(1, old.d), old.x, old.y);
+      camera.panX += now.x - old.x;
+      camera.panY += now.y - old.y;
+    } else if (p.pan) {
+      camera.panX += x - p.x;
+      camera.panY += y - p.y;
+    } else {
+      camera.yaw += ((x - p.x) * 0.007) / camera.zoom;
+      camera.pitch -= ((y - p.y) * 0.007) / camera.zoom;
+    }
+    p.x = x;
+    p.y = y;
+    schedule();
+  };
+  canvas.onpointerup = (e) => {
+    const p = pointers.get(e.pointerId);
+    pointers.delete(e.pointerId);
+    if (p && !p.moved) {
+      highlight(null);
+      select(p.target);
+    }
+  };
+  canvas.onpointerleave = () => highlight(null);
+  canvas.onlostpointercapture = canvas.onpointercancel = (e) => pointers.delete(e.pointerId);
+  canvas.onkeydown = (e) => {
+    const delta = {
+      ArrowLeft: [-0.15, 0],
+      ArrowRight: [0.15, 0],
+      ArrowUp: [0, 0.15],
+      ArrowDown: [0, -0.15],
+    }[e.key];
+    if (delta) {
+      e.preventDefault();
+      camera.yaw += delta[0];
+      camera.pitch += delta[1];
+      schedule();
+    }
+    if (e.key === '+' || e.key === '=') scale(1.3);
+    if (e.key === '-') scale(1 / 1.3);
+    if (e.key === 'Home') home();
+  };
+  new ResizeObserver(schedule).observe(canvas);
+  document.fonts?.ready.then(schedule);
+  return {
+    home,
+    scale,
+    set(id, trail = []) {
+      focus = id;
+      route = trail;
+      highlight(null);
+      // Keep the same orientation. A search result should remain discoverable
+      // even after the viewer previously zoomed away from its region.
+      if (id && (camera.zoom > 1 || camera.panX || camera.panY)) {
+        camera.panX = camera.panY = 0;
+        if (trail.length) camera.zoom = 1;
+        else {
+          const w = canvas.clientWidth,
+            h = canvas.clientHeight;
+          const p = project(points, w, h, camera).find((p) => p.id === id);
+          camera.panX = w / 2 - p.x;
+          camera.panY = h / 2 - p.y;
+        }
+      }
+      schedule();
+    },
+  };
 }

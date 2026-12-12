@@ -1,6 +1,6 @@
 import '../../styles/record.css';
-import { indexRecord, field, matches, pathBetween } from './record.js';
-import { colors, color, drawChart } from './constellation.js';
+import { indexRecord, matches, pathBetween } from './record.js';
+import { createMap, embed } from './constellation.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) =>
@@ -10,13 +10,11 @@ const esc = (s) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 const icons = {
-  map: 'M6 8 11 5m3 2 4 8m-3 2-8-6 M7 9a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M16 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0 M21 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   index: 'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5',
   time: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
   help: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9.5 9a2.5 2.5 0 1 1 4 2L12 12.5v1M12 17h.01',
   path: 'M7 18h10a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h10 M7 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M22 6a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
-  shuffle: 'M3 6h3c5 0 6 12 11 12h4m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3',
   fit: 'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5 M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   plus: 'M5 12h14M12 5v14',
   minus: 'M5 12h14',
@@ -37,47 +35,26 @@ const atlas = snapshot ? portfolio + '/learning/space/' : 'atlas.html';
 const dialog = $('dialog'),
   detail = $('#detail'),
   host = $('#chart');
+const color = (n) => points.get(n.id).color;
 const dot = (n) => '<i style="--c:' + color(n) + '"></i>';
 const date = (s) => s.replace(/^(\d{4})-([A-Za-z]+)$/, '$2 $1');
 const kind = (k) =>
   k === 'demonstrated' ? 'Demonstrated independently' : k[0].toUpperCase() + k.slice(1);
 const pretty = (s) => s.replaceAll('_', ' ');
 
-const courses = {
-  math116: 'MATH 116',
-  math120: 'MATH 120',
-  physics330: 'PHYSICS 330',
-  stats310a: 'STATS 310A',
-};
-const defaultId = 'concept:fourier_transform';
 let nodes,
   entries,
+  points,
+  map,
   sorted,
   id,
-  view,
-  zoom = 1,
-  offset = { x: 0, y: 0 },
-  drag,
-  preview;
-function wave() {
-  // Successive phases of a Gaussian-windowed cosine.
-  const paths = Array.from({ length: 22 }, (_, i) => {
-    const pts = Array.from({ length: 241 }, (_, j) => {
-      const x = (j - 120) / 32;
-      return (
-        j * 1.5 +
-        ',' +
-        (55 + Math.exp(-0.27 * x * x) * Math.cos(5.6 * x - 0.17 * i) * 42).toFixed(2)
-      );
-    });
-    return '<polyline points="' + pts.join(' ') + '" stroke-opacity="' + (0.18 + 0.027 * i) + '"/>';
-  });
-  return (
-    '<svg class="wave" role="img" aria-label="A cosine wave under a Gaussian envelope at different phases" viewBox="0 0 360 110"><path d="M0 55H360M180 0V110"/>' +
-    paths.join('') +
-    '</svg>'
-  );
-}
+  route = [];
+const context = (n) =>
+  n.entries.length
+    ? [...new Set(n.entries.map((e) => kind(e.kind)))].join(' · ')
+    : 'Course coverage';
+const status = (n) =>
+  [n.name, context(n), n.entries.length ? date(n.entries[0].when) : ''].filter(Boolean).join(' · ');
 function open(title, html) {
   $('#dialogTitle').textContent = title;
   $('#contents').innerHTML = html;
@@ -152,108 +129,115 @@ function showLink(next) {
   open('Connection', n.edges.get(next).map(explain).join('') + row(other, 'Explore'));
 }
 function renderDetail() {
+  detail.hidden = !id;
+  if (!id) {
+    detail.replaceChildren();
+    return;
+  }
   const n = nodes.get(id);
-  detail.style.setProperty('--accent', color(n));
-  const here = id === defaultId;
-  const siblings = n.edges.size + n.together.size;
-  $('#hint').textContent =
-    siblings === 0
-      ? 'No connections recorded yet'
-      : siblings > (host.clientWidth < 570 ? 4 : 8)
-        ? 'More links in concept details'
-        : '';
-  const summary = here
-    ? 'The Fourier transform expresses a function in terms of its frequencies. In quantum mechanics, it connects the position and momentum descriptions of a state.'
-    : n.summary;
-  const linked = [...n.edges]
+  const links = [...n.edges]
     .map(([k, es]) => row(nodes.get(k), pretty(es[0].type), 'link'))
     .join('');
   const shared = [...n.together].map(([k, e]) => row(nodes.get(k), date(e.when))).join('');
+  const trail = route.length
+    ? '<section><h2>Path · ' +
+      (route.length - 1) +
+      (route.length === 2 ? ' link</h2>' : ' links</h2>') +
+      route
+        .map(
+          (k, i) =>
+            row(nodes.get(k)) +
+            (i + 1 < route.length
+              ? '<details><summary>Why they connect</summary>' +
+                nodes
+                  .get(k)
+                  .edges.get(route[i + 1])
+                  .map(explain)
+                  .join('') +
+                '</details>'
+              : ''),
+        )
+        .join('') +
+      '<button class="action" data-id="' +
+      id +
+      '">Clear path</button></section>'
+    : '';
   detail.innerHTML =
-    '<div class="topic">' +
+    '<div class="top">' +
     dot(n) +
+    '<span>' +
     esc(pretty(n.domain)) +
-    '<button id="copy" title="Copy concept link" aria-label="Copy concept link">' +
+    '</span><button id="copy" title="Copy concept link" aria-label="Copy concept link">' +
     icon('copy') +
+    '</button><button id="dismiss" aria-label="Close details">' +
+    icon('close') +
     '</button></div>' +
     '<h1 tabindex="-1">' +
     esc(n.name) +
     '</h1>' +
-    (here ? wave() : '') +
-    '<p class="definition">' +
-    esc(summary) +
-    '</p>' +
-    (here
-      ? '<div class="formula">F(ξ) = ∫<sub>−∞</sub><sup>∞</sup> f(x) e<sup>−2πixξ</sup> dx</div>'
-      : '') +
-    '<section><h2>Learning record <span>' +
-    n.entries.length +
-    '</span></h2>' +
+    (trail || '<button class="action" id="route">' + icon('path') + 'Find a path</button>') +
     (n.entries.length
-      ? n.entries.map((e) => entry(e)).join('')
-      : '<p>No personal evidence shared for this concept.</p>') +
-    '</section>' +
-    (linked
-      ? '<section><h2>Connections <span>' + n.edges.size + '</span></h2>' + linked + '</section>'
-      : '') +
+      ? '<section><h2>Recorded work</h2>' + n.entries.map((e) => entry(e)).join('') + '</section>'
+      : '<p class="empty">No personal evidence shared.</p>') +
+    (links ? '<section><h2>Connections · ' + n.edges.size + '</h2>' + links + '</section>' : '') +
     (shared ? '<section><h2>In the same work</h2>' + shared + '</section>' : '') +
+    '<details><summary>About this concept</summary><p>' +
+    esc(n.summary) +
+    '</p>' +
     (n.courses
-      ? '<section><h2>Course coverage</h2><p>' +
-        n.courses.map((c) => esc(courses[c] || c)).join(' · ') +
-        '</p><a href="' +
-        atlas +
-        '?c=' +
-        encodeURIComponent(id.slice(8)) +
-        '">Browse the 3D study atlas</a></section>'
+      ? '<p>Covered in ' +
+        n.courses.map((c) => esc(c.toUpperCase().replace(/^(\D+)(\d)/, '$1 $2'))).join(' · ') +
+        '</p>'
       : '') +
-    '<footer>' +
-    (preview ? 'Local preview · ' : '') +
-    '<button id="guide">How to read this record</button></footer>';
-  $('#guide').onclick = guide;
-  $('#copy').onclick = async (e) => {
-    const b = e.currentTarget;
-    try {
-      await navigator.clipboard.writeText(location.href);
-      b.textContent = 'Copied';
-      setTimeout(() => (b.innerHTML = icon('copy')), 1600);
-    } catch {
-      open('Concept link', '<input readonly aria-label="Link" value="' + esc(location.href) + '">');
-      $('dialog input').select();
-    }
-  };
+    '</details>';
+  $('#dismiss').onclick = () => go(null);
+  if ($('#route')) $('#route').onclick = () => search(true);
+  if (snapshot) $('#copy').hidden = true;
+  else
+    $('#copy').onclick = async (e) => {
+      const b = e.currentTarget;
+      try {
+        await navigator.clipboard.writeText(location.href);
+        b.textContent = 'Copied';
+        setTimeout(() => (b.innerHTML = icon('copy')), 1600);
+      } catch {
+        open(
+          'Concept link',
+          '<input readonly aria-label="Link" value="' + esc(location.href) + '">',
+        );
+        $('dialog input').select();
+      }
+    };
   detail.scrollTop = 0;
 }
 function guide() {
   open(
-    'About Concept Space',
-    '<p>Joseph Bailey’s record of ideas across courses, research and independent study. Each entry describes a specific occasion. A topic can appear here solely because a course covers it.</p>' +
-      '<h3>Reading the map</h3><p>Select a point to explore a subset of nearby concepts. Color shows the field. Solid lines are reviewed connections. Dashed lines join concepts from the same work. Distance has no assessment meaning. Select a connection in the side panel for its reasoning and direction.</p>' +
-      '<h3>Reading the evidence</h3><p><b>Encountered</b> means a documented encounter with the topic. <b>Applied</b> records use in a task, including collaborative or guided work.</p><p><b>Demonstrated independently</b> requires an independent assessment. <b>Retained</b> requires a later transfer test. These are dated observations. Current ability may be unknown.</p>' +
-      '<p>Public summaries omit private assessments. Mathematical links identify their review status. Agent reviews can be wrong.</p>' +
+    'Reading the map',
+    '<p>Drag to turn the graph. Zoom in for more names and connections. Shift-drag or use two fingers to pan. Select any point to see the work behind it or trace a path.</p>' +
+      '<h3>What the marks mean</h3><p>Each dot is a concept. Larger dots have more dated entries in my record. Small dots without entries show course coverage. Missing evidence leaves my ability unknown.</p>' +
+      '<p>Open circles mark encounters. Filled, enlarged dots show use in a project or exercise, which can include collaboration or guidance. An extra ring marks independent evidence. Retention requires a separate delayed test.</p>' +
+      '<p>Reviewed links pull related ideas together. Color blends across their neighborhoods. Similar colors can recur in distant parts of the graph. Gray points have no reviewed links.</p>' +
+      '<p>Solid lines show reviewed relations. Dashed lines show concepts used in the same work. Paths use only reviewed relations and can follow them in either direction. A path does not imply a chain of prerequisites.</p>' +
       '<a href="' +
       atlas +
-      '">3D study atlas · November 2026 snapshot</a><p><a href="' +
+      '">Original study atlas</a><a href="' +
       download +
-      '" download="record.json">Download this view as JSON</a></p>',
+      '" download="record.json">Download graph data</a>',
   );
 }
 function search(path = false) {
   open(
     path ? 'Find a path' : 'Search concepts',
-    (path
-      ? '<p>Starting at <strong>' + esc(nodes.get(id).name) + '</strong>. Choose a destination.</p>'
-      : '') +
-      '<input id="query" type="search" aria-label="Find a concept" placeholder="Concept, field or project" autocomplete="off"><div id="results"></div>',
+    (path ? '<p>Starting at <strong>' + esc(nodes.get(id).name) + '</strong></p>' : '') +
+      '<input id="query" type="search" aria-label="Find a concept" placeholder="Concept, course or project" autocomplete="off"><div id="results"></div>',
   );
   const q = $('#query');
   q.oninput = () => {
     const list = sorted.filter((n) => (!path || n.id !== id) && matches(n, q.value));
-    if (!q.value)
-      list.sort((a, b) => b.entries.length - a.entries.length || b.edges.size - a.edges.size);
     $('#results').innerHTML =
       list
         .slice(0, 40)
-        .map((n) => row(n, field(n), path ? 'to' : 'id'))
+        .map((n) => row(n, context(n), path ? 'to' : 'id'))
         .join('') || '<p>No matching concepts.</p>';
   };
   q.onkeydown = (e) => {
@@ -263,180 +247,153 @@ function search(path = false) {
   q.focus();
 }
 function showPath(to) {
-  const route = pathBetween(nodes, id, to);
-  open(
-    'Connection path',
-    route.length
-      ? '<p>Shortest path through reviewed links in either direction. Each explanation preserves its original direction.</p>' +
-          route
-            .map(
-              (k, i) =>
-                row(nodes.get(k), 'Explore') +
-                (i + 1 < route.length ? explain(nodes.get(k).edges.get(route[i + 1])[0]) : ''),
-            )
-            .join('')
-      : '<p>No reviewed path between ' +
-          esc(nodes.get(id).name) +
-          ' and ' +
-          esc(nodes.get(to).name) +
-          ' yet.</p>' +
-          row(nodes.get(to), 'Explore'),
-  );
+  if (pathBetween(nodes, id, to).length) go(id, to);
+  else
+    open(
+      'No reviewed path',
+      '<p>There’s no reviewed route between ' +
+        esc(nodes.get(id).name) +
+        ' and ' +
+        esc(nodes.get(to).name) +
+        ' in this record yet.</p>' +
+        row(nodes.get(to), 'Explore'),
+    );
 }
-function browse() {
-  const pane = $('#browse'),
-    timeline = view === 'timeline';
-  pane.innerHTML =
-    '<h1>' +
-    (timeline ? 'Learning timeline' : 'Concept index') +
-    '</h1><div class="filters"><input type="search" id="filter" aria-label="Filter" placeholder="Filter by name or project"><select aria-label="Field" id="field"><option value="">All fields</option>' +
-    Object.keys(colors)
-      .map((k) => '<option>' + k + '</option>')
-      .join('') +
-    '</select><select id="kind" aria-label="Evidence"><option value="">All evidence</option>' +
-    ['encountered', 'applied', 'demonstrated', 'retained']
-      .map((k) => '<option value="' + k + '">' + kind(k) + '</option>')
-      .join('') +
-    '</select></div><div id="list"></div>';
+function browse(view) {
+  const timeline = view === 'timeline';
+  open(
+    timeline ? 'Timeline' : 'Concept index',
+    '<div class="filters"><input type="search" id="filter" aria-label="Filter" placeholder="Concept or project"><select id="kind" aria-label="Evidence"><option value="">All evidence</option>' +
+      ['encountered', 'applied', 'demonstrated', 'retained']
+        .map((k) => '<option value="' + k + '">' + kind(k) + '</option>')
+        .join('') +
+      '</select></div><div id="list"></div>',
+  );
   function update() {
-    const f = $('#field').value,
-      k = $('#kind').value,
+    const k = $('#kind').value,
       q = $('#filter').value;
-    const match = (n) => (!f || field(n) === f) && matches(n, q);
     const ok = (e) => !k || e.kind === k;
     const rows = timeline
       ? entries
-          .filter((e) => ok(e) && e.concepts.some((key) => match(nodes.get(key))))
+          .filter((e) => ok(e) && e.concepts.some((key) => matches(nodes.get(key), q)))
           .map((e) => entry(e, true))
       : sorted
-          .filter((n) => match(n) && (!k || n.entries.some(ok)))
+          .filter((n) => matches(n, q) && (!k || n.entries.some(ok)))
           .map((n) =>
-            row(
-              n,
-              n.entries.length
-                ? n.entries
-                    .map((e) => kind(e.kind))
-                    .filter((v, i, a) => a.indexOf(v) === i)
-                    .join(' · ')
-                : 'Course coverage',
-            ),
+            row(n, (n.entries.length > 1 ? n.entries.length + ' entries · ' : '') + context(n)),
           );
     $('#list').innerHTML = rows.length
-      ? '<p>' + rows.length + (timeline ? ' entries' : ' concepts') + '</p>' + rows.join('')
+      ? '<p>' +
+        rows.length +
+        (timeline
+          ? rows.length === 1
+            ? ' entry'
+            : ' entries'
+          : rows.length === 1
+            ? ' concept'
+            : ' concepts · most recorded first') +
+        '</p>' +
+        rows.join('')
       : '<p>No matching ' + (timeline ? 'entries' : 'concepts') + '.</p>';
   }
   $('.filters').oninput = update;
   update();
-  pane.scrollTop = 0;
-}
-function draw() {
-  if (nodes && view === 'map') drawChart(host, nodes, id, esc, zoom, offset);
-}
-function reset() {
-  zoom = 1;
-  offset = { x: 0, y: 0 };
-  draw();
 }
 function render() {
   const params = new URLSearchParams(snapshot ? location.hash.slice(1) : location.search);
-  const key = 'concept:' + (params.get('c') || '').replace(/^concept:/, '');
-  id = nodes.has(key) ? key : defaultId;
-  view = ['index', 'timeline'].includes(params.get('view')) ? params.get('view') : 'map';
-  for (const b of document.querySelectorAll('[data-view]'))
-    b.setAttribute('aria-pressed', b.dataset.view === view);
-  $('#map').hidden = view !== 'map';
-  $('#browse').hidden = view === 'map';
-  if (view !== 'map') browse();
+  const parse = (k) => 'concept:' + (params.get(k) || '').replace(/^concept:/, '');
+  const key = parse('c'),
+    to = parse('to');
+  id = nodes.has(key) ? key : null;
+  route = id && nodes.has(to) && to !== id ? pathBetween(nodes, id, to) : [];
   renderDetail();
-  reset();
-  document.title = nodes.get(id).name + ' · Concept Space';
-  if (params.has('c') && !nodes.has(key))
-    open(
-      'Concept unavailable',
-      '<p>This concept is absent from the current record. Showing the starting point instead.</p>',
-    );
+  map.set(id, route);
+  document.title = (id ? nodes.get(id).name + ' · ' : '') + 'Concept Space · Joseph Bailey';
+  if (params.has('c') && !id)
+    open('Concept unavailable', '<p>This concept is absent from the current record.</p>');
+  else if (params.has('to') && !route.length)
+    open('No reviewed path', '<p>This path is unavailable.</p>');
+  else if (['index', 'timeline'].includes(params.get('view'))) browse(params.get('view'));
 }
-function go(key, mode = 'map') {
+function go(key, to = null) {
   dialog.close();
-  const params = new URLSearchParams({ c: key.slice(8) });
-  if (mode !== 'map') params.set('view', mode);
-  history.pushState(null, '', (snapshot ? '#' : '?') + params);
-  render();
-  window.scrollTo(0, 0);
-  if (mode === 'map') $('h1').focus({ preventScroll: true });
+  const params = new URLSearchParams();
+  if (key) params.set('c', key.slice(8));
+  if (to) params.set('to', to.slice(8));
+  // Standalone files can have opaque origins, which restrict pushState.
+  if (snapshot) {
+    if (location.hash.slice(1) !== params.toString()) {
+      location.hash = params.toString();
+      return;
+    }
+  } else history.pushState(null, '', location.pathname + (key ? '?' + params : ''));
+  restoreView();
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-view],[data-id],[data-link],[data-to]');
-  if (!b) return;
+  if (!b || !nodes) return;
   const d = b.dataset;
   if (d.id) go(d.id);
-  if (d.view) go(id, d.view);
+  if (d.view) browse(d.view);
   if (d.link) showLink(d.link);
   if (d.to) showPath(d.to);
 });
-window.onpopstate = () => {
+function restoreView() {
+  if (!nodes) return;
   dialog.close();
   render();
-};
-$('#help').onclick = guide;
+  (id ? $('h1') : host).focus({ preventScroll: true });
+}
+window.addEventListener(snapshot ? 'hashchange' : 'popstate', restoreView);
+$('#help').onclick = $('#key').onclick = guide;
 $('#close').onclick = () => dialog.close();
-$('#find').onclick = () => search();
-$('#route').onclick = () => search(true);
-$('#shuffle').onclick = () => go(sorted[Math.floor(Math.random() * sorted.length)].id);
+$('#find').onclick = () => nodes && search();
 document.onkeydown = (e) => {
-  if (e.key === '/' && !dialog.open && !e.target.matches('input,select')) {
+  if (dialog.open || !nodes) return;
+  if (e.key === '/' && !e.target.matches('input,select')) {
     e.preventDefault();
     search();
   }
+  if (e.key === 'Escape' && id) go(null);
 };
-function scale(f) {
-  zoom = Math.max(0.55, Math.min(3, zoom * f));
-  draw();
-}
-$('#more').onclick = () => scale(1.22);
-$('#less').onclick = () => scale(1 / 1.22);
-$('#fit').onclick = reset;
-host.onwheel = (e) => {
-  if (e.ctrlKey || e.metaKey) return;
-  e.preventDefault();
-  scale(e.deltaY > 0 ? 0.93 : 1.07);
-};
-host.onpointerdown = (e) => {
-  if (!e.target.closest('button,[data-id]')) {
-    host.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX - offset.x, y: e.clientY - offset.y };
-  }
-};
-host.onpointermove = (e) => {
-  if (drag) {
-    offset = { x: e.clientX - drag.x, y: e.clientY - drag.y };
-    draw();
-  }
-};
-host.onlostpointercapture = () => {
-  drag = null;
-};
-new ResizeObserver(draw).observe(host);
 async function start() {
   const data = snapshot
     ? JSON.parse(snapshot.textContent)
     : await (await fetch('../data/record.public.json')).json();
   if (!snapshot && data.scope !== 'public') throw Error('Expected released data');
-  preview = data.scope === 'preview';
   ({ nodes, entries } = indexRecord(data));
-  sorted = [...nodes.values()].sort((a, b) => a.name.localeCompare(b.name));
+  sorted = [...nodes.values()].sort(
+    (a, b) => b.entries.length - a.entries.length || a.name.localeCompare(b.name),
+  );
+  points = embed(nodes);
+  const documented = sorted.filter((n) => n.entries.length).length;
   $('#totals').textContent =
-    (preview ? 'Local preview   ·   ' : '') +
+    (snapshot ? 'Local preview · ' : '') +
     nodes.size +
-    ' concepts   ·   ' +
+    ' concepts · ' +
     data.links.length +
-    ' links';
-  $('#key').innerHTML = Object.entries(colors)
-    .map(([k, c]) => '<span><i style="--c:' + c + '"></i>' + k + '</span>')
-    .join('');
+    ' links' +
+    (documented ? ' · ' + documented + ' with recorded work' : '');
+  $('#key').innerHTML =
+    '<span class="spectrum"></span>Graph proximity' +
+    (documented ? '<span class="sizes">•••</span>Recorded work' : '');
+  map = createMap(
+    host,
+    nodes,
+    points,
+    (k) => {
+      if (k || id) go(k);
+    },
+    (k) => {
+      $('#hint').textContent = k ? status(nodes.get(k)) : '';
+    },
+  );
+  $('#more').onclick = () => map.scale(1.35);
+  $('#less').onclick = () => map.scale(1 / 1.35);
+  $('#fit').onclick = () => map.home();
   render();
 }
 start().catch((error) => {
-  detail.textContent = 'Could not load this record. Reload to try again.';
+  $('#totals').textContent = 'Could not load this record. Reload to try again.';
   console.error(error);
 });

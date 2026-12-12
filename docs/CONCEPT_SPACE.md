@@ -1,6 +1,14 @@
 # Concept Space
 
-The default reader at [/learning/space/](https://josephrbailey.com/learning/space/) uses one static resource, `learning/data/record.public.json`. A concept ID is shared across the map, index and timeline. Links such as `?c=fatou_lemma` still work. The map shows a bounded neighborhood and the details list covers every direct connection. Only the archive loads the 3D engine or accepts an evidence overlay.
+The default reader at [/learning/space/](https://josephrbailey.com/learning/space/) uses one static resource, `learning/data/record.public.json`. A concept ID is shared across the map, index and timeline. Links such as `?c=fatou_lemma` still work. The opening view fits the whole graph. Drag to rotate, zoom to resolve crowded regions, or shift-drag to pan. Selecting a point brings up its dated work and every direct connection. The index orders concepts by how often they appear in the record. The original study atlas remains available through the guide.
+
+## Reading the graph
+
+Each distinct reviewed neighbor contributes one spring in 3D. Sampled repulsion keeps the work per iteration proportional to the number of concepts plus links. Nothing constrains the points to a sphere. The layout is deterministic for a given graph. Editing links or adding concepts can move points. Rotation and zoom only change the projection. Crowded screen cells favor nearby points, with recorded work, selections and highlighted connections kept visible. Labels use the available screen space.
+
+Color comes from the 3D coordinates averaged with neighbors over three passes. It suggests local proximity. Distant regions can share a color, and disconnected components have no meaningful relative distance. Isolated points are gray. No discipline palette is required.
+
+Dot area increases with the number of dated entries. An open circle indicates encounters, a larger solid point indicates use, and an extra ring indicates independent evidence. The detail view distinguishes delayed retention checks. These marks describe the available record. Frequency alone cannot establish proficiency.
 
 ## Data contract
 

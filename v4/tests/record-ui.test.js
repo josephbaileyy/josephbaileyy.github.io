@@ -21,7 +21,21 @@ it('navigates between map, typed link explanation, search, index, timeline and p
       observe() {}
     },
   );
-  window.scrollTo = () => {};
+  const ctx = {
+    createLinearGradient: () => ({ addColorStop() {} }),
+    measureText: (s) => ({ width: s.length * 8 }),
+    arc: vi.fn(),
+    fillText: vi.fn(),
+  };
+  const canvas = el('#chart');
+  canvas.getContext = () => new Proxy(ctx, { get: (o, k) => o[k] || (() => {}) });
+  Object.defineProperties(canvas, { clientWidth: { value: 1240 }, clientHeight: { value: 780 } });
+  canvas.setPointerCapture = () => {};
+  let paint;
+  vi.stubGlobal('requestAnimationFrame', (f) => {
+    paint = f;
+    return 1;
+  });
   el('dialog').showModal = function () {
     this.open = true;
   };
@@ -29,7 +43,19 @@ it('navigates between map, typed link explanation, search, index, timeline and p
     this.open = false;
   };
   await import('../js/concept-space/explore.js');
-  await vi.waitFor(() => expect(el('aside h1')?.textContent).toBe('Fourier transform'));
+  await vi.waitFor(() => expect(el('#totals').textContent).toContain('366 concepts'));
+  expect(el('#detail').hidden).toBe(true);
+  paint();
+  expect(ctx.arc).toHaveBeenCalled();
+  const label = ctx.fillText.mock.calls.find(([name]) => name === 'Fourier transform');
+  expect(label).toBeTruthy();
+  const event = { offsetX: label[1], offsetY: label[2], pointerId: 1, button: 0 };
+  canvas.onpointerdown(event);
+  canvas.onpointerup(event);
+  expect(el('aside h1').textContent).toBe('Fourier transform');
+  expect(el('aside article').textContent).toContain('A synthetic project');
+  expect(el('aside details').open).toBe(false);
+  paint();
   el('[data-link="concept:characteristic_function"]').click();
   expect(el('.reason').textContent).toContain('shares structure');
   el('dialog [data-id]').click();
@@ -38,8 +64,12 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   el('#query').value = 'fourier';
   el('#query').oninput();
   el('[data-to="concept:fourier_transform"]').click();
-  expect(el('#dialogTitle').textContent).toBe('Connection path');
-  el('#close').click();
+  expect(el('dialog').open).toBe(false);
+  expect(location.search).toContain('to=fourier_transform');
+  expect(el('#detail').textContent).toContain('Path · 1 link');
+  paint();
+  el('#dismiss').click();
+  expect(el('#detail').hidden).toBe(true);
   el('[data-view="index"]').click();
   el('#kind').value = 'applied';
   el('#kind').dispatchEvent(new Event('input', { bubbles: true }));
@@ -47,7 +77,7 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   el('[data-view="timeline"]').click();
   expect(el('#list').textContent).toContain('A synthetic project');
   el('#list button').click();
-  expect(el('#map').hidden).toBe(false);
+  expect(el('#detail h1').textContent).toBe('Fourier transform');
   el('#find').click();
   el('#query').value = 'fatou';
   el('#query').oninput();

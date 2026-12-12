@@ -55,19 +55,6 @@ export function pathBetween(nodes, start, end) {
   }
   return [];
 }
-export function field(n) {
-  if (/probability|statistics|information_theory/.test(n.domain)) return 'Probability';
-  if (/learning|comput|algorithm/.test(n.domain)) return 'Computing';
-  if (
-    /quantum|physics|field_theory|optics|astronomy|scattering|relativity|perturbation/.test(
-      n.domain,
-    )
-  )
-    return 'Physics';
-  if (/group|ring|module|algebra|representation/.test(n.domain)) return 'Algebra';
-  if (/analysis|differential_equations|topology/.test(n.domain)) return 'Analysis';
-  return 'Other';
-}
 export function matches(n, q) {
   const norm = (s) =>
     s

@@ -34,7 +34,7 @@ const css = output
     'data:font/woff2;base64,' + font.toString('base64'),
   );
 const html = (await readFile(join(root, 'learning/space/index.html'), 'utf8'))
-  .replace('href="./"', 'href="#c=fourier_transform"')
+  .replace('href="./"', 'href="#"')
   .replace('href="../../"', 'href="https://josephrbailey.com/"')
   .replace('</head>', () => '<style>' + css + '</style></head>')
   .replace(

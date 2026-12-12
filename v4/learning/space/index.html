@@ -26,41 +26,36 @@
         >Concept Space</a
       >
       <a class="owner" href="../../">Joseph Bailey</a>
-      <nav aria-label="Explore">
-        <button data-view="map" data-icon="map">Map</button>
-        <button data-view="index" data-icon="index">Index</button>
-        <button data-view="timeline" data-icon="time">Timeline</button>
-      </nav>
       <button id="find" data-icon="search" aria-label="Search concepts">
         <span>Search concepts</span><kbd>/</kbd>
+      </button>
+      <button data-view="index" data-icon="index" aria-label="Concept index">
+        <span>Index</span>
+      </button>
+      <button data-view="timeline" data-icon="time" aria-label="Timeline">
+        <span>Timeline</span>
       </button>
       <button id="help" data-icon="help" aria-label="Guide" title="Guide"></button>
     </header>
     <main>
-      <section id="display" aria-label="Explore concepts">
-        <div id="map">
-          <div class="tools">
-            <button id="route" data-icon="path">Find a path</button>
-            <button
-              id="shuffle"
-              data-icon="shuffle"
-              title="Random concept"
-              aria-label="Random concept"
-            ></button>
-          </div>
-          <div id="chart" aria-label="Concept neighborhood"></div>
-          <div id="hint"></div>
-          <div id="key"></div>
+      <section id="map" aria-label="Explore concepts">
+        <canvas
+          id="chart"
+          tabindex="0"
+          aria-label="3D concept graph. Drag or use arrow keys to rotate. Use plus and minus to zoom. Search or open the index to select a concept by name."
+        ></canvas>
+        <div id="totals" role="status">Loading record…</div>
+        <output id="hint"></output>
+        <div class="bottom">
+          <button id="key" aria-label="How to read the graph"></button>
           <div class="zoom">
-            <button data-icon="plus" id="more" aria-label="Zoom in"></button>
             <button data-icon="minus" id="less" aria-label="Zoom out"></button>
-            <button data-icon="fit" id="fit" aria-label="Recenter map" title="Recenter"></button>
+            <button data-icon="plus" id="more" aria-label="Zoom in"></button>
+            <button data-icon="fit" id="fit" aria-label="Reset view" title="Reset view"></button>
           </div>
-          <div id="totals"></div>
         </div>
-        <div id="browse" hidden></div>
       </section>
-      <aside id="detail" aria-label="Concept details"><p role="status">Loading concepts…</p></aside>
+      <aside id="detail" aria-label="Concept details" hidden></aside>
     </main>
     <dialog aria-labelledby="dialogTitle">
       <div class="dhead">
