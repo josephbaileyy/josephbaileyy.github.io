@@ -42,6 +42,31 @@ describe('public knowledge record', () => {
     expect(matches(nodes.get(start), 'physics330')).toBe(true);
     expect(matches(nodes.get('concept:levy_inversion'), 'levy')).toBe(true);
   });
+  it('keeps repeat courses distinct without manufacturing evidence, edges or layout changes', () => {
+    const offering = {
+      code: 'MUSIC 181',
+      title: 'Jazz combos',
+      source: 'title',
+      topics: [start, other],
+      work: [],
+    };
+    const indexed = indexRecord({
+      ...data,
+      links: [],
+      entries: [],
+      offerings: [
+        { ...offering, when: '2023-Autumn' },
+        { ...offering, when: '2024-Winter' },
+      ],
+    });
+    const n = indexed.nodes.get(start);
+    expect(n.offerings.map((o) => o.when)).toEqual(['2024-Winter', '2023-Autumn']);
+    expect(matches(n, 'music181')).toBe(true);
+    expect(n.entries).toEqual([]);
+    expect(n.together.size).toBe(0);
+    expect(pathBetween(indexed.nodes, start, other)).toEqual([]);
+    expect(embed(indexed.nodes)).toEqual(embed(indexRecord({ ...data, links: [] }).nodes));
+  });
   it('keeps co-use distinct, supports isolated topics and rejects proposed relations', () => {
     const fixture = {
       ...data,

@@ -9,7 +9,7 @@ export function indexRecord(data) {
   const nodes = new Map(
     Object.entries(data.concepts).map(([id, n]) => [
       id,
-      { ...n, id, entries: [], edges: new Map(), together: new Map() },
+      { ...n, id, entries: [], offerings: [], edges: new Map(), together: new Map() },
     ]),
   );
   function join(a, b, e) {
@@ -35,7 +35,23 @@ export function indexRecord(data) {
         if (other !== id && !n.edges.has(other)) n.together.set(other, e);
     }
   }
-  return { nodes, entries };
+  // An offering is context, never an event or a mathematical edge.
+  const offerings = new Map();
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  for (const o of [...(data.offerings || [])].sort((a, b) =>
+    chronology(b.when).localeCompare(chronology(a.when)),
+  )) {
+    const key = o.when + '-' + o.code.replaceAll(' ', '');
+    if (offerings.has(key) || !/^[0-9]{4}-(Winter|Spring|Summer|Autumn)-[A-Z0-9]+$/.test(key))
+      throw Error('Invalid course offering');
+    const work = o.work.map((id) => byId.get(id));
+    const documented = new Set(work.flatMap((e) => e.concepts));
+    const members = new Set([...documented, ...o.topics]);
+    const offering = { ...o, key, work, documented, members };
+    offerings.set(key, offering);
+    for (const id of members) nodes.get(id).offerings.push(offering);
+  }
+  return { nodes, entries, offerings };
 }
 function chronology(when) {
   return when.replace(
@@ -64,9 +80,14 @@ export function matches(n, q) {
       .replaceAll('_', ' ')
       .replaceAll('-', ' ');
   const text = norm(
-    [n.name, ...n.aliases, n.domain, ...(n.courses || []), ...n.entries.map((e) => e.title)].join(
-      ' ',
-    ),
+    [
+      n.name,
+      ...n.aliases,
+      n.domain,
+      ...(n.courses || []),
+      ...n.offerings.flatMap((o) => [o.code, o.code.replaceAll(' ', ''), o.title, o.when]),
+      ...n.entries.map((e) => e.title),
+    ].join(' '),
   );
   return norm(q.trim())
     .split(/\s+/)

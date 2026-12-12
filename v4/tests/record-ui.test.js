@@ -5,11 +5,30 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   const data = JSON.parse(readFileSync('v4/public/learning/data/record.public.json'));
   data.entries = [
     {
+      id: 'example',
       title: 'A synthetic project',
       note: 'Demo',
       concepts: ['concept:fourier_transform'],
       kind: 'applied',
       when: '2025-Spring',
+    },
+  ];
+  data.offerings = [
+    {
+      when: '2025-Spring',
+      code: 'PHYSICS 130',
+      title: 'Quantum Mechanics I',
+      source: 'catalog',
+      topics: ['concept:fourier_transform', 'concept:gaussian_integral'],
+      work: ['example'],
+    },
+    {
+      when: '2024-Winter',
+      code: 'PHYSICS 71',
+      title: 'Quantum and Thermal Physics',
+      source: 'catalog',
+      topics: ['concept:fourier_transform'],
+      work: [],
     },
   ];
   document.body.innerHTML = readFileSync('v4/learning/space/index.html', 'utf8');
@@ -75,6 +94,24 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   el('#kind').dispatchEvent(new Event('input', { bubbles: true }));
   expect(document.querySelectorAll('#list button')).toHaveLength(1);
   el('[data-view="timeline"]').click();
+  expect(document.querySelectorAll('.quarter')).toHaveLength(2);
+  el('.quarter').click();
+  expect(el('aside h1').textContent).toBe('Spring 2025');
+  el('aside [data-course="2025-Spring-PHYSICS130"]').click();
+  paint();
+  expect(el('aside h1').textContent).toBe('PHYSICS 130');
+  expect(el('aside').textContent).toContain('1 with recorded work here');
+  el('aside [data-id="concept:fourier_transform"]').click();
+  expect(el('aside').textContent).toContain('PHYSICS 71');
+  el('aside [data-course="2024-Winter-PHYSICS71"]').click();
+  expect(el('aside').textContent).toContain('0 with recorded work here');
+  el('#find').click();
+  el('#query').value = 'physics130';
+  el('#query').oninput();
+  el('#results button').click();
+  expect(el('aside h1').textContent).toBe('PHYSICS 130');
+  el('aside [data-view="timeline"]').click();
+  el('[data-view="work"]').click();
   expect(el('#list').textContent).toContain('A synthetic project');
   el('#list button').click();
   expect(el('#detail h1').textContent).toBe('Fourier transform');

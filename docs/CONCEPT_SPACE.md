@@ -16,6 +16,12 @@ Version 1 contains a dictionary of concepts keyed by permanent ID, reviewed link
 
 A solid connection carries a typed claim and any conditions. Select the connection for its original direction and explanation. Path search minimizes the number of reviewed links, traversing either direction. A path is a reading route. It does not prove that the endpoints imply each other. Dashed lines join topics in the same work and are excluded from path search. Layout, colors and search indexes are computed here. Other readers can use the JSON directly.
 
+### Quarter navigation
+
+The optional `offerings` array groups existing topic and work IDs by term and course code. Course context and dated evidence are separate. The reader derives membership by taking the union of curriculum topics and topics from associated visible entries. It never uses course membership for proximity, color, dot size or shortest paths. A course can recur across quarters. Older snapshots without offerings keep their existing timeline.
+
+Choose a quarter or course in Timeline, or type a course code in Search. The highlighted group uses the existing graph coordinates. The side panel reports local evidence while the marks retain lifetime counts. Links such as `?course=2025-Autumn-CS224W` select an offering when available. The offline review file uses hash fragments for the same parameters. Any course description based on the Stanford Bulletin links to the general catalog, which can differ from the specific past offering.
+
 ## Refresh
 
 Run `python3 scripts/sync-record.py /path/to/private-checkout` from this repository, then `npm test` and `npm run build`. This command only accepts the public export. No ledger is required on the hosting service. Use `node scripts/record-preview.mjs /path/to/private-checkout` for a standalone private review after staging in the ledger. It never writes the preview into the site. The checked-in curriculum snapshot is independent of the personal entry release list.
@@ -72,6 +78,12 @@ The tuned, structure-only hybrid with nine attraction neighbors gives the prefer
 - **Stability and performance** compare repeat-run positions, aligned RMS displacement with five points of language weight added, and runtime at full graph size. Warm changes move the default about 0.04 R RMS. Layout timings are one local Node sample per configuration and exclude fetching, rendering and diagnostics. The default computed in 1.27 s. The larger curriculum snapshot is about 239 kB gzipped, up from 55 kB for the probability-only graph.
 
 The three PCA components account for about 4.5% of default kernel variance. Some reviewed near pairs still land far apart, and the evaluator retains those failures. Visual proximity helps navigation. Inspect the typed links for mathematical claims.
+
+### Quarter navigation
+
+The optional `offerings` array groups existing topic and work IDs by term and course code. Course context and dated evidence are separate. The reader derives membership by taking the union of curriculum topics and topics from associated visible entries. It never uses course membership for proximity, color, dot size or shortest paths. A course can recur across quarters. Older snapshots without offerings keep their existing timeline.
+
+Choose a quarter or course in Timeline, or type a course code in Search. The highlighted group uses the existing graph coordinates. The side panel reports local evidence while the marks retain lifetime counts. Links such as `?course=2025-Autumn-CS224W` select an offering when available. The offline review file uses hash fragments for the same parameters. Any course description based on the Stanford Bulletin links to the general catalog, which can differ from the specific past offering.
 
 ## Refresh and checks
 

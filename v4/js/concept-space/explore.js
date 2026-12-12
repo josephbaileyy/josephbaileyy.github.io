@@ -43,6 +43,8 @@ const kind = (k) =>
 const pretty = (s) => s.replaceAll('_', ' ');
 
 let nodes,
+  offerings,
+  selection,
   entries,
   points,
   map,
@@ -52,7 +54,9 @@ let nodes,
 const context = (n) =>
   n.entries.length
     ? [...new Set(n.entries.map((e) => kind(e.kind)))].join(' · ')
-    : 'Course coverage';
+    : n.offerings.length
+      ? [...new Set(n.offerings.map((o) => sources[o.source]))].join(' · ')
+      : 'Course coverage';
 const status = (n) =>
   [n.name, context(n), n.entries.length ? date(n.entries[0].when) : ''].filter(Boolean).join(' · ');
 function open(title, html) {
@@ -128,6 +132,135 @@ function showLink(next) {
     other = nodes.get(next);
   open('Connection', n.edges.get(next).map(explain).join('') + row(other, 'Explore'));
 }
+const sources = {
+  atlas: 'Mapped curriculum',
+  catalog: 'Catalog topics',
+  title: 'Course title',
+  research: 'Research context',
+};
+function quarters() {
+  open(
+    'Timeline',
+    '<div class="switch"><strong>Quarters</strong><button data-view="work">Recorded work</button></div>' +
+      '<input id="courseSearch" type="search" aria-label="Filter courses" placeholder="Course, quarter or concept"><div id="courseList"></div>',
+  );
+  const filter = $('#courseSearch');
+  function update() {
+    const groups = new Map();
+    const q = filter.value.toLowerCase().trim();
+    for (const o of offerings.values()) {
+      if (
+        q &&
+        ![o.code, o.key, o.title, date(o.when), o.code.replaceAll(' ', '')].some((s) =>
+          s.toLowerCase().includes(q),
+        ) &&
+        ![...o.members].some((k) =>
+          [nodes.get(k).name, ...nodes.get(k).aliases].some((s) => s.toLowerCase().includes(q)),
+        )
+      )
+        continue;
+      if (!groups.has(o.when)) groups.set(o.when, []);
+      groups.get(o.when).push(o);
+    }
+    $('#courseList').innerHTML =
+      [...groups]
+        .map(
+          ([when, group]) =>
+            '<button class="action quarter" data-course="' +
+            when +
+            '">' +
+            date(when) +
+            ' ↗</button>' +
+            group
+              .map(
+                (o) =>
+                  '<button class="row course" data-course="' +
+                  o.key +
+                  '"><span>' +
+                  esc(o.code) +
+                  '<small>' +
+                  esc(o.title.toLowerCase()) +
+                  '</small></span><small>' +
+                  o.members.size +
+                  ' topic' +
+                  (o.members.size === 1 ? '' : 's') +
+                  ' · ' +
+                  (o.work.length
+                    ? o.work.length + ' ' + (o.work.length === 1 ? 'entry' : 'entries')
+                    : sources[o.source]) +
+                  '</small></button>',
+              )
+              .join(''),
+        )
+        .join('') || '<p>No matching courses.</p>';
+  }
+  filter.oninput = update;
+  update();
+}
+function courseView(key) {
+  const o = offerings.get(key);
+  const group = o ? [o] : [...offerings.values()].filter((c) => c.when === key);
+  if (!group.length) return false;
+  const members = new Set(group.flatMap((c) => [...c.members]));
+  const documented = new Set(group.flatMap((c) => [...c.documented]));
+  const name = o ? o.code : date(key);
+  const rows = sorted
+    .filter((n) => members.has(n.id))
+    .map((n) => {
+      const kinds = group.flatMap((c) =>
+        c.work.filter((e) => e.concepts.includes(n.id)).map((e) => kind(e.kind)),
+      );
+      const label = kinds.length
+        ? [...new Set(kinds)].join(' · ')
+        : o
+          ? sources[o.source]
+          : 'Course context';
+      return row(n, label);
+    });
+  detail.hidden = false;
+  detail.innerHTML =
+    '<div class="top"><button class="action" data-view="timeline">← All quarters</button><button id="dismiss" aria-label="Close details">' +
+    icon('close') +
+    '</button></div>' +
+    '<h1 tabindex="-1">' +
+    esc(name) +
+    '</h1>' +
+    (o
+      ? '<button class="action" data-course="' +
+        o.when +
+        '">' +
+        date(o.when) +
+        '</button><p class="courseTitle">' +
+        esc(o.title.toLowerCase()) +
+        '</p>'
+      : '<div class="classLinks">' +
+        group
+          .map(
+            (c) =>
+              '<button class="action" data-course="' + c.key + '">' + esc(c.code) + '</button>',
+          )
+          .join('') +
+        '</div>') +
+    '<p class="empty">' +
+    members.size +
+    ' concepts · ' +
+    documented.size +
+    ' with recorded work here</p>' +
+    (o?.source === 'catalog'
+      ? '<p class="scope">The <a target="_blank" rel="noopener noreferrer" href="https://bulletin.stanford.edu/courses/' +
+        o.code.toLowerCase().replaceAll(' ', '-') +
+        '">Stanford catalog</a> describes the course in general. The syllabus may have differed this quarter.</p>'
+      : o?.source === 'research'
+        ? '<p class="scope">Project dates overlap this quarter. A specific assignment or deliverable has not been established.</p>'
+        : '') +
+    '<p class="scope">Dot size counts entries across all years.</p>' +
+    rows.join('');
+  detail.scrollTop = 0;
+  $('#dismiss').onclick = () => go(null);
+  map.set(null, [], members);
+  document.title = name + ' · Concept Space';
+  return true;
+}
 function renderDetail() {
   detail.hidden = !id;
   if (!id) {
@@ -175,21 +308,44 @@ function renderDetail() {
     '<h1 tabindex="-1">' +
     esc(n.name) +
     '</h1>' +
-    (trail || '<button class="action" id="route">' + icon('path') + 'Find a path</button>') +
+    (trail ||
+      (n.edges.size
+        ? '<button class="action" id="route">' + icon('path') + 'Find a path</button>'
+        : '')) +
     (n.entries.length
       ? '<section><h2>Recorded work</h2>' + n.entries.map((e) => entry(e)).join('') + '</section>'
       : '<p class="empty">No personal evidence shared.</p>') +
     (links ? '<section><h2>Connections · ' + n.edges.size + '</h2>' + links + '</section>' : '') +
     (shared ? '<section><h2>In the same work</h2>' + shared + '</section>' : '') +
-    '<details><summary>About this concept</summary><p>' +
-    esc(n.summary) +
-    '</p>' +
-    (n.courses
-      ? '<p>Covered in ' +
-        n.courses.map((c) => esc(c.toUpperCase().replace(/^(\D+)(\d)/, '$1 $2'))).join(' · ') +
-        '</p>'
+    (n.offerings.length
+      ? '<section><h2>Course history</h2>' +
+        n.offerings
+          .map(
+            (o) =>
+              '<button class="row" data-course="' +
+              o.key +
+              '"><span>' +
+              esc(o.code) +
+              ' · ' +
+              date(o.when) +
+              '</span><small>' +
+              (o.documented.has(n.id) ? 'Recorded work' : sources[o.source]) +
+              '</small></button>',
+          )
+          .join('') +
+        '</section>'
       : '') +
-    '</details>';
+    (n.summary
+      ? '<details><summary>About this concept</summary><p>' +
+        esc(n.summary) +
+        '</p>' +
+        (!n.offerings.length && n.courses
+          ? '<p>Covered in ' +
+            n.courses.map((c) => esc(c.toUpperCase().replace(/^(\D+)(\d)/, '$1 $2'))).join(' · ') +
+            '</p>'
+          : '') +
+        '</details>'
+      : '');
   $('#dismiss').onclick = () => go(null);
   if ($('#route')) $('#route').onclick = () => search(true);
   if (snapshot) $('#copy').hidden = true;
@@ -214,7 +370,7 @@ function guide() {
   open(
     'Reading the map',
     '<p>Drag to turn the graph. Zoom in for more names and connections. Shift-drag or use two fingers to pan. Select any point to see the work behind it or trace a path.</p>' +
-      '<h3>What the marks mean</h3><p>Each dot is a concept. Larger dots have more dated entries in my record. Small dots without entries show course coverage. Missing evidence leaves my ability unknown.</p>' +
+      '<h3>What the marks mean</h3><p>Each dot is a concept. Larger dots have more dated entries in my record. Small dots without entries show course or research context. The timeline groups courses by quarter. An assignment can establish an encounter even when there is no record of a solution. Missing evidence leaves my ability unknown.</p>' +
       '<p>Open circles mark encounters. Filled, enlarged dots show use in a project or exercise, which can include collaboration or guidance. An extra ring marks independent evidence. Retention requires a separate delayed test.</p>' +
       '<p>Reviewed links pull related ideas together. Color blends across their neighborhoods. Similar colors can recur in distant parts of the graph. Gray points have no reviewed links.</p>' +
       '<p>Solid lines show reviewed relations. Dashed lines show concepts used in the same work. Paths use only reviewed relations and can follow them in either direction. A path does not imply a chain of prerequisites.</p>' +
@@ -233,12 +389,32 @@ function search(path = false) {
   );
   const q = $('#query');
   q.oninput = () => {
+    const exact = q.value.trim().toLowerCase();
     const list = sorted.filter((n) => (!path || n.id !== id) && matches(n, q.value));
+    const named = (n) => [n.name, ...n.aliases].some((name) => name.toLowerCase() === exact);
+    if (exact) list.sort((a, b) => Number(named(b)) - Number(named(a)));
+    const courses =
+      !path && exact
+        ? [...offerings.values()]
+            .filter((o) => o.code.toLowerCase().replaceAll(' ', '') === exact.replaceAll(' ', ''))
+            .map(
+              (o) =>
+                '<button class="row" data-course="' +
+                o.key +
+                '"><span>' +
+                esc(o.code) +
+                ' · ' +
+                date(o.when) +
+                '</span><small>Show course</small></button>',
+            )
+            .join('')
+        : '';
     $('#results').innerHTML =
-      list
-        .slice(0, 40)
-        .map((n) => row(n, context(n), path ? 'to' : 'id'))
-        .join('') || '<p>No matching concepts.</p>';
+      courses +
+        list
+          .slice(0, 40)
+          .map((n) => row(n, context(n), path ? 'to' : 'id'))
+          .join('') || '<p>No matching concepts.</p>';
   };
   q.onkeydown = (e) => {
     if (e.key === 'Enter') $('#results button')?.click();
@@ -260,10 +436,14 @@ function showPath(to) {
     );
 }
 function browse(view) {
-  const timeline = view === 'timeline';
+  if (view === 'timeline' && offerings.size) return quarters();
+  const timeline = view !== 'index';
   open(
     timeline ? 'Timeline' : 'Concept index',
-    '<div class="filters"><input type="search" id="filter" aria-label="Filter" placeholder="Concept or project"><select id="kind" aria-label="Evidence"><option value="">All evidence</option>' +
+    (timeline && offerings.size
+      ? '<div class="switch"><button data-view="timeline">Quarters</button><strong>Recorded work</strong></div>'
+      : '') +
+      '<div class="filters"><input type="search" id="filter" aria-label="Filter" placeholder="Concept or project"><select id="kind" aria-label="Evidence"><option value="">All evidence</option>' +
       ['encountered', 'applied', 'demonstrated', 'retained']
         .map((k) => '<option value="' + k + '">' + kind(k) + '</option>')
         .join('') +
@@ -306,6 +486,9 @@ function render() {
     to = parse('to');
   id = nodes.has(key) ? key : null;
   route = id && nodes.has(to) && to !== id ? pathBetween(nodes, id, to) : [];
+  selection = params.get('course');
+  if (!id && selection && courseView(selection)) return;
+  selection = null;
   renderDetail();
   map.set(id, route);
   document.title = (id ? nodes.get(id).name + ' · ' : '') + 'Concept Space · Joseph Bailey';
@@ -315,9 +498,10 @@ function render() {
     open('No reviewed path', '<p>This path is unavailable.</p>');
   else if (['index', 'timeline'].includes(params.get('view'))) browse(params.get('view'));
 }
-function go(key, to = null) {
+function go(key, to = null, course = null) {
   dialog.close();
   const params = new URLSearchParams();
+  if (course) params.set('course', course);
   if (key) params.set('c', key.slice(8));
   if (to) params.set('to', to.slice(8));
   // Standalone files can have opaque origins, which restrict pushState.
@@ -326,13 +510,14 @@ function go(key, to = null) {
       location.hash = params.toString();
       return;
     }
-  } else history.pushState(null, '', location.pathname + (key ? '?' + params : ''));
+  } else history.pushState(null, '', location.pathname + (key || course ? '?' + params : ''));
   restoreView();
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-view],[data-id],[data-link],[data-to]');
+  const b = e.target.closest('[data-course],[data-view],[data-id],[data-link],[data-to]');
   if (!b || !nodes) return;
   const d = b.dataset;
+  if (d.course) go(null, null, d.course);
   if (d.id) go(d.id);
   if (d.view) browse(d.view);
   if (d.link) showLink(d.link);
@@ -342,7 +527,7 @@ function restoreView() {
   if (!nodes) return;
   dialog.close();
   render();
-  (id ? $('h1') : host).focus({ preventScroll: true });
+  (id || selection ? $('h1') : host).focus({ preventScroll: true });
 }
 window.addEventListener(snapshot ? 'hashchange' : 'popstate', restoreView);
 $('#help').onclick = $('#key').onclick = guide;
@@ -354,14 +539,14 @@ document.onkeydown = (e) => {
     e.preventDefault();
     search();
   }
-  if (e.key === 'Escape' && id) go(null);
+  if (e.key === 'Escape' && (id || selection)) go(null);
 };
 async function start() {
   const data = snapshot
     ? JSON.parse(snapshot.textContent)
     : await (await fetch('../data/record.public.json')).json();
   if (!snapshot && data.scope !== 'public') throw Error('Expected released data');
-  ({ nodes, entries } = indexRecord(data));
+  ({ nodes, entries, offerings } = indexRecord(data));
   sorted = [...nodes.values()].sort(
     (a, b) => b.entries.length - a.entries.length || a.name.localeCompare(b.name),
   );
@@ -373,7 +558,7 @@ async function start() {
     ' concepts · ' +
     data.links.length +
     ' links' +
-    (documented ? ' · ' + documented + ' with recorded work' : '');
+    (documented ? ' · ' + documented + ' with entries' : '');
   $('#key').innerHTML =
     '<span class="spectrum"></span>Graph proximity' +
     (documented ? '<span class="sizes">•••</span>Recorded work' : '');
@@ -382,7 +567,7 @@ async function start() {
     nodes,
     points,
     (k) => {
-      if (k || id) go(k);
+      if (k || id || selection) go(k);
     },
     (k) => {
       $('#hint').textContent = k ? status(nodes.get(k)) : '';

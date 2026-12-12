@@ -115,11 +115,11 @@ export function resolveDetail(projected) {
   const cells = new Set();
   const diameter = 2 * Math.sqrt(6);
   const cell = (p) => Math.floor(p.x / diameter) + ',' + Math.floor(p.y / diameter);
-  for (const p of projected) if (p.count || p.important) cells.add(cell(p));
+  for (const p of projected) if (p.count || p.important || p.member) cells.add(cell(p));
   for (let i = projected.length - 1; i >= 0; i--) {
     const p = projected[i],
       k = cell(p);
-    p.hidden = !p.count && !p.important && cells.has(k);
+    p.hidden = !p.count && !p.important && !p.member && cells.has(k);
     cells.add(k);
   }
   return projected.filter((p) => !p.hidden);
@@ -185,6 +185,7 @@ export function createMap(canvas, nodes, points, select, describe) {
     hover = null,
     focus = null,
     route = [],
+    group = null,
     projected = [],
     labels = [],
     frame = 0;
@@ -208,6 +209,7 @@ export function createMap(canvas, nodes, points, select, describe) {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
     const active = hover || focus;
+    const highlightGroup = group && !active;
     const path = new Set(route);
     const nearby = new Set(nodes.get(active)?.edges.keys());
     const shared = nodes.get(active)?.together;
@@ -230,24 +232,36 @@ export function createMap(canvas, nodes, points, select, describe) {
         m.radius * (m.count ? 1 : Math.pow(zoom, 0.2) * p.scale),
       );
       const detail = Math.log2(zoom) + p.z;
+      if (highlightGroup && !group.has(p.id)) {
+        p.priority = 0;
+        p.alpha = 0.1;
+        projected.push(p);
+        continue;
+      }
       p.priority = p.focus
         ? 1e6
         : p.important
           ? 1e5
           : p.count
-            ? 100 * p.count + Number(p.applied) + 2 * Number(p.independent)
+            ? 100 * (1 + Number(p.applied || p.independent)) + Math.log1p(p.count)
             : !showWork || detail > 1
               ? 1 + Math.log1p(n.edges.size)
               : 0;
-      p.alpha = p.important
-        ? 1
-        : active || route.length
-          ? p.count
-            ? 0.53
-            : 0.19
-          : p.count
-            ? 0.99
-            : Math.min(0.96, 0.63 + 0.28 * p.z + 0.12 * Math.log2(zoom));
+      if (highlightGroup) {
+        p.priority += 10;
+        p.member = true;
+        p.radius = Math.max(4, p.radius);
+      }
+      p.alpha =
+        p.important || highlightGroup
+          ? 1
+          : active || route.length
+            ? p.count
+              ? 0.53
+              : 0.19
+            : p.count
+              ? 0.99
+              : Math.min(0.96, 0.63 + 0.28 * p.z + 0.12 * Math.log2(zoom));
       projected.push(p);
     }
     projected = resolveDetail(projected);
@@ -267,6 +281,7 @@ export function createMap(canvas, nodes, points, select, describe) {
         : Math.min(0.53, 0.26 * depth ** 3 * Math.pow(zoom, 0.37)) *
           Math.min(1, length / 16) *
           (active || route.length ? 0.36 : 1);
+      if (highlightGroup && !bright) ctx.globalAlpha *= 0.16;
       const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
       grad.addColorStop(0, a.color);
       grad.addColorStop(1, b.color);
@@ -279,7 +294,8 @@ export function createMap(canvas, nodes, points, select, describe) {
       ctx.stroke();
       if (dashed) ctx.setLineDash([]);
     };
-    for (const [a, b] of edges) stroke(byId.get(a), byId.get(b), false);
+    for (const [a, b] of edges)
+      stroke(byId.get(a), byId.get(b), highlightGroup && group.has(a) && group.has(b));
     if (route.length) {
       for (let i = 1; i < route.length; i++)
         stroke(byId.get(route[i - 1]), byId.get(route[i]), true);
@@ -322,8 +338,8 @@ export function createMap(canvas, nodes, points, select, describe) {
         ctx.setLineDash([]);
       }
     };
-    for (const p of projected) if (!p.count && !p.important) mark(p);
-    for (const p of projected) if ((p.count || p.important) && !p.focus) mark(p);
+    for (const p of projected) if (!p.count && !p.important && !p.member) mark(p);
+    for (const p of projected) if ((p.count || p.important || p.member) && !p.focus) mark(p);
     for (const p of projected) if (p.focus) mark(p);
     const size = width < 540 ? 13 : 15;
     ctx.font = '500 ' + size + 'px Outfit, sans-serif';
@@ -346,6 +362,7 @@ export function createMap(canvas, nodes, points, select, describe) {
     let result = null,
       min = Infinity;
     for (const p of projected) {
+      if (group && !group.has(p.id)) continue;
       const d = Math.hypot(x - p.x, y - p.y);
       if (d < Math.max(10, p.radius + 4) && d < min) {
         min = d;
@@ -462,7 +479,12 @@ export function createMap(canvas, nodes, points, select, describe) {
   return {
     home,
     scale,
-    set(id, trail = []) {
+    set(id, trail = [], members = null) {
+      group = members;
+      if (group) {
+        camera.zoom = 1;
+        camera.panX = camera.panY = 0;
+      }
       focus = id;
       route = trail;
       highlight(null);

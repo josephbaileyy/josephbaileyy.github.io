@@ -598,3 +598,51 @@ select {
     visibility: hidden;
   }
 }
+.switch,
+.classLinks {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0 0 1rem;
+}
+.switch strong {
+  font-weight: 500;
+  color: var(--mint);
+}
+.switch button {
+  color: var(--muted);
+}
+.quarter {
+  margin-top: 1.3rem;
+}
+.course span {
+  flex: 1;
+}
+.course span small {
+  display: block;
+  margin-top: 0.28rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+  max-width: none;
+  text-align: left;
+}
+.course span small::first-letter,
+.courseTitle::first-letter {
+  text-transform: uppercase;
+}
+.course > small {
+  max-width: 34%;
+  font-size: 0.83rem;
+}
+.top #dismiss:last-child {
+  margin-left: auto;
+}
+#copy:not([hidden]) + #dismiss:last-child {
+  margin-left: 0;
+}
+.scope {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 0.5rem 0;
+}
