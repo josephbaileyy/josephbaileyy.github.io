@@ -4,7 +4,7 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const base = process.env.SITE_URL || 'http://127.0.0.1:4177/';
-const url = new URL('learning/space/', base).href;
+const url = new URL('learning/space/atlas.html', base).href;
 const shots = process.env.SHOTS_DIR || 'test-results/concept-space';
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
@@ -44,7 +44,8 @@ try {
   await desktop.clock.setFixedTime(new Date(2026, 10, 8, 12));
   const desktopStart = Date.now();
   await desktop.goto(new URL('learning/', base).href);
-  await desktop.waitForURL(url);
+  await desktop.waitForURL(new URL('learning/space/', base).href);
+  await desktop.goto(url);
   await ready(desktop);
   const desktopReadyMs = Date.now() - desktopStart;
   assert.ok(await desktop.locator('#cs-canvas').evaluate((el) => Boolean(el.getContext('webgl2'))));

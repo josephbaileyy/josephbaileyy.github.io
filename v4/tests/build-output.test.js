@@ -55,6 +55,8 @@ describe('v4 production output', () => {
       'lab/index.html',
       'learning/index.html',
       'learning/data/concepts.public.json',
+      'learning/data/record.public.json',
+      'learning/space/atlas.html',
       'learning/space/index.html',
       'about.html',
       'notes/index.html',
@@ -82,7 +84,9 @@ describe('v4 production output', () => {
 
     expect(files.filter((file) => file.startsWith('learning/')).sort()).toEqual([
       'learning/data/concepts.public.json',
+      'learning/data/record.public.json',
       'learning/index.html',
+      'learning/space/atlas.html',
       'learning/space/index.html',
     ]);
     const conceptChunks = files.filter((file) =>

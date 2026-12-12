@@ -204,6 +204,7 @@ describe('public and private separation', () => {
     );
     expect(readdirSync(new URL('../public/learning/data/', import.meta.url))).toEqual([
       'concepts.public.json',
+      'record.public.json',
     ]);
     const app = readFileSync(new URL('../js/concept-space/app.js', import.meta.url), 'utf8');
     expect(app.match(/fetch\(/g)).toHaveLength(1);

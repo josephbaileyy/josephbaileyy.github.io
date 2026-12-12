@@ -1,6 +1,20 @@
 # Concept Space
 
-[/learning/space/](https://josephrbailey.com/learning/space/) is the public curriculum map for STATS 310A / MATH 230A, MATH 116, MATH 120 and PHYSICS 330. The former Learning Atlas address, `/learning/`, redirects to the same explorer. Probability deep links such as `?c=fatou_lemma` continue to use the original concept IDs.
+The default reader at [/learning/space/](https://josephrbailey.com/learning/space/) uses one static resource, `learning/data/record.public.json`. A concept ID is shared across the map, index and timeline. Links such as `?c=fatou_lemma` still work. The map shows a bounded neighborhood and the details list covers every direct connection. Only the archive loads the 3D engine or accepts an evidence overlay.
+
+## Data contract
+
+Version 1 contains a dictionary of concepts keyed by permanent ID, reviewed links, and dated entries. **Course coverage** indicates a curricular association. **Encountered** and **Applied** describe documented occasions, possibly guided or collaborative. **Demonstrated independently** and **Retained** require specific assessments, with retention tested again later. Absence of a record leaves ability unknown.
+
+A solid connection carries a typed claim and any conditions. Select the connection for its original direction and explanation. Path search minimizes the number of reviewed links, traversing either direction. A path is a reading route. It does not prove that the endpoints imply each other. Dashed lines join topics in the same work and are excluded from path search. Layout, colors and search indexes are computed here. Other readers can use the JSON directly.
+
+## Refresh
+
+Run `python3 scripts/sync-record.py /path/to/private-checkout` from this repository, then `npm test` and `npm run build`. This command only accepts the public export. No ledger is required on the hosting service. Use `node scripts/record-preview.mjs /path/to/private-checkout` for a standalone private review after staging in the ledger. It never writes the preview into the site. The checked-in curriculum snapshot is independent of the personal entry release list.
+
+## Archived study atlas
+
+The original four-course explorer and study tools now live at [atlas.html](../v4/learning/space/atlas.html). The following sections describe the November 2026 snapshot. The dense geometry remains frozen for reproducibility. The script sync-concept-space.py is specific to this archive.
 
 ## Curriculum snapshot
 
