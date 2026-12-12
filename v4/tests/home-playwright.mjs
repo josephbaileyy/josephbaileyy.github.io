@@ -100,7 +100,7 @@ try {
   });
   assert.equal(await statusLink.getAttribute('href'), '/status/');
   assert.equal(await statusLink.getAttribute('target'), null);
-  assert.equal(await page.locator('#projects article').count(), 7);
+  assert.equal(await page.locator('#projects article').count(), 8);
   assert.equal(await page.locator('#unfolding-machine').count(), 0);
   assert.equal(
     await page.locator('#unfolding-explanation').evaluate((element) => element.open),
@@ -116,7 +116,7 @@ try {
     .all();
   assert.equal(researchLinks.length, 5);
   for (const anchor of researchLinks) assert.equal(await anchor.isVisible(), true);
-  assert.equal(await page.locator('#projects > .work-list article').count(), 4);
+  assert.equal(await page.locator('#projects > .work-list article').count(), 5);
   assert.equal(await page.locator('#more-projects').evaluate((element) => element.open), false);
   assert.equal(await page.locator('.record-details').count(), 0);
 
@@ -272,7 +272,7 @@ try {
   const plain = await noJs.newPage();
   await plain.goto(baseUrl, { waitUntil: 'networkidle' });
   assert.equal(await plain.locator('#research article').count(), 5);
-  assert.equal(await plain.locator('#projects article').count(), 7);
+  assert.equal(await plain.locator('#projects article').count(), 8);
   assert.equal(await plain.locator('#experience article').count(), 2);
   assert.equal(await plain.locator('[data-instagram-slide]:not([hidden])').count(), 1);
   assert.equal(await plain.getByRole('button', { name: 'Next Instagram post' }).isVisible(), false);

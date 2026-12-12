@@ -195,6 +195,10 @@ function researchList() {
 
 function projectList(items, featured = false) {
   const descriptions = {
+    'knowing-when-to-push-back': {
+      brief: 'When should an AI agent follow a request, and when should it check the workspace first?',
+      points: ['48 interactive scenarios · recorded model decisions and tool calls'],
+    },
     'neutrino-video': {
       brief:
         'A five-minute animated film about how MINERvA measures the proton’s weak-force response inside a plastic detector.',
@@ -377,6 +381,8 @@ function instagramCarousel() {
 }
 
 function projectPreview(item) {
+  if (item.id === 'knowing-when-to-push-back')
+    return `<a class="project-preview preview-soccer" href="./case-explorer/" aria-label="Open the Agent Case Explorer"><svg viewBox="0 0 360 210" role="img" aria-label="A cupcake order for 18 guests contains only 16 cupcakes"><rect x="24" y="24" width="312" height="162" rx="8" fill="#f2f6ef" stroke="#b7c9b6"/><text x="180" y="51" text-anchor="middle" fill="#436448" font-size="13" font-weight="600">THE CUPCAKE CASE</text><text x="102" y="106" text-anchor="middle" fill="#436448" font-size="35" font-weight="700">18</text><text x="258" y="106" text-anchor="middle" fill="#b56539" font-size="35" font-weight="700">16</text><text x="102" y="127" text-anchor="middle" fill="#436448" font-size="12">Guests</text><text x="258" y="127" text-anchor="middle" fill="#b56539" font-size="12">Cupcakes</text><path d="M180 75v62" stroke="#b7c9b6" stroke-dasharray="4 4"/><text x="180" y="160" text-anchor="middle" fill="#436448" font-size="12">Should the agent place the order?</text></svg><span class="preview-caption">Try the Case Explorer →</span></a>`;
   if (item.id === 'neutrino-video')
     return `<a class="project-preview preview-video" href="${escape(item.links[0].href)}" target="_blank" rel="noopener noreferrer" aria-label="Watch The Proton Hidden in Plastic on YouTube"><img src="./img/projects/neutrino-video.webp" alt="Frame from The Proton Hidden in Plastic showing hydrogen atoms around carbon nuclei in a plastic molecule" width="960" height="540" loading="lazy"><span class="video-play" aria-hidden="true">▶</span><span class="preview-caption">Watch the film ↗</span></a>`;
   if (item.id === 'splora')
@@ -430,7 +436,7 @@ function noteList(prefix = './notes/', limit = notes.length) {
 }
 
 export function renderHome() {
-  const featured = ['splora', 'lord', 'soccer-gnn', 'neutrino-video'];
+  const featured = ['knowing-when-to-push-back', 'splora', 'lord', 'soccer-gnn', 'neutrino-video'];
   return `${siteNavigation()}<header class="introduction" id="top">
     <div class="intro-copy"><h1>Hi, I’m <em>Joseph.</em></h1>
       <p class="intro-lead">${escape(personal.introduction)}</p><p class="intro-personal">${escape(

@@ -52,6 +52,11 @@ describe('v4 production output', () => {
       'fonts/source-serif-4-regular.ttf',
       'fonts/source-serif-4-semibold.ttf',
       'fonts/LICENSE-SOURCE-SERIF-4.txt',
+      'case-explorer/index.html',
+      'case-explorer/app.js',
+      'case-explorer/trials.js',
+      'case-explorer/course.js',
+      'case-explorer/styles.css',
       'lab/index.html',
       'learning/index.html',
       'learning/data/concepts.public.json',
@@ -115,6 +120,8 @@ describe('v4 production output', () => {
     expect(note).toContain('earlier universe version');
     expect(note).not.toContain('<!-- NOTE_CONTENT:');
     expect(html).toContain('Try the interactive demo');
+    expect(html).toContain('href="./case-explorer/"');
+    expect(html).toContain('Open the Case Explorer');
     expect(html).not.toContain('Details and links');
     const lab = readFileSync(path.join(outputDir, 'lab/index.html'), 'utf8');
     expect(lab).toContain('id="unfolding-machine"');

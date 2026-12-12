@@ -39,7 +39,7 @@ describe('v4 content integrity', () => {
 
   it('contains complete, unique content records', () => {
     expect(research).toHaveLength(5);
-    expect(projects).toHaveLength(7);
+    expect(projects).toHaveLength(8);
     expect(experience).toHaveLength(2);
     expect(education.coursework.length).toBeGreaterThanOrEqual(10);
     expect(education.honors).toHaveLength(4);

@@ -1,5 +1,19 @@
 export const projects = Object.freeze([
   Object.freeze({
+    id: 'knowing-when-to-push-back',
+    title: 'Knowing When to Push Back',
+    summary: 'Investigating when tool-using AI agents should act or pause to check workspace records.',
+    work: 'Built paired simulated workflows in which the same request can be appropriate or conflict with the user’s goal, depending on the available records.',
+    evidence: 'Explore 48 scenarios and replay recorded decisions from three models, including matched comparisons with records supplied up front.',
+    stack: Object.freeze(['Python', 'LLM agents', 'tool use', 'evaluation']),
+    links: Object.freeze([
+      Object.freeze({
+        label: 'Open the Case Explorer',
+        href: './case-explorer/',
+      }),
+    ]),
+  }),
+  Object.freeze({
     id: 'neutrino-video',
     title: 'The Proton Hidden in Plastic',
     summary:
