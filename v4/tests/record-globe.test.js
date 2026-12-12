@@ -1,15 +1,22 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { indexRecord, pathBetween } from '../js/concept-space/record.js';
+import { indexRecord } from '../js/concept-space/record.js';
 import { embed, connectionAt, homeCamera } from '../js/concept-space/constellation.js';
-import { surface, turn, disk, hemisphere, inspect, face } from '../js/concept-space/globe.js';
+import {
+  surface,
+  turn,
+  disk,
+  hemisphere,
+  dragGlobe,
+  arcPoints,
+  face,
+} from '../js/concept-space/globe.js';
 
 const data = JSON.parse(readFileSync('v4/public/learning/data/record.public.json'));
 const { nodes } = indexRecord(data);
 const base = embed(nodes);
 const globe = surface(nodes, base);
 const circle = disk(1220, 690, homeCamera());
-const Fourier = 'concept:fourier_transform';
 
 it('separates graph positions on a stable sphere, independent of input order', () => {
   expect(surface(nodes, new Map([...base].reverse()))).toEqual(globe);
@@ -34,27 +41,32 @@ it('hides the reverse hemisphere and lets every point rotate to the front', () =
   }
   for (const id of globe.keys()) expect(face(globe, id).get(id).z).toBeCloseTo(1);
 });
-it('keeps every neighbor and route step in the near hemisphere on selection without changing the base map', () => {
-  const original = structuredClone(globe);
-  const members = new Set(nodes.keys());
-  expect(hemisphere(inspect(globe, nodes, null, [], members), circle)).toHaveLength(nodes.size);
-  for (const id of [Fourier, 'concept:expectation']) {
-    const neighbors = [...nodes.get(id).edges.keys()];
-    const focus = inspect(globe, nodes, id, [], null);
-    expect(focus.get(id).z).toBeCloseTo(1);
-    const azimuths = new Set();
-    for (const n of neighbors) {
-      const p = focus.get(n);
-      expect(p.z).toBeGreaterThan(0);
-      azimuths.add(Math.atan2(p.y, p.x));
-    }
-    expect(azimuths.size).toBe(neighbors.length);
-  }
-  const route = pathBetween(nodes, Fourier, 'concept:expectation');
-  expect(route.length).toBeGreaterThan(1);
-  const view = inspect(globe, nodes, Fourier, route, null);
-  expect(route.every((id) => view.get(id).z > 0)).toBe(true);
-  expect(original).toEqual(globe);
+it('projects onto a solid sphere and keeps the grabbed point under the cursor', () => {
+  const c = { x: 330, y: 290, r: 240 };
+  const from = { x: 474, y: 290 },
+    to = { x: 308, y: 482 };
+  const sphere = new Map([
+    ['p', { x: 0.6, y: 0, z: 0.8 }],
+    ['q', { x: 0, y: 1, z: 0 }],
+  ]);
+  expect(hemisphere(sphere, c).find((p) => p.id === 'p').x).toBe(from.x);
+  const moved = dragGlobe(sphere, c, from, to);
+  const p = hemisphere(moved, c).find((p) => p.id === 'p');
+  expect(p.x).toBeCloseTo(to.x, 9);
+  expect(p.y).toBeCloseTo(to.y, 9);
+  const q = moved.get('q'),
+    v = moved.get('p');
+  expect(q.x * v.x + q.y * v.y + q.z * v.z).toBeCloseTo(0, 10);
+});
+it('draws and hits the surface arc instead of a chord', () => {
+  const a = { id: 'a', x: 20, y: 160, z: 0 },
+    b = { id: 'b', x: 180, y: 160, z: 0 };
+  const path = arcPoints(a, b, { x: 100, y: 100, r: 100 });
+  expect(path.length).toBeGreaterThan(2);
+  for (const p of path) expect(Math.hypot(p.x - 100, p.y - 100)).toBeCloseTo(100);
+  const segments = path.slice(1).map((p, i) => [path[i], p, a.id, b.id]);
+  expect(connectionAt(segments, 100, 200)).toEqual(['a', 'b']);
+  expect(connectionAt(segments, 100, 160)).toBeNull();
 });
 it('hits the closest drawn segment only within its endpoints', () => {
   const a = { id: 'a', x: 20, y: 50 },

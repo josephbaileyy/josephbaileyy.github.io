@@ -63,7 +63,9 @@ it('navigates between map, typed link explanation, search, index, timeline and p
     this.open = false;
   };
   await import('../js/concept-space/explore.js');
-  await vi.waitFor(() => expect(el('#totals').textContent).toContain('366 concepts'));
+  await vi.waitFor(() =>
+    expect(el('#totals').textContent).toContain(Object.keys(data.concepts).length + ' concepts'),
+  );
   expect(el('#detail').hidden).toBe(true);
   paint();
   expect(ctx.arc).toHaveBeenCalled();
@@ -72,10 +74,18 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   paint();
   expect(el('#space').getAttribute('aria-pressed')).toBe('true');
   el('#globe').click();
+  // Move the globe off its starting orientation and zoom before selecting.
+  canvas.onkeydown({ key: 'ArrowLeft', preventDefault() {} });
+  el('#more').click();
+  ctx.arc.mockClear();
   ctx.fillText.mockClear();
   paint();
   const label = ctx.fillText.mock.calls.find(([name]) => name === 'Fourier transform');
   expect(label).toBeTruthy();
+  const coordinates = () => new Set(ctx.arc.mock.calls.slice(1).map(([x, y]) => x + ',' + y));
+  const before = coordinates();
+  const disk = ctx.arc.mock.calls[0];
+  ctx.arc.mockClear();
   const event = { offsetX: label[1], offsetY: label[2], pointerId: 1, button: 0 };
   canvas.onpointerdown(event);
   canvas.onpointerup(event);
@@ -83,6 +93,12 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   expect(el('aside article').textContent).toContain('A synthetic project');
   expect(el('aside details').open).toBe(false);
   paint();
+  expect(ctx.arc.mock.calls[0]).toEqual(disk);
+  // The focus ring is the final arc and should surround a point already in view.
+  const [x, y] = ctx.arc.mock.calls.at(-1);
+  expect(before.has(x + ',' + y)).toBe(true);
+  const after = coordinates();
+  expect([...before].filter((p) => after.has(p)).length).toBeGreaterThan(before.size * 0.95);
   el('[data-link="concept:characteristic_function"]').click();
   expect(el('.reason').textContent).toContain('shares structure');
   el('dialog [data-id]').click();

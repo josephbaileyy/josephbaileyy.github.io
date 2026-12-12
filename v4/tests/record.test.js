@@ -71,6 +71,7 @@ describe('public knowledge record', () => {
     const fixture = {
       ...data,
       links: [],
+      offerings: [],
       entries: [{ concepts: [start, other], kind: 'applied', when: '2026', title: 'Example' }],
     };
     const index = indexRecord(fixture).nodes;

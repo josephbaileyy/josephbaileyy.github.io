@@ -276,9 +276,18 @@ function courseView(key) {
   detail.scrollTop = 0;
   $('#dismiss').onclick = () => go(null);
   $('#key').classList.remove('reading');
-  map.set(null, [], members);
+  highlightMap(null, [], members);
   document.title = name + ' · Concept Space';
   return true;
+}
+function highlightMap(key, trail, members = null) {
+  const point = map.set(key, trail, members);
+  detail.classList.toggle('left', Boolean(point && point.x > host.clientWidth / 2));
+  detail.classList.toggle('above', Boolean(point && point.y > host.clientHeight / 2));
+  if (!detail.hidden)
+    detail
+      .querySelector('h1')
+      .insertAdjacentHTML('afterend', '<div id="locationHint" role="status"></div>');
 }
 function renderDetail() {
   detail.hidden = !id;
@@ -388,7 +397,7 @@ function renderDetail() {
 function guide() {
   open(
     'Reading the map',
-    '<p>Drag to rotate. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Select a line to see why two ideas connect.</p><p>Globe shows the near side. Pick a point to spread its connections around it, or trace a path to lay out the steps in order. Reset brings them back into view. Close the details to return to your place. Space shows all depths together.</p>' +
+    '<p>Drag to rotate. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Select a line to see why two ideas connect.</p><p>Globe shows the near side of the sphere. Picking a point or tracing a path highlights existing connections. Drag to follow them around the horizon. Space shows all depths together.</p>' +
       '<h3>What the marks mean</h3><p>Each dot is a concept. Larger dots have more dated entries in my record. Small dots without entries show course or research context. The timeline groups courses by quarter. An assignment can establish an encounter even when there is no record of a solution. Missing evidence leaves my ability unknown.</p>' +
       '<p>Open circles mark encounters. Filled, enlarged dots show use in a project or exercise, which can include collaboration or guidance. An extra ring marks independent evidence. Retention requires a separate delayed test.</p>' +
       '<p>Reviewed links pull related ideas together. Color blends across their neighborhoods. Similar colors can recur in distant parts of the graph. Gray points have no reviewed links.</p>' +
@@ -510,7 +519,7 @@ function render() {
   selection = null;
   renderDetail();
   $('#key').classList.toggle('reading', Boolean(id));
-  map.set(id, route);
+  highlightMap(id, route);
   document.title = (id ? nodes.get(id).name + ' · ' : '') + 'Concept Space · Joseph Bailey';
   if (params.has('c') && !id)
     open('Concept unavailable', '<p>This concept is absent from the current record.</p>');
@@ -600,6 +609,10 @@ async function start() {
           : '';
     },
     (a, b) => (a === id ? showLink(b, a) : showLink(a, b)),
+    (text) => {
+      const hint = $('#locationHint');
+      if (hint && hint.textContent !== text) hint.textContent = text;
+    },
   );
   for (const layout of ['globe', 'space']) {
     $('#' + layout).onclick = () => {

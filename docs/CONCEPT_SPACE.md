@@ -6,9 +6,9 @@ The default reader at [/learning/space/](https://josephrbailey.com/learning/spac
 
 Each distinct reviewed neighbor contributes one spring in 3D. Space uses sampled repulsion to keep each iteration linear in nodes plus edges. Globe starts with the same embedding, moves the points onto a sphere and relaxes the springs with short-range repulsion. A sweep skips distant pairs. Both layouts are deterministic for the same graph. Edits can move existing points.
 
-Globe draws only links with both ends on the near hemisphere. An equal-area projection limits crowding at the rim. A line is a connector between its two endpoints. Its length is approximate and a crossing has no special meaning. Dragging rotates the sphere about the screen axes, including over either pole.
+Globe projects the front hemisphere orthographically, so spacing contracts toward the horizon. Connections between visible endpoints follow great-circle arcs. The renderer tests clicks against the same segments it draws. Each drag rotates the sphere from the grabbed surface point to the pointer. Space keeps the original volume projection.
 
-Selecting a point temporarily spreads its direct neighbors around it, preserving their circular order. This makes the far side reachable in one selection. Routes are arranged in traversal order. A course or quarter brings its topics onto the front cap. These arrangements show membership and order, so distances within them have no quantitative meaning. Close the details to return to the previous globe view. Reset recenters a selection.
+Selecting a point, route or course changes emphasis only. The inspector floats on the opposite side of the selected point and the canvas keeps its size. A direction hint helps locate a selection on the reverse hemisphere. Only user navigation changes the camera or switches layouts.
 
 Color comes from the 3D coordinates averaged with neighbors over three passes. It suggests local proximity. Distant regions can share a color, and disconnected components have no meaningful relative distance. Isolated points are gray. No discipline palette is required.
 

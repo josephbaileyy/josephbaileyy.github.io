@@ -76,46 +76,53 @@ export function face(points, id) {
   return p ? turn(points, Math.atan2(-p.x, p.z), Math.atan2(p.y, Math.hypot(p.x, p.z))) : points;
 }
 
-// A temporary reading arrangement. Keep cyclic order around the focus,
-// separate spokes, and bring even antipodal connections to the front.
-// Routes follow their actual traversal order. Never change the base map.
-export function inspect(points, nodes, id, route, group) {
-  if (group) {
-    // Fold the whole sphere into a front cap for scattered course topics.
-    const view = new Map(points);
-    for (const key of group) {
-      const p = points.get(key);
-      const a = Math.acos(Math.max(-1, Math.min(1, p.z))) * 0.43;
-      const b = Math.atan2(p.y, p.x);
-      view.set(key, {
-        x: Math.sin(a) * Math.cos(b),
-        y: Math.sin(a) * Math.sin(b),
-        z: Math.cos(a),
-        color: p.color,
-      });
-    }
-    return view;
-  }
-  if (!id) return points;
-  const view = face(points, id);
-  const n = nodes.get(id);
-  const angle = (k) => Math.atan2(view.get(k).y, view.get(k).x);
-  const list = route.length
-    ? route
-    : [...n.edges.keys(), ...n.together.keys()].sort((a, b) => angle(a) - angle(b));
-  for (const [i, k] of list.entries()) {
-    const a = route.length
-      ? Math.PI * (1 + (2 * i) / list.length)
-      : ((i + 0.5) * 2 * Math.PI) / list.length - Math.PI;
-    const r = route.length ? 0.84 : 0.83;
-    view.set(k, {
-      x: r * Math.cos(a),
-      y: r * Math.sin(a),
-      z: Math.sqrt(1 - r * r),
-      color: view.get(k).color,
+// Unproject a pointer onto the front of the sphere. Rotate the grabbed
+// surface point to the next pointer location by the shortest arc.
+function grab(p, circle) {
+  const x = (p.x - circle.x) / circle.r,
+    y = (p.y - circle.y) / circle.r;
+  return unit({ x, y, z: Math.sqrt(Math.max(0, 1 - x * x - y * y)) });
+}
+export function dragGlobe(points, circle, from, to) {
+  const a = grab(from, circle),
+    b = grab(to, circle);
+  if (!a.z && !b.z) return turn(points, (to.x - from.x) / circle.r, (from.y - to.y) / circle.r);
+  const u = a.y * b.z - a.z * b.y,
+    v = a.z * b.x - a.x * b.z,
+    w = a.x * b.y - a.y * b.x;
+  const c = a.x * b.x + a.y * b.y + a.z * b.z;
+  if (c < -0.99999999) return turn(points, Math.PI, 0);
+  const result = new Map();
+  for (const [id, { x, y, z, color }] of points) {
+    // Rodrigues' rotation with the unnormalized axis a cross b.
+    const d = (u * x + v * y + w * z) / (1 + c);
+    result.set(id, {
+      x: c * x + v * z - w * y + u * d,
+      y: c * y + w * x - u * z + v * d,
+      z: c * z + u * y - v * x + w * d,
+      color,
     });
   }
-  return view;
+  return result;
+}
+
+// Subdivide the shorter great-circle arc until projected segments are
+// accurate to a fraction of a pixel. The very same segments handle clicks.
+export function arcPoints(a, b, circle) {
+  const path = [a];
+  function split(p, q, depth) {
+    const x = (p.x + q.x) / 2 - circle.x,
+      y = (p.y + q.y) / 2 - circle.y,
+      z = (p.z + q.z) / 2;
+    const mag = Math.hypot(x / circle.r, y / circle.r, z);
+    if (depth < 9 && mag > 1e-9 && Math.hypot(x, y) * (1 / mag - 1) > 0.35) {
+      const m = { x: circle.x + x / mag, y: circle.y + y / mag, z: z / mag };
+      split(p, m, depth + 1);
+      split(m, q, depth + 1);
+    } else path.push(q);
+  }
+  split(a, b, 0);
+  return path;
 }
 
 export function disk(w, h, camera) {
@@ -126,19 +133,18 @@ export function disk(w, h, camera) {
   };
 }
 
-// Lambert equal-area projection of only the visible hemisphere. Orthographic
-// projection would compress an entire band of points into the silhouette.
+// Orthographic projection gives the rim its natural foreshortening.
 export function hemisphere(points, circle) {
   const out = [];
   for (const [id, p] of points) {
     if (p.z < 0) continue;
-    const scale = circle.r / Math.sqrt(1 + p.z);
+    const scale = circle.r;
     out.push({
       id,
       x: circle.x + p.x * scale,
       y: circle.y + p.y * scale,
       z: p.z,
-      scale: 0.65 + 0.35 * p.z,
+      scale: 0.4 + 0.6 * p.z,
       color: p.color,
     });
   }
@@ -146,17 +152,17 @@ export function hemisphere(points, circle) {
 }
 
 export function shade(ctx, { x, y, r }) {
-  const g = ctx.createRadialGradient(x - r * 0.23, y - r * 0.32, 0, x, y, r);
-  g.addColorStop(0, '#192e42');
-  g.addColorStop(0.74, '#102033');
-  g.addColorStop(0.96, '#0b1727');
-  g.addColorStop(1, '#122638');
+  const g = ctx.createRadialGradient(x - r * 0.32, y - r * 0.38, 0, x, y, r);
+  g.addColorStop(0, '#28465c');
+  g.addColorStop(0.57, '#152e43');
+  g.addColorStop(0.88, '#0b192b');
+  g.addColorStop(1, '#050b14');
   ctx.globalAlpha = 1;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = g;
   ctx.fill();
   ctx.lineWidth = 1;
-  ctx.strokeStyle = '#365169';
+  ctx.strokeStyle = '#42667e';
   ctx.stroke();
 }
