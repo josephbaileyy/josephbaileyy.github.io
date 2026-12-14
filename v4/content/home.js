@@ -203,7 +203,7 @@ const researchVisuals = {
       height: 630,
       alt: 'Photograph of concentric laser interference rings, recoloured in the site’s green',
       caption:
-        'Interference rings from the LIGO note, recoloured. Their spacing depends on the optic’s focal length.',
+        'Interference rings from the LIGO note, recoloured, background softened. Their spacing depends on the optic’s focal length.',
     },
   },
 };
