@@ -217,7 +217,24 @@ export function connectionAt(lines, x, y) {
   return best;
 }
 
+// Experimental look: 'orbs' drops the drawn globe and lets lit, spherical marks
+// imply the surface. 'globe' is the lit globe with graticule. Try either with
+// ?look=orbs or ?look=globe; change DEFAULT_LOOK to switch for everyone.
+const DEFAULT_LOOK = 'orbs';
+const LIGHT = (() => {
+  const v = [-0.45, -0.55, 0.7];
+  const d = Math.hypot(...v);
+  return v.map((x) => x / d);
+})();
+
 export function createMap(canvas, nodes, points, select, describe, explain, locate) {
+  const look =
+    new URLSearchParams(globalThis.location?.search).get('look') === 'globe' ||
+    (DEFAULT_LOOK === 'globe' &&
+      new URLSearchParams(globalThis.location?.search).get('look') !== 'orbs')
+      ? 'globe'
+      : 'orbs';
+  const orbs = look === 'orbs';
   const ctx = canvas.getContext('2d');
   const edges = [];
   const metrics = new Map();
@@ -282,7 +299,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
 
     const circle = disk(width, height, camera);
     stars(ctx, width, height);
-    if (globeMode) {
+    if (globeMode && !orbs) {
       shade(ctx, circle);
       graticule(ctx, circle, orientation(globe, view, reference));
     }
@@ -451,7 +468,72 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     if (link && !reading && nodes.get(link[0]).together.has(link[1])) {
       stroke(byId.get(link[0]), byId.get(link[1]), true, true);
     }
+    const sphere = circle;
+    // Lambert light for a mark on the globe's surface: 1 facing the light, 0 in shadow.
+    const lit = (p) =>
+      globeMode
+        ? Math.max(
+            0,
+            ((p.x - sphere.x) / sphere.r) * LIGHT[0] +
+              ((p.y - sphere.y) / sphere.r) * LIGHT[1] +
+              p.z * LIGHT[2],
+          )
+        : 0.85;
+    const orb = (p) => {
+      const light = lit(p);
+      const r = Math.max(p.radius, globeMode ? 1.6 + 2.4 * p.z : 1.8);
+      ctx.globalAlpha = p.alpha;
+      if (p.focus) {
+        ctx.shadowBlur = ratio * 10;
+        ctx.shadowColor = p.color;
+      }
+      // Highlight sits toward the light; the far side falls into shadow.
+      const hx = p.x + LIGHT[0] * r * 0.45,
+        hy = p.y + LIGHT[1] * r * 0.45;
+      const g = ctx.createRadialGradient(hx, hy, r * 0.05, p.x, p.y, r);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.22, p.color);
+      g.addColorStop(0.7, p.color);
+      g.addColorStop(1, '#0b0f15');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // The planet's own terminator: marks turned away from the light dim.
+      const shadow = 0.72 * (1 - light) ** 2;
+      if (shadow > 0.01) {
+        ctx.globalAlpha = p.alpha * shadow;
+        ctx.fillStyle = '#05070b';
+        ctx.fill();
+      }
+      ctx.globalAlpha = p.alpha;
+      if (p.count && !p.applied && !p.independent) {
+        // Encountered only: a darker core keeps the hollow reading.
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r * 0.5, 0, 2 * Math.PI);
+        ctx.fillStyle = '#05070bcc';
+        ctx.fill();
+      }
+      if (p.independent) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r + 3, 0, 2 * Math.PI);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = p.color;
+        ctx.stroke();
+      }
+      if (p.focus) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r + 7, 0, 2 * Math.PI);
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    };
     const mark = (p) => {
+      if (orbs) return orb(p);
       ctx.globalAlpha = p.alpha;
       const circle = (r) => {
         ctx.beginPath();
@@ -489,7 +571,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     for (const p of projected) if (!p.count && !p.important && !p.member) mark(p);
     for (const p of projected) if ((p.count || p.important || p.member) && !p.focus) mark(p);
     for (const p of projected) if (p.focus) mark(p);
-    if (globeMode) rim(ctx, circle);
+    if (globeMode && !orbs) rim(ctx, circle);
     const size = width < 540 ? 13 : 15;
     ctx.font = '500 ' + size + 'px Outfit, sans-serif';
     ctx.textAlign = 'center';
