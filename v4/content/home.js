@@ -8,6 +8,7 @@ import { notes } from './notes.js';
 import { personal } from './personal.js';
 import { projects } from './projects.js';
 import { research } from './research.js';
+import { amcvnFolded } from './amcvn-figure.js';
 import { pileupSchematic, x17Schematic } from './research-figures.js';
 
 const escape = (value) =>
@@ -179,19 +180,16 @@ const researchVisuals = {
       kind: 'Schematic',
       svg: pileupSchematic,
       caption:
-        'Pileup piles up near the beam line, so removing the forward region keeps most of the signal.',
+        'Pileup tracks come from extra collisions and point mostly along the beam, while the Higgs jets point outward. Cutting the forward region removes most pileup and keeps the jets.',
     },
   },
   'am-cvn-photometry': {
     result: '140 images in one night · recovered the known 1051-second superhump',
     figure: {
       kind: 'Data',
-      src: './img/research/amcvn-first-48-min.webp',
-      width: 1110,
-      height: 540,
-      alt: 'First 48 minutes of AM CVn’s V-band light curve: brightness rises and falls by a few percent, with a double-wave fit repeating every 17.5 minutes',
+      svg: amcvnFolded,
       caption:
-        'The first 48 of 111 minutes, in minutes since the first image. The fit repeats every 1050 ± 7 s.',
+        'All 138 usable images folded onto one 1050 s cycle (shown twice): the star brightens twice per cycle, a double wave.',
     },
   },
   'ligo-interferometry': {

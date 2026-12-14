@@ -43,40 +43,76 @@ def x17():
 
 
 def pileup():
-    cx, cy, R, L = 240, 124, 86, 180
+    """Three panels: the signal event, the same event with pileup, then the |cos θ| > 0.8 cut."""
+    hw, hh = 68, 80  # half width / height of each detector box
     th = math.acos(0.8)
-
-    def wedge(sign):
-        xr, xe = cx + sign * R / math.tan(th), cx + sign * L
-        return f"M{cx} {cy} L{xr:.1f} {cy - R} L{xe} {cy - R} L{xe} {cy + R} L{xr:.1f} {cy + R} Z"
-
+    acc = lambda prop, var, col: f'{prop}="{col}" style="{prop}: var({var}, {col})"'
     random.seed(7)
     pile = []
-    for vx in (-150, -110, -70, -35, 40, 80, 120, 155):
-        x0 = cx + vx
-        pile.append(f'<circle cx="{x0}" cy="{cy}" r="1.8" fill="{BROWN}" stroke="none"/>')
+    for vx in (-54, -38, -22, 20, 36, 52):
+        tracks = []
         for _ in range(random.randint(3, 4)):
-            a = random.uniform(0.12, 0.75) * random.choice([-1, 1])
+            a = random.uniform(0.1, 0.62) * random.choice([-1, 1])
             d = random.choice([-1, 1])
-            r = random.uniform(22, 48)
-            x2 = max(cx - L + 3, min(cx + L - 3, x0 + d * r * math.cos(a)))
-            pile.append(f'<line x1="{x0}" y1="{cy}" x2="{x2:.1f}" y2="{cy - r * math.sin(a):.1f}"/>')
+            r = random.uniform(22, 40)
+            x2 = max(-hw + 2, min(hw - 2, vx + d * r * math.cos(a)))
+            tracks.append((vx, x2, -r * math.sin(a)))
+        pile.append(tracks)
     jets = []
-    for deg in (62, 100, 228, 292):
+    for deg in (64, 103, 236, 292):
         a = math.radians(deg)
-        r = (R - 4) / abs(math.sin(a))
-        jets.append(f'<line x1="{cx}" y1="{cy}" x2="{cx + r * math.cos(a):.1f}" y2="{cy - r * math.sin(a):.1f}"/>')
+        r = (hh - 3) / abs(math.sin(a))
+        jets.append((r * math.cos(a), -r * math.sin(a)))
+
+    def panel(cx, cy, title, show_pile, cut):
+        out = []
+        if cut:
+            for sg in (1, -1):
+                # wedge from the collision point out to the box end, |cos θ| > 0.8
+                dy = min(hh, hw * math.tan(th))
+                out.append(
+                    f'<path d="M{cx} {cy} L{cx + sg * hw} {cy - dy:.1f} L{cx + sg * hw} {cy + dy:.1f} Z" {acc("fill", "--accent", BROWN)} opacity="0.2"/>'
+                )
+        out.append(f'<rect x="{cx - hw}" y="{cy - hh}" width="{2 * hw}" height="{2 * hh}" rx="5" fill="none" stroke="{RULE}"/>')
+        out.append(f'<line x1="{cx - hw - 8}" x2="{cx + hw + 8}" y1="{cy}" y2="{cy}" stroke="#c9c5bb" stroke-dasharray="2 3"/>')
+        if show_pile:
+            style = f'{acc("stroke", "--accent", BROWN)} stroke-width="1.3"' + (' opacity="0.35" stroke-dasharray="2 2"' if cut else "")
+            g = []
+            for tracks in pile:
+                for vx, x2, dy in tracks:
+                    g.append(f'<line x1="{cx + vx}" y1="{cy}" x2="{cx + x2:.1f}" y2="{cy + dy:.1f}"/>')
+            out.append(f"<g {style}>{''.join(g)}</g>")
+            out.append(
+                "".join(
+                    f'<circle cx="{cx + tracks[0][0]}" cy="{cy}" r="2.4" {acc("fill", "--accent", BROWN)}{' opacity="0.45"' if cut else ""}/>'
+                    for tracks in pile
+                )
+            )
+        out.append(
+            f'<g {acc("stroke", "--signal", ACCENT)} stroke-width="3" stroke-linecap="round">'
+            + "".join(f'<line x1="{cx}" y1="{cy}" x2="{cx + x:.1f}" y2="{cy + y:.1f}"/>' for x, y in jets)
+            + "</g>"
+        )
+        out.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="{INK}"/>')
+        out.append(f'<text x="{cx}" y="{cy + hh + 22}" text-anchor="middle" fill="{INK}">{title}</text>')
+        return "".join(out)
+
+    cy = 120
+    xs = (82, 240, 398)
+    arrows = "".join(
+        f'<path d="M{x + hw + 6} {cy}h{158 - 2 * hw - 12}m-5 -4 5 4 -5 4" fill="none" stroke="#b9b5ab" stroke-width="1.4"/>'
+        for x in xs[:2]
+    )
     return (
-        '<svg viewBox="0 0 480 280" role="img" aria-label="Schematic side view of a collider detector: signal jets point out sideways from the main collision, extra pileup collisions along the beam line send tracks mostly forward, and the forward regions with |cos θ| greater than 0.8 are shaded as removed">'
-        f'<path d="{wedge(1)}" fill="{BROWN}" style="fill: var(--accent, {BROWN})" opacity="0.16"/><path d="{wedge(-1)}" fill="{BROWN}" style="fill: var(--accent, {BROWN})" opacity="0.16"/>'
-        f'<rect x="{cx - L}" y="{cy - R}" width="{2 * L}" height="{2 * R}" rx="6" fill="none" stroke="{RULE}"/>'
-        f'<line x1="{cx - L - 22}" x2="{cx + L + 22}" y1="{cy}" y2="{cy}" stroke="#c9c5bb" stroke-dasharray="3 4"/>'
-        f'<g stroke="{BROWN}" style="stroke: var(--accent, {BROWN}); fill: var(--accent, {BROWN})" stroke-width="1.2">{"".join(pile)}</g>'
-        f'<g stroke="{ACCENT}" style="stroke: var(--signal, {ACCENT})" stroke-width="3.2" stroke-linecap="round">{"".join(jets)}</g>'
-        f'<circle cx="{cx}" cy="{cy}" r="4" fill="{INK}"/>'
-        f'<text x="{cx}" y="{cy - R - 10}" text-anchor="middle" fill="{ACCENT}" style="fill: var(--signal, {ACCENT})">signal jets from the di-Higgs collision</text>'
-        f'<text x="{cx}" y="{cy + R + 20}" text-anchor="middle" fill="{BROWN}" style="fill: var(--accent, {BROWN})">pileup collisions along the beam line</text>'
-        f'<text x="{cx}" y="{cy + R + 38}" text-anchor="middle">shaded: |cos θ| &gt; 0.8, removed</text></svg>'
+        '<svg viewBox="0 0 480 250" role="img" aria-label="Three side views of a detector. First: four signal jets from the di-Higgs collision. Second: the same jets plus short pileup tracks from extra collisions along the beam line, mostly at small angles. Third: the forward regions with |cos θ| greater than 0.8 are shaded and the pileup inside them is removed, while the jets are kept.">'
+        + panel(xs[0], cy, "1. Di-Higgs event", False, False)
+        + panel(xs[1], cy, "2. Add pileup", True, False)
+        + panel(xs[2], cy, "3. Drop |cos θ| > 0.8", True, True)
+        + arrows
+        + f'<text x="{xs[0]}" y="{cy - hh - 12}" text-anchor="middle" {acc("fill", "--signal", ACCENT)} class="tick">signal jets</text>'
+        + f'<text x="{xs[1]}" y="{cy - hh - 12}" text-anchor="middle" {acc("fill", "--accent", BROWN)} class="tick">extra collisions along the beam</text>'
+        + f'<text x="{xs[2]}" y="{cy - hh - 12}" text-anchor="middle" fill="#62605a" class="tick">forward region removed</text>'
+        + "</svg>"
     )
 
 
