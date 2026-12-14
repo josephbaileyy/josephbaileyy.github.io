@@ -1,4 +1,17 @@
-import { surface, face, hemisphere, disk, dragGlobe, arcPoints, turn, shade } from './globe.js';
+import {
+  surface,
+  face,
+  hemisphere,
+  disk,
+  dragGlobe,
+  arcPoints,
+  turn,
+  shade,
+  rim,
+  graticule,
+  orientation,
+  stars,
+} from './globe.js';
 // The embedding depends only on the undirected, reviewed graph. Positions
 // are a view: never written to the ledger, inferred from evidence or courses.
 export function embed(nodes) {
@@ -219,6 +232,15 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       nodes.get(b).edges.size - nodes.get(a).edges.size,
   )[0];
   const globe = face(surface(nodes, points), anchor);
+  // Two well-separated marks pin the globe's rotation for the graticule.
+  const reference = [
+    anchor,
+    [...globe.keys()].reduce((best, id) => {
+      const a = globe.get(anchor),
+        dot = (k) => Math.abs(a.x * globe.get(k).x + a.y * globe.get(k).y + a.z * globe.get(k).z);
+      return dot(id) < dot(best) ? id : best;
+    }),
+  ];
   let globeMode = true,
     view = globe,
     lines = [],
@@ -259,7 +281,11 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     const shared = nodes.get(active)?.together;
 
     const circle = disk(width, height, camera);
-    if (globeMode) shade(ctx, circle);
+    stars(ctx, width, height);
+    if (globeMode) {
+      shade(ctx, circle);
+      graticule(ctx, circle, orientation(globe, view, reference));
+    }
     const all = globeMode ? hemisphere(view, circle) : project(points, width, height, camera);
     const byId = new Map(all.map((p) => [p.id, p]));
     const zoom = camera.zoom;
@@ -463,6 +489,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     for (const p of projected) if (!p.count && !p.important && !p.member) mark(p);
     for (const p of projected) if ((p.count || p.important || p.member) && !p.focus) mark(p);
     for (const p of projected) if (p.focus) mark(p);
+    if (globeMode) rim(ctx, circle);
     const size = width < 540 ? 13 : 15;
     ctx.font = '500 ' + size + 'px Outfit, sans-serif';
     ctx.textAlign = 'center';
