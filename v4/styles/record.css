@@ -5,13 +5,13 @@
   font-display: swap;
 }
 :root {
-  color-scheme: light;
-  --bg: #f9f8f3;
-  --panel: #ffffff;
-  --line: #e4e1d9;
-  --fg: #1b1b1a;
-  --muted: #62605a;
-  --mint: #3d5744;
+  color-scheme: dark;
+  --bg: #05070b;
+  --panel: #0b0f15;
+  --line: #1c232d;
+  --fg: #edf3fa;
+  --muted: #a5b4c6;
+  --mint: #54e3cc;
   font:
     100% Outfit,
     system-ui,
@@ -63,7 +63,7 @@ a {
 }
 button:hover,
 a:hover {
-  color: #1b1b1a;
+  color: white;
 }
 button:focus-visible,
 a:focus-visible,
@@ -113,7 +113,7 @@ header {
 .owner {
   font-size: 0.95rem;
   color: var(--muted);
-  border-left: 1px solid var(--line);
+  border-left: 1px solid #37404b;
   padding-left: 1.15rem;
 }
 body {
@@ -126,7 +126,7 @@ header {
 }
 header button {
   height: 2.4rem;
-  color: #3f3e3a;
+  color: #becbdd;
   font-size: 0.95rem;
   padding: 0 0.45rem;
 }
@@ -134,8 +134,8 @@ header button {
 input,
 select {
   border-radius: 9px;
-  border: 1px solid #d9d5cc;
-  background: #fff;
+  border: 1px solid #222a35;
+  background: #0b0f15;
 }
 #find {
   color: var(--muted);
@@ -147,7 +147,7 @@ kbd {
   font:
     0.81rem ui-monospace,
     monospace;
-  border: 1px solid #d9d5cc;
+  border: 1px solid #394555;
   border-radius: 4px;
   width: 1.3rem;
   line-height: 1.2rem;
@@ -180,7 +180,7 @@ canvas {
   cursor: grab;
 }
 canvas:focus-visible {
-  outline: 1px solid #a9a59b;
+  outline: 1px solid #66778e;
   outline-offset: -2px;
 }
 canvas:active {
@@ -203,7 +203,7 @@ canvas:active {
   top: 1rem;
   right: 1.5rem;
   color: var(--fg);
-  background: #fffffff0;
+  background: #0b0f15f0;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 0.5rem 0.85rem;
@@ -227,14 +227,14 @@ canvas:active {
 }
 #key {
   gap: 0.6rem;
-  color: var(--muted);
+  color: #b5c3d6;
   font-size: 0.88rem;
 }
 .spectrum {
   width: 3.4rem;
   height: 6px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #b0766d, #a88a4a, #5e8a6c, #5a7f9e, #8a6f9e);
+  background: linear-gradient(90deg, #f19b95, #ecc975, #60dfb5, #6bc5ff, #cb9bed);
 }
 .sizes {
   width: 2.1rem;
@@ -242,22 +242,22 @@ canvas:active {
   font-size: 0;
   margin-left: 0.75rem;
   background:
-    radial-gradient(circle at 3px 50%, #8f8b81 1.8px, transparent 2.5px),
-    radial-gradient(circle at 13px 50%, #8f8b81 3.5px, transparent 4px),
-    radial-gradient(circle at 27px 50%, #8f8b81 5.5px, transparent 6px);
+    radial-gradient(circle at 3px 50%, #bdccdf 1.8px, transparent 2.5px),
+    radial-gradient(circle at 13px 50%, #bdccdf 3.5px, transparent 4px),
+    radial-gradient(circle at 27px 50%, #bdccdf 5.5px, transparent 6px);
 }
 .zoom {
   display: flex;
   align-items: center;
-  border: 1px solid #d9d5cc;
-  background: #fff;
+  border: 1px solid #222a35;
+  background: #0b0f15e6;
   border-radius: 10px;
   overflow: hidden;
 }
 .zoom button {
   width: 2.6rem;
   height: 2.5rem;
-  color: #3f3e3a;
+  color: #dfe9f4;
 }
 .zoom button + button {
   border-left: 1px solid var(--line);
@@ -267,8 +267,8 @@ canvas:active {
 #dismiss:hover,
 #close:hover,
 #copy:hover {
-  background: #f0eee8;
-  color: var(--fg);
+  background: #253447;
+  color: #fff;
 }
 aside {
   position: absolute;
@@ -278,12 +278,12 @@ aside {
   max-height: calc(100% - 10.8rem);
   border: 1px solid var(--line);
   border-radius: 10px;
-  box-shadow: 0 6px 24px #1b1b1a14;
+  box-shadow: none;
   width: clamp(296px, 26vw, 398px);
   overflow: auto;
   overflow-wrap: anywhere;
   scrollbar-width: thin;
-  scrollbar-color: #d0ccc2 transparent;
+  scrollbar-color: #384453 transparent;
   padding: 1.1rem 1.2rem 1.6rem;
   background: var(--panel);
 }
@@ -352,7 +352,7 @@ h3 {
   margin: 0.45rem 0 0.25rem;
 }
 p {
-  color: #3f3e3a;
+  color: #bac8db;
   line-height: 1.49;
 }
 .empty {
@@ -405,11 +405,11 @@ article + article {
   text-align: right;
 }
 .row:hover {
-  background: #f4f2ec;
+  background: #1b2736;
 }
 summary {
   cursor: pointer;
-  color: var(--mint);
+  color: #acc1d7;
   font-size: 0.95rem;
 }
 details p {
@@ -428,7 +428,7 @@ section details {
   font-weight: 510;
 }
 dialog {
-  background: #fff;
+  background: var(--panel);
   padding: 1.55rem;
   max-width: min(94vw, 590px);
   width: 100%;
@@ -436,11 +436,12 @@ dialog {
   color: var(--fg);
   border: 1px solid var(--line);
   border-radius: 10px;
-  box-shadow: 0 12px 40px #1b1b1a26;
+  box-shadow: none;
   overflow-wrap: anywhere;
 }
 dialog::backdrop {
-  background: #1b1b1a40;
+  background: #02070eb0;
+  backdrop-filter: blur(4px);
 }
 .dhead {
   justify-content: space-between;
@@ -696,20 +697,20 @@ select {
   top: 3.1rem;
   left: 2rem;
   display: flex;
-  background: #fff;
-  border: 1px solid #d9d5cc;
+  background: #0b0f15e6;
+  border: 1px solid #222a35;
   border-radius: 9px;
   padding: 3px;
 }
 .modes button {
   padding: 0.35rem 0.85rem;
   font-size: 0.86rem;
-  color: var(--muted);
+  color: #b5c3d6;
   border-radius: 6px;
 }
 .modes button[aria-pressed='true'] {
-  color: var(--fg);
-  background: #ecebe4;
+  color: #e4fcff;
+  background: #2a4358;
 }
 @media (max-width: 610px) {
   .modes {
@@ -739,7 +740,7 @@ select {
   height: 0;
   border-radius: 0;
   width: 2rem;
-  border-top: 2px solid #8f8b81;
+  border-top: 2px solid #bccfe3;
 }
 .focusKey i + i {
   margin-left: 0.8rem;
@@ -751,7 +752,7 @@ select {
   }
   main:has(aside:not([hidden])) #key.reading {
     visibility: visible;
-    background: #f9f8f3e6;
+    background: #0b131dd9;
     padding: 0.3rem;
     border-radius: 5px;
   }

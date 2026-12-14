@@ -77,7 +77,7 @@ describe('public knowledge record', () => {
     const index = indexRecord(fixture).nodes;
     expect(index.get(start).together.has(other)).toBe(true);
     expect(pathBetween(index, start, other)).toEqual([]);
-    expect(embed(index).get('concept:group').color).toBe('#a9a59b');
+    expect(embed(index).get('concept:group').color).toBe('#b8c5d6');
     expect(() =>
       indexRecord({ ...fixture, links: [{ ...data.links[0], status: 'proposed' }] }),
     ).toThrow();

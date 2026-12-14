@@ -152,12 +152,13 @@ export function hemisphere(points, circle) {
 }
 
 export function shade(ctx, { x, y, r }) {
+  // A barely-there sphere: the void shows through, only the rim marks the edge.
   ctx.globalAlpha = 1;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fillStyle = '#f2f0e9';
+  ctx.fillStyle = '#0a0f16';
   ctx.fill();
   ctx.lineWidth = 1;
-  ctx.strokeStyle = '#d6d2c8';
+  ctx.strokeStyle = '#1f2a36';
   ctx.stroke();
 }
