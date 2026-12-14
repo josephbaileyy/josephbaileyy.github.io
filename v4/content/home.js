@@ -204,6 +204,13 @@ function projectList(items, featured = false) {
         'A five-minute animated film about how MINERvA measures the proton’s weak-force response inside a plastic detector.',
       points: ['Narrated and animated in Manim, with AI help on the script and storyboard'],
     },
+    'agentabstain-video': {
+      brief:
+        'A 10-minute video on AgentAbstain, a benchmark for whether AI agents know when not to act, and what its pass/fail grade misses.',
+      points: [
+        'Six scripted runs through the benchmark’s own grading code · my script and narration, with AI help on the slides and code',
+      ],
+    },
     splora: {
       brief: 'Fine-tuning GPT-2 with LoRA while training only about 1% of its parameters.',
       points: [
