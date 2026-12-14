@@ -24,6 +24,10 @@ export const projects = Object.freeze([
     stack: Object.freeze(['Python', 'Harbor', 'REBOUND', 'SciPy', 'agent evaluation']),
     links: Object.freeze([
       Object.freeze({
+        label: 'GitHub',
+        href: 'https://github.com/josephbaileyy/predict-own-success',
+      }),
+      Object.freeze({
         label: 'Report (PDF)',
         href: './papers/predict-own-success-report.pdf',
       }),
