@@ -20,7 +20,7 @@ npm run test:e2e:lab
 The homepage is rendered at build time by `content/home.js`. Each research item
 has a one-sentence summary and labeled evidence links. Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
-Four projects have visual previews, including the neutrino film; the remaining three are under “More projects.” Notes are temporarily hidden from the homepage and shared navigation; their existing URLs and Markdown sources remain available. Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
+Five projects have visual previews, including the AgentAbstain video; the remaining four are under “More projects.” Notes are temporarily hidden from the homepage and shared navigation; their existing URLs and Markdown sources remain available. Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing
 disclosures when JavaScript is available. The homepage loads no Three.js or Rapier.
 
@@ -102,6 +102,10 @@ rewrite this snapshot or add personal notes to it.
   the supplied V14 platform master of _The Proton Hidden in Plastic_, resized
   to 960 × 540. The video card links directly to the published YouTube film;
   it loads no embedded player or third-party script.
+- `public/img/projects/agentabstain-video.webp` is the AgentAbstain video's opening
+  slide, rendered from the slides PDF in `public/agentabstain/` at 960 × 540. Its
+  featured card links to `/agentabstain/`; _The Proton Hidden in Plastic_ now sits
+  under More projects.
 - Add Markdown notes under `content/notes/`, with `title`, `date`, and `summary`
   frontmatter. `content/notes.js` renders them with the Markdown helper in
   `scripts/lib/note-markdown.js`. At Vite startup, `content/note-pages.js` prepares
