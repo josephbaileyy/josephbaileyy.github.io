@@ -1,4 +1,17 @@
-import { surface, face, hemisphere, disk, dragGlobe, arcPoints, turn, shade } from './globe.js';
+import {
+  surface,
+  face,
+  hemisphere,
+  disk,
+  dragGlobe,
+  arcPoints,
+  turn,
+  shade,
+  rim,
+  graticule,
+  orientation,
+  stars,
+} from './globe.js';
 // The embedding depends only on the undirected, reviewed graph. Positions
 // are a view: never written to the ledger, inferred from evidence or courses.
 export function embed(nodes) {
@@ -204,7 +217,24 @@ export function connectionAt(lines, x, y) {
   return best;
 }
 
+// Experimental look: 'orbs' drops the drawn globe and lets lit, spherical marks
+// imply the surface. 'globe' is the lit globe with graticule. Try either with
+// ?look=orbs or ?look=globe; change DEFAULT_LOOK to switch for everyone.
+const DEFAULT_LOOK = 'orbs';
+const LIGHT = (() => {
+  const v = [-0.45, -0.55, 0.7];
+  const d = Math.hypot(...v);
+  return v.map((x) => x / d);
+})();
+
 export function createMap(canvas, nodes, points, select, describe, explain, locate) {
+  const look =
+    new URLSearchParams(globalThis.location?.search).get('look') === 'globe' ||
+    (DEFAULT_LOOK === 'globe' &&
+      new URLSearchParams(globalThis.location?.search).get('look') !== 'orbs')
+      ? 'globe'
+      : 'orbs';
+  const orbs = look === 'orbs';
   const ctx = canvas.getContext('2d');
   const edges = [];
   const metrics = new Map();
@@ -219,6 +249,15 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       nodes.get(b).edges.size - nodes.get(a).edges.size,
   )[0];
   const globe = face(surface(nodes, points), anchor);
+  // Two well-separated marks pin the globe's rotation for the graticule.
+  const reference = [
+    anchor,
+    [...globe.keys()].reduce((best, id) => {
+      const a = globe.get(anchor),
+        dot = (k) => Math.abs(a.x * globe.get(k).x + a.y * globe.get(k).y + a.z * globe.get(k).z);
+      return dot(id) < dot(best) ? id : best;
+    }),
+  ];
   let globeMode = true,
     view = globe,
     lines = [],
@@ -259,7 +298,11 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     const shared = nodes.get(active)?.together;
 
     const circle = disk(width, height, camera);
-    if (globeMode) shade(ctx, circle);
+    stars(ctx, width, height);
+    if (globeMode && !orbs) {
+      shade(ctx, circle);
+      graticule(ctx, circle, orientation(globe, view, reference));
+    }
     const all = globeMode ? hemisphere(view, circle) : project(points, width, height, camera);
     const byId = new Map(all.map((p) => [p.id, p]));
     const zoom = camera.zoom;
@@ -394,11 +437,17 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
           Math.min(1, 0.1 + Math.min(a.z, b.z) * 2.7) *
           (active || link ? 0.23 : 1);
       if (highlightGroup && !bright) ctx.globalAlpha *= 0.16;
-      const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-      grad.addColorStop(0, a.color);
-      grad.addColorStop(1, b.color);
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = traced ? 3 : bright ? 1.9 : 1;
+      // Background links are thin and quiet; highlighted links carry node colours.
+      if (bright) {
+        const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+        grad.addColorStop(0, a.color);
+        grad.addColorStop(1, b.color);
+        ctx.strokeStyle = grad;
+      } else {
+        ctx.strokeStyle = a.color;
+        ctx.globalAlpha *= 0.55;
+      }
+      ctx.lineWidth = traced ? 2.5 : bright ? 1.6 : 0.7;
       if (dashed) ctx.setLineDash([4, 5]);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
@@ -419,7 +468,72 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     if (link && !reading && nodes.get(link[0]).together.has(link[1])) {
       stroke(byId.get(link[0]), byId.get(link[1]), true, true);
     }
+    const sphere = circle;
+    // Lambert light for a mark on the globe's surface: 1 facing the light, 0 in shadow.
+    const lit = (p) =>
+      globeMode
+        ? Math.max(
+            0,
+            ((p.x - sphere.x) / sphere.r) * LIGHT[0] +
+              ((p.y - sphere.y) / sphere.r) * LIGHT[1] +
+              p.z * LIGHT[2],
+          )
+        : 0.85;
+    const orb = (p) => {
+      const light = lit(p);
+      const r = Math.max(p.radius, globeMode ? 1.6 + 2.4 * p.z : 1.8);
+      ctx.globalAlpha = p.alpha;
+      if (p.focus) {
+        ctx.shadowBlur = ratio * 10;
+        ctx.shadowColor = p.color;
+      }
+      // Highlight sits toward the light; the far side falls into shadow.
+      const hx = p.x + LIGHT[0] * r * 0.45,
+        hy = p.y + LIGHT[1] * r * 0.45;
+      const g = ctx.createRadialGradient(hx, hy, r * 0.05, p.x, p.y, r);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.22, p.color);
+      g.addColorStop(0.7, p.color);
+      g.addColorStop(1, '#0b0f15');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // The planet's own terminator: marks turned away from the light dim.
+      const shadow = 0.72 * (1 - light) ** 2;
+      if (shadow > 0.01) {
+        ctx.globalAlpha = p.alpha * shadow;
+        ctx.fillStyle = '#05070b';
+        ctx.fill();
+      }
+      ctx.globalAlpha = p.alpha;
+      if (p.count && !p.applied && !p.independent) {
+        // Encountered only: a darker core keeps the hollow reading.
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r * 0.5, 0, 2 * Math.PI);
+        ctx.fillStyle = '#05070bcc';
+        ctx.fill();
+      }
+      if (p.independent) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r + 3, 0, 2 * Math.PI);
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = p.color;
+        ctx.stroke();
+      }
+      if (p.focus) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r + 7, 0, 2 * Math.PI);
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    };
     const mark = (p) => {
+      if (orbs) return orb(p);
       ctx.globalAlpha = p.alpha;
       const circle = (r) => {
         ctx.beginPath();
@@ -428,7 +542,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       ctx.strokeStyle = p.color;
       ctx.fillStyle = p.color;
       if (p.important || (p.count && !reading)) {
-        ctx.shadowBlur = ratio * (p.focus ? 14 : globeMode ? 5 : 10);
+        ctx.shadowBlur = p.focus ? ratio * 8 : 0;
         ctx.shadowColor = p.color;
       }
       circle(p.radius);
@@ -457,6 +571,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     for (const p of projected) if (!p.count && !p.important && !p.member) mark(p);
     for (const p of projected) if ((p.count || p.important || p.member) && !p.focus) mark(p);
     for (const p of projected) if (p.focus) mark(p);
+    if (globeMode && !orbs) rim(ctx, circle);
     const size = width < 540 ? 13 : 15;
     ctx.font = '500 ' + size + 'px Outfit, sans-serif';
     ctx.textAlign = 'center';
@@ -465,7 +580,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     labels = placeLabels(projected, width, height, (s) => ctx.measureText(s).width, zoom);
     for (const { p, l, t, w, h } of labels) {
       ctx.globalAlpha = p.important ? 1 : active ? 0.59 : 0.96;
-      ctx.strokeStyle = '#080d16';
+      ctx.strokeStyle = '#05070b';
       ctx.lineWidth = 5;
       ctx.strokeText(p.name, l + w / 2, t + h / 2, w - 8);
       ctx.fillStyle = p.focus ? '#fff' : p.important || p.count ? '#e7edf7' : '#bfcfe4';

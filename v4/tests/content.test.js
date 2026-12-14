@@ -48,18 +48,20 @@ describe('v4 content integrity', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('reconciles coursework with the October 2026 transcript totals', () => {
-    // Transcript: 140 undergraduate + 41 graduate Stanford units completed;
-    // 23 units enrolled this autumn. AP credit is separate from these courses.
+  it('reconciles coursework with the transcript and Winter 2027 enrollment', () => {
+    // October 2026 transcript: 140 undergraduate + 41 graduate units completed before
+    // autumn, plus 23 autumn units now finished. Winter 2027 adds 21 enrolled units.
+    // AP credit is separate from these courses.
     const offerings = courses.flatMap((course) => course.offerings);
-    expect(new Set(courses.map((course) => course.code)).size).toBe(57);
-    expect(offerings).toHaveLength(61);
+    expect(new Set(courses.map((course) => course.code)).size).toBe(63);
+    expect(offerings).toHaveLength(67);
     const unitsFor = (status) =>
       offerings
         .filter(({ quarter }) => courseQuarters[quarter].status === status)
         .reduce((total, { units }) => total + units, 0);
-    expect(unitsFor('completed')).toBe(181);
-    expect(unitsFor('in-progress')).toBe(23);
+    expect(unitsFor('completed')).toBe(204);
+    expect(unitsFor('in-progress')).toBe(0);
+    expect(unitsFor('upcoming')).toBe(21);
   });
 
   it('resolves every local paper and resume link inside v4/public', () => {

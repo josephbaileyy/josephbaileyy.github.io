@@ -13,6 +13,7 @@ export const courseSubjects = [
   ['agents', 'Agents & decisions', '#a46b87'],
   ['algebra', 'Algebra', '#788447'],
   ['analysis', 'Calculus & analysis', '#4188a9'],
+  ['geometry', 'Topology & geometry', '#b0697a'],
   ['probability', 'Probability & information', '#a8822f'],
   ['systems', 'Programming & systems', '#5370b3'],
   ['security', 'Security & blockchain', '#966296'],
@@ -27,6 +28,7 @@ export const courseYears = [...new Set(courseQuarters.map(({ year }) => year))];
 export const courseStatuses = [
   { id: 'completed', label: 'Completed', symbol: '✓' },
   { id: 'in-progress', label: 'In progress', symbol: '◷' },
+  { id: 'upcoming', label: 'Not started', symbol: '○' },
 ];
 
 export function courseYearKeys(course) {
@@ -34,10 +36,13 @@ export function courseYearKeys(course) {
 }
 
 export function courseStatus(course) {
-  const inProgress = course.offerings.some(
-    ({ quarter }) => courseQuarters[quarter].status === 'in-progress',
-  );
-  return courseStatuses.find(({ id }) => id === (inProgress ? 'in-progress' : 'completed'));
+  const statuses = course.offerings.map(({ quarter }) => courseQuarters[quarter].status);
+  const id = statuses.includes('in-progress')
+    ? 'in-progress'
+    : statuses.every((status) => status === 'upcoming')
+      ? 'upcoming'
+      : 'completed';
+  return courseStatuses.find((status) => status.id === id);
 }
 
 export function courseColorStyle(course) {

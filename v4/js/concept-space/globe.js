@@ -151,18 +151,112 @@ export function hemisphere(points, circle) {
   return out.sort((a, b) => a.z - b.z);
 }
 
+// Earth-from-orbit lighting: a soft key light from the upper left, a dark limb,
+// and a thin atmosphere just outside the rim.
 export function shade(ctx, { x, y, r }) {
-  const g = ctx.createRadialGradient(x - r * 0.32, y - r * 0.38, 0, x, y, r);
-  g.addColorStop(0, '#28465c');
-  g.addColorStop(0.57, '#152e43');
-  g.addColorStop(0.88, '#0b192b');
-  g.addColorStop(1, '#050b14');
   ctx.globalAlpha = 1;
+  const air = ctx.createRadialGradient(x, y, r * 0.96, x, y, r * 1.09);
+  air.addColorStop(0, 'rgba(96, 170, 255, 0.28)');
+  air.addColorStop(0.35, 'rgba(76, 140, 230, 0.12)');
+  air.addColorStop(1, 'rgba(60, 110, 200, 0)');
+  ctx.fillStyle = air;
+  ctx.beginPath();
+  ctx.arc(x, y, r * 1.09, 0, Math.PI * 2);
+  ctx.fill();
+
+  const body = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.05, x, y, r);
+  body.addColorStop(0, '#1d3049');
+  body.addColorStop(0.45, '#111d2d');
+  body.addColorStop(0.82, '#0a121c');
+  body.addColorStop(1, '#060a10');
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fillStyle = g;
+  ctx.fillStyle = body;
   ctx.fill();
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = '#42667e';
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = 'rgba(130, 190, 255, 0.35)';
   ctx.stroke();
+}
+
+// Rim light drawn over the marks so the sphere's edge reads as curved.
+export function rim(ctx, { x, y, r }) {
+  const edge = ctx.createRadialGradient(x, y, r * 0.8, x, y, r);
+  edge.addColorStop(0, 'rgba(4, 7, 12, 0)');
+  edge.addColorStop(1, 'rgba(4, 7, 12, 0.55)');
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = edge;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Build a rotation that carries the globe's rest frame to the current view,
+// from two reference marks. Rotations keep angles, so one frame is enough.
+function frame(a, b) {
+  const e1 = unit(a);
+  const d = b.x * e1.x + b.y * e1.y + b.z * e1.z;
+  const e2 = unit({ x: b.x - d * e1.x, y: b.y - d * e1.y, z: b.z - d * e1.z });
+  const e3 = {
+    x: e1.y * e2.z - e1.z * e2.y,
+    y: e1.z * e2.x - e1.x * e2.z,
+    z: e1.x * e2.y - e1.y * e2.x,
+  };
+  return [e1, e2, e3];
+}
+export function orientation(rest, view, [a, b]) {
+  const from = frame(rest.get(a), rest.get(b));
+  const to = frame(view.get(a), view.get(b));
+  return (p) => {
+    const k = from.map((e) => p.x * e.x + p.y * e.y + p.z * e.z);
+    return {
+      x: k[0] * to[0].x + k[1] * to[1].x + k[2] * to[2].x,
+      y: k[0] * to[0].y + k[1] * to[1].y + k[2] * to[2].y,
+      z: k[0] * to[0].z + k[1] * to[1].z + k[2] * to[2].z,
+    };
+  };
+}
+
+// Faint latitude and longitude lines that turn with the globe.
+export function graticule(ctx, { x, y, r }, rotate) {
+  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = 'rgb(140, 190, 255)';
+  const lines = [];
+  for (let lat = -60; lat <= 60; lat += 30) lines.push((t) => [lat, t * 360 - 180]);
+  for (let lon = 0; lon < 180; lon += 30) lines.push((t) => [t * 360 - 180, lon]);
+  for (const line of lines) {
+    let prev = null;
+    for (let i = 0; i <= 144; i++) {
+      const [lat, lon] = line(i / 144).map((v) => (v * Math.PI) / 180);
+      const p = rotate({
+        x: Math.cos(lat) * Math.sin(lon),
+        y: -Math.sin(lat),
+        z: Math.cos(lat) * Math.cos(lon),
+      });
+      if (prev && prev.z > 0 && p.z > 0) {
+        ctx.globalAlpha = 0.15 * Math.min(prev.z, p.z) ** 0.6;
+        ctx.beginPath();
+        ctx.moveTo(x + prev.x * r, y + prev.y * r);
+        ctx.lineTo(x + p.x * r, y + p.y * r);
+        ctx.stroke();
+      }
+      prev = p;
+    }
+  }
+}
+
+// A sparse, fixed field of dim stars so the void has depth.
+export function stars(ctx, width, height) {
+  let seed = 7;
+  const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const count = Math.round((width * height) / 9000);
+  ctx.fillStyle = '#cfe0ff';
+  for (let i = 0; i < count; i++) {
+    const px = random() * width,
+      py = random() * height,
+      size = random() < 0.92 ? 0.6 : 1.1;
+    ctx.globalAlpha = 0.12 + 0.35 * random();
+    ctx.beginPath();
+    ctx.arc(px, py, size, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }

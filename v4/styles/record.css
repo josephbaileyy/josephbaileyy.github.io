@@ -6,9 +6,9 @@
 }
 :root {
   color-scheme: dark;
-  --bg: #090e16;
-  --panel: #101721;
-  --line: #26303c;
+  --bg: #05070b;
+  --panel: #0b0f15;
+  --line: #1c232d;
   --fg: #edf3fa;
   --muted: #a5b4c6;
   --mint: #54e3cc;
@@ -90,7 +90,7 @@ header {
   gap: 1.2rem;
   height: 4.6rem;
   border-bottom: 1px solid var(--line);
-  background: #0e141e;
+  background: var(--bg);
 }
 .brand {
   font-size: 1.3rem;
@@ -121,8 +121,8 @@ body {
 }
 header {
   height: 4.25rem;
-  background: #0a1019;
-  border-color: #202935;
+  background: var(--bg);
+  border-color: var(--line);
 }
 header button {
   height: 2.4rem;
@@ -134,8 +134,8 @@ header button {
 input,
 select {
   border-radius: 9px;
-  border: 1px solid #303c4c;
-  background: #121b27;
+  border: 1px solid #222a35;
+  background: #0b0f15;
 }
 #find {
   color: var(--muted);
@@ -168,10 +168,7 @@ main {
   flex: 1;
   min-width: 0;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse 51% 67% at 50% 48%, #15223877, transparent),
-    radial-gradient(#38547436 0.75px, transparent 1px) center/25px 25px,
-    #070c14;
+  background: var(--bg);
 }
 canvas {
   position: absolute;
@@ -197,7 +194,6 @@ canvas:active {
   pointer-events: none;
   color: var(--muted);
   font-size: 0.88rem;
-  text-shadow: 1px 1px 3px var(--bg);
 }
 #totals {
   top: 1.4rem;
@@ -207,7 +203,8 @@ canvas:active {
   top: 1rem;
   right: 1.5rem;
   color: var(--fg);
-  background: #111b29e8;
+  background: #0b0f15f0;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 0.5rem 0.85rem;
   max-width: 45%;
@@ -232,7 +229,6 @@ canvas:active {
   gap: 0.6rem;
   color: #b5c3d6;
   font-size: 0.88rem;
-  text-shadow: 0 1px 4px var(--bg);
 }
 .spectrum {
   width: 3.4rem;
@@ -253,8 +249,8 @@ canvas:active {
 .zoom {
   display: flex;
   align-items: center;
-  border: 1px solid #303c4c;
-  background: #121b27dd;
+  border: 1px solid #222a35;
+  background: #0b0f15e6;
   border-radius: 10px;
   overflow: hidden;
 }
@@ -280,9 +276,9 @@ aside {
   right: 1rem;
   top: 5.9rem;
   max-height: calc(100% - 10.8rem);
-  border: 1px solid #324252;
-  border-radius: 16px;
-  box-shadow: 0 14px 48px #04080d70;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: none;
   width: clamp(296px, 26vw, 398px);
   overflow: auto;
   overflow-wrap: anywhere;
@@ -432,15 +428,15 @@ section details {
   font-weight: 510;
 }
 dialog {
-  background: #111a26;
+  background: var(--panel);
   padding: 1.55rem;
   max-width: min(94vw, 590px);
   width: 100%;
   max-height: 82dvh;
   color: var(--fg);
-  border: 1px solid #344357;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px #0006;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: none;
   overflow-wrap: anywhere;
 }
 dialog::backdrop {
@@ -701,8 +697,8 @@ select {
   top: 3.1rem;
   left: 2rem;
   display: flex;
-  background: #101b29df;
-  border: 1px solid #303c4c;
+  background: #0b0f15e6;
+  border: 1px solid #222a35;
   border-radius: 9px;
   padding: 3px;
 }

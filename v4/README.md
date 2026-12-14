@@ -24,22 +24,19 @@ Four projects have visual previews, including the AgentAbstain video; the remain
 records and disclosures work without JavaScript. Hash links open any enclosing
 disclosures when JavaScript is available. The homepage loads no Three.js or Rapier.
 
-The About page course atlas contains all 57 distinct courses and 61 enrollments from
-the October 10, 2026 transcript. `content/coursework.js` holds full titles, shortened
-tile titles, quarters, units, subject groupings, and related work; it contains no grades
-or student identifiers. Status is a dated snapshot, so update the quarter metadata
-when the current courses finish. `content/course-colors.js` pairs every color with a
-label in one shared legend per area. The five area tabs are the only controls.
-Display titles use sentence case, preserving proper names, acronyms, and Roman numerals.
-Bubbles flow from the left with even gaps, in order of each course's first quarter.
-Tiles show a course code and title, soft full-surface subject tint, an in-progress dot when applicable,
-and a 4-by-3 quarter grid: academic years run left to right from 2023–24 through
-2026–27, while Autumn/Winter/Spring run top to bottom. Each recorded enrollment
-fills one cell. Compact bubbles place the code, title, and quarter grid in one row;
-long titles wrap within the available width. Tiles are static list items; they do not expand and contain
-no unit counts. Full titles are available as native hover text, and exact quarter
-names remain in screen-reader text. Without JavaScript, all five areas remain
-available. AP credit is listed separately without units.
+The homepage course atlas shows one dot per course (63 courses, 67 enrollments: the
+October 10, 2026 transcript plus six Winter 2027 enrollments). `content/coursework.js`
+holds full titles, quarters, units, subject groupings, and related work; it contains no
+grades or student identifiers. Quarter status (`completed`, `in-progress`, `upcoming`) is a
+dated snapshot, so update it each term. Dots sit in five area columns, clustered and
+colored by subject with a per-column legend; upcoming courses are hollow rings. Hovering,
+focusing, or tapping a dot opens a card with the full title, quarters, related work, and,
+when the public record has concepts for it, a link to `learning/space/?course=<when>-<CODE>`,
+which highlights that course in Concept Space. Cards work without JavaScript through
+`:hover` and `:focus-within`.
+
+The "What I'm Currently Doing" checklist is hidden by `showNow` in `content/home.js`;
+set it to `true` to restore the section and its page-index link.
 
 ## Status link
 
