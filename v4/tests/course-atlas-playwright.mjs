@@ -51,7 +51,7 @@ try {
   // Winter courses have no concepts yet, so they offer no map link.
   const battle = atlas.locator('[data-course-code="HISTORY 206C"]');
   await battle.locator('.course-dot-mark').hover();
-  assert.match(await battle.locator('.course-card').innerText(), /Starts Winter 2027/);
+  assert.match(await battle.locator('.course-card').innerText(), /Winter 2027/);
   assert.equal(await battle.locator('.course-card-map').count(), 0);
 
   // Keyboard: focus opens, Tab reaches the link, Escape closes.

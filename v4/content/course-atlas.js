@@ -50,7 +50,7 @@ function renderCourse(course) {
   const quarters = course.offerings.map(({ quarter }) => courseQuarters[quarter].label);
   const when =
     status.id === 'upcoming'
-      ? `Starts ${quarters[0]}`
+      ? quarters[0]
       : quarters.length > 2
         ? `${quarters.length} quarters, ${quarters[0]} to ${quarters.at(-1)}`
         : quarters.join(' and ');
@@ -61,9 +61,9 @@ function renderCourse(course) {
     <div class="course-card" id="${id}" role="tooltip">
       <p class="course-card-meta"><span class="course-card-code">${escape(course.code)}</span><span class="course-card-subject"><span class="atlas-swatch" aria-hidden="true"></span>${escape(subject[1])}</span></p>
       <p class="course-card-title">${escape(course.title)}</p>
-      <p class="course-card-when">${escape(when)}${status.id === 'upcoming' ? '<span class="course-card-note">Not started yet</span>' : ''}</p>
+      <p class="course-card-when">${escape(when)}</p>
       ${course.related.map(({ label, href }) => `<a class="course-card-related" href="${escape(href)}">${escape(label)}</a>`).join('')}
-      ${link ? `<a class="course-card-map" href="./learning/space/?course=${escape(link.key)}">Show ${link.count} ${link.count === 1 ? 'concept' : 'concepts'} in Concept Space <span aria-hidden="true">→</span></a>` : ''}
+      ${link ? `<a class="course-card-map" href="./learning/space/?course=${escape(link.key)}">See in Concept Space <span aria-hidden="true">→</span></a>` : ''}
     </div>
   </li>`;
 }
@@ -71,8 +71,7 @@ function renderCourse(course) {
 export function renderCourseAtlas() {
   const upcoming = courses.filter((course) => courseStatus(course).id === 'upcoming').length;
   return `<div class="course-atlas" data-course-atlas>
-    <div class="atlas-heading"><h3>Courses</h3><p>${courses.length - upcoming} taken · ${upcoming} starting ${escape(courseQuarters.at(-1).label)}</p></div>
-    <p class="atlas-intro">Each dot is a course, colored by subject. Hover or tap a dot for details and to see it in the <a href="./learning/space/">Concept Space</a>.</p>
+    <div class="atlas-heading"><h3>Courses</h3><p>${courses.length - upcoming} taken · ${upcoming} in progress</p></div>
     <div class="atlas-columns">${courseAreas
       .map((area) => {
         const group = courses.filter((course) => course.area === area.id);
@@ -88,6 +87,6 @@ export function renderCourseAtlas() {
         </div>`;
       })
       .join('')}</div>
-    <p class="atlas-key"><span><span class="atlas-key-dot" aria-hidden="true"></span>Taken</span><span><span class="atlas-key-dot is-upcoming" aria-hidden="true"></span>${escape(courseQuarters.at(-1).label)}, not started</span></p>
+    <p class="atlas-key"><span><span class="atlas-key-dot" aria-hidden="true"></span>Taken</span><span><span class="atlas-key-dot is-upcoming" aria-hidden="true"></span>${escape(courseQuarters.at(-1).label)}</span></p>
   </div>`;
 }
