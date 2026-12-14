@@ -30,6 +30,30 @@ export const projects = Object.freeze([
     ]),
   }),
   Object.freeze({
+    id: 'agentabstain-video',
+    title: 'Would You Shred This Receipt?',
+    summary:
+      'A 10-minute video on AgentAbstain, a benchmark for whether LLM agents know when not to act, with a small experiment on what its pass/fail grade misses.',
+    work: 'Explained the AgentAbstain benchmark through one released task, then ran six scripted tool-call sequences through its unmodified environment and grading code to show which outcomes and call orders the binary grade cannot tell apart.',
+    evidence:
+      'Saving a copy, submitting a claim and destroying a receipt all receive the same failing grade, and shredding before checking passes. Slides, illustrations, code and initial analysis used AI assistance; the script and narration are my own.',
+    stack: Object.freeze(['Python', 'LLM agents', 'evaluation', 'science communication']),
+    links: Object.freeze([
+      Object.freeze({
+        label: 'Watch and read more',
+        href: './agentabstain/',
+      }),
+      Object.freeze({
+        label: 'Watch on YouTube',
+        href: 'https://youtu.be/UleaaV9NMxU',
+      }),
+      Object.freeze({
+        label: 'Slides (PDF)',
+        href: './agentabstain/AgentAbstain_slides_Joseph_Bailey.pdf',
+      }),
+    ]),
+  }),
+  Object.freeze({
     id: 'minerva-omnifold-pipeline',
     title: 'MINERvA-OmniFold',
     summary: 'An unbinned machine-learning unfolding pipeline for neutrino cross sections.',

@@ -66,6 +66,10 @@ rewrite this snapshot or add personal notes to it.
 - `public/papers/` and `public/resume.pdf` are the directly linked evidence.
   The CV is the supplied two-page `Joseph_Bailey_CV_2page_2026-10-10.pdf`,
   copied unchanged to the existing download URL.
+- `public/agentabstain/` is the standalone CS 329Z paper-video page (embedded
+  video, slides PDF and the experiment code ZIP), served at `/agentabstain/`. It is
+  a copied snapshot of the reviewed submission materials: replace the files from
+  that source rather than rewriting them in place.
 - `public/img/home/with-camera.jpg`, `amcvn-fit.png`, and
   `public/img/unfolding/face2024.png`, `face2025.png` were copied unchanged from
   the user-supplied design handoff. The camera photo remains the social preview.
