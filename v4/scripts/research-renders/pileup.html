@@ -1,0 +1,93 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#f6eddc}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Illustration of pileup at a γγ Higgs factory (XCC). Not simulated data:
+// geometry and tracks are drawn to explain the idea; only the |cos θ| > 0.8 cut is real.
+import * as THREE from 'three';
+const W = 1200, H = 700;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(2); r.setSize(W, H); r.shadowMap.enabled = true; 
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#f6eddc');
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+cam.position.set(3.6, 2.5, 6.2); cam.lookAt(0, -0.1, 0);
+scene.add(new THREE.HemisphereLight('#fffaf0', '#d8c3a0', 1.6));
+const sun = new THREE.DirectionalLight('#ffffff', 2.2); sun.position.set(3, 8, 5); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 }); scene.add(sun);
+// floor for a soft contact shadow
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.12 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = -1.75; floor.receiveShadow = true; scene.add(floor);
+
+const SAND = '#c08a3e', OCEAN = '#2b5d86', INK = '#2a2926';
+const L = 2.0, R = 1.5; // chosen so the |cos θ| = 0.8 cone meets the barrel rim // half-length and radius of the barrel (arbitrary units)
+const along = new THREE.Group(); along.rotation.z = Math.PI / 2; scene.add(along); // cylinder axis = beam (x)
+// detector layers
+for (const [rad, op] of [[R, 0.16], [R * 0.72, 0.1], [R * 0.42, 0.08]]) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, 2 * L, 96, 1, true),
+    new THREE.MeshStandardMaterial({ color: '#e9dcc2', transparent: true, opacity: op, side: THREE.DoubleSide, roughness: 0.6, depthWrite: false }));
+  along.add(m);
+  for (const y of [-L, L]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.012, 8, 128), new THREE.MeshStandardMaterial({ color: '#b9a98c' }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = y; along.add(ring);
+  }
+}
+// a few longitudinal staves on the outer barrel
+for (let i = 0; i < 24; i++) {
+  const a = (i / 24) * Math.PI * 2;
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 2 * L, 6), new THREE.MeshStandardMaterial({ color: '#cbbb9c' }));
+  s.position.set(Math.cos(a) * R, 0, Math.sin(a) * R); along.add(s);
+}
+// beam pipe
+const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2 * L + 2.4, 32), new THREE.MeshStandardMaterial({ color: '#8f8a80', metalness: 0.6, roughness: 0.3 }));
+pipe.castShadow = true; along.add(pipe);
+// forward regions |cos θ| > 0.8: cones of half-angle acos(0.8) around the beam, clipped at the barrel end
+const half = Math.acos(0.8), coneLen = L;
+for (const sgn of [1, -1]) {
+  const g = new THREE.ConeGeometry(Math.tan(half) * coneLen, coneLen, 96, 1, true);
+  g.translate(0, -coneLen / 2, 0); // apex at origin, opening along -y
+  const c = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: SAND, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false, roughness: 0.8 }));
+  c.rotation.z = sgn > 0 ? Math.PI : 0; along.add(c);
+}
+// helper: a helix-ish track from a point in direction (theta from beam, phi), curving in the solenoid field
+function track(origin, theta, phi, len, curv, color, width, glow = false) {
+  const pts = []; const n = 60;
+  for (let i = 0; i <= n; i++) {
+    const t = (i / n) * len;
+    const p = new THREE.Vector3(Math.cos(theta) * t, Math.sin(theta) * Math.cos(phi + curv * t) * t, Math.sin(theta) * Math.sin(phi + curv * t) * t);
+    pts.push(p.add(origin));
+  }
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, width, 8, false),
+    new THREE.MeshStandardMaterial({ color, emissive: glow ? color : '#000', emissiveIntensity: glow ? 0.45 : 0, roughness: 0.4 }));
+  tube.castShadow = true; scene.add(tube);
+}
+const ip = new THREE.Vector3(0, 0, 0);
+// signal: four jets, each a narrow cone of tracks, at central angles
+const rand = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+for (const [th, ph] of [[1.25, 0.6], [1.95, 2.4], [1.4, 3.9], [2.2, 5.3]]) {
+  const span = (R * 0.95) / Math.sin(th);
+  const dir = new THREE.Vector3(Math.cos(th), Math.sin(th) * Math.cos(ph), Math.sin(th) * Math.sin(ph));
+  for (let k = 0; k < 6; k++) {
+    const t2 = th + (rand() - 0.5) * 0.16, p2 = ph + (rand() - 0.5) * 0.16;
+    const d = new THREE.Vector3(Math.cos(t2), Math.sin(t2) * Math.cos(p2), Math.sin(t2) * Math.sin(p2));
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.12 + rand() * 0.25), new THREE.MeshStandardMaterial({ color: OCEAN, emissive: OCEAN, emissiveIntensity: 0.25, roughness: 0.5 }));
+    tower.position.copy(d.clone().multiplyScalar(R / Math.sin(t2) * 1.02)); tower.lookAt(0, 0, 0); tower.castShadow = true; scene.add(tower);
+  }
+  for (let k = 0; k < 6; k++) track(ip, th + (rand() - 0.5) * 0.14, ph + (rand() - 0.5) * 0.14, span, (rand() - 0.5) * 0.25, OCEAN, 0.02, true);
+}
+// pileup: extra collisions spread along the beam, soft tracks mostly at small angles
+for (const z of [-1.5, -1.05, -0.6, -0.3, 0.35, 0.7, 1.1, 1.55]) {
+  const o = new THREE.Vector3(z, 0, 0);
+  const v = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 16), new THREE.MeshStandardMaterial({ color: SAND })); v.position.copy(o); scene.add(v);
+  for (let k = 0; k < 5; k++) {
+    const fwd = rand() < 0.5 ? 1 : -1;
+    const th = fwd > 0 ? 0.12 + rand() * 0.5 : Math.PI - 0.12 - rand() * 0.5;
+    track(o, th, rand() * Math.PI * 2, 0.35 + rand() * 0.6, (rand() - 0.5) * 3.5, SAND, 0.011);
+  }
+}
+const ipBall = new THREE.Mesh(new THREE.SphereGeometry(0.07, 24, 24), new THREE.MeshStandardMaterial({ color: INK })); scene.add(ipBall);
+r.render(scene, cam);
+document.title = 'ready';
+</script></body></html>
