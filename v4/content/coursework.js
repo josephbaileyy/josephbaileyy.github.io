@@ -917,6 +917,11 @@ export const courses = [
         units: 3,
       },
     ],
-    related: [],
+    related: [
+      {
+        label: 'Can a model predict its own success?',
+        href: './#predict-own-success',
+      },
+    ],
   },
 ];

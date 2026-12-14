@@ -14,6 +14,22 @@ export const projects = Object.freeze([
     ]),
   }),
   Object.freeze({
+    id: 'predict-own-success',
+    title: 'Can a model predict its own success?',
+    summary:
+      'An agent-evaluation task that asks an AI model how often it solves two orbit-forecasting problems, one of which its data cannot answer.',
+    work: 'Designed a Harbor task in which an agent sees two problems exactly as an earlier agent of its own model saw them and estimates how often that agent succeeded: forecasting an orbit perturbed by a hidden planet from 60 years of data, and from only the first 6 years, which cannot pin the planet down.',
+    evidence:
+      'Gemini 3.8 Flash solved the 60-year task 4 times in 5 but estimated its own success there at 0–10%, and rated the unsolvable 6-year task at 60–80% when it was shown alone.',
+    stack: Object.freeze(['Python', 'Harbor', 'REBOUND', 'SciPy', 'agent evaluation']),
+    links: Object.freeze([
+      Object.freeze({
+        label: 'Report (PDF)',
+        href: './papers/predict-own-success-report.pdf',
+      }),
+    ]),
+  }),
+  Object.freeze({
     id: 'neutrino-video',
     title: 'The Proton Hidden in Plastic',
     summary:

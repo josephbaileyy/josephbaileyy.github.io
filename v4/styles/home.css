@@ -871,8 +871,12 @@ h1 em {
 .preview-lord {
   background: #eaeef0;
 }
+.preview-eval {
+  background: #eef0f4;
+}
 .preview-splora img,
-.preview-lord img {
+.preview-lord img,
+.preview-eval img {
   width: 100%;
   height: 206px;
   min-height: 0;
@@ -880,12 +884,14 @@ h1 em {
   mix-blend-mode: multiply;
 }
 .preview-splora,
-.preview-lord {
+.preview-lord,
+.preview-eval {
   padding: 12px;
   gap: 8px;
 }
 .preview-splora .preview-caption,
-.preview-lord .preview-caption {
+.preview-lord .preview-caption,
+.preview-eval .preview-caption {
   flex-shrink: 0;
 }
 .preview-soccer {

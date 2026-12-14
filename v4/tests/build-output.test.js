@@ -75,6 +75,7 @@ describe('v4 production output', () => {
       'img/projects/lord-model.webp',
       'img/projects/lord-architecture.svg',
       'img/projects/neutrino-video.webp',
+      'img/projects/predict-own-success.webp',
       'img/projects/agentabstain-video.webp',
       'audio/fugue.m4a',
       'audio/fugue-notes.json',

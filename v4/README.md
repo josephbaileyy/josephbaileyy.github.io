@@ -20,7 +20,7 @@ npm run test:e2e:lab
 The homepage is rendered at build time by `content/home.js`. Each research item
 has a one-sentence summary and labeled evidence links. Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
-Five projects have visual previews, including the AgentAbstain video; the remaining four are under “More projects.” Notes are temporarily hidden from the homepage and shared navigation; their existing URLs and Markdown sources remain available. Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
+Four projects have visual previews, including the AgentAbstain video; the remaining six are under “More projects.” Notes are temporarily hidden from the homepage and shared navigation; their existing URLs and Markdown sources remain available. Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing
 disclosures when JavaScript is available. The homepage loads no Three.js or Rapier.
 
