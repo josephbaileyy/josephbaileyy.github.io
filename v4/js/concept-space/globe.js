@@ -152,17 +152,12 @@ export function hemisphere(points, circle) {
 }
 
 export function shade(ctx, { x, y, r }) {
-  const g = ctx.createRadialGradient(x - r * 0.32, y - r * 0.38, 0, x, y, r);
-  g.addColorStop(0, '#28465c');
-  g.addColorStop(0.57, '#152e43');
-  g.addColorStop(0.88, '#0b192b');
-  g.addColorStop(1, '#050b14');
   ctx.globalAlpha = 1;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fillStyle = g;
+  ctx.fillStyle = '#f2f0e9';
   ctx.fill();
   ctx.lineWidth = 1;
-  ctx.strokeStyle = '#42667e';
+  ctx.strokeStyle = '#d6d2c8';
   ctx.stroke();
 }

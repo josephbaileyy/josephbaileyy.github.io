@@ -70,10 +70,10 @@ export function embed(nodes) {
     const [x, y, z] = pos.subarray(i * 3, i * 3 + 3).map((v) => v / (max || 1));
     const [a, b, c] = signal.subarray(i * 3, i * 3 + 3).map((v) => v / (max || 1));
     const hue = 210 + (Math.atan2(b, a) * 180) / Math.PI;
-    const chroma = Math.min(0.15, 0.03 + 0.26 * Math.hypot(a, b));
+    const chroma = Math.min(0.1, 0.025 + 0.18 * Math.hypot(a, b));
     const color = adjacent[i].length
-      ? 'oklch(' + (80 + c * 12) + '% ' + chroma + ' ' + hue + ')'
-      : '#b8c5d6';
+      ? 'oklch(' + (58 + c * 8) + '% ' + chroma + ' ' + hue + ')'
+      : '#a9a59b';
     points.set(ids[i], { x, y, z, color });
   }
   return points;
@@ -394,10 +394,13 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
           Math.min(1, 0.1 + Math.min(a.z, b.z) * 2.7) *
           (active || link ? 0.23 : 1);
       if (highlightGroup && !bright) ctx.globalAlpha *= 0.16;
-      const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-      grad.addColorStop(0, a.color);
-      grad.addColorStop(1, b.color);
-      ctx.strokeStyle = grad;
+      // Background links stay neutral; only highlighted links take node colours.
+      if (bright) {
+        const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+        grad.addColorStop(0, a.color);
+        grad.addColorStop(1, b.color);
+        ctx.strokeStyle = grad;
+      } else ctx.strokeStyle = '#9a968c';
       ctx.lineWidth = traced ? 3 : bright ? 1.9 : 1;
       if (dashed) ctx.setLineDash([4, 5]);
       ctx.beginPath();
@@ -427,15 +430,11 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       };
       ctx.strokeStyle = p.color;
       ctx.fillStyle = p.color;
-      if (p.important || (p.count && !reading)) {
-        ctx.shadowBlur = ratio * (p.focus ? 14 : globeMode ? 5 : 10);
-        ctx.shadowColor = p.color;
-      }
       circle(p.radius);
       if (p.count && !p.applied && !p.independent) {
         ctx.lineWidth = 2;
         ctx.stroke();
-        ctx.fillStyle = '#0b131d';
+        ctx.fillStyle = '#f9f8f3';
       }
       ctx.fill();
       ctx.shadowBlur = 0;
@@ -449,7 +448,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
         circle(p.radius + 7);
         ctx.lineWidth = 1.5;
         ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = '#fff';
+        ctx.strokeStyle = '#1b1b1a';
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -465,10 +464,10 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     labels = placeLabels(projected, width, height, (s) => ctx.measureText(s).width, zoom);
     for (const { p, l, t, w, h } of labels) {
       ctx.globalAlpha = p.important ? 1 : active ? 0.59 : 0.96;
-      ctx.strokeStyle = '#080d16';
-      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#f9f8f3';
+      ctx.lineWidth = 4;
       ctx.strokeText(p.name, l + w / 2, t + h / 2, w - 8);
-      ctx.fillStyle = p.focus ? '#fff' : p.important || p.count ? '#e7edf7' : '#bfcfe4';
+      ctx.fillStyle = p.focus ? '#1b1b1a' : p.important || p.count ? '#2e2d2a' : '#62605a';
       ctx.fillText(p.name, l + w / 2, t + h / 2, w - 8);
     }
   }

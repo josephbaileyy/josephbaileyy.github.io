@@ -1251,157 +1251,214 @@ footer nav {
   font-size: 23px;
 }
 .atlas-heading p,
-.atlas-intro {
+.atlas-intro,
+.atlas-key {
   font-size: 14px;
   color: var(--home-secondary);
 }
 .atlas-intro {
-  margin: 8px 0 20px;
+  max-width: 62ch;
+  margin: 6px 0 24px;
 }
-.atlas-areas,
-.atlas-legend {
+.atlas-columns {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 28px 24px;
+}
+.atlas-column h4 {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.atlas-areas button {
-  border: 1px solid var(--home-rule);
-  border-radius: 24px;
-  padding: 8px 14px;
-  font-size: 14px;
-  background: transparent;
-  min-height: 44px;
-}
-.atlas-areas button[aria-pressed='true'] {
-  background: var(--home-link);
-  border-color: var(--home-link);
-  color: var(--home-background);
-}
-.atlas-legend {
-  gap: 8px 16px;
-  margin: 0 0 16px;
-  color: var(--home-secondary);
-  font-size: 12px;
-}
-.atlas-legend > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.atlas-swatch,
-.course-progress-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.course-progress-dot {
-  background: var(--home-ink);
-}
-.atlas-encoding-key,
-.atlas-status-key {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
-  color: var(--home-secondary);
-  font-size: 12px;
-}
-.atlas-encoding-key {
-  margin: 14px 0 20px;
-}
-.atlas-status-key {
-  gap: 6px;
-}
-.atlas-year-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 18px;
-}
-.course-atlas.is-enhanced .atlas-group h4 {
-  display: none;
-}
-.atlas-group + .atlas-group {
-  margin-top: 24px;
-}
-.atlas-group h4 {
-  font-size: 14px;
-  font-weight: 500;
+  flex-direction: column;
   margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--home-secondary);
 }
-.atlas-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 8px;
+.atlas-count {
+  font: 500 28px/1.1 var(--home-heading-font);
+  color: var(--home-ink);
+}
+.atlas-dots,
+.atlas-legend {
   list-style: none;
   padding: 0;
   margin: 0;
 }
-.course-tile {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 60px;
-  align-items: center;
-  flex: 0 1 auto;
-  gap: 12px;
-  width: max-content;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 58px;
-  margin: 0;
-  padding: 12px;
-  border: 0;
-  border-radius: 7px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--course-color) 16%, var(--home-background));
-}
-.course-code {
+.atlas-dots {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  font: 11px/1.5 var(--home-code-font);
-  color: var(--home-secondary);
-  white-space: nowrap;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 156px;
 }
-.course-title {
-  min-width: 0;
-  max-width: 260px;
-  font-size: 13px;
-  line-height: 1.4;
+.course-dot {
+  position: relative;
+  margin: 0;
 }
-.course-quarter-grid {
+.course-dot-mark {
   display: grid;
-  grid-template-columns: repeat(4, 12px);
-  grid-template-rows: repeat(3, 3px);
-  gap: 3px 4px;
-  width: 60px;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
 }
-.course-quarter-mark {
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--home-ink) 14%, transparent);
+.course-dot-mark span {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--course-color);
+  transition: transform 0.12s ease;
 }
-.course-quarter-mark.is-active {
+.course-dot[data-status='upcoming'] .course-dot-mark span {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--course-color);
+}
+.course-dot[data-status='in-progress'] .course-dot-mark span {
+  box-shadow:
+    0 0 0 2px var(--home-background),
+    0 0 0 3px var(--course-color);
+}
+.course-dot-mark:hover span,
+.course-dot-mark:focus-visible span,
+.course-dot.is-pinned .course-dot-mark span {
+  transform: scale(1.3);
+}
+.course-dot-mark:focus-visible {
+  outline: 2px solid var(--home-link);
+  outline-offset: 1px;
+}
+.atlas-legend {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--home-secondary);
+}
+.atlas-legend li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.atlas-swatch,
+.atlas-key-dot {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.atlas-key-dot {
+  width: 9px;
+  height: 9px;
   background: var(--home-secondary);
 }
-.atlas-footnote {
-  margin-top: 22px;
-  padding-top: 16px;
-  border-top: 1px solid var(--home-rule);
-  color: var(--home-secondary);
+.atlas-key-dot.is-upcoming {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--home-secondary);
+}
+.atlas-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 24px 0 0;
   font-size: 12px;
+}
+.atlas-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.course-card {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 12px;
+  width: 284px;
+  padding: 12px 14px;
+  border: 1px solid var(--home-rule);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 6px 24px #1b1b1a1f;
+  font-size: 13px;
+  line-height: 1.45;
+  transform: translateX(calc(-50% + var(--card-shift, 0px)));
+  display: none;
+}
+/* Keep the card open while the pointer crosses the gap from the dot. */
+.course-card::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0 auto;
+  height: 8px;
+}
+.course-dot:hover .course-card,
+.course-dot:focus-within .course-card,
+.course-dot.is-pinned .course-card {
+  display: block;
+}
+.course-card p {
+  margin: 0;
+}
+.course-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 12px;
+  color: var(--home-secondary);
+}
+.course-card-code {
+  font-family: var(--home-code-font);
+}
+.course-card-subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.course-card-subject .atlas-swatch {
+  background: var(--course-color);
+}
+.course-card-title {
+  margin-top: 4px !important;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.course-card-when {
+  margin-top: 4px !important;
+  color: var(--home-secondary);
+}
+.course-card-note::before {
+  content: ' · ';
+}
+.course-card-related,
+.course-card-map {
+  display: block;
+  margin-top: 8px;
+  color: var(--home-link);
+  font-weight: 500;
+}
+.course-card-map {
+  padding-top: 8px;
+  border-top: 1px solid var(--home-rule);
+}
+@media (max-width: 860px) {
+  .atlas-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .atlas-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
 }
 .about-honors {
   margin-top: 40px;
   font-size: 15px;
-}
-@media (max-width: 560px) {
-  .course-tile {
-    gap: 9px;
-    padding: 10px;
-  }
 }
 .note-article {
   max-width: 760px;
@@ -1795,4 +1852,7 @@ time,
 }
 .project-copy .entry-points {
   font-size: 14px;
+}
+.course-dot.is-dismissed .course-card {
+  display: none;
 }

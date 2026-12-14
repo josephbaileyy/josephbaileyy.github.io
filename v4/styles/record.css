@@ -5,13 +5,13 @@
   font-display: swap;
 }
 :root {
-  color-scheme: dark;
-  --bg: #090e16;
-  --panel: #101721;
-  --line: #26303c;
-  --fg: #edf3fa;
-  --muted: #a5b4c6;
-  --mint: #54e3cc;
+  color-scheme: light;
+  --bg: #f9f8f3;
+  --panel: #ffffff;
+  --line: #e4e1d9;
+  --fg: #1b1b1a;
+  --muted: #62605a;
+  --mint: #3d5744;
   font:
     100% Outfit,
     system-ui,
@@ -63,7 +63,7 @@ a {
 }
 button:hover,
 a:hover {
-  color: white;
+  color: #1b1b1a;
 }
 button:focus-visible,
 a:focus-visible,
@@ -90,7 +90,7 @@ header {
   gap: 1.2rem;
   height: 4.6rem;
   border-bottom: 1px solid var(--line);
-  background: #0e141e;
+  background: var(--bg);
 }
 .brand {
   font-size: 1.3rem;
@@ -113,7 +113,7 @@ header {
 .owner {
   font-size: 0.95rem;
   color: var(--muted);
-  border-left: 1px solid #37404b;
+  border-left: 1px solid var(--line);
   padding-left: 1.15rem;
 }
 body {
@@ -121,12 +121,12 @@ body {
 }
 header {
   height: 4.25rem;
-  background: #0a1019;
-  border-color: #202935;
+  background: var(--bg);
+  border-color: var(--line);
 }
 header button {
   height: 2.4rem;
-  color: #becbdd;
+  color: #3f3e3a;
   font-size: 0.95rem;
   padding: 0 0.45rem;
 }
@@ -134,8 +134,8 @@ header button {
 input,
 select {
   border-radius: 9px;
-  border: 1px solid #303c4c;
-  background: #121b27;
+  border: 1px solid #d9d5cc;
+  background: #fff;
 }
 #find {
   color: var(--muted);
@@ -147,7 +147,7 @@ kbd {
   font:
     0.81rem ui-monospace,
     monospace;
-  border: 1px solid #394555;
+  border: 1px solid #d9d5cc;
   border-radius: 4px;
   width: 1.3rem;
   line-height: 1.2rem;
@@ -168,10 +168,7 @@ main {
   flex: 1;
   min-width: 0;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse 51% 67% at 50% 48%, #15223877, transparent),
-    radial-gradient(#38547436 0.75px, transparent 1px) center/25px 25px,
-    #070c14;
+  background: var(--bg);
 }
 canvas {
   position: absolute;
@@ -183,7 +180,7 @@ canvas {
   cursor: grab;
 }
 canvas:focus-visible {
-  outline: 1px solid #66778e;
+  outline: 1px solid #a9a59b;
   outline-offset: -2px;
 }
 canvas:active {
@@ -197,7 +194,6 @@ canvas:active {
   pointer-events: none;
   color: var(--muted);
   font-size: 0.88rem;
-  text-shadow: 1px 1px 3px var(--bg);
 }
 #totals {
   top: 1.4rem;
@@ -207,7 +203,8 @@ canvas:active {
   top: 1rem;
   right: 1.5rem;
   color: var(--fg);
-  background: #111b29e8;
+  background: #fffffff0;
+  border: 1px solid var(--line);
   border-radius: 8px;
   padding: 0.5rem 0.85rem;
   max-width: 45%;
@@ -230,15 +227,14 @@ canvas:active {
 }
 #key {
   gap: 0.6rem;
-  color: #b5c3d6;
+  color: var(--muted);
   font-size: 0.88rem;
-  text-shadow: 0 1px 4px var(--bg);
 }
 .spectrum {
   width: 3.4rem;
   height: 6px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #f19b95, #ecc975, #60dfb5, #6bc5ff, #cb9bed);
+  background: linear-gradient(90deg, #b0766d, #a88a4a, #5e8a6c, #5a7f9e, #8a6f9e);
 }
 .sizes {
   width: 2.1rem;
@@ -246,22 +242,22 @@ canvas:active {
   font-size: 0;
   margin-left: 0.75rem;
   background:
-    radial-gradient(circle at 3px 50%, #bdccdf 1.8px, transparent 2.5px),
-    radial-gradient(circle at 13px 50%, #bdccdf 3.5px, transparent 4px),
-    radial-gradient(circle at 27px 50%, #bdccdf 5.5px, transparent 6px);
+    radial-gradient(circle at 3px 50%, #8f8b81 1.8px, transparent 2.5px),
+    radial-gradient(circle at 13px 50%, #8f8b81 3.5px, transparent 4px),
+    radial-gradient(circle at 27px 50%, #8f8b81 5.5px, transparent 6px);
 }
 .zoom {
   display: flex;
   align-items: center;
-  border: 1px solid #303c4c;
-  background: #121b27dd;
+  border: 1px solid #d9d5cc;
+  background: #fff;
   border-radius: 10px;
   overflow: hidden;
 }
 .zoom button {
   width: 2.6rem;
   height: 2.5rem;
-  color: #dfe9f4;
+  color: #3f3e3a;
 }
 .zoom button + button {
   border-left: 1px solid var(--line);
@@ -271,8 +267,8 @@ canvas:active {
 #dismiss:hover,
 #close:hover,
 #copy:hover {
-  background: #253447;
-  color: #fff;
+  background: #f0eee8;
+  color: var(--fg);
 }
 aside {
   position: absolute;
@@ -280,14 +276,14 @@ aside {
   right: 1rem;
   top: 5.9rem;
   max-height: calc(100% - 10.8rem);
-  border: 1px solid #324252;
-  border-radius: 16px;
-  box-shadow: 0 14px 48px #04080d70;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px #1b1b1a14;
   width: clamp(296px, 26vw, 398px);
   overflow: auto;
   overflow-wrap: anywhere;
   scrollbar-width: thin;
-  scrollbar-color: #384453 transparent;
+  scrollbar-color: #d0ccc2 transparent;
   padding: 1.1rem 1.2rem 1.6rem;
   background: var(--panel);
 }
@@ -356,7 +352,7 @@ h3 {
   margin: 0.45rem 0 0.25rem;
 }
 p {
-  color: #bac8db;
+  color: #3f3e3a;
   line-height: 1.49;
 }
 .empty {
@@ -409,11 +405,11 @@ article + article {
   text-align: right;
 }
 .row:hover {
-  background: #1b2736;
+  background: #f4f2ec;
 }
 summary {
   cursor: pointer;
-  color: #acc1d7;
+  color: var(--mint);
   font-size: 0.95rem;
 }
 details p {
@@ -432,20 +428,19 @@ section details {
   font-weight: 510;
 }
 dialog {
-  background: #111a26;
+  background: #fff;
   padding: 1.55rem;
   max-width: min(94vw, 590px);
   width: 100%;
   max-height: 82dvh;
   color: var(--fg);
-  border: 1px solid #344357;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px #0006;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 40px #1b1b1a26;
   overflow-wrap: anywhere;
 }
 dialog::backdrop {
-  background: #02070eb0;
-  backdrop-filter: blur(4px);
+  background: #1b1b1a40;
 }
 .dhead {
   justify-content: space-between;
@@ -701,20 +696,20 @@ select {
   top: 3.1rem;
   left: 2rem;
   display: flex;
-  background: #101b29df;
-  border: 1px solid #303c4c;
+  background: #fff;
+  border: 1px solid #d9d5cc;
   border-radius: 9px;
   padding: 3px;
 }
 .modes button {
   padding: 0.35rem 0.85rem;
   font-size: 0.86rem;
-  color: #b5c3d6;
+  color: var(--muted);
   border-radius: 6px;
 }
 .modes button[aria-pressed='true'] {
-  color: #e4fcff;
-  background: #2a4358;
+  color: var(--fg);
+  background: #ecebe4;
 }
 @media (max-width: 610px) {
   .modes {
@@ -744,7 +739,7 @@ select {
   height: 0;
   border-radius: 0;
   width: 2rem;
-  border-top: 2px solid #bccfe3;
+  border-top: 2px solid #8f8b81;
 }
 .focusKey i + i {
   margin-left: 0.8rem;
@@ -756,7 +751,7 @@ select {
   }
   main:has(aside:not([hidden])) #key.reading {
     visibility: visible;
-    background: #0b131dd9;
+    background: #f9f8f3e6;
     padding: 0.3rem;
     border-radius: 5px;
   }
