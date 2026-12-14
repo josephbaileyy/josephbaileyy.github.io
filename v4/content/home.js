@@ -8,6 +8,7 @@ import { notes } from './notes.js';
 import { personal } from './personal.js';
 import { projects } from './projects.js';
 import { research } from './research.js';
+import { pileupSchematic, x17Schematic } from './research-figures.js';
 
 const escape = (value) =>
   String(value).replace(
@@ -166,46 +167,43 @@ const researchVisuals = {
   'x17-bump-hunting': {
     result: 'A bump hunt that learns the background instead of assuming its shape',
     figure: {
-      src: './img/research/x17-signal-injection.webp',
-      width: 1400,
-      height: 700,
-      fit: 'contain',
-      alt: 'Simulated invariant-mass spectrum from 10 to 55 MeV with Gaussian signals of several strengths injected at 17 MeV over a falling background',
-      caption: 'Simulated spectrum with signal injected at 17 MeV, from the APS talk.',
+      kind: 'Schematic',
+      svg: x17Schematic,
+      caption:
+        'Look for a small bump on top of a smooth background, without fixing the background’s shape in advance.',
     },
   },
   'collider-ml-slac': {
     result: '1.5 million simulated di-Higgs events · cutting |cos θ| > 0.8 worked best',
     figure: {
-      src: './img/research/xcc-pileup-event.webp',
-      width: 1400,
-      height: 963,
-      fit: 'cover',
-      alt: 'Delphes event display of a simulated di-Higgs event with pileup: many tracks and calorimeter deposits inside a cylindrical detector',
-      caption: 'Simulated di-Higgs event with pileup, from the SLAC poster.',
+      kind: 'Schematic',
+      svg: pileupSchematic,
+      caption:
+        'Pileup piles up near the beam line, so removing the forward region keeps most of the signal.',
     },
   },
   'am-cvn-photometry': {
     result: '140 images in one night · recovered the known 1051-second superhump',
     figure: {
-      src: './img/home/amcvn-fit.png',
-      width: 1180,
-      height: 330,
-      fit: 'contain',
-      alt: 'AM CVn V-band light curve over about 111 minutes: brightness varies by a few percent, with a two-harmonic fit at a 1050-second period',
+      kind: 'Data',
+      src: './img/research/amcvn-first-48-min.webp',
+      width: 1110,
+      height: 540,
+      alt: 'First 48 minutes of AM CVn’s V-band light curve: brightness rises and falls by a few percent, with a double-wave fit repeating every 17.5 minutes',
       caption:
-        'Brightness over 111 minutes of V-band imaging, with a double-wave fit at 1050 ± 7 s.',
+        'The first 48 of 111 minutes, in minutes since the first image. The fit repeats every 1050 ± 7 s.',
     },
   },
   'ligo-interferometry': {
     result: 'Recovered 98.3 mm for a known 100.0 mm lens from the beam model',
     figure: {
+      kind: 'Photo',
       src: './img/research/ligo-fringes.webp',
-      width: 1390,
-      height: 1038,
-      fit: 'cover',
-      alt: 'Photograph of concentric red laser interference fringes on a screen',
-      caption: 'Photo of the interference fringes, from the LIGO technical note.',
+      width: 1080,
+      height: 630,
+      alt: 'Photograph of concentric laser interference rings, recoloured in the site’s green',
+      caption:
+        'Interference rings from the LIGO note, recoloured. Their spacing depends on the optic’s focal length.',
     },
   },
 };
@@ -233,7 +231,7 @@ function unfoldingSchematic() {
   const stages = [
     ['Underlying physics', '#373833', [1, 2, 5, 13, 32, 65, 91, 65, 32, 13, 5, 2, 1]],
     ['Detector measurement', '#98795a', [4, 8, 16, 27, 41, 51, 56, 51, 41, 27, 16, 8, 4]],
-    ['Unfolded estimate', '#294a83', [1, 3, 7, 17, 34, 61, 83, 61, 34, 17, 7, 3, 1]],
+    ['Unfolded estimate', '#3d5744', [1, 3, 7, 17, 34, 61, 83, 61, 34, 17, 7, 3, 1]],
   ];
   return `<svg viewBox="0 0 760 170" role="img" aria-label="Schematic: a sharp distribution is blurred by the detector, then unfolding recovers an estimate of the sharp shape">${stages
     .map(
@@ -257,7 +255,7 @@ function researchLead(id) {
   const copy = sentences[id];
   const { stats } = researchVisuals[id];
   return `<article id="${id}" class="research-lead">
-      <figure class="research-visual research-visual--schematic">${unfoldingSchematic()}<figcaption>How unfolding works, as an explanation rather than measured data.</figcaption></figure>
+      <figure class="research-visual research-visual--lead"><div class="research-frame">${unfoldingSchematic()}</div><figcaption><span class="figure-kind">Schematic</span> The detector blurs what happened; unfolding estimates it back.</figcaption></figure>
       <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <div class="research-summary">
         <p>${escape(copy.brief)}</p>
@@ -269,12 +267,17 @@ function researchLead(id) {
     </article>`;
 }
 
+function figureMedia(figure, title) {
+  if (figure.svg) return `<div class="research-frame">${figure.svg}</div>`;
+  return `<a class="research-frame" href="${escape(figure.src)}" target="_blank" rel="noopener noreferrer" aria-label="Open the full image: ${escape(title)}"><img src="${escape(figure.src)}" alt="${escape(figure.alt)}" width="${figure.width}" height="${figure.height}" loading="lazy"></a>`;
+}
+
 function researchCard(id) {
   const item = research.find((record) => record.id === id);
   const copy = sentences[id];
   const { result, figure } = researchVisuals[id];
   return `<li><article id="${id}" class="research-card">
-      <figure class="research-visual research-visual--${figure.fit}"><a href="${escape(figure.src)}" target="_blank" rel="noopener noreferrer" aria-label="Open the full figure: ${escape(copy.title)}"><img src="${escape(figure.src)}" alt="${escape(figure.alt)}" width="${figure.width}" height="${figure.height}" loading="lazy"></a><figcaption>${escape(figure.caption)}</figcaption></figure>
+      <figure class="research-visual">${figureMedia(figure, copy.title)}<figcaption><span class="figure-kind">${figure.kind}</span> ${escape(figure.caption)}</figcaption></figure>
       <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <p class="research-result">${escape(result)}</p>
       ${links(researchEvidence(id, item))}

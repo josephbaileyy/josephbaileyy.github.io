@@ -19,8 +19,11 @@ npm run test:e2e:lab
 
 The homepage is rendered at build time by `content/home.js`. Research leads with
 the neutrino work (unfolding schematic plus three headline numbers), then a grid of
-four cards, each with a real figure from its talk, poster, note or fit, one result line,
-labeled evidence links and a “Details” disclosure for the longer summary. Native “Details and links”
+four cards, each with one result line, labeled evidence links and a “Details” disclosure.
+All research figures share the site palette and are tagged Schematic, Data or Photo:
+the X17 and pileup schematics come from `scripts/research-schematics.py` (writes
+`content/research-figures.js`), AM CVn is a crop of the real fit, and the LIGO fringe
+photo is recoloured. Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
 Four projects have visual previews, including the AgentAbstain video; the remaining six are under “More projects.” Notes are temporarily hidden from the homepage and shared navigation; their existing URLs and Markdown sources remain available. Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing

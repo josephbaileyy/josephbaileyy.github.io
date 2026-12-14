@@ -891,42 +891,58 @@ h1 em {
 .research-visual {
   margin: 0;
 }
-.research-visual > a,
-.research-visual > svg {
-  display: block;
-  aspect-ratio: 16 / 10;
+.research-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 12 / 7;
   border: 1px solid var(--home-rule);
   border-radius: 6px;
   overflow: hidden;
-  background: #fffdfa;
-}
-.research-visual--schematic > svg {
-  aspect-ratio: auto;
-  width: 100%;
-  height: auto;
-  padding: 22px 18px 10px;
+  background: var(--home-background);
   box-sizing: border-box;
 }
-.research-visual--schematic text {
-  font-size: 14px;
-  fill: var(--home-secondary);
+.research-visual--lead .research-frame {
+  aspect-ratio: auto;
+  padding: 22px 18px 10px;
 }
-.research-visual img {
+.research-frame svg {
   display: block;
   width: 100%;
   height: 100%;
-}
-.research-visual--cover img {
-  object-fit: cover;
-}
-.research-visual--contain img {
-  object-fit: contain;
-  padding: 8px;
+  padding: 10px 12px;
   box-sizing: border-box;
 }
-.research-visual > a:hover,
-.research-visual > a:focus-visible {
+.research-visual--lead .research-frame svg {
+  height: auto;
+  padding: 0;
+}
+.research-frame text {
+  font-size: 13px;
+}
+.research-frame text:not([fill]) {
+  fill: var(--home-secondary);
+}
+.research-frame .tick {
+  font-size: 11px;
+}
+.research-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+a.research-frame:hover,
+a.research-frame:focus-visible {
   border-color: var(--home-link);
+}
+.figure-kind {
+  font-family: var(--home-code-font);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--home-link);
+  margin-right: 4px;
 }
 .research-visual figcaption {
   margin-top: 7px;
