@@ -8,7 +8,7 @@ import { notes } from './notes.js';
 import { personal } from './personal.js';
 import { projects } from './projects.js';
 import { research } from './research.js';
-import { x17Schematic } from './research-figures.js';
+import { pileupSchematic, x17Schematic } from './research-figures.js';
 
 const escape = (value) =>
   String(value).replace(
@@ -176,33 +176,22 @@ const researchVisuals = {
   'collider-ml-slac': {
     result: '1.5 million simulated di-Higgs events · cutting |cos θ| > 0.8 worked best',
     figure: {
-      kind: 'Illustration',
-      render: true,
-      src: './img/research/pileup-render.webp',
-      width: 1600,
-      height: 933,
-      alt: '3D illustration of a collider detector: blue tracks and calorimeter hits from the di-Higgs collision point sideways, while orange pileup tracks from extra collisions along the beam line point forward into shaded cones marking |cos θ| > 0.8',
+      kind: 'Schematic',
+      svg: pileupSchematic,
       caption:
-        'Blue: the di-Higgs event. Orange: pileup from extra collisions along the beam. Removing the shaded forward cones cuts most pileup and little signal.',
+        'Pileup piles up near the beam line, so removing the forward region keeps most of the signal.',
     },
   },
   'am-cvn-photometry': {
     result: '140 images in one night · recovered the known 1051-second superhump',
     figure: {
-      kind: 'Illustration',
-      render: true,
-      src: './img/research/amcvn-render.webp',
-      width: 1600,
-      height: 933,
-      alt: 'Illustration of AM CVn: a helium-rich donor star stretched into a teardrop feeds a stream of gas into a glowing disc around a white dwarf',
+      kind: 'Data',
+      src: './img/research/amcvn-first-48-min.webp',
+      width: 1110,
+      height: 540,
+      alt: 'First 48 minutes of AM CVn’s V-band light curve: brightness rises and falls by a few percent, with a double-wave fit repeating every 17.5 minutes',
       caption:
-        'The donor star feeds a disc around a white dwarf. Inset: my measured light curve, repeating every 1050 ± 7 s.',
-      inset: {
-        src: './img/research/amcvn-first-48-min.webp',
-        width: 1110,
-        height: 540,
-        alt: 'First 48 minutes of AM CVn’s measured V-band light curve with a double-wave fit',
-      },
+        'The first 48 of 111 minutes, in minutes since the first image. The fit repeats every 1050 ± 7 s.',
     },
   },
   'ligo-interferometry': {
@@ -280,9 +269,7 @@ function researchLead(id) {
 
 function figureMedia(figure, title) {
   if (figure.svg) return `<div class="research-frame">${figure.svg}</div>`;
-  if (figure.inset)
-    return `<div class="research-frame research-frame--render"><img src="${escape(figure.src)}" alt="${escape(figure.alt)}" width="${figure.width}" height="${figure.height}" loading="lazy"><a class="research-inset" href="${escape(figure.inset.src)}" target="_blank" rel="noopener noreferrer" aria-label="Open the measured light curve"><span class="figure-kind">Data</span><img src="${escape(figure.inset.src)}" alt="${escape(figure.inset.alt)}" width="${figure.inset.width}" height="${figure.inset.height}" loading="lazy"></a></div>`;
-  return `<a class="research-frame${figure.render ? ' research-frame--render' : ''}" href="${escape(figure.src)}" target="_blank" rel="noopener noreferrer" aria-label="Open the full image: ${escape(title)}"><img src="${escape(figure.src)}" alt="${escape(figure.alt)}" width="${figure.width}" height="${figure.height}" loading="lazy"></a>`;
+  return `<a class="research-frame" href="${escape(figure.src)}" target="_blank" rel="noopener noreferrer" aria-label="Open the full image: ${escape(title)}"><img src="${escape(figure.src)}" alt="${escape(figure.alt)}" width="${figure.width}" height="${figure.height}" loading="lazy"></a>`;
 }
 
 function researchCard(id) {
