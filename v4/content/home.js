@@ -228,7 +228,7 @@ function unfoldingSchematic() {
     ['Detector measurement', '#98795a', [4, 8, 16, 27, 41, 51, 56, 51, 41, 27, 16, 8, 4]],
     ['Unfolded estimate', '#3d5744', [1, 3, 7, 17, 34, 61, 83, 61, 34, 17, 7, 3, 1]],
   ];
-  return `<svg viewBox="0 0 760 170" role="img" aria-label="Schematic: a sharp distribution is blurred by the detector, then unfolding recovers an estimate of the sharp shape"><defs><filter id="unfold-shadow" x="-5%" y="-10%" width="110%" height="125%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#1b1b1a" flood-opacity="0.2"/></filter></defs>${stages
+  return `<svg viewBox="0 0 760 170" role="img" aria-label="Schematic: a sharp distribution is blurred by the detector, then unfolding recovers an estimate of the sharp shape"><defs><filter id="unfold-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="800" height="210"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#1b1b1a" flood-opacity="0.2"/></filter></defs>${stages
     .map(
       ([title, color, values], k) =>
         `<g transform="translate(${k * 255} 0)"><defs><linearGradient id="unfold-bar-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0.72"/><stop offset="1" stop-color="${color}"/></linearGradient></defs><path d="M10 10V130H235" fill="none" stroke="#dedbd3"/><g filter="url(#unfold-shadow)">${values

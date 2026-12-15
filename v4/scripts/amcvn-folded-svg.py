@@ -57,7 +57,7 @@ ACC, INK, RULE, MUTED = "#6b5fa0", "#1b1b1a", "#dedbd3", "#b8b4c8"
 acc = lambda prop: f'{prop}="{ACC}" style="{prop}: var(--accent, {ACC})"'
 parts = [
     f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="AM CVn brightness folded on the 1050-second period: {len(t)} images, binned means and a double-wave fit, shown over two cycles">'
-    f'<defs><filter id="amcvn-shadow" x="-10%" y="-20%" width="120%" height="140%"><feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#1b1b1a" flood-opacity="0.22"/></filter>'
+    f'<defs><filter id="amcvn-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="520" height="320"><feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#1b1b1a" flood-opacity="0.22"/></filter>'
     f'<linearGradient id="amcvn-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ACC}" style="stop-color: var(--accent, {ACC})" stop-opacity="0.3"/><stop offset="1" stop-color="{ACC}" style="stop-color: var(--accent, {ACC})" stop-opacity="0.02"/></linearGradient>'
     f'<radialGradient id="amcvn-dot" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#6d6b66"/><stop offset="1" stop-color="{INK}"/></radialGradient></defs>'
 ]
