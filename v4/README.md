@@ -17,8 +17,17 @@ npm run test:e2e:coursework # coursework filters, colors, and no-JavaScript fall
 npm run test:e2e:lab
 ```
 
-The homepage is rendered at build time by `content/home.js`. Each research item
-has a one-sentence summary and labeled evidence links. Native “Details and links”
+The homepage is rendered at build time by `content/home.js`. Research leads with
+the neutrino work (unfolding schematic plus three headline numbers), then a grid of
+four cards, each with one result line, labeled evidence links and a “Details” disclosure.
+All research figures share the site palette and carry no visible caption or kind tag (each is labelled well enough to stand alone, and the full description stays for screen readers):
+the X17 schematic and the LIGO focal-length diagram (which embeds the real, recoloured
+fringe photo) come from `scripts/research-schematics.py` (writes
+`content/research-figures.js`); the pileup card is a three.js detector cutaway rendered
+from `scripts/research-renders/pileup-detector.html` to `public/img/research/pileup-detector.webp`;
+the AM CVn card is the real light curve folded on its
+1050 s period, drawn by `scripts/amcvn-folded-svg.py` from the physics-100-project
+photometry CSV (writes `content/amcvn-figure.js`). Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
 Four projects have visual previews, including the AgentAbstain video; the remaining six are under “More projects.” Notes are temporarily hidden from the homepage and shared navigation; their existing URLs and Markdown sources remain available. Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing

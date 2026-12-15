@@ -11,6 +11,8 @@ import { notes } from './notes.js';
 import { personal } from './personal.js';
 import { projects } from './projects.js';
 import { research } from './research.js';
+import { amcvnFolded } from './amcvn-figure.js';
+import { ligoDiagram, x17Schematic } from './research-figures.js';
 
 const escape = (value) =>
   String(value).replace(
@@ -157,43 +159,140 @@ function unfoldDisclosure() {
   </details>`;
 }
 
+// One real figure and one headline result per project; the fuller text sits in a disclosure.
+const researchVisuals = {
+  'minerva-omnifold': {
+    stats: [
+      { value: '1.010', label: 'ratio to MINERvA’s published total cross section' },
+      { value: '95.1%', label: 'of 205 bins agree within 10%' },
+      { value: '5', label: 'observables in the extended unfolding, in progress' },
+    ],
+  },
+  'x17-bump-hunting': {
+    result: 'A bump hunt that learns the background instead of assuming its shape',
+    figure: {
+      svg: x17Schematic,
+      caption:
+        'Look for a small bump on top of a smooth background, without fixing the background’s shape in advance.',
+    },
+  },
+  'collider-ml-slac': {
+    result: '1.5 million simulated di-Higgs events · cutting |cos θ| > 0.8 worked best',
+    figure: {
+      render: true,
+      src: './img/research/pileup-detector.webp',
+      width: 1600,
+      height: 933,
+      alt: 'Cutaway 3D illustration of a collider detector: blue Higgs jets leave energy in the calorimeters and are kept, while red pileup tracks from extra collisions along the beam point forward into shaded cones marking |cos θ| > 0.8, which the cut removes',
+      caption:
+        'Cutaway of the detector. Pileup comes from extra collisions along the beam and points forward, so cutting |cos θ| > 0.8 removes most of it and keeps the Higgs jets.',
+    },
+  },
+  'am-cvn-photometry': {
+    result: '140 images in one night · recovered the known 1051-second superhump',
+    figure: {
+      svg: amcvnFolded,
+      caption:
+        'All 138 usable images folded onto one 1050 s cycle (shown twice): the star brightens twice per cycle, a double wave.',
+    },
+  },
+  'ligo-interferometry': {
+    result: 'Recovered 98.3 mm for a known 100.0 mm lens from the beam model',
+    figure: {
+      svg: ligoDiagram,
+      caption:
+        'How one photo gives a focal length. Step 2 is the real ring photo from the LIGO note, and the numbers are the note’s results.',
+    },
+  },
+};
+
+function researchEvidence(id, item) {
+  const evidence = [...item.links];
+  if (id === 'x17-bump-hunting') {
+    evidence.push({
+      href: 'https://en.wikipedia.org/wiki/X17_particle',
+      label: 'What is the X17? (Wikipedia)',
+    });
+  }
+  if (id === 'minerva-omnifold') {
+    evidence.push({
+      ...projects.find((project) => project.id === 'minerva-omnifold-pipeline').links[0],
+      label: 'Analysis code (GitHub)',
+    });
+    // Published by a separate Pages project on the same domain, not this build.
+    evidence.push({ href: '/status/', label: 'Live analysis status' });
+  }
+  return evidence;
+}
+
+function unfoldingSchematic() {
+  const stages = [
+    ['Underlying physics', '#373833', [1, 2, 5, 13, 32, 65, 91, 65, 32, 13, 5, 2, 1]],
+    ['Detector measurement', '#98795a', [4, 8, 16, 27, 41, 51, 56, 51, 41, 27, 16, 8, 4]],
+    ['Unfolded estimate', '#3d5744', [1, 3, 7, 17, 34, 61, 83, 61, 34, 17, 7, 3, 1]],
+  ];
+  return `<svg viewBox="0 0 760 170" role="img" aria-label="Schematic: a sharp distribution is blurred by the detector, then unfolding recovers an estimate of the sharp shape"><defs><filter id="unfold-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="800" height="210"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#1b1b1a" flood-opacity="0.2"/></filter></defs>${stages
+    .map(
+      ([title, color, values], k) =>
+        `<g transform="translate(${k * 255} 0)"><defs><linearGradient id="unfold-bar-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0.72"/><stop offset="1" stop-color="${color}"/></linearGradient></defs><path d="M10 10V130H235" fill="none" stroke="#dedbd3"/><g filter="url(#unfold-shadow)">${values
+          .map(
+            (value, i) =>
+              `<rect x="${16 + i * 16.5}" y="${130 - value * 1.2}" width="13" height="${value * 1.2}" rx="1.5" fill="url(#unfold-bar-${k})"/>`,
+          )
+          .join('')}</g><text x="120" y="156" text-anchor="middle">${title}</text></g>`,
+    )
+    .join(
+      '',
+    )}<path d="M238 72h14m-5-5 5 5-5 5M493 72h14m-5-5 5 5-5 5" fill="none" stroke="#98795a" stroke-width="2"/></svg>`;
+}
+
+function researchDetails(copy) {
+  return `<details class="research-more"><summary>Details</summary><div><p>${escape(copy.brief)}</p>${points(copy.points)}</div></details>`;
+}
+
+function researchLead(id) {
+  const item = research.find((record) => record.id === id);
+  const copy = sentences[id];
+  const { stats } = researchVisuals[id];
+  return `<article id="${id}" class="research-lead">
+      <figure class="research-visual research-visual--lead"><div class="research-frame">${unfoldingSchematic()}</div><figcaption class="visually-hidden">The detector blurs what happened; unfolding estimates it back.</figcaption></figure>
+      <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
+      <div class="research-summary">
+        <p>${escape(copy.brief)}</p>
+        <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd>${escape(stat.value)}</dd></div>`).join('')}</dl>
+        <p class="research-meta">${escape(copy.points[1])}</p>
+      </div>
+      ${links(researchEvidence(id, item))}
+      ${unfoldDisclosure()}
+    </article>`;
+}
+
+function figureMedia(figure, title) {
+  if (figure.svg) return `<div class="research-frame">${figure.svg}</div>`;
+  return `<a class="research-frame" href="${escape(figure.src)}" target="_blank" rel="noopener noreferrer" aria-label="Open the full image: ${escape(title)}"><img src="${escape(figure.src)}" alt="${escape(figure.alt)}" width="${figure.width}" height="${figure.height}" loading="lazy"></a>`;
+}
+
+function researchCard(id) {
+  const item = research.find((record) => record.id === id);
+  const copy = sentences[id];
+  const { result, figure } = researchVisuals[id];
+  return `<li><article id="${id}" class="research-card">
+      <figure class="research-visual">${figureMedia(figure, copy.title)}<figcaption class="visually-hidden">${escape(figure.caption)}</figcaption></figure>
+      <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
+      <p class="research-result">${escape(result)}</p>
+      ${links(researchEvidence(id, item))}
+      ${researchDetails(copy)}
+    </article></li>`;
+}
+
 function researchList() {
-  const order = [
-    'minerva-omnifold',
+  const cards = [
     'x17-bump-hunting',
     'collider-ml-slac',
     'am-cvn-photometry',
     'ligo-interferometry',
   ];
-  return `<ul class="work-list">${order
-    .map((id) => {
-      const item = research.find((record) => record.id === id);
-      const copy = sentences[id];
-      const evidence = [...item.links];
-      if (id === 'x17-bump-hunting') {
-        evidence.push({
-          href: 'https://en.wikipedia.org/wiki/X17_particle',
-          label: 'What is the X17? (Wikipedia)',
-        });
-      }
-      if (id === 'minerva-omnifold') {
-        evidence.push({
-          ...projects.find((project) => project.id === 'minerva-omnifold-pipeline').links[0],
-          label: 'Analysis code (GitHub)',
-        });
-        // Published by a separate Pages project on the same domain, not this build.
-        evidence.push({ href: '/status/', label: 'Live analysis status' });
-      }
-      return `<li><article id="${id}">
-      <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
-      <p>${escape(copy.brief)}</p>${points(copy.points)}
-      ${copy.status ? `<p class="research-status">${escape(copy.status)}</p>` : ''}
-      ${links(evidence)}
-      ${id === 'am-cvn-photometry' ? `<figure class="research-figure-wrap"><img class="research-figure" src="./img/home/amcvn-fit.png" alt="AM CVn V-band light curve over about 111 minutes: brightness varies by a few percent, with a two-harmonic fit at a 1050-second period" width="1180" height="330" loading="lazy"><figcaption>AM CVn’s brightness over about 111 minutes of V-band imaging, with a two-harmonic (double-wave) fit at the superhump period. PHYSICS 100, spring 2026.</figcaption></figure>` : ''}
-      ${id === 'minerva-omnifold' ? unfoldDisclosure() : ''}
-    </article></li>`;
-    })
-    .join('')}</ul>`;
+  return `${researchLead('minerva-omnifold')}<ul class="research-grid">${cards.map(researchCard).join('')}</ul>`;
 }
 
 function projectList(items, featured = false) {
