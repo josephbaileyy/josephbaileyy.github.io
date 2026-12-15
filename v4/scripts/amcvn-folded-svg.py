@@ -57,6 +57,9 @@ ACC, INK, RULE, MUTED = "#6b5fa0", "#1b1b1a", "#dedbd3", "#b8b4c8"
 acc = lambda prop: f'{prop}="{ACC}" style="{prop}: var(--accent, {ACC})"'
 parts = [
     f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="AM CVn brightness folded on the 1050-second period: {len(t)} images, binned means and a double-wave fit, shown over two cycles">'
+    f'<defs><filter id="amcvn-shadow" x="-10%" y="-20%" width="120%" height="140%"><feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#1b1b1a" flood-opacity="0.22"/></filter>'
+    f'<linearGradient id="amcvn-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{ACC}" style="stop-color: var(--accent, {ACC})" stop-opacity="0.3"/><stop offset="1" stop-color="{ACC}" style="stop-color: var(--accent, {ACC})" stop-opacity="0.02"/></linearGradient>'
+    f'<radialGradient id="amcvn-dot" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#6d6b66"/><stop offset="1" stop-color="{INK}"/></radialGradient></defs>'
 ]
 for v in (-4, -2, 0, 2, 4):
     parts.append(f'<line x1="{x0}" x2="{x1}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{RULE}"/>')
@@ -66,11 +69,12 @@ for k in (0, 1):
     for ph, v in zip(phase, y):
         parts.append(f'<circle cx="{X(ph + k):.1f}" cy="{Y(v):.1f}" r="1.9" fill="{MUTED}"/>')
 pts = " ".join(f"{X(g):.1f},{Y(m):.1f}" for g, m in zip(grid, model))
-parts.append(f'<polyline points="{pts}" fill="none" {acc("stroke")} stroke-width="2.4"/>')
+parts.append(f'<polygon points="{pts} {X(2):.1f},{y0} {X(0):.1f},{y0}" fill="url(#amcvn-fade)"/>')
+parts.append(f'<polyline points="{pts}" fill="none" {acc("stroke")} stroke-width="2.4" filter="url(#amcvn-shadow)"/>')
 for k in (0, 1):
     for c, m, e in zip(centres, means, sems):
         parts.append(f'<line x1="{X(c + k):.1f}" x2="{X(c + k):.1f}" y1="{Y(m - e):.1f}" y2="{Y(m + e):.1f}" stroke="{INK}" stroke-width="1.3"/>')
-        parts.append(f'<circle cx="{X(c + k):.1f}" cy="{Y(m):.1f}" r="3.6" fill="{INK}"/>')
+        parts.append(f'<circle cx="{X(c + k):.1f}" cy="{Y(m):.1f}" r="3.8" fill="url(#amcvn-dot)" filter="url(#amcvn-shadow)"/>')
 for ph, lab in ((0, "0"), (0.5, "8.75"), (1, "17.5"), (1.5, "26.25"), (2, "35 min")):
     parts.append(f'<text x="{X(ph):.1f}" y="{y0 + 17}" text-anchor="middle" class="tick">{lab}</text>')
 parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">Time within the 17.5-minute cycle, shown twice →</text>')

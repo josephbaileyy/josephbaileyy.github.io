@@ -14,6 +14,18 @@ from pathlib import Path
 INK, ACCENT, BROWN, RULE = "#1b1b1a", "#3d5744", "#98795a", "#dedbd3"
 
 
+def depth_defs(pid, col):
+    """Soft shadow plus fading accent gradients, shared by all figures so the flat drawings
+    pick up some of the 3D render's depth. Ids are prefixed per figure (inline SVGs share a page)."""
+    stop = lambda off, op: f'<stop offset="{off}" stop-color="{col}" style="stop-color: var(--accent, {col})" stop-opacity="{op}"/>'
+    return (
+        f'<filter id="{pid}-shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#1b1b1a" flood-opacity="0.22"/></filter>'
+        f'<linearGradient id="{pid}-fade" x1="0" y1="0" x2="0" y2="1">{stop(0, 0.34)}{stop(1, 0.02)}</linearGradient>'
+        f'<radialGradient id="{pid}-glow">{stop(0, 0.45)}{stop(1, 0)}</radialGradient>'
+        f'<linearGradient id="{pid}-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5953"/><stop offset="1" stop-color="#1b1b1a"/></linearGradient>'
+    )
+
+
 def x17():
     W, H = 480, 280
     x0, x1, y0, y1 = 48, 460, 232, 24
@@ -28,9 +40,12 @@ def x17():
     top = vy(bump(17))
     return (
         f'<svg viewBox="0 -14 {W} {H + 14}" role="img" aria-label="Schematic: a smooth falling background with an uncertainty band, and a small bump at 17 MeV that rises above it">'
+        f'<defs>{depth_defs("x17", "#c45a43")}</defs>'
         f'<path d="M{x0} {y1 - 6}V{y0}H{x1 + 6}" fill="none" stroke="{RULE}"/>'
-        f'<polygon points="{" ".join(up + dn)}" fill="{ACCENT}" style="fill: var(--accent, {ACCENT})" opacity="0.16"/>'
-        f'<polyline points="{pts(bump)}" fill="none" stroke="{INK}" stroke-width="2"/>'
+        f'<polygon points="{pts(bump)} {x1:.1f},{y0} {x0},{y0}" fill="url(#x17-fade)"/>'
+        f'<ellipse cx="{mx(17):.1f}" cy="{top + 18:.1f}" rx="34" ry="30" fill="url(#x17-glow)"/>'
+        f'<polygon points="{" ".join(up + dn)}" fill="{ACCENT}" style="fill: var(--accent, {ACCENT})" opacity="0.2"/>'
+        f'<polyline points="{pts(bump)}" fill="none" stroke="{INK}" stroke-width="2.2" filter="url(#x17-shadow)"/>'
         f'<polyline points="{pts(b)}" fill="none" stroke="{ACCENT}" style="stroke: var(--accent, {ACCENT})" stroke-width="2" stroke-dasharray="5 4"/>'
         f'<line x1="{mx(17):.1f}" x2="{mx(17):.1f}" y1="{top - 10:.1f}" y2="{top - 34:.1f}" stroke="{INK}" stroke-width="1.5"/>'
         f'<text x="{mx(17) + 6:.1f}" y="{top - 30:.1f}" fill="{INK}">excess at 17 MeV?</text>'
@@ -121,21 +136,22 @@ def ligo():
     TEAL = "#2f7f78"
     acc = lambda prop: f'{prop}="{TEAL}" style="{prop}: var(--accent, {TEAL})"'
     o = ['<svg viewBox="0 0 480 280" role="img" aria-label="How the focal length comes from the fringes: a Michelson interferometer with a flat and a curved mirror makes ring-shaped fringes on a camera; the brightness measured outward from the ring centre is fitted with a Gaussian-beam model; the fitted curvature of the curved beam, put through the Gaussian-beam lens equation, gives a focal length of 668 millimetres, against 670 from beam profiling.">']
-    o.append('<defs><clipPath id="ligo-ring-clip"><circle cx="240" cy="104" r="62"/></clipPath></defs>')
+    o.append(f'<defs><clipPath id="ligo-ring-clip"><circle cx="240" cy="104" r="62"/></clipPath>{depth_defs("ligo", TEAL)}</defs>')
     # 1. Michelson interferometer
     bs = (78, 104)
-    o.append(f'<rect x="14" y="96" width="22" height="16" rx="2" fill="{INK}"/>')
+    o.append('<rect x="14" y="96" width="22" height="16" rx="2" fill="url(#ligo-metal)" filter="url(#ligo-shadow)"/>')
     o.append(f'<path d="M36 104H{bs[0]}" {acc("stroke")} stroke-width="2"/>')
     o.append(f'<line x1="{bs[0] - 9}" y1="{bs[1] + 9}" x2="{bs[0] + 9}" y2="{bs[1] - 9}" stroke="{INK}" stroke-width="2.4"/>')
     o.append(f'<path d="M{bs[0]} 104V52M{bs[0]} 104H128M{bs[0]} 104V156" {acc("stroke")} stroke-width="2" opacity="0.85"/>')
-    o.append(f'<line x1="{bs[0] - 13}" x2="{bs[0] + 13}" y1="48" y2="48" stroke="{INK}" stroke-width="3"/>')
-    o.append(f'<path d="M132 91Q124 104 132 117" fill="none" stroke="{INK}" stroke-width="3"/>')
-    o.append(f'<rect x="{bs[0] - 10}" y="156" width="20" height="12" rx="2" fill="{INK}"/>')
+    o.append(f'<line x1="{bs[0] - 13}" x2="{bs[0] + 13}" y1="48" y2="48" stroke="{INK}" stroke-width="3" filter="url(#ligo-shadow)"/>')
+    o.append(f'<path d="M132 91Q124 104 132 117" fill="none" stroke="{INK}" stroke-width="3" filter="url(#ligo-shadow)"/>')
+    o.append(f'<rect x="{bs[0] - 10}" y="156" width="20" height="12" rx="2" fill="url(#ligo-metal)" filter="url(#ligo-shadow)"/>')
     o.append(f'<text x="{bs[0]}" y="38" text-anchor="middle" class="tick">flat mirror</text>')
     o.append('<text x="132" y="134" text-anchor="middle" class="tick">curved</text><text x="132" y="146" text-anchor="middle" class="tick">mirror</text>')
     o.append(f'<text x="{bs[0]}" y="182" text-anchor="middle" class="tick">camera</text>')
     o.append('<text x="25" y="90" text-anchor="middle" class="tick">laser</text>')
     # 2. the real photo, cropped round
+    o.append('<circle cx="240" cy="104" r="62" fill="#f4f1ea" filter="url(#ligo-shadow)"/>')
     o.append('<image href="./img/research/ligo-fringes.webp" x="108" y="29.4" width="259.2" height="151.2" clip-path="url(#ligo-ring-clip)" preserveAspectRatio="none"/>')
     o.append(f'<circle cx="240" cy="104" r="62" fill="none" stroke="{RULE}"/>')
     o.append(f'<line x1="240" y1="104" x2="296" y2="80" stroke="{INK}" stroke-width="1.6"/><circle cx="240" cy="104" r="2.6" fill="{INK}"/>')
@@ -149,7 +165,8 @@ def ligo():
         val = env * (0.5 + 0.5 * math.cos(2 * math.pi * 5.5 * rr * rr))
         pts.append(f"{x0 + rr * (x1 - x0):.1f},{yb - val * 100:.1f}")
     o.append(f'<path d="M{x0} 52V{yb}H{x1}" fill="none" stroke="{RULE}"/>')
-    o.append(f'<polyline points="{" ".join(pts)}" fill="none" {acc("stroke")} stroke-width="2"/>')
+    o.append(f'<polygon points="{" ".join(pts)} {x1},{yb} {x0},{yb}" fill="url(#ligo-fade)"/>')
+    o.append(f'<polyline points="{" ".join(pts)}" fill="none" {acc("stroke")} stroke-width="2" filter="url(#ligo-shadow)"/>')
     o.append(f'<text x="{(x0 + x1) / 2}" y="{yb + 16}" text-anchor="middle" class="tick">distance from centre, r →</text>')
     o.append(f'<text x="{x0 - 8}" y="{(yb + 52) / 2}" text-anchor="middle" class="tick" transform="rotate(-90 {x0 - 8} {(yb + 52) / 2})">brightness</text>')
     # arrows and step labels
@@ -157,7 +174,7 @@ def ligo():
         o.append(f'<path d="M{xa} 104h12m-5 -4 5 4 -5 4" fill="none" stroke="#b9b5ab" stroke-width="1.4"/>')
     for x, t in ((78, "1. Two beams interfere"), (240, "2. Ring photo"), (398, "3. Fit a beam model")):
         o.append(f'<text x="{x}" y="206" text-anchor="middle" fill="{INK}">{t}</text>')
-    o.append(f'<rect x="40" y="224" width="400" height="40" rx="8" fill="#ffffff" opacity="0.55"/>')
+    o.append('<rect x="40" y="224" width="400" height="40" rx="8" fill="#ffffff" fill-opacity="0.7" filter="url(#ligo-shadow)"/>')
     o.append(f'<text x="240" y="241" text-anchor="middle" fill="{INK}">Ring spacing sets the curved beam’s curvature → lens equation →</text>')
     o.append(f'<text x="240" y="258" text-anchor="middle"><tspan {acc("fill")} font-weight="600">f = 668 mm</tspan> from the photo · 670 mm from beam profiling</text>')
     o.append("</svg>")
