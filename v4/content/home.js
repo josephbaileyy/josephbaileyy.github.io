@@ -9,7 +9,7 @@ import { personal } from './personal.js';
 import { projects } from './projects.js';
 import { research } from './research.js';
 import { amcvnFolded } from './amcvn-figure.js';
-import { pileupSchematic, x17Schematic } from './research-figures.js';
+import { ligoDiagram, x17Schematic } from './research-figures.js';
 
 const escape = (value) =>
   String(value).replace(
@@ -177,10 +177,14 @@ const researchVisuals = {
   'collider-ml-slac': {
     result: '1.5 million simulated di-Higgs events · cutting |cos θ| > 0.8 worked best',
     figure: {
-      kind: 'Schematic',
-      svg: pileupSchematic,
+      kind: 'Illustration',
+      render: true,
+      src: './img/research/pileup-detector.webp',
+      width: 1600,
+      height: 933,
+      alt: 'Cutaway 3D illustration of a collider detector: blue Higgs jets leave energy in the calorimeters, orange pileup tracks from extra collisions along the beam point forward into shaded cones marking |cos θ| > 0.8',
       caption:
-        'Pileup tracks come from extra collisions and point mostly along the beam, while the Higgs jets point outward. Cutting the forward region removes most pileup and keeps the jets.',
+        'Cutaway of the detector. Pileup comes from extra collisions along the beam and points forward, so cutting |cos θ| > 0.8 removes most of it and keeps the Higgs jets.',
     },
   },
   'am-cvn-photometry': {
@@ -195,13 +199,10 @@ const researchVisuals = {
   'ligo-interferometry': {
     result: 'Recovered 98.3 mm for a known 100.0 mm lens from the beam model',
     figure: {
-      kind: 'Photo',
-      src: './img/research/ligo-fringes.webp',
-      width: 1080,
-      height: 630,
-      alt: 'Photograph of concentric laser interference rings, recoloured in the site’s green',
+      kind: 'Schematic',
+      svg: ligoDiagram,
       caption:
-        'Interference rings from the LIGO note, recoloured, background softened. Their spacing depends on the optic’s focal length.',
+        'How one photo gives a focal length. Step 2 is the real ring photo from the LIGO note, and the numbers are the note’s results.',
     },
   },
 };

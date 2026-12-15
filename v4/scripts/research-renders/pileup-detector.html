@@ -1,0 +1,331 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'GSF';
+        src: url('/v4/public/fonts/google-sans-flex-latin-variable.woff2') format('woff2');
+        font-weight: 1 1000;
+      }
+      html,
+      body {
+        margin: 0;
+        background: #f6eddc;
+      }
+      canvas {
+        display: block;
+      }
+      #gl {
+        position: absolute;
+        left: -9999px;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js",
+          "three/addons/": "/node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="out"></canvas>
+    <script type="module">
+      // Explanatory 3D illustration of pileup at a γγ Higgs factory (XCC). Not simulated data:
+      // the detector, jets and pileup are drawn to explain the idea. The |cos θ| > 0.8 cut is the real one.
+      import * as THREE from 'three';
+      import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+      const W = 1200,
+        H = 700,
+        DPR = 2;
+      const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      r.setPixelRatio(DPR);
+      r.setSize(W, H);
+      r.domElement.id = 'gl';
+      document.body.appendChild(r.domElement);
+      r.toneMapping = THREE.ACESFilmicToneMapping;
+      r.toneMappingExposure = 1.0;
+      r.shadowMap.enabled = true;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#f6eddc');
+      const pm = new THREE.PMREMGenerator(r);
+      scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+      const cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 100);
+      cam.position.set(4.6, 3.3, 10.6);
+      cam.lookAt(0.35, -0.05, 0);
+      const key = new THREE.DirectionalLight('#fff6e8', 1.6);
+      key.position.set(4, 7, 6);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.radius = 6;
+      Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 });
+      scene.add(key);
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(40, 40),
+        new THREE.ShadowMaterial({ opacity: 0.1 }),
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.y = -1.9;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const OCEAN = '#2b5d86',
+        SAND = '#c08a3e',
+        INK = '#2a2926';
+      const L = 2.0; // barrel half-length; beam along x
+      const th = Math.acos(0.8); // |cos θ| = 0.8
+      // Detector shells as lathe profiles (annulus x length), with a 90° cutaway facing the camera.
+      const det = new THREE.Group();
+      det.rotation.z = -Math.PI / 2;
+      scene.add(det); // lathe axis y -> beam x
+      // lathe angle φ puts a point at world (y, z) = (-r sin φ, r cos φ); open the 90° gap toward the camera
+      const gapCentre = Math.atan2(-cam.position.y, cam.position.z);
+      const cut = { start: gapCentre + Math.PI / 4, len: Math.PI * 1.5 };
+      function shell(r0, r1, half, color, opacity = 1) {
+        const pts = [
+          new THREE.Vector2(r0, -half),
+          new THREE.Vector2(r1, -half),
+          new THREE.Vector2(r1, half),
+          new THREE.Vector2(r0, half),
+          new THREE.Vector2(r0, -half),
+        ];
+        const g = new THREE.LatheGeometry(pts, 160, cut.start, cut.len);
+        const m = new THREE.Mesh(
+          g,
+          new THREE.MeshPhysicalMaterial({
+            color,
+            roughness: 0.55,
+            metalness: 0.0,
+            clearcoat: 0.3,
+            transparent: opacity < 1,
+            opacity,
+            side: THREE.DoubleSide,
+          }),
+        );
+        m.castShadow = opacity === 1;
+        m.receiveShadow = true;
+        det.add(m);
+      }
+      shell(1.05, 1.35, L, '#9fc4c0'); // electromagnetic calorimeter
+      shell(1.4, 1.85, L, '#e3c99a'); // hadronic calorimeter
+      // endcaps (discs) for the calorimeters at both ends, same cutaway
+      for (const sgn of [1, -1]) {
+        const g = new THREE.LatheGeometry(
+          [
+            new THREE.Vector2(0.12, 0),
+            new THREE.Vector2(1.85, 0),
+            new THREE.Vector2(1.85, 0.22),
+            new THREE.Vector2(0.12, 0.22),
+            new THREE.Vector2(0.12, 0),
+          ],
+          160,
+          cut.start,
+          cut.len,
+        );
+        const m = new THREE.Mesh(
+          g,
+          new THREE.MeshPhysicalMaterial({
+            color: '#e8d6b2',
+            roughness: 0.6,
+            side: THREE.DoubleSide,
+          }),
+        );
+        m.position.y = sgn > 0 ? L : -L - 0.22;
+        m.castShadow = true;
+        det.add(m);
+      }
+      // beam pipe
+      const pipe = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.04, 0.04, 2 * L + 2.6, 32),
+        new THREE.MeshPhysicalMaterial({ color: '#a9a49a', metalness: 0.8, roughness: 0.25 }),
+      );
+      pipe.rotation.z = Math.PI / 2;
+      scene.add(pipe);
+      // forward cones |cos θ| > 0.8 (inside the detector)
+      for (const sgn of [1, -1]) {
+        const len = L;
+        const g = new THREE.ConeGeometry(Math.tan(th) * len, len, 96, 1, true);
+        g.translate(0, -len / 2, 0);
+        const m = new THREE.Mesh(
+          g,
+          new THREE.MeshBasicMaterial({
+            color: '#d9a24a',
+            transparent: true,
+            opacity: 0.2,
+            side: THREE.DoubleSide,
+            depthWrite: false,
+          }),
+        );
+        m.rotation.z = sgn > 0 ? Math.PI / 2 : -Math.PI / 2;
+        scene.add(m);
+      }
+      const rand = (() => {
+        let s = 21;
+        return () => (s = (s * 16807) % 2147483647) / 2147483647;
+      })();
+      function track(o, theta, phi, len, curv, color, width, glow) {
+        const pts = [];
+        for (let i = 0; i <= 50; i++) {
+          const t = (i / 50) * len;
+          pts.push(
+            new THREE.Vector3(
+              o.x + Math.cos(theta) * t,
+              Math.sin(theta) * Math.cos(phi + curv * t) * t,
+              Math.sin(theta) * Math.sin(phi + curv * t) * t,
+            ),
+          );
+        }
+        const m = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, width, 8),
+          new THREE.MeshPhysicalMaterial({
+            color,
+            emissive: color,
+            emissiveIntensity: glow,
+            roughness: 0.35,
+          }),
+        );
+        m.castShadow = true;
+        scene.add(m);
+        return pts[pts.length - 1];
+      }
+      function deposit(theta, phi, rad, size, depth, color) {
+        const d = new THREE.Vector3(
+          Math.cos(theta),
+          Math.sin(theta) * Math.cos(phi),
+          Math.sin(theta) * Math.sin(phi),
+        );
+        const pos = d.clone().multiplyScalar(rad / Math.sin(theta));
+        const b = new THREE.Mesh(
+          new THREE.BoxGeometry(size, size, depth),
+          new THREE.MeshPhysicalMaterial({
+            color,
+            emissive: color,
+            emissiveIntensity: 0.35,
+            roughness: 0.4,
+          }),
+        );
+        b.position.copy(pos.add(d.clone().multiplyScalar(depth / 2)));
+        b.lookAt(0, 0, 0);
+        b.castShadow = true;
+        scene.add(b);
+      }
+      // four signal jets, aimed through the open cutaway where possible
+      const jets = [
+        [1.25, 0.75],
+        [1.9, 1.35],
+        [1.5, 1.95],
+        [2.0, 4.4],
+      ];
+      const labelPts = {};
+      for (const [jt, jp] of jets) {
+        for (let k = 0; k < 7; k++) {
+          const t2 = jt + (rand() - 0.5) * 0.16,
+            p2 = jp + (rand() - 0.5) * 0.16;
+          track(
+            new THREE.Vector3(0, 0, 0),
+            t2,
+            p2,
+            1.05 / Math.sin(t2),
+            (rand() - 0.5) * 0.2,
+            OCEAN,
+            0.014,
+            0.25,
+          );
+          deposit(t2, p2, 1.08, 0.07, 0.12 + rand() * 0.4, OCEAN);
+        }
+      }
+      labelPts.jet = new THREE.Vector3(
+        Math.cos(1.25),
+        Math.sin(1.25) * Math.cos(0.75),
+        Math.sin(1.25) * Math.sin(0.75),
+      ).multiplyScalar(1.3 / Math.sin(1.25));
+      // pileup: extra collisions along the beam, soft forward tracks and a scatter of small forward deposits
+      const pv = [-1.3, -0.85, -0.45, 0.4, 0.8, 1.25];
+      for (const z of pv) {
+        const o = new THREE.Vector3(z, 0, 0);
+        const v = new THREE.Mesh(
+          new THREE.SphereGeometry(0.04, 16, 16),
+          new THREE.MeshPhysicalMaterial({ color: SAND, emissive: SAND, emissiveIntensity: 0.3 }),
+        );
+        v.position.copy(o);
+        scene.add(v);
+        for (let k = 0; k < 6; k++) {
+          const fwd = rand() < 0.5 ? 1 : -1;
+          const t = fwd > 0 ? 0.1 + rand() * 0.5 : Math.PI - 0.1 - rand() * 0.5;
+          track(
+            o,
+            t,
+            rand() * Math.PI * 2,
+            0.45 + rand() * 0.75,
+            (rand() - 0.5) * 3,
+            '#c9862a',
+            0.012,
+            0.3,
+          );
+        }
+      }
+      for (let k = 0; k < 40; k++) {
+        // forward deposits in the endcaps
+        const sgn = rand() < 0.5 ? 1 : -1,
+          rr = 0.2 + rand() * 0.9,
+          ph = cut.start + 0.15 + rand() * (cut.len - 0.3);
+        const b = new THREE.Mesh(
+          new THREE.BoxGeometry(0.06 + rand() * 0.06, 0.05, 0.05),
+          new THREE.MeshPhysicalMaterial({ color: SAND, emissive: SAND, emissiveIntensity: 0.3 }),
+        );
+        b.position.set(sgn * (L - 0.02), Math.cos(ph) * rr, Math.sin(ph) * rr);
+        scene.add(b);
+      }
+      const ip = new THREE.Mesh(
+        new THREE.SphereGeometry(0.075, 24, 24),
+        new THREE.MeshPhysicalMaterial({ color: INK }),
+      );
+      scene.add(ip);
+      r.render(scene, cam);
+
+      // Compose with labels on a 2D canvas.
+      const ff = new FontFace('GSF', "url('/v4/public/fonts/inter-variable.woff2')", {
+        weight: '100 900',
+      });
+      await ff.load();
+      document.fonts.add(ff);
+      const out = document.getElementById('out');
+      out.width = W * DPR;
+      out.height = H * DPR;
+      out.style.width = W + 'px';
+      const c = out.getContext('2d');
+      c.drawImage(r.domElement, 0, 0);
+      c.scale(DPR, DPR);
+      const proj = (v) => {
+        const p = v.clone().project(cam);
+        return [((p.x + 1) / 2) * W, ((1 - p.y) / 2) * H];
+      };
+      function label(pt, dx, dy, text, color, align = 'left') {
+        const [x, y] = proj(pt);
+        const tx = x + dx,
+          ty = y + dy;
+        c.strokeStyle = color;
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(x, y);
+        c.lineTo(tx, ty);
+        c.stroke();
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(x, y, 4.5, 0, 7);
+        c.fill();
+        c.font = '600 36px GSF';
+        c.textAlign = align;
+        c.textBaseline = 'middle';
+        c.fillText(text, tx + (align === 'left' ? 8 : -8), ty);
+      }
+      label(labelPts.jet, 60, -60, 'Higgs jets', OCEAN);
+      label(new THREE.Vector3(-1.3, 0, 0), -40, 250, 'pileup collisions', '#9a6a28');
+      label(new THREE.Vector3(1.55, 0.5, 0.3), 40, -175, 'cut |cos θ| > 0.8', '#9a6a28');
+      label(new THREE.Vector3(-0.6, 1.62, -0.8), -60, -55, 'calorimeters', '#6f6a5f', 'right');
+      document.title = 'ready';
+    </script>
+  </body>
+</html>

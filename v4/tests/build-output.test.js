@@ -82,6 +82,7 @@ describe('v4 production output', () => {
       'img/home/with-camera.jpg',
       'img/home/amcvn-fit.png',
       'img/research/ligo-fringes.webp',
+      'img/research/pileup-detector.webp',
       'img/unfolding/face2024.png',
       'img/unfolding/face2025.png',
       'data/acc-2025-400mh-splits.csv',
