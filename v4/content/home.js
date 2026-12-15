@@ -168,7 +168,6 @@ const researchVisuals = {
   'x17-bump-hunting': {
     result: 'A bump hunt that learns the background instead of assuming its shape',
     figure: {
-      kind: 'Schematic',
       svg: x17Schematic,
       caption:
         'Look for a small bump on top of a smooth background, without fixing the background’s shape in advance.',
@@ -177,7 +176,6 @@ const researchVisuals = {
   'collider-ml-slac': {
     result: '1.5 million simulated di-Higgs events · cutting |cos θ| > 0.8 worked best',
     figure: {
-      kind: 'Illustration',
       render: true,
       src: './img/research/pileup-detector.webp',
       width: 1600,
@@ -190,7 +188,6 @@ const researchVisuals = {
   'am-cvn-photometry': {
     result: '140 images in one night · recovered the known 1051-second superhump',
     figure: {
-      kind: 'Data',
       svg: amcvnFolded,
       caption:
         'All 138 usable images folded onto one 1050 s cycle (shown twice): the star brightens twice per cycle, a double wave.',
@@ -199,7 +196,6 @@ const researchVisuals = {
   'ligo-interferometry': {
     result: 'Recovered 98.3 mm for a known 100.0 mm lens from the beam model',
     figure: {
-      kind: 'Schematic',
       svg: ligoDiagram,
       caption:
         'How one photo gives a focal length. Step 2 is the real ring photo from the LIGO note, and the numbers are the note’s results.',
@@ -256,7 +252,7 @@ function researchLead(id) {
   const copy = sentences[id];
   const { stats } = researchVisuals[id];
   return `<article id="${id}" class="research-lead">
-      <figure class="research-visual research-visual--lead"><div class="research-frame">${unfoldingSchematic()}</div><figcaption><span class="figure-kind">Schematic</span><span class="visually-hidden"> The detector blurs what happened; unfolding estimates it back.</span></figcaption></figure>
+      <figure class="research-visual research-visual--lead"><div class="research-frame">${unfoldingSchematic()}</div><figcaption class="visually-hidden">The detector blurs what happened; unfolding estimates it back.</figcaption></figure>
       <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <div class="research-summary">
         <p>${escape(copy.brief)}</p>
@@ -278,7 +274,7 @@ function researchCard(id) {
   const copy = sentences[id];
   const { result, figure } = researchVisuals[id];
   return `<li><article id="${id}" class="research-card">
-      <figure class="research-visual">${figureMedia(figure, copy.title)}<figcaption><span class="figure-kind">${figure.kind}</span><span class="visually-hidden"> ${escape(figure.caption)}</span></figcaption></figure>
+      <figure class="research-visual">${figureMedia(figure, copy.title)}<figcaption class="visually-hidden">${escape(figure.caption)}</figcaption></figure>
       <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <p class="research-result">${escape(result)}</p>
       ${links(researchEvidence(id, item))}

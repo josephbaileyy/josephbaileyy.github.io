@@ -936,39 +936,6 @@ a.research-frame:hover,
 a.research-frame:focus-visible {
   border-color: var(--home-link);
 }
-.figure-kind {
-  font-family: var(--home-code-font);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--home-link);
-  margin-right: 4px;
-}
-/* Figures explain themselves; the caption keeps only the honest kind tag, shown as a
-   small chip in the frame's corner, and the full description for screen readers. */
-.research-visual {
-  position: relative;
-}
-.research-visual figcaption {
-  position: absolute;
-  right: 7px;
-  bottom: 6px;
-  margin: 0;
-  pointer-events: none;
-}
-.research-visual--lead figcaption {
-  top: 6px;
-  bottom: auto;
-}
-.research-visual figcaption .figure-kind {
-  display: inline-block;
-  margin: 0;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 10px;
-  color: var(--accent, var(--home-link));
-  background: color-mix(in srgb, var(--home-background) 85%, transparent);
-}
 .research-grid {
   list-style: none;
   margin: 0;
@@ -2096,9 +2063,6 @@ body {
 }
 #research .research-frame img {
   mix-blend-mode: multiply;
-}
-#research .figure-kind {
-  color: var(--accent);
 }
 #research .research-card .entry-heading h3::before,
 #research .research-lead .entry-heading h3::before {

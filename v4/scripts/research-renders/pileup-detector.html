@@ -46,18 +46,18 @@
       r.domElement.id = 'gl';
       document.body.appendChild(r.domElement);
       r.toneMapping = THREE.NeutralToneMapping;
-      r.toneMappingExposure = 0.95;
+      r.toneMappingExposure = 1.0;
       r.shadowMap.enabled = true;
       const scene = new THREE.Scene();
       scene.background = new THREE.Color('#f6eddc');
       const pm = new THREE.PMREMGenerator(r);
       scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environmentIntensity = 0.45;
+      scene.environmentIntensity = 0.7;
       scene.add(new THREE.HemisphereLight('#fff8ee', '#6b5a44', 0.5));
       const cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 100);
       cam.position.set(4.6, 3.3, 10.6);
       cam.lookAt(0.35, -0.05, 0);
-      const key = new THREE.DirectionalLight('#fff6e8', 2.4);
+      const key = new THREE.DirectionalLight('#fff6e8', 1.7);
       key.position.set(4, 7, 6);
       key.castShadow = true;
       key.shadow.mapSize.set(2048, 2048);
@@ -76,7 +76,7 @@
       const OCEAN = '#2b5d86',
         SAND = '#c08a3e',
         INK = '#2a2926',
-        CORAL = '#d0532f';
+        CORAL = '#c45a43';
       const L = 2.0; // barrel half-length; beam along x
       const th = Math.acos(0.8); // |cos θ| = 0.8
       // Detector shells as lathe profiles (annulus x length), with a 90° cutaway facing the camera.
@@ -111,14 +111,14 @@
         det.add(
           new THREE.LineSegments(
             new THREE.EdgesGeometry(g, 40),
-            new THREE.LineBasicMaterial({ color: '#3a342b', transparent: true, opacity: 0.45 }),
+            new THREE.LineBasicMaterial({ color: '#3a342b', transparent: true, opacity: 0.6 }),
           ),
         );
         m.receiveShadow = true;
         det.add(m);
       }
-      shell(1.05, 1.35, L, '#5f9e98'); // electromagnetic calorimeter
-      shell(1.4, 1.85, L, '#d9b47a'); // hadronic calorimeter
+      shell(1.05, 1.35, L, '#8dbdb5'); // electromagnetic calorimeter
+      shell(1.4, 1.85, L, '#e6c896'); // hadronic calorimeter
       // endcaps (discs) for the calorimeters at both ends, same cutaway
       for (const sgn of [1, -1]) {
         const g = new THREE.LatheGeometry(
@@ -136,7 +136,7 @@
         const m = new THREE.Mesh(
           g,
           new THREE.MeshPhysicalMaterial({
-            color: '#e2c493',
+            color: '#eed7ae',
             roughness: 0.6,
             side: THREE.DoubleSide,
           }),
@@ -146,7 +146,7 @@
         det.add(m);
         const e = new THREE.LineSegments(
           new THREE.EdgesGeometry(g, 40),
-          new THREE.LineBasicMaterial({ color: '#3a342b', transparent: true, opacity: 0.45 }),
+          new THREE.LineBasicMaterial({ color: '#3a342b', transparent: true, opacity: 0.6 }),
         );
         e.position.y = m.position.y;
         det.add(e);
@@ -244,11 +244,11 @@
             p2,
             1.05 / Math.sin(t2),
             (rand() - 0.5) * 0.2,
-            '#1f5fa0',
-            0.018,
-            0.5,
+            OCEAN,
+            0.016,
+            0.3,
           );
-          deposit(t2, p2, 1.08, 0.075, 0.14 + rand() * 0.45, '#1f6fc0');
+          deposit(t2, p2, 1.08, 0.075, 0.14 + rand() * 0.45, OCEAN);
         }
       }
       labelPts.jet = new THREE.Vector3(
@@ -279,9 +279,9 @@
             rand() * Math.PI * 2,
             0.45 + rand() * 0.75,
             (rand() - 0.5) * 3,
-            '#d0532f',
-            0.013,
-            0.45,
+            CORAL,
+            0.012,
+            0.3,
           );
         }
       }
@@ -330,38 +330,38 @@
         const tx = x + dx,
           ty = y + dy;
         c.strokeStyle = color;
-        c.lineWidth = 2;
+        c.lineWidth = 1.5;
         c.beginPath();
         c.moveTo(x, y);
         c.lineTo(tx, ty);
         c.stroke();
         c.fillStyle = color;
         c.beginPath();
-        c.arc(x, y, 4.5, 0, 7);
+        c.arc(x, y, 3.5, 0, 7);
         c.fill();
-        c.font = '600 36px GSF';
+        c.font = '500 30px GSF';
         c.textAlign = align;
         c.textBaseline = 'middle';
         c.lineJoin = 'round';
         c.strokeStyle = '#f6eddc';
-        c.lineWidth = 10;
+        c.lineWidth = 7;
         const lines = text.split('\n');
         lines.forEach((line, i) => {
-          const ly = ty + (i - (lines.length - 1) / 2) * 42;
+          const ly = ty + (i - (lines.length - 1) / 2) * 36;
           c.strokeText(line, tx + (align === 'left' ? 8 : -8), ly);
           c.fillText(line, tx + (align === 'left' ? 8 : -8), ly);
         });
       }
-      label(labelPts.jet, -70, -50, 'Higgs jets: kept', '#1f5fa0', 'right');
-      label(new THREE.Vector3(-1.3, 0, 0), -40, 250, 'pileup collisions', '#b4442a');
+      label(labelPts.jet, -70, -50, 'Higgs jets: kept', OCEAN, 'right');
+      label(new THREE.Vector3(-1.3, 0, 0), -40, 250, 'pileup collisions', CORAL);
       label(
         new THREE.Vector3(1.55, 0.5, 0.3),
         40,
         -175,
         '|cos θ| > 0.8\nremoved by the cut',
-        '#b4442a',
+        CORAL,
       );
-      label(new THREE.Vector3(-0.6, 1.62, -0.8), -60, -55, 'calorimeters', '#3a342b', 'right');
+      label(new THREE.Vector3(-0.6, 1.62, -0.8), -60, -55, 'calorimeters', '#4a4740', 'right');
       document.title = 'ready';
     </script>
   </body>
