@@ -75,6 +75,7 @@ for ph, lab in ((0, "0"), (0.5, "8.75"), (1, "17.5"), (1.5, "26.25"), (2, "35 mi
     parts.append(f'<text x="{X(ph):.1f}" y="{y0 + 17}" text-anchor="middle" class="tick">{lab}</text>')
 parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">Time within the 17.5-minute cycle, shown twice →</text>')
 parts.append(f'<text x="{x1}" y="{y1 - 8}" text-anchor="end" {acc("fill")}>double-wave fit, 1050 s</text>')
+parts.append(f'<text transform="translate(13 {(y0 + y1) / 2:.0f}) rotate(-90)" text-anchor="middle" class="tick">brighter →</text>')
 parts.append(f'<text x="{x0}" y="{y1 - 8}">● mean of each tenth of a cycle</text>')
 parts.append("</svg>")
 out = Path(__file__).resolve().parent.parent / "content/amcvn-figure.js"

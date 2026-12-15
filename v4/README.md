@@ -20,7 +20,7 @@ npm run test:e2e:lab
 The homepage is rendered at build time by `content/home.js`. Research leads with
 the neutrino work (unfolding schematic plus three headline numbers), then a grid of
 four cards, each with one result line, labeled evidence links and a “Details” disclosure.
-All research figures share the site palette and are tagged Schematic, Data, Illustration or Photo:
+All research figures share the site palette and carry no visible caption (each is labelled well enough to stand alone; the kind tag, Schematic, Data, Illustration or Photo, sits in the frame corner and the full description stays for screen readers):
 the X17 schematic and the LIGO focal-length diagram (which embeds the real, recoloured
 fringe photo) come from `scripts/research-schematics.py` (writes
 `content/research-figures.js`); the pileup card is a three.js detector cutaway rendered

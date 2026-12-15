@@ -182,7 +182,7 @@ const researchVisuals = {
       src: './img/research/pileup-detector.webp',
       width: 1600,
       height: 933,
-      alt: 'Cutaway 3D illustration of a collider detector: blue Higgs jets leave energy in the calorimeters, orange pileup tracks from extra collisions along the beam point forward into shaded cones marking |cos θ| > 0.8',
+      alt: 'Cutaway 3D illustration of a collider detector: blue Higgs jets leave energy in the calorimeters and are kept, while red pileup tracks from extra collisions along the beam point forward into shaded cones marking |cos θ| > 0.8, which the cut removes',
       caption:
         'Cutaway of the detector. Pileup comes from extra collisions along the beam and points forward, so cutting |cos θ| > 0.8 removes most of it and keeps the Higgs jets.',
     },
@@ -242,7 +242,9 @@ function unfoldingSchematic() {
           )
           .join('')}<text x="120" y="156" text-anchor="middle">${title}</text></g>`,
     )
-    .join('')}</svg>`;
+    .join(
+      '',
+    )}<path d="M238 72h14m-5-5 5 5-5 5M493 72h14m-5-5 5 5-5 5" fill="none" stroke="#98795a" stroke-width="2"/></svg>`;
 }
 
 function researchDetails(copy) {
@@ -254,7 +256,7 @@ function researchLead(id) {
   const copy = sentences[id];
   const { stats } = researchVisuals[id];
   return `<article id="${id}" class="research-lead">
-      <figure class="research-visual research-visual--lead"><div class="research-frame">${unfoldingSchematic()}</div><figcaption><span class="figure-kind">Schematic</span> The detector blurs what happened; unfolding estimates it back.</figcaption></figure>
+      <figure class="research-visual research-visual--lead"><div class="research-frame">${unfoldingSchematic()}</div><figcaption><span class="figure-kind">Schematic</span><span class="visually-hidden"> The detector blurs what happened; unfolding estimates it back.</span></figcaption></figure>
       <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <div class="research-summary">
         <p>${escape(copy.brief)}</p>
@@ -276,7 +278,7 @@ function researchCard(id) {
   const copy = sentences[id];
   const { result, figure } = researchVisuals[id];
   return `<li><article id="${id}" class="research-card">
-      <figure class="research-visual">${figureMedia(figure, copy.title)}<figcaption><span class="figure-kind">${figure.kind}</span> ${escape(figure.caption)}</figcaption></figure>
+      <figure class="research-visual">${figureMedia(figure, copy.title)}<figcaption><span class="figure-kind">${figure.kind}</span><span class="visually-hidden"> ${escape(figure.caption)}</span></figcaption></figure>
       <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <p class="research-result">${escape(result)}</p>
       ${links(researchEvidence(id, item))}
