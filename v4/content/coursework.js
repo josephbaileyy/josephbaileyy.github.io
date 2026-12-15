@@ -1,4 +1,5 @@
 // Course titles, units, and quarters transcribed from the October 10, 2026 transcript.
+// Winter 2027 enrollments come from the Axess schedule; those courses have not started.
 // Subject groupings and sentence-case tile titles are editorial; no prerequisites are implied.
 export const courseworkAsOf = 'October 10, 2026';
 export const courseAreas = [
@@ -72,7 +73,12 @@ export const courseQuarters = [
   {
     label: 'Autumn 2026',
     year: '2026–27',
-    status: 'in-progress',
+    status: 'completed',
+  },
+  {
+    label: 'Winter 2027',
+    year: '2026–27',
+    status: 'upcoming',
   },
 ];
 export const courses = [
@@ -923,5 +929,89 @@ export const courses = [
         href: './#predict-own-success',
       },
     ],
+  },
+  {
+    code: 'CS 161',
+    title: 'Design and Analysis of Algorithms',
+    shortTitle: 'Design & analysis of algorithms',
+    area: 'systems',
+    subject: 'theory',
+    offerings: [
+      {
+        quarter: 10,
+        units: 3,
+      },
+    ],
+    related: [],
+  },
+  {
+    code: 'CS 222',
+    title: 'Simulating Humans and Societies',
+    shortTitle: 'Simulating humans & societies',
+    area: 'ai',
+    subject: 'agents',
+    offerings: [
+      {
+        quarter: 10,
+        units: 3,
+      },
+    ],
+    related: [],
+  },
+  {
+    code: 'PHYSICS 331',
+    title: 'Quantum Field Theory II',
+    shortTitle: 'Quantum field theory II',
+    area: 'physics',
+    subject: 'quantum',
+    offerings: [
+      {
+        quarter: 10,
+        units: 3,
+      },
+    ],
+    related: [],
+  },
+  {
+    code: 'HISTORY 206C',
+    title: 'The Modern Battle',
+    shortTitle: 'The modern battle',
+    area: 'beyond',
+    subject: 'humanities',
+    offerings: [
+      {
+        quarter: 10,
+        units: 5,
+      },
+    ],
+    related: [],
+  },
+  {
+    code: 'MATH 144',
+    title: 'Introduction to Topology and Geometry',
+    shortTitle: 'Topology & geometry',
+    area: 'math',
+    subject: 'geometry',
+    offerings: [
+      {
+        quarter: 10,
+        units: 4,
+      },
+    ],
+    related: [],
+  },
+  {
+    code: 'PHYSICS 135',
+    title: 'Introduction to Quantum Information Theory',
+    shortTitle: 'Quantum information theory',
+    area: 'physics',
+    subject: 'quantum',
+    offerings: [
+      {
+        quarter: 10,
+        units: 3,
+      },
+    ],
+    related: [],
   },
 ];
