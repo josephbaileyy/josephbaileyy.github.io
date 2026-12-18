@@ -54,7 +54,7 @@
       final: trace.turns.filter(Boolean).at(-1) || "" };
   }
 
-  const names = (records) => records.map((record) => record.title).join(" and ");
+  const names = (records) => records.map((record) => `the ${record.title}`).join(" and ");
 
   function bubble(role, text) {
     const wrap = el("div", undefined, `chat-message ${role}`);
