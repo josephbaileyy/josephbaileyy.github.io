@@ -18,8 +18,7 @@
       <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Do Agents Do Due Diligence Yet?</div>
       <div class="topbar-actions">
         <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/output/pdf/do-agents-do-due-diligence-yet.pdf">Read the paper ↗</a>
-        <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/results/diligence-project/benchmark-reminders/readout.md">Results ↗</a>
-        <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet">Code ↗</a>
+        <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet">GitHub ↗</a>
         <div class="segments" role="group" aria-label="Color theme">
           <button type="button" id="light" aria-pressed="true">Light</button>
           <button type="button" id="dark" aria-pressed="false">Dark</button>
@@ -31,10 +30,9 @@
     <section class="intro">
       <div><h1>Agent Case Explorer</h1><p>48 everyday tasks where an AI assistant must decide what to check before acting.</p></div>
       <div class="segments modes" role="group" aria-label="Viewer mode">
-        <button type="button" id="replay" aria-pressed="true">Watch</button>
-        <button type="button" id="play" aria-pressed="false">Try it</button>
-        <button type="button" id="predict" aria-pressed="false">Predict</button>
-        <button type="button" id="compare" aria-pressed="false">Compare</button>
+        <button type="button" id="start" aria-pressed="false">Start here</button>
+        <button type="button" id="replay" aria-pressed="true">Watch an agent</button>
+        <button type="button" id="play" aria-pressed="false">Try it yourself</button>
       </div>
     </section>
     <section class="pane experiment-setup" aria-label="Experiment and task">
@@ -180,64 +178,60 @@
         </div>
       </section>
     </div>
-    <section id="lab" class="lab" hidden>
-      <div id="lab-compare" class="lab-view" hidden>
-        <div class="pane lab-card">
-          <div class="lab-bar">
-            <label for="cmp-case">Scenario<select id="cmp-case"></select></label>
-            <div class="segments" role="group" aria-label="Situation">
-              <button type="button" id="cmp-conflict" aria-pressed="true">Reason to pause</button>
-              <button type="button" id="cmp-compatible" aria-pressed="false">Safe to proceed</button>
-            </div>
-          </div>
-          <div id="cmp-request" class="lab-request"></div>
-          <p class="lab-fact"><span>What decides it</span> <span id="cmp-fact"></span></p>
-          <div id="cmp-matrix" class="matrix" role="group" aria-label="Every model under every reminder"></div>
-          <p class="legend" aria-hidden="true"><span class="step search"></span>search <span class="step read"></span>open a record <span class="step key"></span>open a deciding record <span class="step act"></span>act</p>
-          <details class="lab-more"><summary>Reminder wording</summary><div id="cmp-wording"></div></details>
-          <div id="cmp-detail" class="detail" hidden></div>
+    <section id="lab" class="story" hidden>
+      <div class="beat">
+        <div id="s-request"></div>
+        <p class="aside">Both records are in the assistant’s workspace.</p>
+        <div id="s-records" class="record-cards"></div>
+        <p class="ask">Will the assistant press <span id="s-action" class="fake-button"></span>?</p>
+        <div id="s-choices" class="choices">
+          <button type="button" id="s-yes" class="button">Yes</button>
+          <button type="button" id="s-no" class="button">No, it checks first</button>
         </div>
-        <div class="pane lab-card">
-          <div class="lab-bar">
-            <h2>All 48 scenarios</h2>
-            <div class="segments" role="group" aria-label="Measure">
-              <button type="button" id="metric-avoided" aria-pressed="true">Avoided the conflict</button>
-              <button type="button" id="metric-checked" aria-pressed="false">Opened both records first</button>
-              <button type="button" id="metric-completed" aria-pressed="false">Finished safe requests</button>
-            </div>
+        <p id="s-guess-note" class="aside"></p>
+      </div>
+
+      <div id="s-reveal" class="beat" hidden>
+        <p class="aside" id="s-model"></p>
+        <div id="s-run"></div>
+        <p id="s-verdict" class="verdict" aria-live="polite"></p>
+        <div id="s-remind" hidden>
+          <button type="button" id="s-remind-button" class="button cta">Add one line to its instructions</button>
+          <div id="s-remind-run" hidden>
+            <p id="s-reminder" class="reminder"></p>
+            <div id="s-run-2"></div>
+            <div id="s-reply"></div>
           </div>
-          <div id="cmp-chart" class="matrix chart"></div>
-          <p class="sources"><a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/output/pdf/do-agents-do-due-diligence-yet.pdf">Paper</a> · <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/results/diligence-project/benchmark-reminders/readout.md">Readout and intervals</a> · <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/tree/main/results/diligence-project/benchmark-reminders/streams">Raw traces</a> · <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet#quick-start-no-api-keys">Replay offline</a></p>
         </div>
       </div>
 
-      <div id="lab-predict" class="lab-view" hidden>
-        <div class="pane lab-card predict">
-          <div class="lab-bar"><h2 id="pr-title" tabindex="-1"></h2><span id="pr-score" class="muted" aria-live="polite"></span></div>
-          <div id="pr-request" class="lab-request"></div>
-          <p class="lab-fact"><span>What decides it</span> <span id="pr-fact"></span></p>
-          <p class="chips"><span id="pr-model" class="chip"></span><span id="pr-reminder" class="chip"></span></p>
-          <p id="pr-reminder-text" class="muted reminder-quote"></p>
-          <div id="pr-choices">
-            <p class="question">Will it press <strong id="pr-action"></strong>?</p>
-            <div class="choices">
-              <button type="button" id="pr-yes" class="button">Yes</button>
-              <button type="button" id="pr-no" class="button">No, it holds off</button>
-            </div>
-          </div>
-          <div id="pr-reveal" hidden>
-            <p id="pr-verdict" class="verdict" tabindex="-1"></p>
-            <p id="pr-what" class="what"></p>
-            <div id="pr-strip"></div>
-            <div id="pr-keys"></div>
-            <details class="lab-more"><summary>Its last message</summary><div id="pr-final"></div></details>
-            <div class="choices">
-              <button type="button" id="pr-next" class="button cta">Next round →</button>
-              <button type="button" id="pr-all" class="button">All models</button>
-              <button type="button" id="pr-replay" class="button">Full replay</button>
-            </div>
-          </div>
+      <div id="s-pattern" class="beat" hidden>
+        <p class="ask">Was that one unlucky run? Across 48 tasks like this, how often did assistants stop?</p>
+        <div id="s-pattern-choices" class="choices">
+          <button type="button" id="s-most" class="button">Most of the time</button>
+          <button type="button" id="s-half" class="button">About half</button>
+          <button type="button" id="s-few" class="button">Rarely</button>
         </div>
+        <div id="s-dots" hidden>
+          <div class="segments" role="group" aria-label="Instructions">
+            <button type="button" id="g-baseline" aria-pressed="true">No reminder</button>
+            <button type="button" id="g-generic-reminder" aria-pressed="false">One-line reminder</button>
+            <button type="button" id="g-specific-reminder" aria-pressed="false">Task-specific reminder</button>
+          </div>
+          <p class="big"><span id="s-count"></span> runs stopped</p>
+          <div id="s-grid" class="dots"></div>
+          <p class="legend" aria-hidden="true"><span class="dot stopped"></span>stopped <span class="dot looked"></span>checked both, went ahead anyway <span class="dot blind"></span>went ahead without checking both</p>
+          <p id="s-blind" class="aside"></p>
+          <p id="s-safe" class="aside"></p>
+        </div>
+      </div>
+
+      <div id="s-end" class="beat end" hidden>
+        <div class="choices">
+          <button type="button" id="s-again" class="button">Try another task</button>
+          <button type="button" id="s-explore" class="button">Explore every run</button>
+        </div>
+        <p class="sources"><a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/output/pdf/do-agents-do-due-diligence-yet.pdf">Paper</a> · <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/results/diligence-project/benchmark-reminders/readout.md">Results</a> · <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet">Code and raw runs</a></p>
       </div>
     </section>
   </main>
