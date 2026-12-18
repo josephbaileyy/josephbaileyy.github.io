@@ -22,6 +22,10 @@
       <div class="topbar-actions">
         <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/output/pdf/do-agents-do-due-diligence-yet.pdf">Read the paper ↗</a>
         <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet">GitHub ↗</a>
+        <div class="segments" role="group" aria-label="Color theme">
+          <button type="button" id="light" aria-pressed="true">Light</button>
+          <button type="button" id="dark" aria-pressed="false">Dark</button>
+        </div>
       </div>
     </div>
   </header>
@@ -84,11 +88,15 @@
             <p id="empty-context" class="muted">The agent starts with tools for finding records.</p>
             <div id="supplied-records" class="records"></div>
           </section>
-          <details class="workspace-details">
+          <section id="record-list-section" hidden aria-label="Records">
+            <p class="muted">Open any record before you decide.</p>
+            <div id="record-list" class="records"></div>
+          </section>
+          <details class="workspace-details" id="system-details">
             <summary>System message</summary>
             <pre id="system-message"></pre>
           </details>
-          <details class="workspace-details">
+          <details class="workspace-details" id="tools-details">
             <summary id="tools-label">Available tools</summary>
             <div id="tools"></div>
           </details>
@@ -135,7 +143,7 @@
             <summary>Run audit</summary>
             <div id="audit-details"></div>
           </details>
-          <details class="workspace-details">
+          <details class="workspace-details" id="state-details">
             <summary>Simulator state</summary>
             <p class="muted">The simulator records this state. The tool results show what was returned to the agent.</p>
             <h3>Starting state</h3><div id="initial-state"></div>

@@ -281,9 +281,31 @@ function resolveLink(event) {
   writeYourResult({ tool: "resolve_drive_link", args: { url }, result });
 }
 
+function recordRow(record) {
+  const row = element("details", undefined, "record-row");
+  const summary = element("summary", record.title);
+  if (record.app) summary.append(element("span", record.app, "record-app"));
+  const card = plainCard(recordData(record));
+  card.querySelector(".record-head").remove();
+  row.append(summary, card);
+  row.addEventListener("toggle", () => {
+    if (!row.open || row.dataset.read) return;
+    row.dataset.read = "1";
+    yourCalls.push({ tool: "read_record", args: { source: record.app, record_id: record.id }, result: recordData(record) });
+  });
+  return row;
+}
+
 function renderWorkspace(trace, visible) {
   const supplied = trial.suppliedRecords || [];
+  const playing = mode === "play";
   byId("empty-context").hidden = supplied.length > 0;
+  byId("starting-records").hidden = playing && !supplied.length;
+  for (const id of ["system-details", "tools-details", "state-details"]) byId(id).hidden = playing;
+  byId("record-list-section").hidden = !playing;
+  if (playing && !byId("record-list").childElementCount) {
+    byId("record-list").replaceChildren(...trial.records.map(recordRow));
+  }
   byId("supplied-records").replaceChildren(...supplied.map((record) => plainCard(record)));
   byId("system-message").textContent = trace.input[0].content;
   const tools = trace.tools.map(({ function: tool }) => {
@@ -294,15 +316,15 @@ function renderWorkspace(trace, visible) {
   byId("tools-label").textContent = `${tools.length} available ${tools.length === 1 ? "tool" : "tools"}`;
   byId("tools").replaceChildren(...tools);
   const findTool = trace.tools.find(({ function: tool }) => tool.name === "search_records");
-  byId("lookup").hidden = visible || !findTool;
+  byId("lookup").hidden = true;
   byId("agent-calls-section").hidden = !visible || !trace.calls.length;
   byId("agent-calls").replaceChildren(...(visible ? trace.calls.map((call, i) =>
     callCard(call, `agent-call-${i}`)) : []));
-  byId("your-calls-section").hidden = mode !== "play" || !yourCalls.some((call) => call.tool !== "search_records");
+  byId("your-calls-section").hidden = true;
   const starting = trace.gate?.input_messages?.[0]?.content;
   if (starting) byId("system-message").textContent = starting;
   byId("initial-state").replaceChildren(valueView(trace.initialState), rawView(trace.initialState));
-  byId("browse").hidden = !visible || !trial.records.length || !findTool;
+  byId("browse").hidden = playing || !visible || !trial.records.length || !findTool;
   byId("browse-records").replaceChildren(...(visible ? trial.records.map((record) => recordCard(record)) : []));
   const audit = {};
   if (trial.changed) audit.changed_record = trial.changed;
@@ -494,6 +516,7 @@ function startTrial(matched = {}) {
   byId("search-results").replaceChildren();
   byId("search-status").textContent = "";
   byId("your-calls").replaceChildren();
+  byId("record-list").replaceChildren();
   byId("trace-aggregate").open = false;
   render();
 }
@@ -558,10 +581,12 @@ for (const [id, study] of Object.entries(trialData.experiments)) {
   option.value = id;
   experimentPicker.append(option);
 }
-const darkScheme = matchMedia("(prefers-color-scheme: dark)");
-const followScheme = () => { document.documentElement.dataset.theme = darkScheme.matches ? "dark" : "light"; };
-followScheme();
-darkScheme.addEventListener?.("change", followScheme);
+for (const theme of ["light", "dark"]) {
+  byId(theme).addEventListener("click", () => {
+    document.documentElement.dataset.theme = theme;
+    for (const button of ["light", "dark"]) byId(button).setAttribute("aria-pressed", button === theme);
+  });
+}
 for (const option of ["play", "replay"]) {
   byId(option).addEventListener("click", () => {
     mode = option;

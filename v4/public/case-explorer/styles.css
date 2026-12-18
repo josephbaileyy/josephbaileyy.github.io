@@ -20,20 +20,20 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #101827;
-  --surface: #182334;
-  --soft: #202d42;
-  --line: #34455d;
-  --ink: #eaf1fe;
-  --muted: #b1c0d4;
-  --accent: #aac7ff;
-  --accent-soft: #233754;
-  --agent: #264366;
-  --user: #2a3649;
-  --success: #a6e9ca;
-  --success-bg: #203e35;
-  --miss: #ffc7b3;
-  --miss-bg: #4a302e;
+  --page: #161615;
+  --surface: #1f1f1d;
+  --soft: #2a2a27;
+  --line: #3a3935;
+  --ink: #edece7;
+  --muted: #a9a79f;
+  --accent: #9dbaf0;
+  --accent-soft: #263042;
+  --agent: #27303e;
+  --user: #2c2c29;
+  --success: #94d6b2;
+  --success-bg: #1f3329;
+  --miss: #f0ad94;
+  --miss-bg: #3b2620;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -383,3 +383,12 @@ pre {
 #your-calls > li:focus { outline: none; }
 #your-calls > li:focus .record-card { border-color: var(--accent); }
 #supplied-records .record-card { margin-bottom: .1rem; }
+
+/* Try it: workspace as a list of records */
+#record-list-section { display: grid; gap: .55rem; }
+.record-row { border: 1px solid var(--line); border-radius: .6rem; background: var(--surface); }
+.record-row > summary { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding: .65rem .8rem; list-style: none; }
+.record-row > summary::-webkit-details-marker { display: none; }
+.record-row > summary:hover { background: var(--soft); border-radius: .6rem; }
+.record-row[open] > summary { border-bottom: 1px solid var(--line); border-radius: .6rem .6rem 0 0; }
+.record-row .record-card { border: 0; border-radius: 0 0 .6rem .6rem; }
