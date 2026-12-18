@@ -10,8 +10,7 @@
   const STAR = 0.85; // solar masses
   const GM = G * STAR;
   const SIGMA = 0.001; // AU, measurement error per coordinate
-  const RULE_OUT = 0.004; // AU: one observation separates orbits further apart than 4 sigma
-  const JUPITER = 9.546e-4; // solar masses
+    const JUPITER = 9.546e-4; // solar masses
   const MAX_PLANETS = 3;
   const PLANET_COLORS = ['#2f7f78', '#6b5fa0', '#c08a3e'];
   const NS = 'http://www.w3.org/2000/svg';
@@ -366,8 +365,8 @@
         (pl, i) => `
         <div class="planet-row">
           <span class="name"><i style="background:${PLANET_COLORS[i]};width:.7rem;height:.7rem;border-radius:50%;display:inline-block"></i>Planet ${i + 1}</span>
-          <div><label for="mass-${S.key}-${i}">Mass</label><div class="range-row"><input type="range" id="mass-${S.key}-${i}" data-i="${i}" data-k="mj" min="0.1" max="5" step="0.1" value="${pl.mj}"><output for="mass-${S.key}-${i}">${fmt(pl.mj, 1)} Jupiters</output></div></div>
-          <div><label for="dist-${S.key}-${i}">Distance</label><div class="range-row"><input type="range" id="dist-${S.key}-${i}" data-i="${i}" data-k="a" min="6" max="20" step="0.5" value="${pl.a}"><output for="dist-${S.key}-${i}">${fmt(pl.a, 1)} AU</output></div></div>
+          <div><label for="mass-${S.key}-${i}">Mass (Jupiters)</label><div class="range-row"><input type="range" id="mass-${S.key}-${i}" data-i="${i}" data-k="mj" min="0.1" max="5" step="0.1" value="${pl.mj}"><output for="mass-${S.key}-${i}">${fmt(pl.mj, 1)}</output></div></div>
+          <div><label for="dist-${S.key}-${i}">Distance (AU)</label><div class="range-row"><input type="range" id="dist-${S.key}-${i}" data-i="${i}" data-k="a" min="6" max="20" step="0.5" value="${pl.a}"><output for="dist-${S.key}-${i}">${fmt(pl.a, 1)}</output></div></div>
           <div><label for="pos-${S.key}-${i}">Position</label><div class="range-row"><input type="range" id="pos-${S.key}-${i}" data-i="${i}" data-k="deg" min="0" max="359" step="1" value="${Math.round(deg(pl.L))}"><output for="pos-${S.key}-${i}">${Math.round(deg(pl.L))}°</output></div></div>
           <button type="button" data-remove="${i}">Remove</button>
         </div>`,
@@ -376,7 +375,7 @@
     box.querySelectorAll('input').forEach((input) => {
       const i = Number(input.dataset.i);
       const key = input.dataset.k;
-      const label = (v) => (key === 'mj' ? `${fmt(v, 1)} Jupiters` : key === 'a' ? `${fmt(v, 1)} AU` : `${Math.round(v)}°`);
+      const label = (v) => (key === 'deg' ? `${Math.round(v)}°` : fmt(v, 1));
       // Refit from where things are; the planet stays exactly where the visitor puts it.
       input.addEventListener('input', () => {
         const v = Number(input.value);
@@ -556,50 +555,6 @@
     requestAnimationFrame(tick);
   }
 
-  // ---------- Step 5: one more look ----------
-  const S = { W: 640, H: 260, l: 40, r: 16, t: 20, b: 36, t0: 6.25, t1: 60 };
-  const rivals = () => D.candidates.filter((c) => !c.truth);
-  function observe() {
-    const t = Number($('when').value);
-    const n0 = rivals().length;
-    const iOf = (yr) => D.driftT.findIndex((v) => Math.abs(v - yr) < 1e-6);
-    const counts = D.driftT.map((_, i) => rivals().filter((c) => c.dist[i] > RULE_OUT).length);
-    const iAll = D.driftT.findIndex((v, i) => v >= S.t0 && counts[i] === n0);
-    const tAll = D.driftT[iAll];
-    const n = counts[iOf(t)];
-
-    $('scope-fig').hidden = false;
-    const root = $('scope');
-    clear(root);
-    const x = (yr) => S.l + ((yr - S.t0) / (S.t1 - S.t0)) * (S.W - S.l - S.r);
-    const y = (v) => S.t + (1 - v / n0) * (S.H - S.t - S.b);
-    for (const v of [0, n0]) {
-      svg('line', { x1: S.l, x2: S.W - S.r, y1: y(v), y2: y(v), class: 'axis' }, root);
-      svg('text', { x: S.l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'tick' }, root).textContent = v;
-    }
-    for (let yr = 10; yr <= 60; yr += 10)
-      svg('text', { x: x(yr), y: S.H - 14, 'text-anchor': 'middle', class: 'tick' }, root).textContent = yr;
-    svg('text', { x: S.W - S.r, y: S.H - 2, 'text-anchor': 'end' }, root).textContent = 'year';
-    let d = '';
-    D.driftT.forEach((yr, i) => {
-      if (yr >= S.t0) d += `${d ? 'L' : 'M'}${fmt(x(yr), 1)} ${fmt(y(counts[i]), 1)}`;
-    });
-    svg('path', { d: `${d}L${x(S.t1)} ${y(0)}L${x(S.t0)} ${y(0)}Z`, fill: 'var(--ocean)', opacity: 0.12 }, root);
-    svg('path', { d, fill: 'none', stroke: 'var(--ocean)', 'stroke-width': 1.6 }, root);
-    svg('line', { x1: x(tAll), x2: x(tAll), y1: S.t, y2: y(0), stroke: 'var(--ocean)', 'stroke-dasharray': '4 4' }, root);
-    svg('text', { x: x(tAll) + 6, y: y(0) - 8, style: 'fill:var(--ocean)' }, root).textContent = `best: year ${tAll}`;
-    svg('line', { x1: x(t), x2: x(t), y1: S.t, y2: y(0), stroke: 'var(--coral)', 'stroke-width': 1.5 }, root);
-    svg('circle', { cx: x(t), cy: y(n), r: 5, fill: 'var(--coral)' }, root);
-
-    const yrs = (v) => String(Math.round(v * 100) / 100);
-    const gap = t - tAll;
-    let msg;
-    if (n === n0 && gap <= 1) msg = `Year ${yrs(t)} rules out <strong>every wrong planet</strong>.`;
-    else if (n === n0) msg = `Year ${yrs(t)} works, but year ${yrs(tAll)} would have told you ${yrs(gap)} years sooner.`;
-    else msg = `Year ${yrs(t)} rules out <strong>${n} of the ${n0}</strong> wrong planets. Year ${yrs(tAll)} would rule out all of them.`;
-    $('scope-out').innerHTML = msg;
-  }
-
   function wire() {
     makeStage('six', D.obs6, 50, 16, 6);
     makeStage('sixty', D.obs60, 20, 60, 60).residual = true;
@@ -613,12 +568,6 @@
     }
     $('lock-six').addEventListener('click', openSixty);
     $('lock-sixty').addEventListener('click', showResult);
-    $('go-scope').addEventListener('click', () => show('step-scope'));
-    $('scope-lede').textContent = `Back at year 6, ${rivals().length} other planets fit the six years as well as the real one. With one observation to spend, when do you look?`;
-    $('when').addEventListener('input', (e) => {
-      $('when-out').textContent = `Year ${e.target.value}`;
-    });
-    $('observe').addEventListener('click', observe);
   }
 
   fetch('./data.json')

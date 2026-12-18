@@ -50,11 +50,11 @@ set it to `true` to restore the section and its page-index link.
 ## Hidden-planet experiment
 
 `/hidden-planet/` (`public/hidden-planet/`) is a standalone interactive page built on
-the predict-own-success task, in five steps: look at six years of a perturbed orbit;
+the predict-own-success task, in four steps: look at six years of a perturbed orbit;
 pick a model on those six years (just the star, then up to three planets with chosen
 mass, distance and position) and lock it in; do the same with all sixty years; see both forecasts
 for years 65 to 130 beside Gemini 3.8 Flash's real forecasts from the task runs and the
-true position; and choose when to spend one more observation. The models are fitted live
+true position. The models are fitted live
 by a small N-body integrator in `app.js` (checked against the task's REBOUND truth to
 1e-9 AU); on the six-year view differences from the star-only orbit are drawn 50 times larger,
 and on the sixty-year view each measurement's miss from the model is drawn 20 times

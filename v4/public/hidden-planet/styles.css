@@ -142,17 +142,18 @@ svg .tick { font-size: 11px; }
   .step { animation: none; }
 }
 
-.planet-row { display: grid; grid-template-columns: 5rem repeat(3, minmax(0, 1fr)) auto; gap: 0.5rem 1rem; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+.planet-row { display: grid; grid-template-columns: 4.6rem repeat(3, minmax(0, 1fr)) 5.2rem; gap: 0.5rem 1rem; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
 .planet-row .name { font-weight: 500; display: flex; align-items: center; gap: 0.4rem; }
 .planet-row label { font-size: 0.8rem; color: var(--soft); display: block; }
 .planet-row .range-row { gap: 0.5rem; }
-.planet-row output { min-width: 3.2rem; font-size: 0.8rem; }
+.planet-row .range-row { display: grid; grid-template-columns: minmax(0, 1fr) 2.6rem; gap: 0.4rem; }
+.planet-row output { min-width: 0; width: 2.6rem; font-size: 0.85rem; }
 .planet-row button { padding: 0.3rem 0.8rem; font-size: 0.85rem; }
 #add-planet { margin-top: 0.75rem; }
 .readout.big.bad strong { color: var(--coral); }
 @media (max-width: 560px) {
-  .planet-row { grid-template-columns: 1fr auto; }
-  .planet-row .name { grid-column: 1 / -1; }
+  .planet-row { grid-template-columns: minmax(0, 1fr); }
+  .planet-row button { justify-self: start; }
 }
 
 .results { display: grid; gap: 0.1rem; margin-top: 0.5rem; }
@@ -164,3 +165,6 @@ svg .tick { font-size: 11px; }
 .swatch { width: 0.85rem; height: 0.85rem; border-radius: 50%; display: inline-block; }
 .swatch.hollow { background: #fff !important; border: 2.5px solid; }
 .fitting { opacity: 0.55; }
+
+.planet-row input[type='range'] { width: 100%; margin: 0; }
+.planet-row label { white-space: nowrap; }
