@@ -179,64 +179,90 @@
   }
   const jup = (m) => fmt(m.planet.m / JUPITER, 1);
 
-  // Days the object runs early (+) or late (-) compared with the planet-free orbit.
-  function driftChart(root, tmax, extra = []) {
+  // Where a model puts the object at year t (t on the 0.25-yr grid), and at revealed observation i.
+  const posAt = (m, t) => (m.none ? kepler(state.fit, t) : m.path[Math.round(t / 0.25)]);
+  const posNext = (m, i) => (m.none ? kepler(state.fit, D.next[i][0]) : m.atNext[i]);
+  const spreadOf = (pts) => Math.max(...pts.flatMap((p) => pts.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1]))));
+
+  // The whole orbit on the left, a magnified close-up on the right.
+  function orbitView(root) {
     clear(root);
-    const W = 640, H = 300, l = 52, r = 16, t = 16, b = 36;
-    const n = D.driftT.filter((v) => v <= tmax + 1e-9).length;
-    const vals = [...models.flatMap((m) => m.drift.slice(0, n)), ...D.obs6Drift, ...extra];
-    const raw = Math.max(...vals) - Math.min(...vals);
-    const step = raw > 14 ? 5 : raw > 7 ? 2 : 1;
-    const lo = Math.floor(Math.min(...vals) / step) * step;
-    const hi = Math.ceil(Math.max(...vals) / step) * step;
-    const x = (v) => l + (v / tmax) * (W - l - r);
-    const y = (v) => t + ((hi - v) / (hi - lo)) * (H - t - b);
-    svg('rect', { x: x(6), y: t, width: x(tmax) - x(6), height: H - t - b, fill: '#ece9e1', opacity: 0.55 }, root);
-    for (let v = lo; v <= hi; v += step) {
-      svg('line', { x1: l, x2: W - r, y1: y(v), y2: y(v), class: 'axis', opacity: v === 0 ? 1 : 0.45 }, root);
-      svg('text', { x: l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'tick' }, root).textContent = v > 0 ? `+${v}` : v;
-    }
-    const every = tmax > 20 ? 10 : 2;
-    for (let v = 0; v <= tmax; v += every) svg('text', { x: x(v), y: H - 14, 'text-anchor': 'middle', class: 'tick' }, root).textContent = v;
-    svg('text', { x: W - r, y: H - 2, 'text-anchor': 'end' }, root).textContent = 'year';
-    const mid = t + (H - t - b) / 2;
-    svg('text', { x: 14, y: mid, transform: `rotate(-90 14 ${mid})`, 'text-anchor': 'middle' }, root).textContent = 'days early or late';
-    const label = svg('text', { x: (x(6) + x(tmax)) / 2, y: t + 14, 'text-anchor': 'middle' }, root);
-    const lines = svg('g', { fill: 'none' }, root);
-    const paths = models.map((m) => {
-      let d = '';
-      for (let i = 0; i < n; i++) d += `${i ? 'L' : 'M'}${fmt(x(D.driftT[i]), 1)} ${fmt(y(m.drift[i]), 1)}`;
-      return svg('path', { d, stroke: m.color, 'stroke-width': 1.8, 'stroke-dasharray': m.none ? '5 4' : 'none' }, lines);
-    });
-    const dots = svg('g', { fill: 'var(--ink)' }, root);
-    D.obs6.forEach(([v], i) => svg('circle', { cx: x(v), cy: y(D.obs6Drift[i]), r: 1.7 }, dots));
-    return { x, y, label, lines, paths, dots };
+    const s = 37; // px per AU
+    const P = (x, y) => [225 + x * s, 220 - y * s];
+    const lens = { x: 520, y: 220, r: 100 };
+    const clipId = `clip-${root.id}`;
+    const defs = svg('defs', {}, root);
+    svg('circle', { cx: lens.x, cy: lens.y, r: lens.r }, svg('clipPath', { id: clipId }, defs));
+    svg('path', { d: ellipsePath(state.fit, 1, P), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1, opacity: 0.25 }, root);
+    svg('circle', { cx: P(0, 0)[0], cy: P(0, 0)[1], r: 6, fill: 'var(--sand)' }, root);
+    const data = svg('g', { fill: 'var(--ink)' }, root);
+    D.obs6.forEach(([, x, y]) => { const [px, py] = P(x, y); svg('circle', { cx: px, cy: py, r: 1.5 }, data); });
+    const marks = svg('g', {}, root);
+    const link = svg('line', { stroke: 'var(--soft)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, root);
+    svg('circle', { cx: lens.x, cy: lens.y, r: lens.r, fill: '#fff', stroke: 'var(--rule)', 'stroke-width': 1.5 }, root);
+    const inside = svg('g', { 'clip-path': `url(#${clipId})` }, root);
+    const caption = svg('text', { x: lens.x, y: lens.y + lens.r + 20, 'text-anchor': 'middle' }, root);
+    return { P, lens, data, marks, link, inside, caption, s };
   }
+  // Draw the close-up around centre c (AU), with radius `reach` AU.
+  function drawLens(v, c, reach, dots) {
+    const k = v.lens.r / reach;
+    const L = (x, y) => [v.lens.x + (x - c[0]) * k, v.lens.y - (y - c[1]) * k];
+    clear(v.inside);
+    svg('path', { d: ellipsePath(state.fit, 1, L), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1, opacity: 0.25 }, v.inside);
+    dots.forEach((d) => {
+      const [x, y] = L(...d.at);
+      if (d.ring) svg('circle', { cx: x, cy: y, r: d.ring * k, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1, opacity: 0.5 }, v.inside);
+      svg('circle', { cx: x, cy: y, r: d.r || 6, fill: d.fill, stroke: d.stroke || 'none', 'stroke-width': d.stroke ? 2.5 : 0, opacity: d.opacity ?? 1 }, v.inside);
+    });
+    const [px, py] = v.P(...c);
+    const ang = Math.atan2(v.lens.y - py, v.lens.x - px);
+    v.link.setAttribute('x1', px); v.link.setAttribute('y1', py);
+    v.link.setAttribute('x2', v.lens.x - v.lens.r * Math.cos(ang)); v.link.setAttribute('y2', v.lens.y - v.lens.r * Math.sin(ang));
+    v.caption.textContent = `zoomed ${Math.round(k / v.s)}×`;
+  }
+  const modelDot = (m, at, big) => (m.none
+    ? { at, fill: '#fff', stroke: m.color, r: big ? 8 : 6 }
+    : { at, fill: m.color, r: big ? 8 : 6, stroke: big ? 'var(--ink)' : null });
 
   function drawModels() {
-    if (state.mc) return;
-    state.mc = driftChart($('models'), 40);
-    state.mc.label.textContent = 'the future';
+    if (state.mv) return;
+    state.mv = orbitView($('models'));
+    state.sel = 0;
     $('chips').innerHTML = models
       .map((m, i) => `<button type="button" data-i="${i}" aria-pressed="false"><i style="background:${m.color}"></i>${m.label}</button>`)
       .join('');
-    $('chips').querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => pickModel(Number(btn.dataset.i))));
-    pickModel(0);
+    $('chips').querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => { state.sel = Number(btn.dataset.i); renderModels(); }));
+    $('year').addEventListener('input', renderModels);
+    renderModels();
   }
-  function pickModel(i) {
-    const m = models[i];
-    $('chips').querySelectorAll('button').forEach((btn) => btn.setAttribute('aria-pressed', String(Number(btn.dataset.i) === i)));
-    state.mc.paths.forEach((p, k) => {
-      p.setAttribute('opacity', k === i ? 1 : 0.22);
-      p.setAttribute('stroke-width', k === i ? 2.8 : 1.4);
+  function renderModels() {
+    const v = state.mv;
+    const t = Number($('year').value);
+    const m = models[state.sel];
+    $('year-out').textContent = `Year ${t}`;
+    $('chips').querySelectorAll('button').forEach((btn) => btn.setAttribute('aria-pressed', String(Number(btn.dataset.i) === state.sel)));
+    const pts = models.map((x) => posAt(x, t));
+    clear(v.marks);
+    models.forEach((x, k) => {
+      const [px, py] = v.P(...pts[k]);
+      svg('circle', { cx: px, cy: py, r: k === state.sel ? 5 : 3.5, fill: x.none ? '#fff' : x.color, stroke: x.none ? x.color : 'none', 'stroke-width': 2 }, v.marks);
     });
-    state.mc.lines.appendChild(state.mc.paths[i]);
-    const i40 = D.driftT.findIndex((v) => Math.abs(v - 40) < 1e-6);
-    const d40 = m.drift[i40];
-    const days = Math.abs(d40) < 1.5 ? fmt(Math.abs(d40), 1) : fmt(Math.abs(d40), 0);
-    $('model-out').innerHTML = m.none
-      ? 'The simple orbit you fitted. It matches all six years.'
-      : `${jup(m)} Jupiter masses at ${fmt(m.planet.a, 1)} AU. It matches the six years just as well, then drifts <strong>${days} days ${d40 > 0 ? 'early' : 'late'}</strong> by year 40.`;
+    const dots = [
+      ...(t <= 6.5 ? D.obs6.map(([, x, y]) => ({ at: [x, y], fill: 'var(--ink)', r: 2.5 })) : []),
+      ...models.map((x, k) => modelDot(x, pts[k], k === state.sel)),
+    ];
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const mid = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+    drawLens(v, mid, 0.15, dots);
+    const spread = spreadOf(pts);
+    const who = m.none ? 'The simple orbit you fitted.' : `${jup(m)} Jupiter masses at ${fmt(m.planet.a, 1)} AU.`;
+    $('model-out').innerHTML = t <= 6
+      ? `${who} Every model passes through the six years of measurements.`
+      : spread < 0.003
+        ? `${who} The models still agree.`
+        : `${who} By year ${t}, the models are <strong>${fmt(spread, 2)} AU</strong> apart.`;
   }
 
   // ---------- Predict ----------
@@ -288,7 +314,7 @@
       models.map((m) => `<i style="background:${m.color}"></i>${m.label}`).join(' ');
     $('zoom-key').hidden = false;
     const spread = Math.max(...models.flatMap((p) => models.map((q) => Math.hypot(p.pos100[0] - q.pos100[0], p.pos100[1] - q.pos100[1]))));
-    $('predict-out').innerHTML = `Each colored dot is where one of the models from step 2 puts it. They disagree by up to <strong>${fmt(spread, 1)} AU</strong>.`;
+    $('predict-out').innerHTML = `Each colored dot is where one of the models from step 2 puts it in year 100. They disagree by up to <strong>${fmt(spread, 1)} AU</strong>.`;
     $('go-reveal').hidden = false;
   }
 
@@ -297,23 +323,35 @@
     $('go-reveal').hidden = true;
     state.revealed = true;
     show('step-reveal');
-    const chart = driftChart($('drift'), 16, D.nextDrift);
-    chart.label.textContent = 'next ten years';
-    const next = D.next.map(([t], i) => svg('circle', { cx: chart.x(t), cy: chart.y(D.nextDrift[i]), r: 3, opacity: 0 }, chart.dots));
-    await wait(500);
-    for (const node of next) { node.setAttribute('opacity', 1); await wait(45); }
-    await wait(300);
+    const v = orbitView($('drift'));
+    $('reveal-key').innerHTML = '<span class="key data"></span>measured ' +
+      models.map((m) => `<i style="background:${m.color}"></i>${m.label}`).join(' ');
+    const REACH = 0.012;
+    const frame = (i, faded = () => false) => {
+      const [t, x, y] = D.next[i];
+      drawLens(v, [x, y], REACH, [
+        ...models.map((m) => ({ ...modelDot(m, posNext(m, i), false), opacity: faded(m) ? 0.2 : 1 })),
+        { at: [x, y], fill: 'var(--ink)', r: 4, ring: SIGMA },
+      ]);
+      v.caption.textContent += `, year ${fmt(t, 1)}`;
+    };
+    await wait(400);
+    for (let i = 0; i < D.next.length; i++) {
+      const [px, py] = v.P(D.next[i][1], D.next[i][2]);
+      svg('circle', { cx: px, cy: py, r: 2.5 }, v.data);
+      frame(i);
+      await wait(110);
+    }
     // The planet-free orbit against the new data, from the live fit.
-    const dofNext = 2 * D.next.length;
-    const noneChi = chi2(residuals(state.fit, D.next)) / dofNext;
+    const noneChi = chi2(residuals(state.fit, D.next)) / (2 * D.next.length);
+    const out = (m) => (m.none ? noneChi > 2 : !m.truth && m.chi2dofNext > 2);
+    // Settle on the measurement where the models disagree most.
+    let best = 0;
+    D.next.forEach((_, i) => { if (spreadOf(models.map((m) => posNext(m, i))) > spreadOf(models.map((m) => posNext(m, best)))) best = i; });
+    frame(best, out);
     const truth = models.find((m) => m.truth);
-    models.forEach((m, k) => {
-      const out = m.none ? noneChi > 2 : !m.truth && m.chi2dofNext > 2;
-      chart.paths[k].setAttribute('opacity', out ? 0.15 : 1);
-      if (m.truth) { chart.paths[k].setAttribute('stroke-width', 3); chart.lines.appendChild(chart.paths[k]); }
-      if (m.zNode) m.zNode.setAttribute('opacity', out ? 0.2 : 1);
-    });
-    $('reveal-out').innerHTML = `Only the <strong>planet at ${fmt(truth.planet.a, 1)} AU</strong> still fits. It's real: ${jup(truth)} Jupiter masses.`;
+    models.forEach((m) => { if (m.zNode) m.zNode.setAttribute('opacity', out(m) ? 0.2 : 1); });
+    $('reveal-out').innerHTML = `Only the <strong>planet at ${fmt(truth.planet.a, 1)} AU</strong> stays on the measurements. It's real: ${jup(truth)} Jupiter masses.`;
     if (state.tap) {
       const miss = Math.hypot(state.tap[0] - truth.pos100[0], state.tap[1] - truth.pos100[1]);
       const [tx, ty] = state.zf.map(...truth.pos100);

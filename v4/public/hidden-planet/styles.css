@@ -73,7 +73,7 @@ button, input { font: inherit; color: inherit; }
 figcaption { font-size: 0.85rem; color: var(--soft); margin-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; }
 .key { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-left: 0.4rem; }
 .key:first-child { margin-left: 0; }
-.key.data { background: var(--ocean); }
+.key.data { background: var(--ink); }
 .key.star { background: var(--sand); }
 .key.you { border: 2px solid var(--coral); }
 .key.fit-key { border: 2px solid var(--ink); }

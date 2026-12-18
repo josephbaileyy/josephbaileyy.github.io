@@ -118,6 +118,9 @@ t_next, obs_next = t60[reveal], obs60[reveal]
 idx_drift = np.array([int(np.argmin(np.abs(grid - t))) for t in drift_t])
 assert np.allclose(grid[idx_drift], drift_t)
 year100 = int(np.searchsorted(grid, 100.0))
+path_t = np.round(np.arange(0, 100.0001, 0.25), 4)
+path_idx = np.array([int(np.argmin(np.abs(grid - t))) for t in path_t])
+assert np.allclose(grid[path_idx], path_t)
 
 def query_err(c):
     """Largest miss at the task's 24 query times (years 65-130), against the task's truth.json."""
@@ -149,6 +152,9 @@ for c in candidates:
         dist=[round(float(v), 4) for v in dist[idx_drift]],
         pos100=[round(float(v), 4) for v in pos[year100]],
         queryErr=query_err(c),
+        # Positions every 0.25 yr, years 0-100, and at the revealed observation times (1e-5 AU).
+        path=[[round(float(x), 5), round(float(y), 5)] for x, y in pos[path_idx]],
+        atNext=[[round(float(x), 5), round(float(y), 5)] for x, y in nxt],
     ))
 
 # The true system's own orbit for one lap, and the planet-free fit's.
@@ -167,6 +173,7 @@ data = dict(
                 queryErr=query_err(None)),
     tolerance=TOL,
     driftT=drift_t.tolist(),
+    pathT=path_t.tolist(),
     forecastYear=100,
     candidates=out_c,
     gemini=dict(model='Gemini 3.8 Flash',

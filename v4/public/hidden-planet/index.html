@@ -38,11 +38,12 @@
 
     <section class="step" id="step-models" aria-labelledby="h-models" hidden>
       <h2 id="h-models"><span>2</span>Other explanations</h2>
-      <p class="lede">Try a hidden planet.</p>
+      <p class="lede">Pick a model, then move through the years.</p>
       <div class="chips" id="chips" role="group" aria-label="Model of the system"></div>
       <figure class="plot">
-        <svg id="models" viewBox="0 0 640 300" role="img" aria-label="How early or late each model says the object arrives, compared with no planet, years 0 to 40"></svg>
+        <svg id="models" viewBox="0 0 640 440" role="img" aria-label="The orbit, each model's position at the chosen year, and a magnified close-up"></svg>
       </figure>
+      <div class="range-row"><input type="range" id="year" min="0" max="100" step="0.25" value="6" aria-label="Year"><output id="year-out" for="year">Year 6</output></div>
       <p class="readout" id="model-out" aria-live="polite"></p>
       <button type="button" class="primary" id="go-predict">Next</button>
     </section>
@@ -61,7 +62,8 @@
     <section class="step" id="step-reveal" aria-labelledby="h-reveal" hidden>
       <h2 id="h-reveal"><span>4</span>Ten more years</h2>
       <figure class="plot">
-        <svg id="drift" viewBox="0 0 640 300" role="img" aria-label="How far the object runs ahead of the planet-free orbit, years 0 to 16"></svg>
+        <svg id="drift" viewBox="0 0 640 440" role="img" aria-label="Ten more years of measurements on the orbit, with a magnified close-up comparing them with each model"></svg>
+        <figcaption id="reveal-key"></figcaption>
       </figure>
       <p class="readout big" id="reveal-out" aria-live="polite"></p>
       <button type="button" class="primary" id="go-ai" hidden>Next</button>
