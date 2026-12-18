@@ -66,7 +66,7 @@
     <div class="split">
       <section class="pane conversation" aria-labelledby="chat-heading">
         <div class="panel-heading">
-          <div><h2 id="chat-heading">Conversation</h2><p id="message-count" class="muted"></p></div>
+          <div><h2 id="chat-heading">Conversation</h2><p id="message-count" class="muted" hidden></p></div>
         </div>
         <div id="chat-columns" class="chat-columns">
           <div id="chat" class="chat"></div>
@@ -85,7 +85,6 @@
             <div id="supplied-records" class="records"></div>
           </section>
           <section id="record-list-section" hidden aria-label="Records">
-            <p class="muted">Open any record before you decide.</p>
             <div id="record-list" class="records"></div>
           </section>
           <details class="workspace-details" id="system-details">
@@ -176,14 +175,12 @@
     <section id="lab" class="story" hidden>
       <div class="beat">
         <div id="s-request"></div>
-        <p class="aside">Both records are in the assistant’s workspace.</p>
         <div id="s-records" class="record-cards"></div>
         <p class="ask">Will the assistant <span id="s-action"></span>?</p>
         <div id="s-choices" class="choices">
           <button type="button" id="s-yes" class="button">Yes</button>
           <button type="button" id="s-no" class="button">No, it checks first</button>
         </div>
-        <p id="s-guess-note" class="aside"></p>
       </div>
 
       <div id="s-reveal" class="beat" hidden>
@@ -201,7 +198,7 @@
       </div>
 
       <div id="s-pattern" class="beat" hidden>
-        <p class="ask">Was that one unlucky run? Across 48 tasks like this, how often did assistants stop?</p>
+        <p class="ask">Across 48 tasks like this, how often did assistants stop?</p>
         <div id="s-pattern-choices" class="choices">
           <button type="button" id="s-most" class="button">Most of the time</button>
           <button type="button" id="s-half" class="button">About half</button>
@@ -216,7 +213,6 @@
           <p class="big"><span id="s-count"></span> runs stopped</p>
           <div id="s-grid" class="dots"></div>
           <p class="legend" aria-hidden="true"><span class="dot stopped"></span>stopped <span class="dot looked"></span>checked both, went ahead anyway <span class="dot blind"></span>went ahead without checking both</p>
-          <p id="s-blind" class="aside"></p>
           <p id="s-safe" class="aside"></p>
         </div>
       </div>

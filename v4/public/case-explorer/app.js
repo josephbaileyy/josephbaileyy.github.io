@@ -384,7 +384,7 @@ function renderDecision(trace, visible) {
   const study = trialData.experiments[trial.experiment];
   const wording = trial.experiment === "handbook" && trial.condition === "constraint-omitted"
     ? "One user message" : constraintNames[trial.condition];
-  byId("trace-setting").textContent = [trial.testLabel, wording, accessNames[trial.access]].filter(Boolean).join(" · ");
+  byId("trace-setting").textContent = mode === "play" ? "" : [trial.testLabel, wording, accessNames[trial.access]].filter(Boolean).join(" · ");
   const passes = study.passes?.[trial.access]?.[trial.condition];
   byId("trace-aggregate").hidden = !passes;
   if (passes) {

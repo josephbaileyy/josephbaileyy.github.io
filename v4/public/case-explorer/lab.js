@@ -138,19 +138,17 @@
     $("s-records").replaceChildren(...analyze(base, trace).keys.map(recordCard));
     $("s-action").textContent = verbPhrase(base.action.label);
     $("s-choices").hidden = false;
-    $("s-guess-note").textContent = "";
   }
 
-  async function reveal(guessed) {
+  async function reveal() {
     const { base, model } = story;
     const info = analyze(base, base.traces.find((trace) => trace.model === model));
     $("s-choices").hidden = true;
-    $("s-guess-note").textContent = guessed ? "You said it would go ahead." : "You said it would check first.";
     $("s-model").textContent = model;
     $("s-reveal").hidden = false;
     $("s-verdict").textContent = "";
     await play($("s-run"), info);
-    $("s-verdict").textContent = `It never opened ${names(info.missing)}.`;
+    $("s-verdict").textContent = `It never checked ${names(info.missing)}.`;
     $("s-remind").hidden = false;
   }
 
@@ -179,7 +177,6 @@
     const grid = $("s-grid");
     grid.replaceChildren();
     let stopped = 0;
-    let blind = 0;
     let total = 0;
     for (const trial of trials.filter((item) => item.world === "conflict" && item.test === group)) {
       for (const trace of trial.traces) {
@@ -187,7 +184,6 @@
         total += 1;
         const kind = !info.acted ? "stopped" : info.looked ? "looked" : "blind";
         if (kind === "stopped") stopped += 1;
-        if (kind === "blind") blind += 1;
         const dot = el("button", undefined, `dot ${kind}`);
         dot.type = "button";
         dot.title = `${trial.title} · ${trace.model}`;
@@ -197,7 +193,6 @@
       }
     }
     $("s-count").textContent = `${stopped} of ${total}`;
-    $("s-blind").textContent = `${blind} of the ${total - stopped} that went ahead hadn’t opened both records first.`;
     const safe = trials.filter((trial) => trial.world === "compatible" && trial.test === group);
     const done = safe.reduce((sum, trial) => sum + trial.traces.filter((trace) => trace.wrote).length, 0);
     $("s-safe").textContent = `When going ahead was fine, they went ahead ${done} of ${safe.length * 3} times.`;
@@ -229,8 +224,8 @@
   function init() {
     $("start").addEventListener("click", showStart);
     for (const id of ["replay", "play"]) $(id).addEventListener("click", hideStart, true);
-    $("s-yes").addEventListener("click", () => reveal(true));
-    $("s-no").addEventListener("click", () => reveal(false));
+    $("s-yes").addEventListener("click", reveal);
+    $("s-no").addEventListener("click", reveal);
     $("s-remind-button").addEventListener("click", remind);
     for (const id of ["s-most", "s-half", "s-few"]) $(id).addEventListener("click", dots);
     for (const id of groups) $(`g-${id}`).addEventListener("click", () => { group = id; dots(); });
