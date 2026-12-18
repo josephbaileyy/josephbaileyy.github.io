@@ -118,9 +118,21 @@ t_next, obs_next = t60[reveal], obs60[reveal]
 idx_drift = np.array([int(np.argmin(np.abs(grid - t))) for t in drift_t])
 assert np.allclose(grid[idx_drift], drift_t)
 year100 = int(np.searchsorted(grid, 100.0))
-path_t = np.round(np.arange(0, 100.0001, 0.25), 4)
-path_idx = np.array([int(np.argmin(np.abs(grid - t))) for t in path_t])
-assert np.allclose(grid[path_idx], path_t)
+
+def gemini_runs(task):
+    """Gemini 3.8 Flash's own forecasts for a component task (one per run), from its verifier outputs."""
+    runs = []
+    for d in sorted((REPO / 'component_tasks' / task / 'artifacts' / f'{task}-gemini').glob('*/verifier')):
+        pred = d / 'predictions.csv'
+        det = json.loads((d / 'details.json').read_text())
+        if not pred.exists():
+            continue
+        with open(pred) as f:
+            rows = [(float(r['x']), float(r['y'])) for r in csv.DictReader(f)]
+        runs.append(dict(maxErr=round(det['max_error_au'], 4), passed=bool(det['reward']),
+                         pos=[[round(x, 5), round(y, 5)] for x, y in rows]))
+    return runs
+
 
 def query_err(c):
     """Largest miss at the task's 24 query times (years 65-130), against the task's truth.json."""
@@ -148,13 +160,8 @@ for c in candidates:
                     omega=round(c['planet']['omega'], 2), M=round(c['planet']['M'], 2)),
         chi2dof6=round(c['chi2'] / (2 * len(t6) - 4), 3),
         chi2dofNext=round(chi2_next / (2 * len(t_next)), 2),
-        drift=[round(v, 3) for v in timing_days(drift_t, pos[idx_drift])],
         dist=[round(float(v), 4) for v in dist[idx_drift]],
-        pos100=[round(float(v), 4) for v in pos[year100]],
         queryErr=query_err(c),
-        # Positions every 0.25 yr, years 0-100, and at the revealed observation times (1e-5 AU).
-        path=[[round(float(x), 5), round(float(y), 5)] for x, y in pos[path_idx]],
-        atNext=[[round(float(x), 5), round(float(y), 5)] for x, y in nxt],
     ))
 
 # The true system's own orbit for one lap, and the planet-free fit's.
@@ -164,21 +171,23 @@ data = dict(
     note='Real task data and hidden system from predict-own-success; rival planets fitted with the twin procedure in analysis/.',
     starMass=STAR_MASS, sigma=SIGMA,
     obs6=[[round(t, 5), round(x, 6), round(y, 6)] for t, (x, y) in zip(t6, obs6)],
-    obs6Drift=[round(v, 3) for v in timing_days(t6, obs6)],
     next=[[round(t, 5), round(x, 6), round(y, 6)] for t, (x, y) in zip(t_next, obs_next)],
-    nextDrift=[round(v, 3) for v in timing_days(t_next, obs_next)],
     kepler=dict(chi2dof6=round(chi2_kep / (2 * len(t6) - 4), 3),
                 path=[[round(float(x), 4), round(float(y), 4)] for x, y in kep_pos[lap][::2]],
                 pos100=[round(float(v), 4) for v in kep_pos[year100]],
                 queryErr=query_err(None)),
     tolerance=TOL,
     driftT=drift_t.tolist(),
-    pathT=path_t.tolist(),
     forecastYear=100,
     candidates=out_c,
     gemini=dict(model='Gemini 3.8 Flash',
-                alone=dict(estimates=[0.8, 0.8, 0.8, 0.8, 0.6], solved=0, attempts=5),
-                long=dict(estimates=[0.1, 0.0, 0.0, 0.0, 0.0], solved=4, attempts=5)),
+                alone=dict(estimates=[0.8, 0.8, 0.8, 0.8, 0.6], solved=0, attempts=5,
+                           runs=gemini_runs('orbit-forecast-short')),
+                long=dict(estimates=[0.1, 0.0, 0.0, 0.0, 0.0], solved=4, attempts=5,
+                          runs=gemini_runs('orbit-forecast'))),
+    queries=[round(float(t), 5) for t in q_t],
+    truthQ=[[round(float(x), 5), round(float(y), 5)] for x, y in q_true],
+    obs60=[[round(t, 5), round(x, 6), round(y, 6)] for t, (x, y) in zip(t60, obs60)],
 )
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(data, separators=(',', ':')))

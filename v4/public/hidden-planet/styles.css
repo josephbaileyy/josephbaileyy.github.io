@@ -154,3 +154,13 @@ svg .tick { font-size: 11px; }
   .planet-row { grid-template-columns: 1fr auto; }
   .planet-row .name { grid-column: 1 / -1; }
 }
+
+.results { display: grid; gap: 0.1rem; margin-top: 0.5rem; }
+.result-row { display: grid; grid-template-columns: 1rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid var(--rule); }
+.result-row .who small { display: block; color: var(--soft); font-size: 0.82rem; }
+.result-row .verdict { font: 500 0.9rem/1.2 var(--code); text-align: right; }
+.result-row .verdict.pass { color: var(--ocean); }
+.result-row .verdict.fail { color: var(--coral); }
+.swatch { width: 0.85rem; height: 0.85rem; border-radius: 50%; display: inline-block; }
+.swatch.hollow { background: #fff !important; border: 2.5px solid; }
+.fitting { opacity: 0.55; }

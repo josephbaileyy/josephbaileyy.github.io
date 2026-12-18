@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Six years of a faint object circling a star. Is there another planet? Build a model, test it against ten more years, and choose your next observation.">
+  <meta name="description" content="Six years of a faint object circling a star. Is there another planet? Build a model, try again with sixty years, and see how your forecasts and an AI model's compare with where the object really went.">
   <title>Is there another planet? | Joseph Bailey</title>
   <link rel="canonical" href="https://josephrbailey.com/hidden-planet/">
   <meta name="theme-color" content="#f9f8f3">
@@ -31,36 +31,48 @@
       <button type="button" class="primary" id="go-model">Next</button>
     </section>
 
-    <section class="step" id="step-model" aria-labelledby="h-model" hidden>
-      <h2 id="h-model"><span>2</span>Pick a model</h2>
+    <section class="step" id="step-six" aria-labelledby="h-six" hidden>
+      <h2 id="h-six"><span>2</span>Pick a model</h2>
       <p class="lede">What is moving it? Start with just the star, then add planets.</p>
       <figure class="plot">
-        <svg id="model-view" viewBox="0 0 640 440" role="img" aria-label="Your model's orbit through the measurements, and a map of the planets in your model"></svg>
+        <svg id="view-six" viewBox="0 0 640 440" role="img" aria-label="Your model's orbit through six years of measurements, and a map of its planets"></svg>
       </figure>
-      <div id="planets"></div>
-      <button type="button" id="add-planet">Add a planet</button>
-      <p class="readout big" id="model-out" aria-live="polite"></p>
-      <div class="confidence" id="confidence" hidden>
-        <label for="conf">How sure are you that your model can predict where it will be in year 100?</label>
-        <div class="range-row"><input type="range" id="conf" min="0" max="100" step="5" value="50"><output id="conf-out" for="conf">50%</output></div>
-        <button type="button" class="primary" id="go-reveal">Watch ten more years</button>
+      <div id="planets-six"></div>
+      <button type="button" id="add-six">Add a planet</button>
+      <p class="readout big" id="out-six" aria-live="polite"></p>
+      <p class="readout" id="note-six"></p>
+      <div class="confidence" id="conf-box-six" hidden>
+        <label for="conf-six">How sure are you that this model will predict where it is in years 65 to 130, to within 0.02 AU?</label>
+        <div class="range-row"><input type="range" id="conf-six" min="0" max="100" step="5" value="50"><output id="conf-out-six" for="conf-six">50%</output></div>
+        <button type="button" class="primary" id="lock-six">Lock in this model</button>
       </div>
     </section>
 
-    <section class="step" id="step-reveal" aria-labelledby="h-reveal" hidden>
-      <h2 id="h-reveal"><span>3</span>Ten more years</h2>
+    <section class="step" id="step-sixty" aria-labelledby="h-sixty" hidden>
+      <h2 id="h-sixty"><span>3</span>Now with sixty years</h2>
+      <p class="lede">Same star, sixty years of measurements. Adjust your model.</p>
       <figure class="plot">
-        <svg id="reveal-view" viewBox="0 0 640 440" role="img" aria-label="Ten more years of measurements on the orbit, with a magnified close-up comparing them with your model"></svg>
-        <figcaption id="reveal-key"></figcaption>
+        <svg id="view-sixty" viewBox="0 0 640 440" role="img" aria-label="Your model's orbit through sixty years of measurements, and a map of its planets"></svg>
       </figure>
-      <p class="readout big" id="reveal-out" aria-live="polite"></p>
-      <button type="button" class="primary" id="go-ai" hidden>Next</button>
+      <div id="planets-sixty"></div>
+      <button type="button" id="add-sixty">Add a planet</button>
+      <p class="readout big" id="out-sixty" aria-live="polite"></p>
+      <p class="readout" id="note-sixty"></p>
+      <div class="confidence" id="conf-box-sixty" hidden>
+        <label for="conf-sixty">How sure are you that this model will predict where it is in years 65 to 130, to within 0.02 AU?</label>
+        <div class="range-row"><input type="range" id="conf-sixty" min="0" max="100" step="5" value="50"><output id="conf-out-sixty" for="conf-sixty">50%</output></div>
+        <button type="button" class="primary" id="lock-sixty">Lock in this model</button>
+      </div>
     </section>
 
-    <section class="step" id="step-ai" aria-labelledby="h-ai" hidden>
-      <h2 id="h-ai"><span>4</span>You and the AI</h2>
-      <div class="bars" id="bars"></div>
-      <p class="readout" id="ai-out"></p>
+    <section class="step" id="step-result" aria-labelledby="h-result" hidden>
+      <h2 id="h-result"><span>4</span>Where it really went</h2>
+      <p class="lede" id="result-lede"></p>
+      <figure class="plot">
+        <svg id="result-view" viewBox="0 0 640 400" role="img" aria-label="Close-up of where each forecast put the object, and where it really was"></svg>
+      </figure>
+      <div class="results" id="results"></div>
+      <p class="readout" id="result-out"></p>
       <button type="button" class="primary" id="go-scope">Next</button>
     </section>
 

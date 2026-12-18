@@ -51,15 +51,16 @@ set it to `true` to restore the section and its page-index link.
 
 `/hidden-planet/` (`public/hidden-planet/`) is a standalone interactive page built on
 the predict-own-success task, in five steps: look at six years of a perturbed orbit;
-pick a model (just the star, then add up to three planets with chosen mass and
-distance, refitted live by a small N-body integrator in `app.js`, checked against the
-task's REBOUND truth to 1e-9 AU); test it against years 6 to 16 (differences from the
-plain orbit drawn 50 times larger); compare confidence with Gemini 3.8 Flash at six and
-sixty years; and choose when to spend one more
-observation. It is not linked from the homepage or sitemap yet. `data.json` holds only
-real task data and REBOUND fits; rebuild it with
-`python v4/scripts/hidden-planet-data.py /path/to/predict-own-success` (needs numpy,
-scipy and rebound).
+pick a model on those six years (just the star, then up to three planets with chosen
+mass and distance) and lock it in; do the same with all sixty years; see both forecasts
+for years 65 to 130 beside Gemini 3.8 Flash's real forecasts from the task runs and the
+true position; and choose when to spend one more observation. The models are fitted live
+by a small N-body integrator in `app.js` (checked against the task's REBOUND truth to
+1e-9 AU); differences from the star-only orbit are drawn 50 times (six years) or 20 times
+(sixty years) larger, as the figures say. It is not linked from the homepage or sitemap
+yet. `data.json` holds only real task data, Gemini's forecasts and REBOUND fits; rebuild
+it with `python v4/scripts/hidden-planet-data.py /path/to/predict-own-success` (needs
+numpy, scipy and rebound).
 
 ## Status link
 
