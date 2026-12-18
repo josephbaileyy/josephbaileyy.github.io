@@ -55,6 +55,7 @@ describe('v4 production output', () => {
       'fonts/LICENSE-SOURCE-SERIF-4.txt',
       'case-explorer/index.html',
       'case-explorer/app.js',
+      'case-explorer/lab.js',
       'case-explorer/trials.js',
       'case-explorer/course.js',
       'case-explorer/styles.css',
