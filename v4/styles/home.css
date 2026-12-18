@@ -2178,3 +2178,206 @@ footer {
 .course-dot.is-dismissed .course-card {
   display: none;
 }
+
+/* Wayfinding layer.
+   The section links sit under the introduction and stay pinned to the top once
+   you scroll past it, with the section in view marked in its colour. */
+html {
+  overflow-x: clip;
+}
+:root {
+  --header-h: 54px;
+}
+.site-nav .site-links a {
+  color: var(--home-secondary);
+}
+.site-nav .site-links a:hover {
+  color: var(--home-ink);
+}
+.observatory-link::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--c-teal);
+  box-shadow: 0 0 0 3px rgb(47 127 120 / 0.18);
+  transform: translateY(-1px);
+}
+.page-index-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin-top: 46px;
+  border-bottom: 1px solid var(--home-rule);
+}
+.page-index-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  background: rgb(249 248 243 / 0.92);
+  backdrop-filter: saturate(1.4) blur(10px);
+}
+.page-index-bar .page-index {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px 6px;
+  margin: 0 0 0 -9px;
+  padding: 9px 0;
+  border: 0;
+  font-size: 14px;
+}
+.page-index a {
+  padding: 6px 9px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--home-secondary);
+  white-space: nowrap;
+  transition:
+    background 150ms,
+    color 150ms;
+}
+.page-index a:hover {
+  color: var(--home-ink);
+  background: color-mix(in srgb, var(--dot) 10%, transparent);
+}
+.page-index a[aria-current='location'] {
+  color: var(--home-ink);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--dot) 16%, transparent);
+}
+section,
+article,
+#top {
+  scroll-margin-top: calc(var(--header-h) + 24px);
+}
+
+/* One obvious next step in the introduction. */
+.intro-actions .evidence-links {
+  align-items: center;
+  gap: 10px 22px;
+}
+.intro-actions li:first-child a {
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--home-ink);
+  color: #fbfaf7;
+  text-decoration: none;
+  font-weight: 500;
+}
+.intro-actions li:first-child a:hover {
+  background: var(--c-ocean);
+}
+
+/* Current work first, then a labelled group for earlier work. */
+.group-label {
+  margin: 44px 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--home-secondary);
+}
+#research .research-grid {
+  margin-top: 0;
+}
+
+/* Disclosures read as controls: a chevron that turns when open. */
+.research-more > summary,
+.more-projects > summary,
+#unfolding-explanation > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  padding: 5px 12px 5px 10px;
+  border: 1px solid var(--home-rule);
+  border-radius: 999px;
+  background: #fffdfa;
+  color: var(--home-ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+.research-more > summary::-webkit-details-marker,
+.more-projects > summary::-webkit-details-marker,
+#unfolding-explanation > summary::-webkit-details-marker {
+  display: none;
+}
+.research-more > summary::before,
+.more-projects > summary::before,
+#unfolding-explanation > summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 150ms;
+}
+details[open] > summary::before {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.research-more > summary:hover,
+.more-projects > summary:hover,
+#unfolding-explanation > summary:hover {
+  border-color: var(--home-link);
+  text-decoration: none;
+}
+.more-projects {
+  margin-top: 22px;
+}
+
+/* Projects: four equal cards, so each reads as the same kind of thing. */
+.project-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.project-grid > li:has(.video-project) {
+  grid-column: auto;
+}
+.video-project {
+  display: block;
+}
+.project-grid .project-preview,
+.project-grid .preview-video {
+  height: 258px;
+  aspect-ratio: auto;
+  border-right: 0;
+  border-bottom: 1px solid var(--home-rule);
+}
+
+/* Footer repeats the places to go next, so the end of the page isn't a dead end. */
+footer nav {
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+@media (max-width: 700px) {
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+  .project-card {
+    display: block;
+  }
+  .page-index-bar .page-index {
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .page-index a[href='#instruments'] {
+    margin-right: 24px;
+  }
+}
+@media (max-width: 520px) {
+  .site-nav > div a:first-child {
+    display: inline;
+  }
+  .page-index-bar {
+    margin-top: 30px;
+  }
+  .page-index-bar .page-index {
+    font-size: 13px;
+  }
+}

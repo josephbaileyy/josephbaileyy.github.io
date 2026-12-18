@@ -1,8 +1,23 @@
 import { mountInstagramCarousel } from './components/instagram.js';
 import mountPianoRoll from './components/piano-roll.js';
 import { mountCourseAtlas } from './components/course-atlas.js';
+import mountNav from './components/nav.js';
 
 mountInstagramCarousel(document.querySelector('[data-instagram]'));
+
+// Highlight the section in view. When the section row scrolls sideways (phones),
+// keep the highlighted link visible without moving the page.
+const pageIndex = document.querySelector('.page-index');
+if (pageIndex) {
+  const ids = [...pageIndex.querySelectorAll('a[href^="#"]')].map((a) => a.hash.slice(1));
+  mountNav(pageIndex, ids.map((id) => document.getElementById(id)).filter(Boolean), {
+    onChange(link) {
+      if (pageIndex.scrollWidth <= pageIndex.clientWidth) return;
+      const left = link.offsetLeft - (pageIndex.clientWidth - link.offsetWidth) / 2;
+      pageIndex.scrollTo({ left, behavior: 'smooth' });
+    },
+  });
+}
 mountPianoRoll(document.querySelector('#music'));
 
 const nowItems = document.querySelector('[data-now-items]');

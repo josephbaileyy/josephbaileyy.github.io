@@ -1,4 +1,4 @@
-export default function mountNav(nav, sections) {
+export default function mountNav(nav, sections, { onChange } = {}) {
   if (!nav) return { destroy() {} };
 
   const links = [...nav.querySelectorAll('a[href^="#"]')];
@@ -9,7 +9,10 @@ export default function mountNav(nav, sections) {
   function setCurrent(id) {
     links.forEach((link) => link.removeAttribute('aria-current'));
     const active = linksById.get(id);
-    if (active) active.setAttribute('aria-current', 'location');
+    if (active) {
+      active.setAttribute('aria-current', 'location');
+      onChange?.(active);
+    }
   }
 
   const firstLinkedSection = sectionList.find((section) => linksById.has(section.id));

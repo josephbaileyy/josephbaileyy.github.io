@@ -220,7 +220,7 @@ function researchEvidence(id, item) {
       label: 'Analysis code (GitHub)',
     });
     // Published by a separate Pages project on the same domain, not this build.
-    evidence.push({ href: '/status/', label: 'Live analysis status' });
+    evidence.push({ href: '/status/', label: 'Research observatory (live)' });
   }
   return evidence;
 }
@@ -292,7 +292,7 @@ function researchList() {
     'am-cvn-photometry',
     'ligo-interferometry',
   ];
-  return `${researchLead('minerva-omnifold')}<ul class="research-grid">${cards.map(researchCard).join('')}</ul>`;
+  return `${researchLead('minerva-omnifold')}<p class="group-label">Earlier research</p><ul class="research-grid">${cards.map(researchCard).join('')}</ul>`;
 }
 
 function projectList(items, featured = false) {
@@ -527,23 +527,28 @@ function projectPreview(item) {
     )}<path d="m177 126 36-9m-7-4 7 4-5 6" fill="none" stroke="#b56539" stroke-width="3"/></svg><span class="preview-caption">An illustrative possession graph ↗</span></a>`;
 }
 
-export function siteNavigation(active = 'home', prefix = './') {
-  return `<nav class="site-nav" aria-label="Main navigation"><a class="site-name" href="${prefix}"${active === 'home' ? ' aria-current="page"' : ''}>Joseph Bailey<span class="name-dot" aria-hidden="true">·</span></a><div>${[
-    ['home', 'Home', ''],
-    ['probability', 'Probability', 'probability/'],
-    ['learning', 'Concept Space', 'learning/space/'],
-  ]
-    .map(
-      ([id, label, href]) =>
-        `<a href="${prefix}${href}"${active === id ? ' aria-current="page"' : ''}>${label}</a>`,
-    )
-    .join(
-      '',
-    )}<a href="${prefix}resume.pdf" target="_blank" rel="noopener noreferrer">CV ↗</a></div></nav>`;
+// Sections of the home page. Their links sit under the introduction and stay
+// pinned to the top once the visitor scrolls past it; the one in view is marked.
+const homeSections = [
+  ['research', 'Research'],
+  ['projects', 'Projects'],
+  ['experience', 'Experience'],
+  ['education', 'Education'],
+  ['instruments', 'Hobbies'],
+];
+
+function pageIndex(sections) {
+  return `<div class="page-index-bar"><nav class="page-index" aria-label="On this page">${sections
+    .map(([id, label]) => `<a href="#${id}">${label}</a>`)
+    .join('')}</nav></div>`;
 }
 
-export function siteFooter(_prefix = './') {
-  return `<footer id="contact"><div><p>Feel free to email me about research, or anything else on here.</p><p>${link({ href: `mailto:${profile.email}`, label: profile.email })} · ${link({ href: `mailto:${profile.personalEmail}`, label: profile.personalEmail })}</p></div><nav aria-label="More links">${link(profile.links.find((item) => item.id === 'github-link'))}<a href="#top">Back to top ↑</a></nav></footer>`;
+export function siteNavigation(active = 'home', prefix = './') {
+  return `<nav class="site-nav" aria-label="Main navigation"><a class="site-name" href="${prefix}"${active === 'home' ? ' aria-current="page"' : ''}>Joseph Bailey<span class="name-dot" aria-hidden="true">·</span></a><div class="site-links"><a href="/status/" class="observatory-link" title="Research observatory, live">Research observatory</a></div></nav>`;
+}
+
+export function siteFooter(prefix = './') {
+  return `<footer id="contact"><div><p>Feel free to email me about research, or anything else on here.</p><p>${link({ href: `mailto:${profile.email}`, label: profile.email })} · ${link({ href: `mailto:${profile.personalEmail}`, label: profile.personalEmail })}</p></div><nav aria-label="More links"><a href="/status/">Research observatory</a><a href="${prefix}probability/">Probability</a><a href="${prefix}learning/space/">Concept Space</a><a href="${prefix}resume.pdf" target="_blank" rel="noopener noreferrer">CV</a>${link(profile.links.find((item) => item.id === 'github-link'))}<a href="#top">Back to top ↑</a></nav></footer>`;
 }
 
 function noteList(prefix = './notes/', limit = notes.length) {
@@ -563,6 +568,9 @@ export function renderHome() {
     'lord',
     'agentabstain-video',
   ];
+  const sections = showNow
+    ? [...homeSections.slice(0, 2), ['now', 'Now'], ...homeSections.slice(2)]
+    : homeSections;
   return `${siteNavigation()}<header class="introduction" id="top">
     <div class="intro-copy"><h1>Hi, I’m <em>Joseph.</em></h1>
       <p class="intro-lead">${escape(personal.introduction)}</p><p class="intro-personal">${escape(
@@ -576,16 +584,16 @@ export function renderHome() {
           '{sax}',
           `<a class="personal-link music-link" href="${personal.saxUrl}" target="_blank" rel="noopener noreferrer" aria-label="Watch my sax solo in the Chino Hills HS 2023 indoor drumline show">variety of ensembles</a>`,
         )}</p>
-      <nav aria-label="Contact and profile links">${links([{ ...profile.links.find((item) => item.id === 'resume-link'), label: 'CV (PDF)' }, profile.links.find((item) => item.id === 'contact-link'), profile.links.find((item) => item.id === 'github-link')])}</nav>
+      <nav class="intro-actions" aria-label="Contact and profile links">${links([{ ...profile.links.find((item) => item.id === 'resume-link'), label: 'CV (PDF)' }, profile.links.find((item) => item.id === 'contact-link'), profile.links.find((item) => item.id === 'github-link')])}</nav>
     </div>
     ${instagramCarousel()}
   </header>
-  <nav class="page-index" aria-label="On this page"><a href="#research">Research</a><a href="#projects">Projects</a>${showNow ? '<a href="#now">Now</a>' : ''}<a href="#experience">Experience</a><a href="#education">Education</a><a href="#instruments">Hobbies</a></nav>
+  ${pageIndex(sections)}
   <section id="research" aria-labelledby="research-heading"><div class="section-heading"><div><h2 id="research-heading">Research</h2></div></div>${researchList()}</section>
-  <section id="projects" aria-labelledby="projects-heading"><div class="section-heading"><div><h2 id="projects-heading">Selected projects</h2></div><span class="section-aside">Code, experiments &amp; what I learned</span></div>${projectList(
+  <section id="projects" aria-labelledby="projects-heading"><div class="section-heading"><div><h2 id="projects-heading">Projects</h2></div></div>${projectList(
     featured.map((id) => projects.find((item) => item.id === id)),
     true,
-  )}<details class="explanation more-projects" id="more-projects"><summary>More projects</summary><div class="explanation-body">${projectList(projects.filter((item) => !featured.includes(item.id)))}</div></details></section>
+  )}<details class="explanation more-projects" id="more-projects"><summary>${projects.length - featured.length} more projects</summary><div class="explanation-body">${projectList(projects.filter((item) => !featured.includes(item.id)))}</div></details></section>
   ${showNow ? renderNow(escape) : ''}
   <section id="experience" aria-labelledby="experience-heading"><div class="section-heading"><div><h2 id="experience-heading">Experience</h2></div></div>${experienceList()}</section>
   <section id="education" aria-labelledby="education-heading"><div class="section-heading"><div><h2 id="education-heading">Education</h2></div></div><p>${escape(education.degree)}, ${escape(education.school)}. Expected June 2027.</p>${renderCourseAtlas()}<div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div></section>

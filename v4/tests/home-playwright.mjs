@@ -96,7 +96,7 @@ try {
   assert.match(audioResponse.headers()['content-type'], /audio\/(?:mp4|x-m4a)/);
   assert.equal(await page.locator('#research article').count(), 5);
   const statusLink = page.locator('#minerva-omnifold > .evidence-links a', {
-    hasText: 'Live analysis status',
+    hasText: 'Research observatory (live)',
   });
   assert.equal(await statusLink.getAttribute('href'), '/status/');
   assert.equal(await statusLink.getAttribute('target'), null);
@@ -279,7 +279,7 @@ try {
   assert.equal(await plain.locator('.instagram-profile').isVisible(), true);
   assert.equal(
     await plain.locator('#minerva-omnifold > .evidence-links a[href="/status/"]').innerText(),
-    'Live analysis status',
+    'Research observatory (live)',
   );
   await plain.locator('#unfolding-explanation > summary').click();
   assert.equal(await plain.locator('.unfolding-story').isVisible(), true);

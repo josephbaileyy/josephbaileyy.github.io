@@ -17,7 +17,11 @@ npm run test:e2e:coursework # coursework filters, colors, and no-JavaScript fall
 npm run test:e2e:lab
 ```
 
-The homepage is rendered at build time by `content/home.js`. Research leads with
+The homepage is rendered at build time by `content/home.js`. The section links
+sit under the introduction and stay pinned to the top once you scroll past it,
+with the section in view marked (`js/components/nav.js`). The top-right link goes
+to the research observatory; Probability, Concept Space and the CV are linked
+from the footer (and the CV from the introduction). Research leads with
 the neutrino work (unfolding schematic plus three headline numbers), then a grid of
 four cards, each with one result line, labeled evidence links and a “Details” disclosure.
 All research figures share the site palette and carry no visible caption or kind tag (each is labelled well enough to stand alone, and the full description stays for screen readers):
@@ -49,7 +53,7 @@ set it to `true` to restore the section and its page-index link.
 
 ## Status link
 
-The first research entry's evidence links include “Live analysis status”, a link to
+The first research entry's evidence links include “Research observatory (live)”, a link to
 `/status/`. That page and its data are published by a separate Pages project on the
 same domain, not by this build, so the homepage e2e check skips `/status/` in its
 local-link check.
