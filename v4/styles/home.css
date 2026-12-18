@@ -2256,7 +2256,7 @@ article,
 }
 /* The home page has no top row: it opens on the introduction. */
 main > .introduction:first-child {
-  margin-top: 40px;
+  margin-top: clamp(56px, 11vh, 112px);
 }
 
 /* One obvious next step in the introduction. */
