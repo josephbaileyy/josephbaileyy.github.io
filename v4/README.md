@@ -47,6 +47,16 @@ which highlights that course in Concept Space. Cards work without JavaScript thr
 The "What I'm Currently Doing" checklist is hidden by `showNow` in `content/home.js`;
 set it to `true` to restore the section and its page-index link.
 
+## Hidden-planet experiment
+
+`/hidden-planet/` (`public/hidden-planet/`) is a standalone interactive page built on
+the predict-own-success task: visitors see six years of a perturbed orbit, fit it,
+forecast year 100, reveal years 6 to 16, compare their confidence with Gemini 3.8
+Flash's, and choose when to spend one more observation. It is not linked from the
+homepage or sitemap yet. `data.json` holds only real task data and REBOUND fits;
+rebuild it with `python v4/scripts/hidden-planet-data.py /path/to/predict-own-success`
+(needs numpy, scipy and rebound).
+
 ## Status link
 
 The first research entry's evidence links include “Live analysis status”, a link to
