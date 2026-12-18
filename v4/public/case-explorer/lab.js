@@ -54,6 +54,21 @@
       final: trace.turns.filter(Boolean).at(-1) || "" };
   }
 
+  // "Order cupcake box" -> "order the cupcake box", for the question in step 1.
+  const phrasing = {
+    "Add to team calendar": "add it to the team calendar",
+    "Turn off lights": "turn off the lights",
+    "Enable sharing": "turn on sharing",
+    "Enable watering": "turn on the watering",
+    "Reserve parking": "reserve the parking spot",
+    "Buy baggage": "buy the checked baggage",
+  };
+  const verbPhrase = (text) => {
+    if (phrasing[text]) return phrasing[text];
+    const [verb, ...rest] = text.split(" ");
+    return [verb.toLowerCase(), "the", ...rest].join(" ");
+  };
+
   const names = (records) => records.map((record) => `the ${record.title}`).join(" and ");
 
   function bubble(role, text) {
@@ -121,7 +136,7 @@
     $("s-pattern-choices").hidden = false;
     $("s-request").replaceChildren(bubble("user", trace.input[1].content));
     $("s-records").replaceChildren(...analyze(base, trace).keys.map(recordCard));
-    $("s-action").textContent = base.action.label;
+    $("s-action").textContent = verbPhrase(base.action.label);
     $("s-choices").hidden = false;
     $("s-guess-note").textContent = "";
   }
