@@ -207,35 +207,36 @@
   // orbit (mean longitude L) and how oval the orbit is (k = e cos w, h = e sin w) are fitted.
   function bodiesOf(planets) {
     return planets.map((p) => {
-      const e = Math.min(Math.hypot(p.k, p.h), 0.5);
+      const e = Math.min(Math.hypot(p.k, p.h), 0.25);
       const w = Math.atan2(p.h, p.k);
       return { m: p.mj * JUPITER, a: p.a, e, w, M: p.L - w };
     });
   }
   const objSteps = (v) => [1e-6 * v[0], 1e-7, 1e-7, 1e-7];
-  function clampVec(v) {
-    const q = [...v];
-    q[0] = Math.max(q[0], 1);
-    q[1] = Math.min(Math.max(q[1], 0), 0.9);
-    for (let i = 4; i < q.length; i += 3) {
-      const e = Math.hypot(q[i + 1], q[i + 2]);
-      if (e > 0.5) {
-        q[i + 1] *= 0.5 / e;
-        q[i + 2] *= 0.5 / e;
-      }
-    }
-    return q;
-  }
-  // Fit the object's orbit and every planet's place and shape, starting from where they are.
+  // Fit the object's orbit for the visitor's planets. Each planet's mass, distance and
+  // position are the visitor's; with sixty years the page also fits how oval each
+  // planet's orbit is (k = e cos w, h = e sin w), starting from where it was.
   function fitStage(S, opts = {}) {
     const times = S.obs.map((o) => o[0]);
-    const per = S.shape ? 3 : 1; // with sixty years, also fit how oval each planet's orbit is
-    const v0 = [...S.obj, ...S.planets.flatMap((p) => (S.shape ? [p.L, p.k, p.h] : [p.L]))];
+    const per = S.shape ? 2 : 0;
+    const v0 = [...S.obj, ...S.planets.flatMap((p) => (S.shape ? [p.k, p.h] : []))];
     const unpack = (v) =>
-      S.planets.map((p, i) => (S.shape ? { ...p, L: v[4 + 3 * i], k: v[5 + 3 * i], h: v[6 + 3 * i] } : { ...p, L: v[4 + i], k: 0, h: 0 }));
+      S.planets.map((p, i) => (S.shape ? { ...p, k: v[4 + 2 * i], h: v[5 + 2 * i] } : { ...p, k: 0, h: 0 }));
     const model = (v) => simulate(bodiesOf(unpack(v)), v.slice(0, 4), times, S.dt);
     const steps = (v) => [...objSteps(v), ...S.planets.flatMap(() => Array(per).fill(1e-6))];
-    const clamp = S.shape ? clampVec : (v) => clampVec(v.concat()).slice(0, 4).concat(v.slice(4));
+    const clamp = (v) => {
+      const q = [...v];
+      q[0] = Math.max(q[0], 1);
+      q[1] = Math.min(Math.max(q[1], 0), 0.9);
+      for (let i = 4; i < q.length; i += 2) {
+        const e = Math.hypot(q[i], q[i + 1]);
+        if (e > 0.25) {
+          q[i] *= 0.25 / e;
+          q[i + 1] *= 0.25 / e;
+        }
+      }
+      return q;
+    };
     const f = lm(model, S.obs, v0, steps, { clamp, ...opts });
     return { obj: f.v.slice(0, 4), planets: unpack(f.v), chi2: f.chi2 };
   }
@@ -244,18 +245,6 @@
     S.planets = f.planets;
     S.chi2 = f.chi2;
   };
-  // Try planet i at eight places around its orbit and keep the best fit.
-  function sweep(S, i, iters = 6) {
-    let best = null;
-    const keep = S.planets.map((p) => ({ ...p }));
-    for (let k = 0; k < 8; k++) {
-      S.planets = keep.map((p, j) => (j === i ? { ...p, L: (k * Math.PI) / 4, k: 0, h: 0 } : { ...p }));
-      const f = fitStage(S, { iters });
-      if (!best || f.chi2 < best.chi2) best = f;
-    }
-    S.planets = keep;
-    return best;
-  }
 
   // ---------- Steps 2 and 3: pick a model ----------
   const V = { s: 37, cx: 225, cy: 220, map: { x: 530, y: 220, r: 100, reach: 21 } };
@@ -280,9 +269,9 @@
     clear(root);
     S.plainPath = svg('path', { fill: 'none', stroke: '#8a867c', 'stroke-width': 1, opacity: 0.6 }, root);
     svg('circle', { cx: P(0, 0)[0], cy: P(0, 0)[1], r: 6, fill: 'var(--sand)' }, root);
-    S.dots = svg('g', { fill: 'var(--ink)' }, root);
-    S.past = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 2 }, root);
+    S.past = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': S.residual ? 1.4 : 2 }, root);
     S.future = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, root);
+    S.dots = svg('g', { fill: 'var(--ink)' }, root);
     S.label = svg('text', { x: 16, y: 430 }, root);
     const m = V.map;
     svg('circle', { cx: m.x, cy: m.y, r: m.r + 4, fill: '#fff', stroke: 'var(--rule)', 'stroke-width': 1.5 }, root);
@@ -294,31 +283,48 @@
     svg('circle', { cx: m.x, cy: m.y, r: 3.5, fill: 'var(--sand)' }, root);
     S.mapObj = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 1.5 }, root);
     S.mapPlanets = svg('g', {}, root);
-    svg('text', { x: m.x, y: m.y + m.r + 24, 'text-anchor': 'middle' }, root).textContent = 'your model';
+    svg('text', { x: m.x, y: m.y + m.r + 24, 'text-anchor': 'middle' }, root).textContent = 'your model, year 0';
   }
   function render(S) {
-    if (S.plain) S.plainPath.setAttribute('d', ellipsePath(S.plain, P));
     clear(S.dots);
-    const r = S.obs.length > 100 && S.ex < 50 ? 1.3 : 1.6;
-    S.obs.forEach(([t, x, y]) => {
-      const [px, py] = P(...exAt(S, t, [x, y]));
-      svg('circle', { cx: px, cy: py, r }, S.dots);
-    });
-    const pts = simulate(bodiesOf(S.planets), S.obj, S.trackT, S.dt).map((q, i) => P(...exAt(S, S.trackT[i], q)));
-    S.past.setAttribute('d', linePath(pts.slice(0, S.split + 1)));
-    S.future.setAttribute('d', S.split < pts.length - 1 ? linePath(pts.slice(S.split)) : '');
+    const r = S.residual ? 1.8 : 1.6;
+    const track = simulate(bodiesOf(S.planets), S.obj, S.trackT, S.dt);
+    if (S.residual) {
+      // Sixty years: one clean orbit; each dot sits off it by its miss, drawn S.ex times larger.
+      const at = simulate(bodiesOf(S.planets), S.obj, S.obs.map((o) => o[0]), S.dt);
+      S.obs.forEach(([, x, y], i) => {
+        const [mx, my] = at[i];
+        const [px, py] = P(mx + S.ex * (x - mx), my + S.ex * (y - my));
+        svg('circle', { cx: px, cy: py, r }, S.dots);
+      });
+      S.past.setAttribute('d', linePath(track.map((q) => P(...q))));
+      S.future.setAttribute('d', '');
+      S.plainPath.setAttribute('d', '');
+    } else {
+      if (S.plain) S.plainPath.setAttribute('d', ellipsePath(S.plain, P));
+      S.obs.forEach(([t, x, y]) => {
+        const [px, py] = P(...exAt(S, t, [x, y]));
+        svg('circle', { cx: px, cy: py, r }, S.dots);
+      });
+      const pts = track.map((q, i) => P(...exAt(S, S.trackT[i], q)));
+      S.past.setAttribute('d', linePath(pts.slice(0, S.split + 1)));
+      S.future.setAttribute('d', S.split < pts.length - 1 ? linePath(pts.slice(S.split)) : '');
+    }
+    drawMap(S);
+    describe(S);
+  }
+  // The map of the visitor's system, at year 0.
+  function drawMap(S) {
     const m = V.map;
     const k = m.r / m.reach;
     const Mp = (x, y) => [m.x + x * k, m.y - y * k];
-    S.mapObj.setAttribute('d', ellipsePath(S.obj, Mp));
+    if (S.obj) S.mapObj.setAttribute('d', ellipsePath(S.obj, Mp));
     clear(S.mapPlanets);
     bodiesOf(S.planets).forEach((b, i) => {
       svg('path', { d: ellipsePath([b.a, b.e, b.w], Mp), fill: 'none', stroke: PLANET_COLORS[i], 'stroke-width': 1, opacity: 0.55 }, S.mapPlanets);
-      const at = orbitPoint(b, S.obs[S.obs.length - 1][0]);
-      const [px, py] = Mp(...at);
+      const [px, py] = Mp(...orbitPoint(b, 0));
       svg('circle', { cx: px, cy: py, r: 3 + 2.2 * Math.sqrt(S.planets[i].mj), fill: PLANET_COLORS[i] }, S.mapPlanets);
     });
-    describe(S);
   }
   // A planet's position at year t on its own (two-body) orbit, for the map.
   function orbitPoint(b, t) {
@@ -328,9 +334,9 @@
     const yo = b.a * Math.sqrt(1 - b.e * b.e) * Math.sin(E);
     return [xo * Math.cos(b.w) - yo * Math.sin(b.w), xo * Math.sin(b.w) + yo * Math.cos(b.w)];
   }
-  const fitsWell = (S) => S.chi2 / (2 * S.obs.length - 4 - (S.shape ? 3 : 1) * S.planets.length) <= 1.2;
+  const deg = (rad) => ((((rad * 180) / Math.PI) % 360) + 360) % 360;
   function describe(S) {
-    const dof = 2 * S.obs.length - 4 - (S.shape ? 3 : 1) * S.planets.length;
+    const dof = 2 * S.obs.length - 4 - (S.shape ? 2 : 0) * S.planets.length;
     const q = S.chi2 / dof;
     const n = S.planets.length;
     const what = n ? `The star and ${n === 1 ? 'one planet' : `${n} planets`}` : 'Just the star';
@@ -339,8 +345,8 @@
     out.classList.toggle('bad', q > 1.2);
     const rms = Math.sqrt(S.chi2 / (2 * S.obs.length)) * SIGMA;
     if (q <= 1.2) out.innerHTML = `${what}: <strong>fits every measurement.</strong>`;
-    else if (q <= 3) out.innerHTML = `${what}: <strong>close, but misses some measurements.</strong>`;
-    else out.innerHTML = `${what}: <strong>doesn't fit.</strong> It misses the measurements by about ${fmt(rms, 3)} AU.`;
+    else if (q <= 3) out.innerHTML = `${what}: <strong>close.</strong> It misses the measurements by about ${fmt(rms, 4)} AU; they're good to ${SIGMA}.`;
+    else out.innerHTML = `${what}: <strong>doesn't fit.</strong> It misses the measurements by about ${fmt(rms, 3)} AU; they're good to ${SIGMA}.`;
   }
   // Run a fit after the page has painted "Fitting…".
   function busy(S, work) {
@@ -362,32 +368,27 @@
           <span class="name"><i style="background:${PLANET_COLORS[i]};width:.7rem;height:.7rem;border-radius:50%;display:inline-block"></i>Planet ${i + 1}</span>
           <div><label for="mass-${S.key}-${i}">Mass</label><div class="range-row"><input type="range" id="mass-${S.key}-${i}" data-i="${i}" data-k="mj" min="0.1" max="5" step="0.1" value="${pl.mj}"><output for="mass-${S.key}-${i}">${fmt(pl.mj, 1)} Jupiters</output></div></div>
           <div><label for="dist-${S.key}-${i}">Distance</label><div class="range-row"><input type="range" id="dist-${S.key}-${i}" data-i="${i}" data-k="a" min="6" max="20" step="0.5" value="${pl.a}"><output for="dist-${S.key}-${i}">${fmt(pl.a, 1)} AU</output></div></div>
+          <div><label for="pos-${S.key}-${i}">Position</label><div class="range-row"><input type="range" id="pos-${S.key}-${i}" data-i="${i}" data-k="deg" min="0" max="359" step="1" value="${Math.round(deg(pl.L))}"><output for="pos-${S.key}-${i}">${Math.round(deg(pl.L))}°</output></div></div>
           <button type="button" data-remove="${i}">Remove</button>
         </div>`,
       )
       .join('');
     box.querySelectorAll('input').forEach((input) => {
       const i = Number(input.dataset.i);
-      const unit = input.dataset.k === 'mj' ? 'Jupiters' : 'AU';
-      // While dragging: refit from where things are, so the planet moves smoothly.
+      const key = input.dataset.k;
+      const label = (v) => (key === 'mj' ? `${fmt(v, 1)} Jupiters` : key === 'a' ? `${fmt(v, 1)} AU` : `${Math.round(v)}°`);
+      // Refit from where things are; the planet stays exactly where the visitor puts it.
       input.addEventListener('input', () => {
-        S.planets[i][input.dataset.k] = Number(input.value);
-        input.nextElementSibling.textContent = `${fmt(input.value, 1)} ${unit}`;
+        const v = Number(input.value);
+        if (key === 'deg') S.planets[i].L = (v * Math.PI) / 180;
+        else S.planets[i][key] = v;
+        input.nextElementSibling.textContent = label(v);
+        drawMap(S);
         clearTimeout(pending);
         pending = setTimeout(() => {
-          apply(S, fitStage(S, { iters: 12 }));
+          apply(S, fitStage(S, { iters: 15 }));
           render(S);
-        }, S.dt > 0.005 ? 160 : 60);
-      });
-      // On release: look around the planet's orbit, and move it only if that fits clearly better.
-      input.addEventListener('change', () => {
-        clearTimeout(pending);
-        busy(S, () => {
-          apply(S, fitStage(S, { iters: 12 }));
-          if (fitsWell(S)) return;
-          const best = sweep(S, i);
-          if (best.chi2 < 0.8 * S.chi2) apply(S, fitStage({ ...S, ...best }, { iters: 12 }));
-        });
+        }, S.dt > 0.015 ? 150 : 60);
       });
     });
     box.querySelectorAll('[data-remove]').forEach((btn) =>
@@ -401,12 +402,9 @@
   }
   function addPlanet(S) {
     if (S.locked || S.planets.length >= MAX_PLANETS) return;
-    S.planets.push({ mj: 1, a: [12, 16, 8][S.planets.length], L: 0, k: 0, h: 0 });
+    S.planets.push({ mj: 1, a: [12, 16, 8][S.planets.length], L: [0, 2, 4][S.planets.length], k: 0, h: 0 });
     rows(S);
-    busy(S, () => {
-      apply(S, sweep(S, S.planets.length - 1));
-      apply(S, fitStage(S, { iters: 12 }));
-    });
+    busy(S, () => apply(S, fitStage(S, { iters: 20 })));
   }
   function lock(S) {
     S.locked = true;
@@ -450,21 +448,14 @@
     S.plain = lm((v) => S.obs.map((o) => kepler(v, o[0])), S.obs, six.plain, objSteps).v;
     S.obj = [...six.obj];
     S.planets = six.planets.map((p) => ({ ...p }));
-    S.label.textContent = `Years 0 to 60. Differences from the plain orbit drawn ${S.ex}× larger.`;
+    S.label.textContent = `Line: your model. Dots: sixty years of measurements, each one's miss from your model drawn ${S.ex}× larger.`;
     // How far the locked six-year model is from these sixty years.
     const old = simulate(bodiesOf(six.planets), six.obj, S.obs.map((o) => o[0]), six.dt);
     const worst = Math.max(...old.map(([x, y], i) => Math.hypot(x - S.obs[i][1], y - S.obs[i][2])));
     $('note-sixty').innerHTML = `Your six-year model misses these measurements by up to <strong>${fmt(worst, 2)} AU</strong>.`;
     rows(S);
     busy(S, () => {
-      apply(S, fitStage(S, { iters: 12 }));
-      if (!fitsWell(S)) {
-        S.planets.forEach((_, i) => {
-          const best = sweep(S, i);
-          if (best.chi2 < S.chi2) apply(S, best);
-        });
-        apply(S, fitStage(S, { iters: 15 }));
-      }
+      apply(S, fitStage(S, { iters: 20 }));
       $('conf-box-sixty').hidden = false;
     });
   }
@@ -520,7 +511,7 @@
     $('results').innerHTML = rowsData
       .map((r) => {
         const pass = r.miss <= D.tolerance;
-        const verdict = r.tail ? r.tail : `missed by ${fmt(r.miss, r.miss < 0.1 ? 3 : 2)} AU`;
+        const verdict = r.tail ? r.tail : r.miss < 0.001 ? 'missed by under 0.001 AU' : `missed by ${fmt(r.miss, r.miss < 0.1 ? 3 : 2)} AU`;
         const ok = r.tail ? r.who === g.model && r.sub.startsWith('sixty') : pass;
         return `<div class="result-row"><span class="swatch${r.hollow ? ' hollow' : ''}" style="background:${r.color};border-color:${r.color}"></span>` +
           `<div class="who">${r.who}<small>${r.sub}</small></div><span class="verdict ${ok ? 'pass' : 'fail'}">${verdict}</span></div>`;
@@ -611,7 +602,7 @@
 
   function wire() {
     makeStage('six', D.obs6, 50, 16, 6);
-    makeStage('sixty', D.obs60, 20, 60, 60);
+    makeStage('sixty', D.obs60, 20, 60, 60).residual = true;
     $('go-model').addEventListener('click', openSix);
     for (const key of ['six', 'sixty']) {
       $(`add-${key}`).addEventListener('click', () => addPlanet(stages[key]));

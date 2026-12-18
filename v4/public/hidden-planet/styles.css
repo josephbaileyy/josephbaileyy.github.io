@@ -142,11 +142,11 @@ svg .tick { font-size: 11px; }
   .step { animation: none; }
 }
 
-.planet-row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 1fr) auto; gap: 0.5rem 1rem; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+.planet-row { display: grid; grid-template-columns: 5rem repeat(3, minmax(0, 1fr)) auto; gap: 0.5rem 1rem; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
 .planet-row .name { font-weight: 500; display: flex; align-items: center; gap: 0.4rem; }
 .planet-row label { font-size: 0.8rem; color: var(--soft); display: block; }
 .planet-row .range-row { gap: 0.5rem; }
-.planet-row output { min-width: 4.5rem; font-size: 0.85rem; }
+.planet-row output { min-width: 3.2rem; font-size: 0.8rem; }
 .planet-row button { padding: 0.3rem 0.8rem; font-size: 0.85rem; }
 #add-planet { margin-top: 0.75rem; }
 .readout.big.bad strong { color: var(--coral); }
