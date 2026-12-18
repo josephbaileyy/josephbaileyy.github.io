@@ -131,8 +131,10 @@ rewrite this snapshot or add personal notes to it.
 
 ## Educational toy
 
-“What is unfolding?” includes the static schematic and a lazy-loaded interactive
-experiment. The interface has just two examples, one Play/Pause/Replay button,
+The homepage no longer embeds this toy: “What is unfolding? Try the interactive demo”
+links to `/unfolding/`, a standalone page in `public/unfolding/` (synthetic data, one
+slider, no build step). The notes below describe the earlier embedded toy, whose modules
+stay in `js/demos/` for their unit tests. The interface has just two examples, one Play/Pause/Replay button,
 and an iteration slider. Four images show the weighted estimate and reference
 truth before the detector, with simulated detector output and measured data
 below. Reference truth is always visible for comparison and never used to fit.

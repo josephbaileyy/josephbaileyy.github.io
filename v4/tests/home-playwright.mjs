@@ -103,10 +103,6 @@ try {
   assert.equal(await page.locator('#projects article').count(), 10);
   assert.equal(await page.locator('#unfolding-machine').count(), 0);
   assert.equal(
-    await page.locator('#unfolding-explanation').evaluate((element) => element.open),
-    false,
-  );
-  assert.equal(
     requests.some((url) => /(?:three-|rapier-|\/unfolding-|\/img\/unfolding\/)/.test(url)),
     false,
   );
@@ -146,111 +142,15 @@ try {
     path: `${shotsDir}/instagram-preview.png`,
     clip: { x: 140, y: 40, width: 1000, height: 480 },
   });
-  const explanation = page.locator('#unfolding-explanation > summary');
-  await explanation.focus();
-  await page.keyboard.press('Enter');
-  assert.equal(await page.locator('.unfolding-story svg').count(), 3);
-  assert.equal(await page.locator('.unfolding-story').isVisible(), true);
+  // The unfolding explanation is now its own page, linked from the lead research entry.
   assert.equal(
-    requests.some((url) => /\/img\/unfolding\//.test(url)),
-    false,
+    await page.locator('#minerva-omnifold .unfolding-link a').getAttribute('href'),
+    './unfolding/',
   );
-  await page
-    .locator('.unfolding-explainer')
-    .screenshot({ path: `${shotsDir}/unfolding-visual.png` });
-  // Opening the explanation is the only click needed: the demo loads with it.
-  const summary = explanation;
-  await page.locator('[data-demo-view]').waitFor({ state: 'visible' });
-  const image = (selector) => page.locator(selector).evaluate((canvas) => canvas.toDataURL());
-  assert.equal(await page.locator('#unfolding-iteration').inputValue(), '0');
-  assert.equal(await page.locator('[data-shared-prior]').inputValue(), 'hurdler');
-  assert.deepEqual(
-    await page
-      .locator('[data-shared-prior] option')
-      .evaluateAll((options) => options.map((option) => option.value)),
-    ['hurdler', 'photo-intensity'],
-  );
-  assert.equal(await page.locator('[data-shared-demo] select').count(), 1);
-  assert.equal(await page.locator('[data-shared-demo] button:visible').count(), 1);
-  assert.equal(await page.locator('.shared-method').count(), 0);
-  const initialEstimate = await image('[data-shared-estimate]');
-  const initialData = await image('[data-shared-data]');
-  const reference = await image('[data-shared-reference]');
-  for (const iteration of ['1', '12']) {
-    await page.locator('#unfolding-iteration').fill(iteration);
-    assert.notEqual(await image('[data-shared-estimate]'), initialEstimate);
-    assert.equal(await image('[data-shared-data]'), initialData);
-    assert.equal(await image('[data-shared-reference]'), reference);
-  }
-  assert.equal(await page.locator('[data-shared-play]').innerText(), 'Replay');
-  await summary.click();
-  await summary.click();
-  assert.equal(await page.locator('#unfolding-iteration').inputValue(), '12');
-  await page.locator('[data-shared-prior]').selectOption('photo-intensity');
-  await page.waitForFunction(() => !document.querySelector('[data-shared-prior]').disabled);
-  assert.equal(await page.locator('#unfolding-iteration').inputValue(), '0');
-  assert.equal(await page.locator('#unfolding-iteration').getAttribute('max'), '3');
-  assert.ok(requests.some((url) => url.endsWith('/data/unfolding/photo-intensity-015.bin')));
-  assert.equal(
-    requests.some((url) => url.includes('photo-intensity-040')),
-    false,
-  );
-  const portraitData = await image('[data-shared-data]');
-  const portraitReference = await image('[data-shared-reference]');
-  const portraitStart = await image('[data-shared-estimate]');
-  await page.locator('[data-shared-play]').click();
-  await page.waitForFunction(
-    () => document.querySelector('[data-shared-play]').textContent === 'Replay',
-  );
-  assert.equal(await page.locator('#unfolding-iteration').inputValue(), '3');
-  assert.notEqual(await image('[data-shared-estimate]'), portraitStart);
-  assert.equal(await image('[data-shared-data]'), portraitData);
-  assert.equal(await image('[data-shared-reference]'), portraitReference);
-  for (const width of [320, 390, 768, 1280]) {
-    await page.setViewportSize({ width, height: 1000 });
-    assert.ok(
-      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-      `Demo overflow at ${width}px`,
-    );
-    await page
-      .locator('#unfolding-interactive')
-      .screenshot({ path: `${shotsDir}/omnifold-simple-portrait-${width}.png` });
-  }
-  await page.setViewportSize({ width: 1280, height: 1000 });
-  await page.locator('[data-shared-play]').click();
-  assert.equal(await page.locator('[data-shared-play]').innerText(), 'Pause');
-  await page.waitForFunction(
-    () => Number(document.querySelector('#unfolding-iteration').value) >= 1,
-  );
-  await explanation.click();
-  await page.waitForFunction(
-    () => document.querySelector('[data-shared-play]').textContent === 'Play',
-  );
-  await explanation.click();
-  const pausedEstimate = await image('[data-shared-estimate]');
-  await page.waitForTimeout(300);
-  assert.equal(await image('[data-shared-estimate]'), pausedEstimate);
-  await page.locator('[data-shared-prior]').selectOption('hurdler');
-  await page.waitForFunction(() => !document.querySelector('[data-shared-prior]').disabled);
-  assert.equal(await page.locator('#unfolding-iteration').inputValue(), '0');
-  assert.equal(await page.locator('#unfolding-iteration').getAttribute('max'), '12');
-  assert.equal(await image('[data-shared-data]'), initialData);
-  assert.equal(await image('[data-shared-reference]'), reference);
-  await page.locator('#unfolding-iteration').fill('12');
-  await page
-    .locator('#unfolding-interactive')
-    .screenshot({ path: `${shotsDir}/omnifold-simple-hurdler.png` });
   await page.setViewportSize({ width: 320, height: 900 });
-  await summary.click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({ path: `${shotsDir}/race-320.png`, fullPage: true });
 
-  await page.goto(new URL('#unfolding-interactive', baseUrl).href);
-  await page.locator('[data-demo-view]').waitFor({ state: 'visible' });
-  assert.equal(
-    await page.locator('#unfolding-explanation').evaluate((element) => element.open),
-    true,
-  );
   await page.goto(new URL('#systems-security', baseUrl).href);
   assert.equal(await page.locator('#more-projects').evaluate((element) => element.open), true);
   assert.equal(await page.locator('#systems-security').isVisible(), true);
@@ -281,10 +181,7 @@ try {
     await plain.locator('#minerva-omnifold > .evidence-links a[href="/status/"]').innerText(),
     'Research observatory (live)',
   );
-  await plain.locator('#unfolding-explanation > summary').click();
-  assert.equal(await plain.locator('.unfolding-story').isVisible(), true);
-  assert.match(await plain.locator('#unfolding-explanation').innerText(), /needs JavaScript/);
-  assert.equal(await plain.locator('[data-demo-view]').isVisible(), false);
+  assert.equal(await plain.locator('.unfolding-link a').isVisible(), true);
   const localLinks = await plain.locator('a').evaluateAll((anchors) => [
     ...new Set(
       anchors
@@ -322,38 +219,6 @@ try {
     `PASS: no-JavaScript research, disclosures, and ${localLinks.length} local evidence links.`,
   );
   await noJs.close();
-
-  const fallback = await browser.newContext({ reducedMotion: 'reduce' });
-  const failed = await fallback.newPage();
-  const replayPattern = '**/data/unfolding/hurdler-040.bin';
-  await failed.route(replayPattern, (route) => route.abort());
-  await failed.goto(baseUrl, { waitUntil: 'networkidle' });
-  await failed.locator('#unfolding-explanation > summary').click();
-  await failed.locator('[data-demo-retry]').waitFor({ state: 'visible' });
-  assert.match(await failed.locator('[data-demo-status]').innerText(), /could not load/);
-  assert.equal(
-    await failed
-      .getByRole('link', { name: 'Physics 191 review (PDF, March 2026)', exact: true })
-      .isVisible(),
-    true,
-  );
-  await failed.unroute(replayPattern);
-  await failed.locator('[data-demo-retry]').click();
-  await failed.locator('[data-demo-view]').waitFor({ state: 'visible' });
-  assert.equal(await failed.locator('#unfolding-iteration').inputValue(), '0');
-  const portraitPattern = '**/data/unfolding/photo-intensity-015.bin';
-  await failed.route(portraitPattern, (route) => route.abort());
-  await failed.locator('[data-shared-prior]').selectOption('photo-intensity');
-  await failed.locator('[data-shared-settings-retry]').waitFor({ state: 'visible' });
-  assert.equal(await failed.locator('[data-shared-prior]').inputValue(), 'hurdler');
-  assert.equal(await failed.locator('#unfolding-iteration').getAttribute('max'), '12');
-  await failed.unroute(portraitPattern);
-  await failed.locator('[data-shared-settings-retry]').click();
-  await failed.waitForFunction(() => !document.querySelector('[data-shared-prior]').disabled);
-  assert.equal(await failed.locator('[data-shared-prior]').inputValue(), 'photo-intensity');
-  assert.equal(await failed.locator('#unfolding-iteration').getAttribute('max'), '3');
-  console.log('PASS: classifier-data loading fallback, retry, and reduced-motion presentation.');
-  await fallback.close();
 } finally {
   await browser.close();
 }

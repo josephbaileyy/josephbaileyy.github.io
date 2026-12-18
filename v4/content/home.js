@@ -83,80 +83,9 @@ const sentences = {
   },
 };
 
-function interactiveUnfolding() {
-  return `<div class="unfolding-demo" id="unfolding-interactive">
-    <h4>Try the interactive demo</h4>
-    <div>
-      <p>Press play. The algorithm sees only the blurry measurement (bottom right), never the original (top right). It adjusts its simulation until the blurred version (bottom left) matches. The top left is its estimate of the original.</p>
-      <div data-demo-view hidden>
-        <div class="shared-unfolding" data-shared-demo>
-          <div class="shared-toolbar"><label>Example <select data-shared-prior><option value="hurdler">Hurdler</option><option value="photo-intensity">Portrait</option></select></label><output data-shared-stage>Starting simulation</output></div>
-          <div class="shared-playback"><button type="button" data-shared-play>Play</button><div class="shared-timeline"><label for="unfolding-iteration">Iteration <output data-shared-iteration-value>0 / 12</output></label><input id="unfolding-iteration" data-shared-iteration type="range" min="0" max="12" step="1" value="0"></div></div>
-          <div class="shared-portrait-grid">
-            <p class="shared-level">Before the detector</p>
-            <figure><canvas data-shared-estimate role="img" aria-label="Weighted simulation before detection"></canvas><figcaption>Estimate</figcaption></figure>
-            <figure><canvas data-shared-reference role="img" aria-label="Reference truth, shown for comparison only"></canvas><figcaption>Reference truth <span>Never used by the algorithm</span></figcaption></figure>
-            <p class="shared-level">After the detector</p>
-            <figure><canvas data-shared-reco role="img" aria-label="Weighted simulation after detection"></canvas><figcaption>Simulation</figcaption></figure>
-            <figure><canvas data-shared-data role="img" aria-label="Fixed synthetic measured distribution"></canvas><figcaption>Measured data</figcaption></figure>
-          </div>
-          <p class="demo-status" data-shared-loading role="status" hidden></p>
-          <button type="button" class="text-button" data-shared-settings-retry hidden>Try again</button>
-          <p class="demo-note">Synthetic images, not real detector data.</p>
-        </div>
-      </div>
-      <p class="demo-status" role="status" data-demo-status>Loading the interactive example…</p>
-      <button class="text-button" type="button" data-demo-retry hidden>Try again</button>
-      <noscript><p>The interactive example needs JavaScript. The visual explanation above works without it.</p></noscript>
-    </div>
-  </div>`;
-}
-
-function unfoldDisclosure() {
-  const stages = [
-    {
-      title: '1. Underlying physics',
-      description: 'The distribution we want to measure.',
-      color: '#373833',
-      values: [1, 2, 5, 13, 32, 65, 91, 65, 32, 13, 5, 2, 1],
-    },
-    {
-      title: '2. Detector measurement',
-      description: 'Detector effects spread and distort it.',
-      color: '#98795a',
-      values: [4, 8, 16, 27, 41, 51, 56, 51, 41, 27, 16, 8, 4],
-    },
-    {
-      title: '3. Unfolded estimate',
-      description: 'Simulation helps estimate the original shape.',
-      color: '#294a83',
-      values: [1, 3, 7, 17, 34, 61, 83, 61, 34, 17, 7, 3, 1],
-    },
-  ];
-  return `<details class="explanation" id="unfolding-explanation" data-demo="unfolding">
-    <summary>What is unfolding? See the interactive demo</summary>
-    <div class="explanation-body unfolding-explainer">
-      <figure>
-        <div class="unfolding-story">${stages
-          .map(
-            (stage) => `<div>
-          <h4>${stage.title}</h4>
-          <svg viewBox="0 0 240 150" role="img" aria-label="${stage.description}">
-            <path d="M20 16V124H227" fill="none" stroke="#dedbd3"/>
-            ${stage.values.map((value, i) => `<rect x="${24 + i * 15}" y="${124 - value}" width="12" height="${value}" rx="1" fill="${stage.color}"/>`).join('')}
-            <text x="124" y="145" text-anchor="middle">Particle energy →</text>
-          </svg>
-          <p>${stage.description}</p>
-        </div>`,
-          )
-          .join('')}</div>
-      </figure>
-      <p>OmniFold uses machine learning to adjust a simulation until it matches what the detector measured.</p>
-      ${interactiveUnfolding()}
-      <p class="limitations">The result is an estimate, with uncertainties, and depends on how good the simulation is.</p>
-      <p class="method-link">${link({ href: 'https://arxiv.org/abs/1911.09107', label: 'Read the OmniFold method' })}</p>
-    </div>
-  </details>`;
+// The interactive explanation lives on its own page, /unfolding/.
+function unfoldLink() {
+  return `<p class="unfolding-link"><a id="unfolding-explanation" href="./unfolding/">What is unfolding? Try the interactive demo</a></p>`;
 }
 
 // One real figure and one headline result per project; the fuller text sits in a disclosure.
@@ -263,7 +192,7 @@ function researchLead(id) {
         <p class="research-meta">${escape(copy.points[1])}</p>
       </div>
       ${links(researchEvidence(id, item))}
-      ${unfoldDisclosure()}
+      ${unfoldLink()}
     </article>`;
 }
 

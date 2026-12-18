@@ -851,9 +851,10 @@ h1 em {
 .research-lead > .evidence-links {
   grid-area: links;
 }
-.research-lead > .explanation {
+.research-lead > .explanation,
+.research-lead > .unfolding-link {
   grid-area: demo;
-  margin-top: 18px;
+  margin: 18px 0 0;
 }
 .research-summary > p {
   margin: 0;
@@ -2288,7 +2289,7 @@ article,
 /* Disclosures read as controls: a chevron that turns when open. */
 .research-more > summary,
 .more-projects > summary,
-#unfolding-explanation > summary {
+.unfolding-link > a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2302,13 +2303,12 @@ article,
   text-decoration: none;
 }
 .research-more > summary::-webkit-details-marker,
-.more-projects > summary::-webkit-details-marker,
-#unfolding-explanation > summary::-webkit-details-marker {
+.more-projects > summary::-webkit-details-marker {
   display: none;
 }
 .research-more > summary::before,
 .more-projects > summary::before,
-#unfolding-explanation > summary::before {
+.unfolding-link > a::before {
   content: '';
   width: 6px;
   height: 6px;
@@ -2322,7 +2322,7 @@ details[open] > summary::before {
 }
 .research-more > summary:hover,
 .more-projects > summary:hover,
-#unfolding-explanation > summary:hover {
+.unfolding-link > a:hover {
   border-color: var(--home-link);
   text-decoration: none;
 }
