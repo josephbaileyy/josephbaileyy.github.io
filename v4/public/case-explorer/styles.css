@@ -18,23 +18,6 @@
   background: var(--page);
   color: var(--ink);
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page: #161615;
-  --surface: #1f1f1d;
-  --soft: #2a2a27;
-  --line: #3a3935;
-  --ink: #edece7;
-  --muted: #a9a79f;
-  --accent: #9dbaf0;
-  --accent-soft: #263042;
-  --agent: #27303e;
-  --user: #2c2c29;
-  --success: #94d6b2;
-  --success-bg: #1f3329;
-  --miss: #f0ad94;
-  --miss-bg: #3b2620;
-}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; }

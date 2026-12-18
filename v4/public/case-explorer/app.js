@@ -581,12 +581,6 @@ for (const [id, study] of Object.entries(trialData.experiments)) {
   option.value = id;
   experimentPicker.append(option);
 }
-for (const theme of ["light", "dark"]) {
-  byId(theme).addEventListener("click", () => {
-    document.documentElement.dataset.theme = theme;
-    for (const button of ["light", "dark"]) byId(button).setAttribute("aria-pressed", button === theme);
-  });
-}
 for (const option of ["play", "replay"]) {
   byId(option).addEventListener("click", () => {
     mode = option;
