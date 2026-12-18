@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="Six years of a faint object circling a star. Is there another planet? Fit the orbit, make a forecast, and choose your next observation.">
+  <meta name="description" content="Six years of a faint object circling a star. Is there another planet? Build a model, test it against ten more years, and choose your next observation.">
   <title>Is there another planet? | Joseph Bailey</title>
   <link rel="canonical" href="https://josephrbailey.com/hidden-planet/">
   <meta name="theme-color" content="#f9f8f3">
@@ -26,43 +26,31 @@
       <h2 id="h-look"><span>1</span>Look</h2>
       <figure class="plot sky">
         <svg id="sky" viewBox="-6.4 -6.4 12.8 12.8" role="img" aria-label="Positions of the object around its star over six years"></svg>
+        <figcaption>Six years of measured positions around a star.</figcaption>
       </figure>
-      <button type="button" class="primary" id="fit-btn">Fit an orbit</button>
-      <p class="readout" id="fit-out" aria-live="polite"></p>
+      <button type="button" class="primary" id="go-model">Next</button>
+    </section>
+
+    <section class="step" id="step-model" aria-labelledby="h-model" hidden>
+      <h2 id="h-model"><span>2</span>Pick a model</h2>
+      <p class="lede">What is moving it? Start with just the star, then add planets.</p>
+      <figure class="plot">
+        <svg id="model-view" viewBox="0 0 640 440" role="img" aria-label="Your model's orbit through the measurements, and a map of the planets in your model"></svg>
+      </figure>
+      <div id="planets"></div>
+      <button type="button" id="add-planet">Add a planet</button>
+      <p class="readout big" id="model-out" aria-live="polite"></p>
       <div class="confidence" id="confidence" hidden>
-        <label for="conf">How sure are you that you could predict where it will be in year 100?</label>
+        <label for="conf">How sure are you that your model can predict where it will be in year 100?</label>
         <div class="range-row"><input type="range" id="conf" min="0" max="100" step="5" value="50"><output id="conf-out" for="conf">50%</output></div>
-        <button type="button" class="primary" id="go-models">Next</button>
+        <button type="button" class="primary" id="go-reveal">Watch ten more years</button>
       </div>
     </section>
 
-    <section class="step" id="step-models" aria-labelledby="h-models" hidden>
-      <h2 id="h-models"><span>2</span>Other explanations</h2>
-      <p class="lede">Pick a model, then move through the years.</p>
-      <div class="chips" id="chips" role="group" aria-label="Model of the system"></div>
-      <figure class="plot">
-        <svg id="models" viewBox="0 0 640 440" role="img" aria-label="The orbit, each model's position at the chosen year, and a magnified close-up"></svg>
-      </figure>
-      <div class="range-row"><input type="range" id="year" min="0" max="100" step="0.25" value="6" aria-label="Year"><output id="year-out" for="year">Year 6</output></div>
-      <p class="readout" id="model-out" aria-live="polite"></p>
-      <button type="button" class="primary" id="go-predict">Next</button>
-    </section>
-
-    <section class="step" id="step-predict" aria-labelledby="h-predict" hidden>
-      <h2 id="h-predict"><span>3</span>Predict</h2>
-      <p class="lede">Tap where it will be in year 100.</p>
-      <figure class="plot">
-        <svg id="zoom" viewBox="0 0 640 400" role="img" aria-label="Close-up of the orbit near the object's year-100 position"></svg>
-        <figcaption id="zoom-key" hidden></figcaption>
-      </figure>
-      <p class="readout" id="predict-out" aria-live="polite"></p>
-      <button type="button" class="primary" id="go-reveal" hidden>Watch ten more years</button>
-    </section>
-
     <section class="step" id="step-reveal" aria-labelledby="h-reveal" hidden>
-      <h2 id="h-reveal"><span>4</span>Ten more years</h2>
+      <h2 id="h-reveal"><span>3</span>Ten more years</h2>
       <figure class="plot">
-        <svg id="drift" viewBox="0 0 640 440" role="img" aria-label="Ten more years of measurements on the orbit, with a magnified close-up comparing them with each model"></svg>
+        <svg id="reveal-view" viewBox="0 0 640 440" role="img" aria-label="Ten more years of measurements on the orbit, with a magnified close-up comparing them with your model"></svg>
         <figcaption id="reveal-key"></figcaption>
       </figure>
       <p class="readout big" id="reveal-out" aria-live="polite"></p>
@@ -70,15 +58,15 @@
     </section>
 
     <section class="step" id="step-ai" aria-labelledby="h-ai" hidden>
-      <h2 id="h-ai"><span>5</span>You and the AI</h2>
+      <h2 id="h-ai"><span>4</span>You and the AI</h2>
       <div class="bars" id="bars"></div>
       <p class="readout" id="ai-out"></p>
       <button type="button" class="primary" id="go-scope">Next</button>
     </section>
 
     <section class="step" id="step-scope" aria-labelledby="h-scope" hidden>
-      <h2 id="h-scope"><span>6</span>One more look</h2>
-      <p class="lede">Back at year 6, with one observation to spend. When do you look?</p>
+      <h2 id="h-scope"><span>5</span>One more look</h2>
+      <p class="lede" id="scope-lede">Back at year 6, with one observation to spend. When do you look?</p>
       <div class="range-row"><input type="range" id="when" min="6.25" max="60" step="0.25" value="16" aria-label="Year of the observation"><output id="when-out" for="when">Year 16</output></div>
       <button type="button" class="primary" id="observe">Look</button>
       <figure class="plot" id="scope-fig" hidden>
