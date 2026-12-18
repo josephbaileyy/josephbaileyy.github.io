@@ -51,6 +51,20 @@ if (recording && 'IntersectionObserver' in window) {
 }
 mountCourseAtlas(document.querySelector('[data-course-atlas]'));
 
+// Section links and Back to top glide to their target. Only these clicks animate,
+// so the page never smooth-scrolls on its own; reduced motion jumps instead.
+const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+document.addEventListener('click', (event) => {
+  const link = event.target.closest?.('.page-index a[href^="#"], footer a[href="#top"]');
+  if (!link || event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+  if (!target) return;
+  event.preventDefault();
+  target.scrollIntoView({ behavior: reduceMotion?.matches ? 'auto' : 'smooth', block: 'start' });
+  history.pushState(null, '', link.hash);
+});
+
 // Deep links to a figure reveal its native disclosure without intercepting
 // anchor navigation or taking control of scrolling.
 function revealLinkedExplanation() {
