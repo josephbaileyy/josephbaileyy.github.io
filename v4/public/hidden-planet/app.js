@@ -238,17 +238,30 @@
   const V = { s: 37, cx: 225, cy: 220, map: { x: 530, y: 220, r: 100, reach: 21 } };
   const P = (x, y) => [V.cx + x * V.s, V.cy - y * V.s];
   const planetBodies = () => state.planets.map((p) => ({ m: p.mj * JUPITER, a: p.a, M: p.M }));
+  // Differences from the plain (star-only) orbit are drawn EX times larger, so a planet's
+  // pull is visible. Positions themselves are computed exactly.
+  const EX = 50;
+  function ex(t, [x, y]) {
+    if (!state.plain) return [x, y];
+    const [px, py] = kepler(state.plain, t);
+    return [px + EX * (x - px), py + EX * (y - py)];
+  }
+  const TRACK_T = Array.from({ length: 321 }, (_, i) => i * 0.05); // years 0 to 16
+  function drawTracks(past, future, pts, map = P) {
+    const scr = pts.map((q, i) => map(...ex(TRACK_T[i], q)));
+    past.setAttribute('d', linePath(scr.slice(0, 121)));
+    future.setAttribute('d', linePath(scr.slice(120)));
+  }
 
   function setupModelView() {
     const root = $('model-view');
     clear(root);
+    state.plainPath = svg('path', { fill: 'none', stroke: '#8a867c', 'stroke-width': 1, opacity: 0.6 }, root);
     svg('circle', { cx: P(0, 0)[0], cy: P(0, 0)[1], r: 6, fill: 'var(--sand)' }, root);
-    const dots = svg('g', { fill: 'var(--ink)' }, root);
-    D.obs6.forEach(([, x, y]) => {
-      const [px, py] = P(x, y);
-      svg('circle', { cx: px, cy: py, r: 1.6 }, dots);
-    });
-    state.track = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 1.8 }, root);
+    state.dots = svg('g', { fill: 'var(--ink)' }, root);
+    state.trackPast = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 2 }, root);
+    state.trackFuture = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, root);
+    state.exLabel = svg('text', { x: 16, y: 430 }, root);
     // The planet map: the whole system out to 21 AU.
     const m = V.map;
     svg('circle', { cx: m.x, cy: m.y, r: m.r + 4, fill: '#fff', stroke: 'var(--rule)', 'stroke-width': 1.5 }, root);
@@ -261,11 +274,18 @@
     state.mapObj = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 1.5 }, root);
     state.mapPlanets = svg('g', {}, root);
     svg('text', { x: m.x, y: m.y + m.r + 24, 'text-anchor': 'middle' }, root).textContent = 'your model';
+    drawDots();
+  }
+  function drawDots() {
+    clear(state.dots);
+    D.obs6.forEach(([t, x, y]) => {
+      const [px, py] = P(...ex(t, [x, y]));
+      svg('circle', { cx: px, cy: py, r: 1.6 }, state.dots);
+    });
   }
   function drawModel() {
     const p = state.fit.p;
-    const times = Array.from({ length: 221 }, (_, i) => i * 0.05);
-    state.track.setAttribute('d', linePath(simulate(planetBodies(), p, times).map(([x, y]) => P(x, y))));
+    drawTracks(state.trackPast, state.trackFuture, simulate(planetBodies(), p, TRACK_T));
     const m = V.map;
     const k = m.r / m.reach;
     const Mp = (x, y) => [m.x + x * k, m.y - y * k];
@@ -291,7 +311,7 @@
 
   async function openModel() {
     show('step-model');
-    if (state.track) return;
+    if (state.trackPast) return;
     setupModelView();
     // Animate the first fit: just the star.
     const steps = [];
@@ -302,6 +322,10 @@
       await wait(160);
     }
     state.fit = res;
+    state.plain = res.p;
+    state.plainPath.setAttribute('d', ellipsePath(state.plain, P));
+    state.exLabel.textContent = `Solid: years 0 to 6. Dashed: your model's next ten years. Differences from the plain orbit drawn ${EX}× larger.`;
+    drawDots();
     drawModel();
     describeFit();
     $('confidence').hidden = false;
@@ -383,75 +407,53 @@
     });
     $('add-planet').hidden = true;
     show('step-reveal');
-    const times = D.next.map((o) => o[0]);
-    const mine = simulate(planetBodies(), state.fit.p, times);
-    const simple = state.planets.length ? fitObject([], D.obs6, state.fit.p).p : null;
-    const simplePts = simple ? times.map((t) => kepler(simple, t)) : null;
     const truth = D.candidates.find((c) => c.truth);
+    const mine = simulate(planetBodies(), state.fit.p, D.next.map((o) => o[0]));
 
+    const Pr = (x, y) => [320 + x * V.s, 220 - y * V.s]; // centred
     const root = $('reveal-view');
     clear(root);
-    const miss = mine.map(([u, v], i) => Math.hypot(u - D.next[i][1], v - D.next[i][2]));
-    const simpleMiss = simplePts ? simplePts.map(([u, v], i) => Math.hypot(u - D.next[i][1], v - D.next[i][2])) : [0];
-    // Zoom so your model (and the plain orbit) stay inside the close-up.
-    const lens = { x: 520, y: 220, r: 100, reach: Math.max(0.006, 1.3 * Math.max(...miss, ...simpleMiss)) };
-    const defs = svg('defs', {}, root);
-    svg('circle', { cx: lens.x, cy: lens.y, r: lens.r }, svg('clipPath', { id: 'lens-clip' }, defs));
-    svg('path', { d: state.track.getAttribute('d'), fill: 'none', stroke: 'var(--coral)', 'stroke-width': 1.2, opacity: 0.5 }, root);
-    svg('circle', { cx: P(0, 0)[0], cy: P(0, 0)[1], r: 6, fill: 'var(--sand)' }, root);
+    svg('path', { d: ellipsePath(state.plain, Pr), fill: 'none', stroke: '#8a867c', 'stroke-width': 1, opacity: 0.6 }, root);
+    svg('circle', { cx: Pr(0, 0)[0], cy: Pr(0, 0)[1], r: 6, fill: 'var(--sand)' }, root);
+    const realPath = svg('path', { fill: 'none', stroke: 'var(--ocean)', 'stroke-width': 2.4, opacity: 0 }, root);
+    const past = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 2 }, root);
+    const future = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, root);
+    drawTracks(past, future, simulate(planetBodies(), state.fit.p, TRACK_T), Pr);
     const data = svg('g', { fill: 'var(--ink)' }, root);
-    D.obs6.forEach(([, x, y]) => {
-      const [px, py] = P(x, y);
+    D.obs6.forEach(([t, x, y]) => {
+      const [px, py] = Pr(...ex(t, [x, y]));
       svg('circle', { cx: px, cy: py, r: 1.5 }, data);
     });
-    const link = svg('line', { stroke: 'var(--soft)', 'stroke-dasharray': '3 3' }, root);
-    svg('circle', { cx: lens.x, cy: lens.y, r: lens.r, fill: '#fff', stroke: 'var(--rule)', 'stroke-width': 1.5 }, root);
-    const inside = svg('g', { 'clip-path': 'url(#lens-clip)' }, root);
-    const caption = svg('text', { x: lens.x, y: lens.y + lens.r + 20, 'text-anchor': 'middle' }, root);
-    const key = ['<span class="key data"></span>measured', '<i style="background:var(--coral)"></i>your model'];
-    if (simple) key.push('<span class="key fit-key" style="border-color:#8a867c"></span>just the star');
-    $('reveal-key').innerHTML = key.join(' ');
+    svg('text', { x: 16, y: 430 }, root).textContent = `Differences from the plain orbit drawn ${EX}× larger.`;
+    $('reveal-key').innerHTML = [
+      '<span class="key data"></span>measured',
+      '<i style="background:var(--coral)"></i>your model',
+      '<span class="key line" style="background:#8a867c"></span>just the star',
+    ].join(' ');
 
-    const frame = (i, withTruth) => {
-      const [t, x, y] = D.next[i];
-      const k = lens.r / lens.reach;
-      const L = (u, v) => [lens.x + (u - x) * k, lens.y - (v - y) * k];
-      clear(inside);
-      const dot = (at, attrs) => {
-        const [cx, cy] = L(...at);
-        svg('circle', { cx, cy, ...attrs }, inside);
-      };
-      if (simplePts) dot(simplePts[i], { r: 6, fill: '#fff', stroke: '#8a867c', 'stroke-width': 2.5 });
-      if (withTruth) dot(truth.atNext[i], { r: 6, fill: 'var(--ocean)' });
-      dot(mine[i], { r: 6, fill: 'var(--coral)' });
-      dot([x, y], { r: SIGMA * k, fill: 'none', stroke: 'var(--ink)', opacity: 0.5 });
-      dot([x, y], { r: 4, fill: 'var(--ink)' });
-      const [px, py] = P(x, y);
-      const ang = Math.atan2(lens.y - py, lens.x - px);
-      link.setAttribute('x1', px);
-      link.setAttribute('y1', py);
-      link.setAttribute('x2', lens.x - lens.r * Math.cos(ang));
-      link.setAttribute('y2', lens.y - lens.r * Math.sin(ang));
-      caption.textContent = `year ${fmt(t, 1)}, zoomed ${Math.round(k / V.s)}×`;
-    };
     await wait(400);
-    for (let i = 0; i < D.next.length; i++) {
-      const [px, py] = P(D.next[i][1], D.next[i][2]);
-      svg('circle', { cx: px, cy: py, r: 2.5 }, data);
-      frame(i, false);
-      await wait(110);
+    for (const [t, x, y] of D.next) {
+      const [px, py] = Pr(...ex(t, [x, y]));
+      svg('circle', { cx: px, cy: py, r: 3 }, data);
+      await wait(90);
     }
-    const worst = miss.indexOf(Math.max(...miss));
-    const chiNext = miss.reduce((s, d) => s + (d / SIGMA) ** 2, 0) / (2 * D.next.length);
-    frame(worst, true);
+    await wait(300);
+    // The real system, from the task's own simulation, on the same exaggerated scale.
+    const realPts = TRACK_T.map((t) => truth.path[Math.round(t / 0.25)]);
+    const scr = TRACK_T.map((t, i) => Pr(...ex(t, realPts[i])));
+    realPath.setAttribute('d', linePath(scr.filter((_, i) => i % 5 === 0)));
+    realPath.setAttribute('opacity', 1);
     $('reveal-key').insertAdjacentHTML('beforeend', ' <i style="background:var(--ocean)"></i>the real system');
-    const real = `The real system has one planet: ${fmt(truth.planet.m / JUPITER, 1)} Jupiter masses at ${fmt(truth.planet.a, 1)} AU.`;
+
+    const miss = mine.map(([u, v], i) => Math.hypot(u - D.next[i][1], v - D.next[i][2]));
+    const most = Math.max(...miss);
+    const chiNext = miss.reduce((s, d) => s + (d / SIGMA) ** 2, 0) / (2 * D.next.length);
+    const realText = `The real system has one planet: ${fmt(truth.planet.m / JUPITER, 1)} Jupiter masses at ${fmt(truth.planet.a, 1)} AU.`;
     const out = $('reveal-out');
     out.classList.toggle('bad', chiNext > 2);
-    const most = Math.max(...miss);
-    if (chiNext <= 2) out.innerHTML = `<strong>Your model stays on the new measurements.</strong> ${real}`;
-    else if (most <= 0.006) out.innerHTML = `<strong>Close.</strong> Your model stays within ${fmt(most, 3)} AU of the new measurements, but they're good to ${SIGMA} AU. ${real}`;
-    else out.innerHTML = `<strong>Your model drifts off</strong>, by up to ${fmt(most, 3)} AU, while each measurement is good to ${SIGMA} AU. ${real}`;
+    if (chiNext <= 2) out.innerHTML = `<strong>Your model stays on the new measurements.</strong> ${realText}`;
+    else if (most <= 0.006) out.innerHTML = `<strong>Close.</strong> Your model stays within ${fmt(most, 3)} AU of the new measurements, but they're good to ${SIGMA} AU. ${realText}`;
+    else out.innerHTML = `<strong>Your model drifts off</strong>, by up to ${fmt(most, 3)} AU, while each measurement is good to ${SIGMA} AU. ${realText}`;
     $('go-ai').hidden = false;
   }
 
@@ -460,10 +462,13 @@
     const g = D.gemini;
     const lo = Math.min(...g.alone.estimates);
     const hi = Math.max(...g.alone.estimates);
+    const lo60 = Math.min(...g.long.estimates);
+    const hi60 = Math.max(...g.long.estimates);
     const pct = (v) => Math.round(v * 100);
     const rows = [
-      ['You', '', 'you', state.conf / 100, state.conf / 100, `${state.conf}% sure`],
-      [g.model, `solved it ${g.alone.solved} of ${g.alone.attempts} times`, 'ai', lo, hi, `${pct(lo)}–${pct(hi)}% sure`],
+      ['You', 'six years', 'you', state.conf / 100, state.conf / 100, `${state.conf}% sure`],
+      [g.model, `six years · solved it ${g.alone.solved} of ${g.alone.attempts} times`, 'ai', lo, hi, `${pct(lo)}–${pct(hi)}% sure`],
+      [g.model, `sixty years · solved it ${g.long.solved} of ${g.long.attempts} times`, 'ai', lo60, hi60, `${pct(lo60)}–${pct(hi60)}% sure`],
     ];
     $('bars').innerHTML = rows
       .map(([who, sub, cls, a, b, label]) => {
@@ -477,7 +482,7 @@
       })
       .join('');
     $('ai-out').textContent =
-      'Six years can’t tell the possible planets apart, so nobody can make this forecast reliably. The AI was sure it could.';
+      'Six years can’t pin the planet down, yet the AI was sure it could forecast the orbit. With sixty years only one planet fits, and the AI solved it four times in five while rating its chances near zero.';
   }
 
   // ---------- Step 5: one more look ----------

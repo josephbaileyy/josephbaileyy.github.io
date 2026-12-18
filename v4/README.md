@@ -53,8 +53,9 @@ set it to `true` to restore the section and its page-index link.
 the predict-own-success task, in five steps: look at six years of a perturbed orbit;
 pick a model (just the star, then add up to three planets with chosen mass and
 distance, refitted live by a small N-body integrator in `app.js`, checked against the
-task's REBOUND truth to 1e-9 AU); test it against years 6 to 16 in a magnified
-close-up; compare confidence with Gemini 3.8 Flash; and choose when to spend one more
+task's REBOUND truth to 1e-9 AU); test it against years 6 to 16 (differences from the
+plain orbit drawn 50 times larger); compare confidence with Gemini 3.8 Flash at six and
+sixty years; and choose when to spend one more
 observation. It is not linked from the homepage or sitemap yet. `data.json` holds only
 real task data and REBOUND fits; rebuild it with
 `python v4/scripts/hidden-planet-data.py /path/to/predict-own-success` (needs numpy,
