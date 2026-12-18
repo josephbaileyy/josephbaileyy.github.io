@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Unfolding a neutrino measurement | Joseph Bailey</title>
+  <meta name="description" content="An interactive companion to Joseph Bailey's neutrino research: unfold synthetic neutrino data with IBU and OmniFold, change the interaction model, and test the error bars.">
+  <link rel="canonical" href="https://josephrbailey.com/unfolding/">
+  <meta name="theme-color" content="#f9f8f3">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="/">Joseph Bailey</a>
+    <a href="https://github.com/josephbaileyy/MINERvA-OmniFold">Research code ↗</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Unfolding a neutrino measurement</h1>
+      <p>A detector blurs every neutrino interaction it records. Unfolding estimates what actually happened.</p>
+    </section>
+
+    <section class="lab" aria-labelledby="lab-title">
+      <h2 id="lab-title" class="visually-hidden">Unfolding lab</h2>
+      <div class="controls">
+        <div class="control">
+          <span class="control-label" id="method-label">Method</span>
+          <div class="segments" role="radiogroup" aria-labelledby="method-label" data-group="method">
+            <button type="button" role="radio" aria-checked="true" data-value="ibu">IBU</button>
+            <button type="button" role="radio" aria-checked="false" data-value="omnifold">OmniFold</button>
+          </div>
+        </div>
+        <div class="control">
+          <span class="control-label" id="model-label">Assumed interaction model</span>
+          <div class="segments" role="radiogroup" aria-labelledby="model-label" data-group="model"></div>
+        </div>
+        <div class="control control-slider">
+          <label class="control-label" for="iterations">Iterations <output id="iterations-value">1</output></label>
+          <input id="iterations" type="range" min="0" max="15" step="1" value="1">
+        </div>
+        <div class="control control-toggles">
+          <label><input type="checkbox" id="show-truth" checked> Show the hidden truth</label>
+          <button type="button" class="quiet" id="new-data">New dataset</button>
+        </div>
+      </div>
+      <p class="model-note" id="model-note" aria-live="polite"></p>
+
+      <div class="plots">
+        <figure class="plot">
+          <figcaption><strong>What the detector records</strong><span>Reconstructed muon p<sub>T</sub></span></figcaption>
+          <svg id="reco-plot" viewBox="0 0 520 330" role="img" aria-label="Reconstructed distribution: data compared with the reweighted simulation"></svg>
+          <ul class="legend">
+            <li><i class="key key-data"></i>Data</li>
+            <li><i class="key key-sim"></i>Simulation, reweighted</li>
+            <li><i class="key key-prior"></i>Simulation, as generated</li>
+          </ul>
+        </figure>
+        <figure class="plot">
+          <figcaption><strong>What happened</strong><span>True muon p<sub>T</sub></span></figcaption>
+          <svg id="truth-plot" viewBox="0 0 520 330" role="img" aria-label="True distribution: unfolded estimate compared with the assumed model and the hidden truth"></svg>
+          <ul class="legend">
+            <li><i class="key key-unfolded"></i>Unfolded</li>
+            <li><i class="key key-prior"></i>Assumed model</li>
+            <li data-truth-key><i class="key key-truth"></i>Hidden truth</li>
+          </ul>
+        </figure>
+      </div>
+
+      <dl class="readout" aria-live="polite">
+        <div><dt>Total, unfolded ÷ truth</dt><dd id="r-total">1.000</dd></div>
+        <div><dt>Worst bin</dt><dd id="r-worst">0%</dd></div>
+        <div><dt>Bins off by more than 10%</dt><dd id="r-off">0 of 14</dd></div>
+      </dl>
+    </section>
+
+    <section class="coverage" aria-labelledby="coverage-title">
+      <h2 id="coverage-title">Do the error bars tell the truth?</h2>
+      <p>Rerun the experiment 200 times. A one-sigma error bar should contain the truth 68% of the time.</p>
+      <div class="coverage-head">
+        <div class="big"><span id="c-overall">–</span><small>of error bars contain the truth</small></div>
+        <div class="coverage-side">
+          <p class="setting" id="c-setting"></p>
+          <label><input type="checkbox" id="model-unc"> Add a model uncertainty</label>
+          <p class="progress" id="c-progress" aria-live="polite"></p>
+        </div>
+      </div>
+      <figure class="plot plot-wide">
+        <svg id="coverage-plot" viewBox="0 0 1040 230" role="img" aria-label="Fraction of pseudo-experiments whose error bar contains the truth, for each bin"></svg>
+      </figure>
+    </section>
+
+    <section class="trap" aria-labelledby="trap-title">
+      <h2 id="trap-title">The one-percent trap</h2>
+      <p>Two measurements of the same spectrum. Which one is closer to nature?</p>
+      <div class="cards">
+        <button type="button" class="card" data-pick="a">
+          <span class="card-name">Result A</span>
+          <span class="card-number" id="t-a">–</span>
+          <span class="card-label">total ÷ truth</span>
+        </button>
+        <button type="button" class="card" data-pick="b">
+          <span class="card-name">Result B</span>
+          <span class="card-number" id="t-b">–</span>
+          <span class="card-label">total ÷ truth</span>
+        </button>
+      </div>
+      <div class="reveal" id="reveal" hidden>
+        <p class="verdict" id="verdict" aria-live="polite"></p>
+        <figure class="plot plot-wide">
+          <svg id="trap-plot" viewBox="0 0 1040 260" role="img" aria-label="Bin-by-bin ratio of results A and B to the truth"></svg>
+          <ul class="legend">
+            <li><i class="key key-a"></i>A: the simulation, not unfolded at all</li>
+            <li><i class="key key-b"></i>B: fully unfolded, normalization 3% high</li>
+          </ul>
+        </figure>
+        <p class="moral">A total is one number. A cross section is a shape.</p>
+        <p class="real">In my MINERvA reproduction, the total matches the published cross section to 1% (ratio 1.010). The tests that mattered were bin by bin: 95.1% of 205 bins agree within 10%.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Synthetic events with a MINERvA-like detector response. No MINERvA data are used. OmniFold here uses a small smooth classifier in place of a neural network, so it runs in your browser.</p>
+    <p class="links">
+      <a href="https://arxiv.org/abs/1911.09107">OmniFold method ↗</a>
+      <a href="/papers/neutrino-unfolding.pdf">Physics 191 review (PDF)</a>
+      <a href="/#minerva-omnifold">Research summary</a>
+    </p>
+  </footer>
+  <noscript><p class="noscript">This page needs JavaScript for its interactive plots.</p></noscript>
+</body>
+</html>
