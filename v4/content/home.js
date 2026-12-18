@@ -500,7 +500,7 @@ export function renderHome() {
   const sections = showNow
     ? [...homeSections.slice(0, 2), ['now', 'Now'], ...homeSections.slice(2)]
     : homeSections;
-  return `${siteNavigation()}<header class="introduction" id="top">
+  return `<header class="introduction" id="top">
     <div class="intro-copy"><h1>Hi, I’m <em>Joseph.</em></h1>
       <p class="intro-lead">${escape(personal.introduction)}</p><p class="intro-personal">${escape(
         personal.outside,

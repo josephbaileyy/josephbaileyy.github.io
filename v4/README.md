@@ -19,8 +19,8 @@ npm run test:e2e:lab
 
 The homepage is rendered at build time by `content/home.js`. The section links
 sit under the introduction and stay pinned to the top once you scroll past it,
-with the section in view marked (`js/components/nav.js`). The top-right link goes
-to the research observatory; Probability, Concept Space and the CV are linked
+with the section in view marked (`js/components/nav.js`). The home page has no top row
+and opens on the introduction (Notes pages keep a row with a link home); Probability, Concept Space and the CV are linked
 from the footer (and the CV from the introduction). Research leads with
 the neutrino work (unfolding schematic plus three headline numbers), then a grid of
 four cards, each with one result line, labeled evidence links and a “Details” disclosure.

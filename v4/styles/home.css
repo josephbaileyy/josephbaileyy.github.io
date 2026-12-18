@@ -2254,6 +2254,10 @@ article,
 #top {
   scroll-margin-top: calc(var(--header-h) + 24px);
 }
+/* The home page has no top row: it opens on the introduction. */
+main > .introduction:first-child {
+  margin-top: 40px;
+}
 
 /* One obvious next step in the introduction. */
 .intro-actions .evidence-links {
