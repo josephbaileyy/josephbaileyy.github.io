@@ -303,15 +303,12 @@ pre {
 
 .intro p { margin: .35rem 0 0; max-width: 40rem; }
 .intro .segments { flex-shrink: 0; }
-.primary { align-items: start; grid-template-columns: 1.45fr 1fr 1.1fr auto; }
+.primary { align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 .primary > * { min-width: 0; }
 .primary select { width: 100%; min-width: 0; }
-#comparison-control { color: var(--accent); align-self: center; max-width: 15rem; }
-#comparison-control summary { font-weight: 600; }
 #checks p { margin: .25rem 0; }
 #compare-now { margin: 0 .4rem .45rem 0; }
 @media (max-width: 960px) {
-  .primary { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .intro { flex-wrap: wrap; }
 }
 @media (max-width: 600px) {
@@ -378,3 +375,11 @@ pre {
   .segments { flex-wrap: wrap; white-space: normal; }
   .story { gap: 2rem; }
 }
+
+/* Try it: opened records as plain cards */
+#your-calls { padding: 0; }
+#your-calls > li { counter-increment: none; }
+#your-calls > li + li { margin-top: .5rem; }
+#your-calls > li:focus { outline: none; }
+#your-calls > li:focus .record-card { border-color: var(--accent); }
+#supplied-records .record-card { margin-bottom: .1rem; }

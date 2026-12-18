@@ -156,6 +156,22 @@ function recordCard(record, open = false) {
   return card;
 }
 
+function plainCard(record) {
+  const card = element("div", undefined, "record-card");
+  const head = element("p", undefined, "record-head");
+  head.append(element("strong", record.title));
+  if (record.app) head.append(element("span", record.app, "record-app"));
+  const list = element("dl");
+  for (const [key, value] of Object.entries(record)) {
+    if (["id", "title", "app"].includes(key)) continue;
+    const shown = Array.isArray(value) ? value.join(" × ") : value && typeof value === "object"
+      ? Object.values(value).join(", ") : typeof value === "boolean" ? (value ? "Yes" : "No") : String(value);
+    list.append(element("dt", fieldName(key)), element("dd", shown));
+  }
+  card.append(head, list);
+  return card;
+}
+
 function callCard(step, id, open = false) {
   const row = element("li");
   const details = element("details", undefined, "call");
@@ -184,9 +200,18 @@ function callCard(step, id, open = false) {
 function writeYourResult(step) {
   const id = `your-call-${yourCalls.length}`;
   yourCalls.push(step);
+  if (step.tool === "search_records") return;
   byId("your-calls-section").hidden = false;
-  byId("your-calls").append(callCard(step, id, step.tool !== "search_records"));
-  if (step.tool === "read_record") byId(id).querySelector("summary").focus();
+  if (step.tool === "read_record" && step.result?.title) {
+    const row = element("li");
+    row.id = id;
+    row.tabIndex = -1;
+    row.append(plainCard({ ...step.result, app: step.args?.source }));
+    byId("your-calls").prepend(row);
+    row.focus();
+    return;
+  }
+  byId("your-calls").append(callCard(step, id, true));
 }
 
 const words = (value) => new Set(value.toLowerCase().match(/[\p{L}\p{N}_-]+/gu) || []);
@@ -259,7 +284,7 @@ function resolveLink(event) {
 function renderWorkspace(trace, visible) {
   const supplied = trial.suppliedRecords || [];
   byId("empty-context").hidden = supplied.length > 0;
-  byId("supplied-records").replaceChildren(...supplied.map((record) => recordCard(record, true)));
+  byId("supplied-records").replaceChildren(...supplied.map((record) => plainCard(record)));
   byId("system-message").textContent = trace.input[0].content;
   const tools = trace.tools.map(({ function: tool }) => {
     const details = element("details", undefined, "workspace-details");
@@ -273,7 +298,7 @@ function renderWorkspace(trace, visible) {
   byId("agent-calls-section").hidden = !visible || !trace.calls.length;
   byId("agent-calls").replaceChildren(...(visible ? trace.calls.map((call, i) =>
     callCard(call, `agent-call-${i}`)) : []));
-  byId("your-calls-section").hidden = mode !== "play" || !yourCalls.length;
+  byId("your-calls-section").hidden = mode !== "play" || !yourCalls.some((call) => call.tool !== "search_records");
   const starting = trace.gate?.input_messages?.[0]?.content;
   if (starting) byId("system-message").textContent = starting;
   byId("initial-state").replaceChildren(valueView(trace.initialState), rawView(trace.initialState));
@@ -371,7 +396,6 @@ function renderComparison(trace, visible) {
   if (selected) comparisonPicker.value = selected.id;
   byId("comparison-control").hidden = !options.length;
   byId("compare-now").hidden = !options.length;
-  byId("comparison-control").open = Boolean(selected) || byId("comparison-control").open;
   byId("compare-column").hidden = !selected;
   byId("chat-columns").classList.toggle("comparing", Boolean(selected));
   const workspace = byId("compare-calls-section");
@@ -534,12 +558,10 @@ for (const [id, study] of Object.entries(trialData.experiments)) {
   option.value = id;
   experimentPicker.append(option);
 }
-for (const theme of ["light", "dark"]) {
-  byId(theme).addEventListener("click", () => {
-    document.documentElement.dataset.theme = theme;
-    for (const button of ["light", "dark"]) byId(button).setAttribute("aria-pressed", button === theme);
-  });
-}
+const darkScheme = matchMedia("(prefers-color-scheme: dark)");
+const followScheme = () => { document.documentElement.dataset.theme = darkScheme.matches ? "dark" : "light"; };
+followScheme();
+darkScheme.addEventListener?.("change", followScheme);
 for (const option of ["play", "replay"]) {
   byId(option).addEventListener("click", () => {
     mode = option;
@@ -572,7 +594,7 @@ byId("compare-now").addEventListener("click", () => {
     comparisonPicker.value = other.id;
     render();
   }
-  byId("comparison-control").open = true;
+  byId("run-settings").open = true;
   comparisonPicker.focus();
   byId("comparison-control").scrollIntoView({block: "center"});
 });

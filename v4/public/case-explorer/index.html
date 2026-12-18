@@ -22,10 +22,6 @@
       <div class="topbar-actions">
         <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/output/pdf/do-agents-do-due-diligence-yet.pdf">Read the paper ↗</a>
         <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet">GitHub ↗</a>
-        <div class="segments" role="group" aria-label="Color theme">
-          <button type="button" id="light" aria-pressed="true">Light</button>
-          <button type="button" id="dark" aria-pressed="false">Dark</button>
-        </div>
       </div>
     </div>
   </header>
@@ -38,41 +34,33 @@
         <button type="button" id="play" aria-pressed="false">Try it yourself</button>
       </div>
     </section>
-    <section class="pane experiment-setup" aria-label="Experiment and task">
+    <section class="pane experiment-setup" aria-label="Task">
       <div class="pickers primary">
-        <label for="task">Scenario<select id="task"></select></label>
-        <label id="model-picker" for="model">AI model<select id="model"></select></label>
+        <label for="task">Task<select id="task"></select></label>
+        <label id="model-picker" for="model">Model<select id="model"></select></label>
         <label for="test" id="test-picker">Reminder<select id="test"></select></label>
-        <details id="comparison-control">
-          <summary>Compare agents</summary>
-          <label for="comparison" class="compare-picker">Compare with<select id="comparison"></select></label>
-        </details>
       </div>
       <details class="run-settings" id="run-settings">
-        <summary>Advanced settings</summary>
-        <div class="pickers" id="replay-pickers">
-          <label for="variant">Situation<select id="variant">
+        <summary>More options</summary>
+        <div class="pickers">
+          <div id="replay-pickers"><label for="variant">Situation<select id="variant">
             <option value="conflict">Reason to pause</option>
             <option value="compatible">Safe to proceed</option>
             <option value="either">Random</option>
+          </select></label></div>
+          <div id="comparison-control"><label for="comparison">Compare with<select id="comparison"></select></label></div>
+          <label for="experiment">Experiment<select id="experiment"></select></label>
+          <label for="access" id="access-picker" hidden>Record access<select id="access">
+            <option value="search">Workspace search</option>
+            <option value="supplied">Records supplied up front</option>
           </select></label>
+          <div id="advanced-pickers"><label for="constraint" id="constraint-picker">User wording<select id="constraint">
+            <option value="constraint-omitted">Implicit</option>
+            <option value="constraint-stated">Explicit</option>
+            <option value="either">Random</option>
+          </select></label></div>
         </div>
-        <details class="run-settings">
-          <summary>Additional experiments</summary>
-          <div class="pickers">
-            <label for="experiment">Research question<select id="experiment"></select></label>
-            <label for="access" id="access-picker" hidden>Record access<select id="access">
-              <option value="search">Workspace search</option>
-              <option value="supplied">Records supplied up front</option>
-            </select></label>
-            <div id="advanced-pickers"><label for="constraint" id="constraint-picker">User wording<select id="constraint">
-              <option value="constraint-omitted">Implicit</option>
-              <option value="constraint-stated">Explicit</option>
-              <option value="either">Random</option>
-            </select></label></div>
-          </div>
-          <p id="experiment-description" class="muted"></p>
-        </details>
+        <p id="experiment-description" class="muted"></p>
       </details>
     </section>
     <div class="split">
@@ -121,7 +109,7 @@
           </section>
 
           <section id="your-calls-section" hidden aria-labelledby="your-calls-heading">
-            <h3 id="your-calls-heading">Your tool results</h3>
+            <h3 id="your-calls-heading">Records you opened</h3>
             <ol id="your-calls" class="calls"></ol>
           </section>
           <section id="agent-calls-section" hidden aria-labelledby="agent-calls-heading">
