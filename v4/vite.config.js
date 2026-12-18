@@ -283,7 +283,13 @@ export default defineConfig({
         handler(html) {
           return html
             .replace(/<link\b[^>]*\brel=["']icon["'][^>]*>\s*/gi, '')
-            .replace('</head>', '  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n  </head>');
+            .replace(/<link\b[^>]*\brel=["']apple-touch-icon["'][^>]*>\s*/gi, '')
+            .replace(
+              '</head>',
+              '  <link rel="icon" href="/favicon.ico" sizes="32x32" />\n' +
+                '    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />\n' +
+                '    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />\n  </head>',
+            );
         },
       },
     },

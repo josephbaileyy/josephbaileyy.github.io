@@ -38,6 +38,8 @@ describe('v4 production output', () => {
     const files = listFiles(outputDir);
     [
       'favicon.svg',
+      'favicon.ico',
+      'apple-touch-icon.png',
       'fonts/outfit-latin-variable.woff2',
       'fonts/google-sans-flex-latin-variable.woff2',
       'fonts/google-sans-code-latin-variable.woff2',
@@ -140,7 +142,9 @@ describe('v4 production output', () => {
     const conceptSpace = readFileSync(path.join(outputDir, 'learning/space/index.html'), 'utf8');
     for (const page of [html, about, note, notesIndex, lab, redirect, conceptSpace]) {
       expect(page).toContain('href="/favicon.svg"');
-      expect(page.match(/rel="icon"/g)).toHaveLength(1);
+      expect(page.match(/rel="icon"/g)).toHaveLength(2);
+      expect(page).toContain('href="/favicon.ico"');
+      expect(page).toContain('href="/apple-touch-icon.png"');
     }
     expect(lab).toContain('id="unfolding-machine"');
     expect(lab).toContain('href="../papers/neutrino-unfolding.pdf"');
