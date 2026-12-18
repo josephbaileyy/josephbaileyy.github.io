@@ -53,7 +53,7 @@ set it to `true` to restore the section and its page-index link.
 
 ## Status link
 
-The first research entry's evidence links include “Research observatory (live)”, a link to
+The first research entry's evidence links include “Research observatory” (with a live dot), a link to
 `/status/`. That page and its data are published by a separate Pages project on the
 same domain, not by this build, so the homepage e2e check skips `/status/` in its
 local-link check.

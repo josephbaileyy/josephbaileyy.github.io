@@ -21,9 +21,16 @@ const escape = (value) =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[character],
   );
 
-function link({ href, label }) {
+function link({ href, label, live }) {
   const external = /^https?:/.test(href) || /\.pdf$/.test(href);
-  return `<a href="${escape(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(label)}</a>`;
+  return `<a href="${escape(href)}"${live ? ' class="observatory-link"' : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(label)}</a>`;
+}
+
+// A card's title opens its main evidence, the target people reach for first.
+function titleLink(text, target) {
+  if (!target) return escape(text);
+  const external = /^https?:/.test(target.href) || /\.pdf$/.test(target.href);
+  return `<a class="title-link" href="${escape(target.href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(text)}</a>`;
 }
 
 function points(items = []) {
@@ -149,7 +156,7 @@ function researchEvidence(id, item) {
       label: 'Analysis code (GitHub)',
     });
     // Published by a separate Pages project on the same domain, not this build.
-    evidence.push({ href: '/status/', label: 'Research observatory (live)' });
+    evidence.push({ href: '/status/', label: 'Research observatory', live: true });
   }
   return evidence;
 }
@@ -185,7 +192,7 @@ function researchLead(id) {
   const { stats } = researchVisuals[id];
   return `<article id="${id}" class="research-lead">
       <figure class="research-visual research-visual--lead"><div class="research-frame">${unfoldingSchematic()}</div><figcaption class="visually-hidden">The detector blurs what happened; unfolding estimates it back.</figcaption></figure>
-      <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
+      <header class="entry-heading"><h3>${titleLink(copy.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <div class="research-summary">
         <p>${escape(copy.brief)}</p>
         <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd>${escape(stat.value)}</dd></div>`).join('')}</dl>
@@ -207,7 +214,7 @@ function researchCard(id) {
   const { result, figure } = researchVisuals[id];
   return `<li><article id="${id}" class="research-card">
       <figure class="research-visual">${figureMedia(figure, copy.title)}<figcaption class="visually-hidden">${escape(figure.caption)}</figcaption></figure>
-      <header class="entry-heading"><h3>${escape(copy.title)}</h3><p class="entry-date">${escape(item.period)}</p></header>
+      <header class="entry-heading"><h3>${titleLink(copy.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <p class="research-result">${escape(result)}</p>
       ${links(researchEvidence(id, item))}
       ${researchDetails(copy)}
@@ -297,7 +304,7 @@ function projectList(items, featured = false) {
         item,
       ) => `<li><article id="${item.id}"${featured ? ` class="project-card${['neutrino-video', 'agentabstain-video'].includes(item.id) ? ' video-project' : ''}"` : ''}>
     ${featured ? projectPreview(item) : ''}
-    <div class="project-copy"><header class="entry-heading"><h3>${escape(item.title)}</h3></header>
+    <div class="project-copy"><header class="entry-heading"><h3>${titleLink(item.title, item.links[0])}</h3></header>
     <p>${escape(descriptions[item.id].brief)}</p>${points(descriptions[item.id].points)}
     ${links(item.links)}</div>
   </article></li>`,

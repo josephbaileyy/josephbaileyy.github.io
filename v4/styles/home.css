@@ -2389,3 +2389,21 @@ footer nav {
     font-size: 13px;
   }
 }
+
+/* UX laws pass.
+   Titles open their main evidence (bigger target, where people click first);
+   and the live link carries the live dot. */
+.title-link {
+  color: inherit;
+  text-decoration: none;
+}
+.title-link:hover,
+.title-link:focus-visible {
+  color: var(--home-link);
+  text-decoration: underline;
+}
+@media (pointer: coarse) {
+  .page-index a {
+    padding: 11px 12px;
+  }
+}
