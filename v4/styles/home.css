@@ -2255,8 +2255,12 @@ article,
   scroll-margin-top: calc(var(--header-h) + 24px);
 }
 /* The home page has no top row: it opens on the introduction. */
+/* The home page has no top row. The introduction fills the first screen, centred,
+   so the section links land near its bottom edge whatever the screen height. */
 main > .introduction:first-child {
-  margin-top: clamp(56px, 11vh, 112px);
+  margin-top: 0;
+  min-height: min(calc(100svh - 150px), 900px);
+  align-content: center;
 }
 
 /* One obvious next step in the introduction. */
