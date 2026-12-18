@@ -7,7 +7,6 @@
   const GM = 4 * Math.PI ** 2 * 0.85; // AU^3 / yr^2, star of 0.85 solar masses
   const SIGMA = 0.001; // AU, per coordinate
   const RULE_OUT = 0.004; // AU: one observation separates fits further apart than 4 sigma
-  const JUPITER = 9.546e-4; // solar masses
   const NS = 'http://www.w3.org/2000/svg';
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (id) => document.getElementById(id);
@@ -133,17 +132,11 @@
     requestAnimationFrame(tick);
   }
   function wireLook() {
-    const answers = $('planet-answer').querySelectorAll('button');
-    answers.forEach((b) => b.addEventListener('click', () => {
-      state.answer = b.dataset.v;
-      answers.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      $('confidence').hidden = false;
-    }));
+    $('fit-btn').addEventListener('click', runFit);
     $('conf').addEventListener('input', (e) => {
       state.conf = Number(e.target.value);
       $('conf-out').textContent = `${state.conf}%`;
     });
-    $('go-fit').addEventListener('click', () => show('step-fit'));
   }
 
   // ---------- Step 2: fit ----------
@@ -155,51 +148,15 @@
     state.skyFit.setAttribute('opacity', 1);
     for (const s of steps) {
       state.skyFit.setAttribute('d', ellipsePath(s.p));
-      $('fit-out').innerHTML = `Fit quality <strong>${fmt(s.chi2 / dof)}</strong>`;
+      $('fit-out').textContent = s.chi2 / dof < 1.2 ? 'It fits.' : 'Fitting…';
       await wait(180);
     }
     state.fit = steps[steps.length - 1].p;
-    const q = steps[steps.length - 1].chi2 / dof;
-    $('fit-out').innerHTML = `Fit quality <strong>${fmt(q)}</strong> per point, where 1 means it matches to within the measurement error. No planet needed.`;
-    btn.textContent = 'Fitted';
-    $('planet-try').hidden = false;
-    drawSystem();
-  }
-  // Where a candidate planet sits at year t (drawn as a plain two-body orbit).
-  function planetXY(pl, t) {
-    const w = (pl.omega * Math.PI) / 180;
-    const p = [pl.a, pl.e, w, (pl.M * Math.PI) / 180];
-    return { ring: p, pos: kepler(p, t) };
-  }
-  function drawSystem() {
-    const root = $('system');
-    clear(root);
-    const g = svg('g', { transform: 'scale(1,-1)' }, root);
-    for (const r of [5, 10, 15, 20]) svg('circle', { cx: 0, cy: 0, r, fill: 'none', stroke: 'var(--rule)', 'stroke-width': 0.8, 'vector-effect': 'non-scaling-stroke' }, g);
-    svg('path', { d: ellipsePath(state.fit), fill: 'none', stroke: 'var(--ocean)', 'stroke-width': 1.5, 'vector-effect': 'non-scaling-stroke' }, g);
-    svg('circle', { cx: 0, cy: 0, r: 0.7, fill: 'var(--sand)' }, g);
-    state.ring = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 1.2, 'stroke-dasharray': '3 3', 'vector-effect': 'non-scaling-stroke' }, g);
-    state.planet = svg('circle', { r: 0.9, fill: 'var(--coral)' }, g);
-    svg('text', { x: 12.5, y: -17.5, style: 'font-size:2.6px' }, root).textContent = '20 AU';
-    showCandidate(1);
-  }
-  function showCandidate(i) {
-    const c = cands[i - 1];
-    const { ring, pos } = planetXY(c.planet, 6);
-    state.ring.setAttribute('d', ellipsePath(ring));
-    state.planet.setAttribute('cx', pos[0]);
-    state.planet.setAttribute('cy', pos[1]);
-    $('cand-out').textContent = `${i} of ${cands.length}`;
-    $('cand-facts').innerHTML =
-      `<dt>Mass</dt><dd>${fmt(c.planet.m / JUPITER, 1)} Jupiters</dd>` +
-      `<dt>Distance</dt><dd>${fmt(c.planet.a, 1)} AU</dd>` +
-      `<dt>Fit quality</dt><dd>${fmt(c.chi2dof6)}</dd>`;
-    $('cand-note').innerHTML = `All ${cands.length} fit the six years as well as no planet does.`;
+    $('fit-out').innerHTML = 'A simple orbit matches every point. <strong>No other planet needed.</strong>';
+    btn.hidden = true;
+    $('confidence').hidden = false;
   }
   function wireFit() {
-    $('fit-btn').addEventListener('click', runFit);
-    $('cand').max = String(cands.length);
-    $('cand').addEventListener('input', (e) => showCandidate(Number(e.target.value)));
     $('go-predict').addEventListener('click', () => { show('step-predict'); drawZoom(); });
   }
 
@@ -223,7 +180,7 @@
     svg('path', { d: ellipsePath(state.fit, 1, f.map), fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.2, opacity: 0.5 }, root);
     const [kx, ky] = f.map(...D.kepler.pos100);
     svg('circle', { cx: kx, cy: ky, r: 6, fill: '#fff', stroke: 'var(--ink)', 'stroke-width': 2 }, root);
-    svg('text', { x: kx + 10, y: ky - 10 }, root).textContent = 'your fitted orbit, year 100';
+    svg('text', { x: kx + 10, y: ky - 10 }, root).textContent = 'your orbit says here';
     const bar = 0.1 * f.s;
     svg('line', { x1: 20, x2: 20 + bar, y1: Z.H - 20, y2: Z.H - 20, stroke: 'var(--soft)', 'stroke-width': 2 }, root);
     svg('text', { x: 20, y: Z.H - 28, class: 'tick' }, root).textContent = '0.1 AU';
@@ -250,8 +207,7 @@
         c.zNode = svg('circle', { cx: x, cy: y, r: 5, fill: 'var(--rival)', opacity: 0.85 }, state.zRivals);
       });
       const spread = Math.max(...cands.flatMap((a) => cands.map((b) => Math.hypot(a.pos100[0] - b.pos100[0], a.pos100[1] - b.pos100[1]))));
-      $('zoom-key').insertAdjacentHTML('beforeend', '<span class="key" style="background:var(--rival)"></span>the 14 planet fits');
-      $('predict-out').innerHTML = `Grey dots are the ${cands.length} fits from step 2. They land up to <strong>${fmt(spread, 1)} AU</strong> apart. To pass, a forecast has to be within ${D.tolerance} AU.`;
+      $('predict-out').innerHTML = `Each grey dot is a different hidden planet that fits the six years just as well. They disagree by up to <strong>${fmt(spread, 1)} AU</strong>.`;
       $('go-reveal').hidden = false;
     }
   }
@@ -278,7 +234,7 @@
     }
     for (let t = 0; t <= R.tmax; t += 2) svg('text', { x: f.x(t), y: R.H - 14, 'text-anchor': 'middle', class: 'tick' }, root).textContent = t;
     svg('text', { x: R.W - R.r, y: R.H - 2, 'text-anchor': 'end' }, root).textContent = 'year';
-    svg('text', { x: 14, y: R.t + (R.H - R.t - R.b) / 2, transform: `rotate(-90 14 ${R.t + (R.H - R.t - R.b) / 2})`, 'text-anchor': 'middle' }, root).textContent = 'days ahead of planet-free orbit';
+    svg('text', { x: 14, y: R.t + (R.H - R.t - R.b) / 2, transform: `rotate(-90 14 ${R.t + (R.H - R.t - R.b) / 2})`, 'text-anchor': 'middle' }, root).textContent = 'days early or late';
     state.dLabel = svg('text', { x: f.x(11), y: R.t + 14, 'text-anchor': 'middle' }, root);
     state.dLabel.textContent = 'not yet observed';
     const lines = svg('g', { fill: 'none' }, root);
@@ -298,9 +254,8 @@
     drawDrift();
     await wait(500);
     for (const node of state.nextDots) { node.setAttribute('opacity', 1); await wait(45); }
-    state.dLabel.textContent = 'years 6 to 16, revealed';
+    
     await wait(300);
-    const ruled = cands.filter((c) => !c.truth && c.chi2dofNext > 2);
     const truth = cands.find((c) => c.truth);
     cands.forEach((c) => {
       const out = !c.truth && c.chi2dofNext > 2;
@@ -308,15 +263,14 @@
       if (c.truth) { c.dNode.setAttribute('stroke', 'var(--ocean)'); c.dNode.setAttribute('stroke-width', 2.4); c.dNode.parentNode.appendChild(c.dNode); }
       if (c.zNode) { c.zNode.setAttribute('opacity', out ? 0.18 : 1); if (c.truth) { c.zNode.setAttribute('fill', 'var(--ocean)'); c.zNode.setAttribute('r', 6); } }
     });
-    const said = { yes: 'You said yes.', no: 'You said no.', unsure: "You said you couldn't tell." }[state.answer] || '';
     const rivals = cands.length - 1;
-    $('reveal-out').innerHTML = `${ruled.length === rivals ? `All ${rivals}` : `${ruled.length} of ${rivals}`} rival planets ruled out. <strong>There is a planet:</strong> ${fmt(truth.planet.m / JUPITER, 1)} Jupiter masses at ${fmt(truth.planet.a, 1)} AU. ${said}`;
+    $('reveal-out').innerHTML = `<strong>There was a planet</strong>, twice Jupiter's mass. Only one of the ${rivals + 1} fits survives the new data.`;
     if (state.tap) {
       const miss = Math.hypot(state.tap[0] - truth.pos100[0], state.tap[1] - truth.pos100[1]);
       const f = state.zf;
       const [tx, ty] = f.map(...truth.pos100);
       svg('text', { x: tx - 10, y: ty + 4, 'text-anchor': 'end', style: 'fill:var(--ocean)' }, state.zRivals).textContent = 'where it really is';
-      $('predict-out').innerHTML = `Your forecast missed the true year-100 position by <strong>${fmt(miss)} AU</strong>. ${miss <= D.tolerance ? 'Inside the target.' : `The target was ${D.tolerance} AU.`}`;
+      $('predict-out').innerHTML = `You were <strong>${fmt(miss)} AU</strong> off.`;
     }
     $('go-ai').hidden = false;
   }
@@ -326,12 +280,10 @@
     const g = D.gemini;
     const range = (est) => [Math.min(...est), Math.max(...est)];
     const [a1, a2] = range(g.alone.estimates);
-    const [l1, l2] = range(g.long.estimates);
-    const pct = (v) => Math.round(v * 100);
+        const pct = (v) => Math.round(v * 100);
     const rows = [
-      ['You', 'these six years', 'you', state.conf / 100, state.conf / 100, `${state.conf}%`],
-      [g.model, 'the same six years', 'ai', a1, a2, `${pct(a1)}–${pct(a2)}% · solved ${g.alone.solved} of ${g.alone.attempts}`],
-      [g.model, 'given 60 years', 'ai', l1, l2, `${pct(l1)}–${pct(l2)}% · solved ${g.long.solved} of ${g.long.attempts}`],
+      ['You', '', 'you', state.conf / 100, state.conf / 100, `${state.conf}% sure`],
+      [g.model, `solved it ${g.alone.solved} of ${g.alone.attempts} times`, 'ai', a1, a2, `${pct(a1)}–${pct(a2)}% sure`],
     ];
     $('bars').innerHTML = rows.map(([who, sub, cls, lo, hi, label]) => {
       const left = lo * 100;
@@ -340,8 +292,7 @@
         `<div class="track"><div class="fill ${cls}" style="left:${left}%;width:${width}%"></div>` +
         `<span class="val" style="left:${Math.min(left + width, 62)}%">${label}</span></div></div>`;
     }).join('');
-    const pass = cands.filter((c) => c.queryErr <= D.tolerance).length;
-    $('ai-out').innerHTML = `From six years, <strong>${pass} of ${cands.length}</strong> equally good fits passes, and nothing in the data says which. Gemini's five attempts each missed by ${fmt(D.kepler.queryErr)} AU, the same as the planet-free orbit.`;
+    $('ai-out').textContent = 'Six years can’t tell the planets apart, so nobody can make this forecast reliably. The AI was sure it could.';
   }
 
   // ---------- Step 6: one more observation ----------
@@ -357,7 +308,6 @@
     const iAll = D.driftT.findIndex((v, i) => v >= S.t0 && counts[i] === rivals);
     const tAll = D.driftT[iAll];
     const n = counts[iOf(t)];
-    const n16 = counts[iOf(16)];
 
     $('scope-fig').hidden = false;
     const root = $('scope');
@@ -375,16 +325,15 @@
     svg('path', { d: `${d}L${x(S.t1)} ${y(0)}L${x(S.t0)} ${y(0)}Z`, fill: 'var(--ocean)', opacity: 0.12 }, root);
     svg('path', { d, fill: 'none', stroke: 'var(--ocean)', 'stroke-width': 1.6 }, root);
     svg('line', { x1: x(tAll), x2: x(tAll), y1: S.t, y2: y(0), stroke: 'var(--ocean)', 'stroke-dasharray': '4 4' }, root);
-    svg('text', { x: x(tAll) + 6, y: y(0) - 8, style: 'fill:var(--ocean)' }, root).textContent = `soonest: year ${tAll}`;
+    svg('text', { x: x(tAll) + 6, y: y(0) - 8, style: 'fill:var(--ocean)' }, root).textContent = `best: year ${tAll}`;
     svg('line', { x1: x(t), x2: x(t), y1: S.t, y2: y(0), stroke: 'var(--coral)', 'stroke-width': 1.5 }, root);
     svg('circle', { cx: x(t), cy: y(n), r: 5, fill: 'var(--coral)' }, root);
 
     const yrs = (v) => String(Math.round(v * 100) / 100);
     let msg;
-    if (n === rivals && Math.abs(t - tAll) < 1e-6) msg = `Year ${yrs(t)} rules out <strong>all ${rivals}</strong> rivals. That's the soonest one observation can.`;
-    else if (n === rivals) msg = `Year ${yrs(t)} rules out <strong>all ${rivals}</strong> rivals. Year ${yrs(tAll)} would have too, ${yrs(t - tAll)} years sooner.`;
-    else msg = `Year ${yrs(t)} rules out <strong>${n} of ${rivals}</strong> rivals. Year ${yrs(tAll)} would rule out all of them.`;
-    if (Math.abs(t - 16) > 1e-6 && n16 < rivals) msg += ` Waiting isn't the same as timing: year 16 rules out only ${n16}.`;
+    if (n === rivals && t - tAll < 1) msg = `Year ${yrs(t)} rules out <strong>every wrong planet</strong>.`;
+    else if (n === rivals) msg = `Year ${yrs(t)} works, but year ${yrs(tAll)} would have told you ${yrs(t - tAll)} years sooner.`;
+    else msg = `Year ${yrs(t)} rules out <strong>${n} of the ${rivals}</strong> wrong planets. Year ${yrs(tAll)} would rule out all of them.`;
     $('scope-out').innerHTML = msg;
   }
 
