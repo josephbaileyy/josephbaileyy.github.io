@@ -374,3 +374,4 @@ pre {
 .record-row > summary:hover { background: var(--soft); border-radius: .6rem; }
 .record-row[open] > summary { border-bottom: 1px solid var(--line); border-radius: .6rem .6rem 0 0; }
 .record-row .record-card { border: 0; border-radius: 0 0 .6rem .6rem; }
+.story .user .bubble { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
