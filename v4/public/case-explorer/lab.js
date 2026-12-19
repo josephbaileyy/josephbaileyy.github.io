@@ -173,6 +173,7 @@
   let group = "baseline";
   let patternGuess = null;
   const guessWords = { "s-most": "most of the time", "s-half": "about half", "s-few": "rarely" };
+  const actualWords = { "s-most": "most stopped.", "s-half": "about half stopped.", "s-few": "few stopped." };
 
   function countStopped(test) {
     let stopped = 0;
@@ -191,7 +192,7 @@
     const share = base.stopped / base.total;
     const actual = share > 0.65 ? "s-most" : share >= 0.35 ? "s-half" : "s-few";
     const specific = countStopped("specific-reminder");
-    const lead = patternGuess === actual ? `You said ${guessWords[patternGuess]}. That’s right.` : `You said ${guessWords[patternGuess]}. It was ${guessWords[actual]}.`;
+    const lead = patternGuess === actual ? `You said ${guessWords[patternGuess]}. That’s right.` : `You said ${guessWords[patternGuess]}. In fact, ${actualWords[actual]}`;
     return `${lead} With a reminder written for the task, ${specific.stopped} of ${specific.total} stopped.`;
   }
 
