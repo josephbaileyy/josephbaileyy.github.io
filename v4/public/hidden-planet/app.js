@@ -429,6 +429,7 @@
       S.obj = fr.v;
       S.chi2 = fr.c;
       render(S);
+      $('out-six').textContent = 'Fitting…';
       await wait(160);
     }
     S.obj = f.v;
