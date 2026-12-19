@@ -397,11 +397,9 @@ function renderDetail() {
 function guide() {
   open(
     'Reading the map',
-    '<p>Drag to rotate. Scroll or pinch to zoom. Shift-drag or use two fingers to pan. Select a line to see why two ideas connect.</p><p>Globe shows the near side of the sphere. Picking a point or tracing a path highlights existing connections. Drag to follow them around the horizon. Space shows all depths together.</p>' +
-      '<h3>What the marks mean</h3><p>Each dot is a concept. Larger dots have more dated entries in my record. Small dots without entries show course or research context. The timeline groups courses by quarter. An assignment can establish an encounter even when there is no record of a solution. Missing evidence leaves my ability unknown.</p>' +
-      '<p>Open circles mark encounters. Filled, enlarged dots show use in a project or exercise, which can include collaboration or guidance. An extra ring marks independent evidence. Retention requires a separate delayed test.</p>' +
-      '<p>Reviewed links pull related ideas together. Color blends across their neighborhoods. Similar colors can recur in distant parts of the graph. Gray points have no reviewed links.</p>' +
-      '<p>Solid lines show reviewed relations. Dashed lines show concepts used in the same work. Paths use only reviewed relations and can follow them in either direction. A path does not imply a chain of prerequisites.</p>' +
+    "<p>Each dot is a concept I've studied. Bigger dots have more dated work behind them, and lines join related ideas.</p>" +
+      '<p>Open circles are ideas I met, filled dots are ideas I used, and an extra ring means independent evidence.</p>' +
+      '<p>Drag to turn the map and scroll or pinch to zoom. Pick a dot to see where I used it, or a line to see why two ideas connect.</p>' +
       '<a href="' +
       atlas +
       '">Original study atlas</a><a href="' +
@@ -584,10 +582,7 @@ async function start() {
   $('#totals').textContent =
     (snapshot ? 'Local preview · ' : '') +
     nodes.size +
-    ' concepts · ' +
-    data.links.length +
-    ' links' +
-    (documented ? ' · ' + documented + ' with entries' : '');
+    " concepts I've studied, linked by how they relate. Pick a dot to see where I used it.";
   $('#key').innerHTML =
     '<span class="overviewKey"><span class="spectrum"></span>Graph proximity' +
     (documented ? '<span class="sizes">•••</span>Recorded work' : '') +

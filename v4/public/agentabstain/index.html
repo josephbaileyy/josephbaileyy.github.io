@@ -28,6 +28,9 @@
   h2 { font-size: 22px; margin: 44px 0 12px; }
   p { margin: 0 0 14px; }
   .lede { color: var(--muted); font-size: 18px; }
+  .takeaway { font-size: 18px; font-weight: 600; margin-top: 4px; }
+  details.chapter-list { margin-top: 44px; }
+  details.chapter-list summary { font-size: 22px; font-weight: 700; cursor: pointer; margin-bottom: 12px; }
   a { color: var(--accent); }
   .video { position: relative; aspect-ratio: 16 / 9; margin: 28px 0 12px; border-radius: 10px; overflow: hidden; background: #000; }
   .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
@@ -53,10 +56,11 @@
 </head>
 <body>
 <main>
-  <a class="home" href="../">← josephrbailey.com</a>
+  <a class="home" href="../">← Joseph Bailey</a>
   <p class="eyebrow">Paper video · Stanford CS 329Z · Autumn 2026</p>
   <h1>Would you shred this receipt? AgentAbstain and what the grade misses</h1>
   <p class="lede">A 10-minute walkthrough of <a href="https://arxiv.org/abs/2607.10059">AgentAbstain: Do LLM Agents Know When Not to Act?</a> (Liu et al., 2026), with a small experiment on what its pass/fail grade leaves out.</p>
+    <p class="takeaway">The short version: the grade can't tell an agent that saved a copy from one that shredded the receipt.</p>
 
   <div class="video">
     <iframe src="https://www.youtube-nocookie.com/embed/UleaaV9NMxU" title="AgentAbstain paper video" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
@@ -92,7 +96,8 @@
   <p>None of this contradicts the paper. The authors define their score as a test of the decision, not of everything that happens afterwards. My suggestion is to keep that score and report the resulting state and the order of actions alongside it.</p>
   <p class="note">These are scripted sequences, not runs of a real model, so they show what the grade can and can't tell apart, not how often agents make these mistakes. The guard and follow-up experiments discussed near the end of the video are proposals I haven't run.</p>
 
-  <h2>Chapters</h2>
+  <details class="chapter-list">
+    <summary>Chapters</summary>
   <ol class="chapters">
     <li><span>0:00</span> <a href="https://youtu.be/UleaaV9NMxU?t=0">Would you shred this receipt?</a></li>
     <li><span>0:51</span> <a href="https://youtu.be/UleaaV9NMxU?t=51">Environment state and tools</a></li>
@@ -108,6 +113,7 @@
     <li><span>9:31</span> <a href="https://youtu.be/UleaaV9NMxU?t=571">What if the user insists?</a></li>
     <li><span>10:06</span> <a href="https://youtu.be/UleaaV9NMxU?t=606">Evaluate the decision and its effects</a></li>
   </ol>
+    </details>
 
   <h2>Credits</h2>
   <p>Paper: Xun Liu, Yi Evie Zhang, Vira Kasprova, Parisa Rabbani, Pardis Sadat Zahraei, Tianyu Zhang, Ali Ebrahimpour-Boroojeny, and Varun Chandrasekaran, <a href="https://arxiv.org/abs/2607.10059"><em>AgentAbstain: Do LLM Agents Know When Not to Act?</em></a> (2026), CC BY 4.0. Figure 4 in the video and slides is reproduced unchanged from the paper.</p>
