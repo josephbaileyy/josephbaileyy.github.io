@@ -80,6 +80,7 @@ describe('v4 production output', () => {
       'img/projects/neutrino-video.webp',
       'img/projects/predict-own-success.webp',
       'img/projects/agentabstain-video.webp',
+      'img/projects/agentabstain-thumbnail.webp',
       'audio/fugue.m4a',
       'audio/fugue-notes.json',
       'img/home/with-camera.jpg',
