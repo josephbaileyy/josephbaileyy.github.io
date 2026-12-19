@@ -22,7 +22,7 @@ sit under the introduction and stay pinned to the top once you scroll past it,
 with the section in view marked (`js/components/nav.js`). The home page has no top row
 and opens on the introduction (Notes pages keep a row with a link home); Probability, Concept Space and the CV are linked
 from the footer (and the CV from the introduction). Research leads with
-the neutrino work (unfolding schematic plus three headline numbers), then a grid of
+the neutrino work (a full-width unfolding schematic, three headline numbers and the observatory card), then a grid of
 four cards, each with one result line, labeled evidence links and a “Details” disclosure.
 All research figures share the site palette and carry no visible caption or kind tag (each is labelled well enough to stand alone, and the full description stays for screen readers):
 the X17 schematic and the LIGO focal-length diagram (which embeds the real, recoloured
@@ -67,12 +67,18 @@ yet. `data.json` holds only real task data, Gemini's forecasts and REBOUND fits;
 it with `python v4/scripts/hidden-planet-data.py /path/to/predict-own-success` (needs
 numpy, scipy and rebound).
 
-## Status link
+## Observatory card
 
-The first research entry's evidence links include “Research observatory” (with a live dot), a link to
-`/status/`. That page and its data are published by a separate Pages project on the
-same domain, not by this build, so the homepage e2e check skips `/status/` in its
-local-link check.
+The neutrino entry ends with a small dark card in the research observatory's look
+(`.observatory-card` in `styles/home.css`) that links to `/status/`. That page and
+its data are published by a separate Pages project on the same domain, not by this
+build, so `js/components/observatory.js` reads `/status/status.json` in the browser
+and fills in how many agents are running or paused, the soonest open milestone and
+the last check-in. As on the observatory, colour means status only: green running,
+a dashed gray dot when the check-in is stale, amber when the next milestone is
+Joseph's call. Without JavaScript, or when the file can't be read (as in local
+preview), the card keeps its built-in sentence and link. The homepage e2e check
+skips `/status/` in its local-link check.
 
 ## Probability reader
 

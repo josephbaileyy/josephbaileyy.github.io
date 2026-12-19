@@ -2583,3 +2583,256 @@ footer nav {
     padding: 11px 12px;
   }
 }
+
+/* Research lead and observatory card.
+   The current project gets the widest picture on the page: the unfolding diagram
+   spans the section, with the text on the left and the three numbers stacked on
+   the right. Under it, a small card in the research observatory's dark look shows
+   what its agents are doing. As on the observatory, colour there means status
+   only: green running, gray paused, amber when the next step is Joseph's. */
+.research-lead {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-areas:
+    'visual visual'
+    'heading stats'
+    'summary stats'
+    'links stats'
+    'observatory observatory';
+  gap: 0 48px;
+}
+.research-lead > .research-visual {
+  align-self: stretch;
+  margin: 0 0 24px;
+}
+.research-visual--lead .research-frame {
+  gap: 6px;
+  padding: 28px clamp(18px, 4%, 48px) 14px;
+}
+.research-visual--lead .preview-caption {
+  align-self: flex-end;
+}
+.research-lead > .entry-heading h3 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.research-lead > .entry-heading {
+  margin-bottom: 8px;
+}
+#research .research-lead .research-meta {
+  margin: 12px 0 14px;
+}
+.research-lead > .research-stats {
+  grid-area: stats;
+  align-self: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin: 4px 0 0;
+  padding-left: 28px;
+  border-left: 1px solid var(--home-rule);
+}
+.research-lead > .research-stats dd {
+  font-size: 36px;
+}
+.research-lead > .observatory-card {
+  grid-area: observatory;
+  margin-top: 28px;
+}
+@media (max-width: 760px) {
+  .research-lead {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'heading' 'visual' 'summary' 'stats' 'links' 'observatory';
+    gap: 0;
+  }
+  .research-lead > .research-visual {
+    margin: 4px 0 16px;
+  }
+  .research-visual--lead .research-frame {
+    padding: 18px 14px 12px;
+  }
+  .research-lead > .entry-heading h3 {
+    font-size: 19px;
+  }
+  .research-lead > .research-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0 0 14px;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .research-lead > .research-stats dd {
+    font-size: 26px;
+  }
+}
+
+.observatory-card {
+  --ro-text: #e6edf3;
+  --ro-text-2: #a3afbc;
+  --ro-accent: #7db3e8;
+  --ro-running: #3dd6a3;
+  --ro-paused: #8a96a3;
+  --ro-waiting: #f2b84b;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'head head'
+    'agents open'
+    'next open';
+  gap: 6px 32px;
+  padding: 20px 26px 22px;
+  border: 1px solid #26303c;
+  border-radius: 12px;
+  color: var(--ro-text);
+  background:
+    radial-gradient(1px 1px at 12% 30%, #ffffffb3 50%, transparent 51%),
+    radial-gradient(1px 1px at 31% 78%, #ffffff80 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 47% 22%, #ffffff99 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 64%, #ffffff73 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 18%, #ffffffa6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 91% 72%, #ffffff80 50%, transparent 51%),
+    radial-gradient(1px 1px at 22% 58%, #ffffff59 50%, transparent 51%),
+    radial-gradient(120% 140% at 100% 0%, #2b5fa047, transparent 60%),
+    #070b12;
+  overflow: hidden;
+}
+/* Corner brackets, as on the observatory's panels. */
+.observatory-card::before,
+.observatory-card::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--ro-accent);
+  opacity: 0.7;
+  pointer-events: none;
+}
+.observatory-card::before {
+  top: 8px;
+  left: 8px;
+  border-top-width: 1.5px;
+  border-left-width: 1.5px;
+}
+.observatory-card::after {
+  right: 8px;
+  bottom: 8px;
+  border-right-width: 1.5px;
+  border-bottom-width: 1.5px;
+}
+.observatory-card p {
+  margin: 0;
+}
+.observatory-head {
+  grid-area: head;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 4px;
+}
+.observatory-eyebrow,
+.observatory-checked {
+  font-family: var(--home-code-font);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ro-text-2);
+}
+.observatory-checked {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.observatory-agents {
+  grid-area: agents;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ro-text);
+}
+.observatory-next {
+  grid-area: next;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ro-text-2);
+}
+.observatory-label {
+  font-weight: 600;
+  color: var(--ro-text);
+}
+.observatory-next.is-joseph .observatory-label {
+  color: var(--ro-waiting);
+}
+.observatory-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--ro-running);
+  box-shadow: 0 0 8px #3dd6a3bf;
+  transform: translateY(-1px);
+  animation: observatory-pulse 2s ease-in-out infinite;
+}
+.observatory-card.is-stale .observatory-dot {
+  background: transparent;
+  border: 1.5px dashed var(--ro-paused);
+  box-shadow: none;
+  animation: none;
+}
+@keyframes observatory-pulse {
+  50% {
+    box-shadow: 0 0 2px #3dd6a340;
+  }
+}
+.observatory-open {
+  grid-area: open;
+  align-self: center;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #7db3e866;
+  border-radius: 8px;
+  color: var(--ro-accent);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: inset 0 0 12px #7db3e81a;
+  transition:
+    color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+.observatory-open:hover,
+.observatory-open:focus-visible {
+  color: #a9cdf0;
+  border-color: var(--ro-accent);
+  box-shadow:
+    0 0 16px #7db3e840,
+    inset 0 0 12px #7db3e81a;
+}
+.observatory-open:focus-visible {
+  outline: 2px solid var(--ro-accent);
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .observatory-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'agents' 'next' 'open';
+    padding: 18px 18px 20px;
+  }
+  .observatory-agents {
+    font-size: 16px;
+  }
+  .observatory-open {
+    justify-self: start;
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .observatory-dot {
+    animation: none;
+  }
+}
