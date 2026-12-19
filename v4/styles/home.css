@@ -1707,9 +1707,20 @@ footer nav {
   align-self: end;
   min-height: 1px;
 }
+/* Beside the chart, the subject labels take the chart's height and never set it,
+   so opening an area with many subjects (Physics has seven) leaves the chart still. */
+@media (min-width: 761px) {
+  .atlas-subjects {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    contain: size;
+  }
+}
 .atlas-subjects .atlas-legend {
   margin: 0;
-  gap: 4px;
+  gap: 2px;
   font-size: 14px;
   animation: atlas-fade 0.3s ease both;
 }
@@ -1717,7 +1728,7 @@ footer nav {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 32px;
+  min-height: 30px;
   padding: 4px 10px;
   border: 0;
   border-radius: 999px;
