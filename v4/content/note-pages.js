@@ -59,7 +59,6 @@ export function prepareNotePages(root) {
     '/',
     '/notes/',
     '/probability/',
-    '/agentabstain/',
     ...notes.map((note) => `/notes/${note.slug}.html`),
   ];
   writeIfChanged(

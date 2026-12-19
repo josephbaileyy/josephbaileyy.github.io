@@ -17,7 +17,7 @@ const pinnedTasks = [
     status: 'completed',
     due: '2026-11-13T23:59:00-08:00',
     due_display: 'Fri Nov 13',
-    href: './agentabstain/',
+    href: 'https://youtu.be/UleaaV9NMxU',
   },
 ];
 const dayMs = 24 * 60 * 60 * 1000;

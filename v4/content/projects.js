@@ -60,16 +60,16 @@ export const projects = Object.freeze([
     stack: Object.freeze(['Python', 'LLM agents', 'evaluation', 'science communication']),
     links: Object.freeze([
       Object.freeze({
-        label: 'Watch and read more',
-        href: './agentabstain/',
-      }),
-      Object.freeze({
         label: 'Watch on YouTube',
         href: 'https://youtu.be/UleaaV9NMxU',
       }),
       Object.freeze({
         label: 'Slides (PDF)',
         href: './agentabstain/AgentAbstain_slides_Joseph_Bailey.pdf',
+      }),
+      Object.freeze({
+        label: 'Code and traces (ZIP)',
+        href: './agentabstain/AgentAbstain_receipt_audit.zip',
       }),
     ]),
   }),
