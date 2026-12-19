@@ -98,7 +98,7 @@ export function renderCourseAtlas() {
     else years.push({ year, span: 1 });
   }
   return `<div class="course-atlas" data-course-atlas>
-    <div class="atlas-heading"><h3>Courses</h3><p>${courses.length - upcoming} taken · ${upcoming} in progress</p></div>
+    <div class="atlas-heading"><h3>Courses</h3><p>${courses.length - upcoming} taken · ${upcoming} in ${escape(courseQuarters.at(-1).label)}</p></div>
     <div class="atlas-filters" role="group" aria-label="Highlight courses by area">${courseAreas
       .map((area) => {
         const count = courses.filter((course) => course.area === area.id).length;

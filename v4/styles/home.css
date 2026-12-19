@@ -831,8 +831,7 @@ h1 em {
   grid-template-areas:
     'visual heading'
     'visual summary'
-    'visual links'
-    'demo demo';
+    'visual links';
   align-content: start;
   gap: 0 32px;
   padding: 24px 0 28px;
@@ -840,7 +839,7 @@ h1 em {
 }
 .research-lead > .research-visual {
   grid-area: visual;
-  align-self: start;
+  align-self: center;
 }
 .research-lead > .entry-heading {
   grid-area: heading;
@@ -850,11 +849,6 @@ h1 em {
 }
 .research-lead > .evidence-links {
   grid-area: links;
-}
-.research-lead > .explanation,
-.research-lead > .unfolding-link {
-  grid-area: demo;
-  margin: 18px 0 0;
 }
 .research-summary > p {
   margin: 0;
@@ -905,7 +899,20 @@ h1 em {
 }
 .research-visual--lead .research-frame {
   aspect-ratio: auto;
-  padding: 22px 18px 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 22px 18px 12px;
+  color: var(--home-ink);
+  text-decoration: none;
+}
+/* The diagram opens the demo; its caption says so, as on the project cards. */
+.research-visual--lead .preview-caption {
+  font-size: 13px;
+  color: var(--home-ink);
+}
+.research-visual--lead a.research-frame:hover .preview-caption {
+  text-decoration: underline;
 }
 .research-frame svg {
   display: block;
@@ -971,7 +978,7 @@ a.research-frame:focus-visible {
 @media (max-width: 760px) {
   .research-lead {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'heading' 'visual' 'summary' 'links' 'demo';
+    grid-template-areas: 'heading' 'visual' 'summary' 'links';
   }
   .research-lead > .research-visual {
     margin: 4px 0 16px;
@@ -1292,20 +1299,6 @@ a.research-frame:focus-visible {
 }
 .music-card.is-playing .music-symbol {
   opacity: 0.35;
-}
-.instrument-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  padding: 0;
-  margin: 20px 0 0;
-  font-size: 11px;
-}
-.instrument-tags li {
-  border: 1px solid #c8d1c2;
-  padding: 3px 9px;
-  border-radius: 20px;
 }
 .note-list {
   list-style: none;
@@ -2482,8 +2475,7 @@ main > .introduction:first-child {
 
 /* Disclosures read as controls: a chevron that turns when open. */
 .research-more > summary,
-.more-projects > summary,
-.unfolding-link > a {
+.more-projects > summary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -2501,8 +2493,7 @@ main > .introduction:first-child {
   display: none;
 }
 .research-more > summary::before,
-.more-projects > summary::before,
-.unfolding-link > a::before {
+.more-projects > summary::before {
   content: '';
   width: 6px;
   height: 6px;
@@ -2515,8 +2506,7 @@ details[open] > summary::before {
   transform: rotate(45deg) translate(-1px, -1px);
 }
 .research-more > summary:hover,
-.more-projects > summary:hover,
-.unfolding-link > a:hover {
+.more-projects > summary:hover {
   border-color: var(--home-link);
   text-decoration: none;
 }

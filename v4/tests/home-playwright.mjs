@@ -144,7 +144,7 @@ try {
   });
   // The unfolding explanation is now its own page, linked from the lead research entry.
   assert.equal(
-    await page.locator('#minerva-omnifold .unfolding-link a').getAttribute('href'),
+    await page.locator('#minerva-omnifold a.unfolding-link').getAttribute('href'),
     './unfolding/',
   );
   await page.setViewportSize({ width: 320, height: 900 });
@@ -181,7 +181,7 @@ try {
     await plain.locator('#minerva-omnifold > .evidence-links a[href="/status/"]').innerText(),
     'Research observatory',
   );
-  assert.equal(await plain.locator('.unfolding-link a').isVisible(), true);
+  assert.equal(await plain.locator('a.unfolding-link').isVisible(), true);
   const localLinks = await plain.locator('a').evaluateAll((anchors) => [
     ...new Set(
       anchors

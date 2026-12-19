@@ -90,10 +90,6 @@ const sentences = {
   },
 };
 
-// The interactive explanation lives on its own page, /unfolding/.
-function unfoldLink() {
-  return `<p class="unfolding-link"><a id="unfolding-explanation" href="./unfolding/">What is unfolding? Try the interactive demo</a></p>`;
-}
 
 // One real figure and one headline result per project; the fuller text sits in a disclosure.
 const researchVisuals = {
@@ -191,7 +187,7 @@ function researchLead(id) {
   const copy = sentences[id];
   const { stats } = researchVisuals[id];
   return `<article id="${id}" class="research-lead">
-      <figure class="research-visual research-visual--lead"><div class="research-frame">${unfoldingSchematic()}</div><figcaption class="visually-hidden">The detector blurs what happened; unfolding estimates it back.</figcaption></figure>
+      <figure class="research-visual research-visual--lead"><a class="research-frame unfolding-link" id="unfolding-explanation" href="./unfolding/">${unfoldingSchematic()}<span class="preview-caption">What is unfolding? Try the interactive demo →</span></a><figcaption class="visually-hidden">The detector blurs what happened; unfolding estimates it back.</figcaption></figure>
       <header class="entry-heading"><h3>${titleLink(copy.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <div class="research-summary">
         <p>${escape(copy.brief)}</p>
@@ -199,7 +195,6 @@ function researchLead(id) {
         <p class="research-meta">${escape(copy.points[1])}</p>
       </div>
       ${links(researchEvidence(id, item))}
-      ${unfoldLink()}
     </article>`;
 }
 
@@ -367,7 +362,6 @@ function personalList() {
       </div>
       <div class="life-copy"><h3>Piano and saxophone</h3><p>${escape(personal.music)}</p><p class="card-link"><a class="personal-link music-link" href="${personal.saxUrl}" target="_blank" rel="noopener noreferrer">${escape(personal.saxCaption)} ↗</a></p>
         <figure class="piano-recording"><figcaption><strong>${escape(personal.piano.composer)} · ${escape(personal.piano.title)}</strong><span>${escape(personal.piano.collection)}</span></figcaption><audio controls preload="none" aria-label="Joseph performing Bach’s Fugue No. 2 in C minor, BWV 847"><source src="${personal.piano.src}" type="audio/mp4"><a href="${personal.piano.src}">Listen to the piano recording</a></audio></figure>
-        <ul class="instrument-tags" aria-label="Instruments"><li>Piano</li><li>Alto saxophone</li><li>Flute</li><li>Clarinet</li></ul>
       </div>
     </article>
   </div>`;
