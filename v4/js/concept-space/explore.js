@@ -397,9 +397,9 @@ function renderDetail() {
 function guide() {
   open(
     'Reading the map',
-    "<p>Each dot is a concept I've studied. Bigger dots have more dated work behind them, and lines join related ideas.</p>" +
-      '<p>Open circles are ideas I met, filled dots are ideas I used, and an extra ring means independent evidence.</p>' +
-      '<p>Drag to turn the map and scroll or pinch to zoom. Pick a dot to see where I used it, or a line to see why two ideas connect.</p>' +
+    '<p>Each dot is a concept. Larger dots have more dated entries in my record.</p>' +
+      '<p>Open circles mark encounters. Filled, enlarged dots show use in a project or exercise. An extra ring marks independent evidence.</p>' +
+      '<p>Drag to rotate. Scroll or pinch to zoom. Select a line to see why two ideas connect.</p>' +
       '<a href="' +
       atlas +
       '">Original study atlas</a><a href="' +
@@ -582,7 +582,10 @@ async function start() {
   $('#totals').textContent =
     (snapshot ? 'Local preview · ' : '') +
     nodes.size +
-    " concepts I've studied, linked by how they relate. Pick a dot to see where I used it.";
+    ' concepts · ' +
+    data.links.length +
+    ' links' +
+    (documented ? ' · ' + documented + ' with entries' : '');
   $('#key').innerHTML =
     '<span class="overviewKey"><span class="spectrum"></span>Graph proximity' +
     (documented ? '<span class="sizes">•••</span>Recorded work' : '') +
