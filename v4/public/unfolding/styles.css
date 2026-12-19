@@ -293,6 +293,28 @@ footer .links {
   color: var(--warn);
 }
 
+.bins {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 3px;
+  background: var(--panel);
+}
+.bins button {
+  min-height: 44px;
+  padding: 0 1.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.bins button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--panel);
+}
+
 @media (max-width: 640px) {
   .cards {
     grid-template-columns: 1fr;

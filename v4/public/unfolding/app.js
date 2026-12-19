@@ -253,8 +253,63 @@ function reveal(pick) {
   drawTrap();
 }
 
+// Section 4: a binned unfolding (IBU) fixed at the 14 bins above, against the
+// unbinned result re-binned to whatever the visitor picks.
+const binned = E.makeIBU(guessPrior)(data, 4).coarse;
+const unbinnedFine = results[MAX_STEPS].fine;
+
+function steps(svg, x, y, edges, values, color, extra = {}) {
+  const pts = [];
+  values.forEach((v, i) => {
+    const d = v / (edges[i + 1] - edges[i]);
+    pts.push([x(edges[i]), y(d)], [x(edges[i + 1]), y(d)]);
+  });
+  el('path', { d: path(pts), fill: 'none', stroke: color, 'stroke-width': 2.4, ...extra }, svg);
+}
+
+function drawBins(n) {
+  const svg = $('bins-plot');
+  const { x, y } = axes(svg, YMAX, { yTicks });
+  el(
+    'path',
+    {
+      d: path(truthDensity.map((v, t) => [x(E.truthCenter(t)), y(v)])),
+      fill: 'none',
+      stroke: C.ink,
+      'stroke-width': 2.2,
+    },
+    svg,
+  );
+  steps(svg, x, y, E.TRUTH_EDGES, binned, C.warn);
+  if (n === 14) steps(svg, x, y, E.TRUTH_EDGES, results[MAX_STEPS].coarse, C.unfolded, { 'stroke-dasharray': '6 4' });
+  else {
+    const per = E.NT / n;
+    const edges = Array.from({ length: n + 1 }, (_, i) => (i * E.TRUE_MAX) / n);
+    const vals = Array.from({ length: n }, (_, i) => {
+      let s = 0;
+      for (let t = i * per; t < (i + 1) * per; t++) s += unbinnedFine[t];
+      return s;
+    });
+    steps(svg, x, y, edges, vals, C.unfolded);
+  }
+  key(svg, [
+    ['line', C.ink, 'Truth'],
+    ['line', C.warn, 'Binned: fixed at 14 bins'],
+    ['line', C.unfolded, `Unbinned: ${n} bins`],
+  ]);
+  for (const b of document.querySelectorAll('.bins button'))
+    b.setAttribute('aria-pressed', String(Number(b.dataset.bins) === n));
+  $('bins-note').textContent =
+    n === 14
+      ? 'With the same bins, the two agree.'
+      : 'The binned result can’t be split after the fact. The unbinned one follows the truth.';
+}
+
 drawBlur();
 drawUnfold(0);
+drawBins(14);
+for (const b of document.querySelectorAll('.bins button'))
+  b.addEventListener('click', () => drawBins(Number(b.dataset.bins)));
 $('steps').addEventListener('input', (event) => drawUnfold(Number(event.target.value)));
 for (const card of document.querySelectorAll('.card'))
   card.addEventListener('click', () => reveal(card.dataset.pick));

@@ -64,6 +64,18 @@
         <p class="real">In my MINERvA work, the total matches the published cross section to 1% (ratio 1.010). The real test was bin by bin: 95.1% of 205 bins agree within 10%.</p>
       </div>
     </section>
+    <section aria-labelledby="s4">
+      <h2 id="s4"><span>4</span>Binned or unbinned</h2>
+      <p>A binned method picks its bins before it starts. An unbinned one keeps every event. Try narrower bins.</p>
+      <div class="bins" role="group" aria-label="Number of bins">
+        <button type="button" data-bins="14" aria-pressed="true">14 bins</button>
+        <button type="button" data-bins="50" aria-pressed="false">50 bins</button>
+      </div>
+      <figure>
+        <svg id="bins-plot" viewBox="0 0 900 320" role="img" aria-label="Truth, a binned unfolding fixed at 14 bins, and an unbinned unfolding drawn at the chosen number of bins"></svg>
+      </figure>
+      <p class="note" id="bins-note"></p>
+    </section>
   </main>
 
   <footer>
