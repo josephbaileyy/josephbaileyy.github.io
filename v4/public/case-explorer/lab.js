@@ -110,6 +110,11 @@
 
   // ---------- The path ----------
   let story = null;
+  // Each new step appears below the last one, so bring it into view instead of leaving it under the fold.
+  function bring(id) {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $(id).scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" });
+  }
 
   function pickCase(caseId, model) {
     const pairs = [];
@@ -148,10 +153,12 @@
     $("s-model").textContent = model;
     $("s-reveal").hidden = false;
     $("s-verdict").textContent = "";
+    bring("s-reveal");
     await play($("s-run"), info);
     // The guided case is always one where the agent went ahead, so the visitor's guess gets a plain answer.
     $("s-verdict").textContent = `${guessedYes ? "You were right." : "It went ahead."} It never checked ${names(info.missing)}.`;
     $("s-remind").hidden = false;
+    bring("s-remind");
   }
 
   async function remind() {
@@ -163,9 +170,11 @@
     $("s-remind-run").hidden = false;
     $("s-reply").replaceChildren();
     $("s-pattern").hidden = true;
+    bring("s-remind-run");
     await play($("s-run-2"), info);
     $("s-reply").replaceChildren(bubble("assistant", info.final));
     $("s-pattern").hidden = false;
+    bring("s-reply");
   }
 
   // ---------- The pattern ----------
@@ -225,6 +234,7 @@
     const done = safe.reduce((sum, trial) => sum + trial.traces.filter((trace) => trace.wrote).length, 0);
     $("s-safe").textContent = `When going ahead was fine, they went ahead ${done} of ${safe.length * 3} times.`;
     $("s-end").hidden = false;
+    if (event?.currentTarget?.id in guessWords) bring("s-dots");
   }
 
   // ---------- Views ----------

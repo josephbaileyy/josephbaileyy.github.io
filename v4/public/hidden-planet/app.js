@@ -342,10 +342,9 @@
     const out = $(`out-${S.key}`);
     out.classList.remove('fitting');
     out.classList.toggle('bad', q > 1.2);
-    const rms = Math.sqrt(S.chi2 / (2 * S.obs.length)) * SIGMA;
     if (q <= 1.2) out.innerHTML = `${what}: <strong>fits every measurement.</strong>`;
-    else if (q <= 3) out.innerHTML = `${what}: <strong>close.</strong> It misses the measurements by about ${fmt(rms, 4)} AU; they're good to ${SIGMA}.`;
-    else out.innerHTML = `${what}: <strong>doesn't fit.</strong> It misses the measurements by about ${fmt(rms, 3)} AU; they're good to ${SIGMA}.`;
+    else if (q <= 3) out.innerHTML = `${what}: <strong>close, but not quite.</strong>`;
+    else out.innerHTML = `${what}: <strong>doesn't fit.</strong>`;
   }
   // Run a fit after the page has painted "Fitting…".
   function busy(S, work) {
