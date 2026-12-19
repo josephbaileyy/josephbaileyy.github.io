@@ -1031,10 +1031,10 @@ a.research-frame:focus-visible {
   background: #f3eee7;
 }
 .preview-lord {
-  background: #eaeef0;
+  background: #ecebf5;
 }
 .preview-eval {
-  background: #eef0f4;
+  background: #f8e9e3;
 }
 .preview-splora img,
 .preview-lord img,
@@ -1069,6 +1069,9 @@ a.research-frame:focus-visible {
   width: 100%;
   height: 206px;
   min-height: 0;
+}
+.project-card .preview-soccer {
+  background: #e2f0ed;
 }
 .project-preview svg text {
   font-family: var(--home-font);
@@ -1125,7 +1128,7 @@ a.research-frame:focus-visible {
 .preview-video .preview-caption {
   position: absolute;
   right: 12px;
-  bottom: 12px;
+  top: 12px;
   padding: 3px 8px;
   border-radius: 3px;
   background: #10151bd9;
