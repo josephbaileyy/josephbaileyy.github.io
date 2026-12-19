@@ -157,21 +157,35 @@ function researchEvidence(id, item) {
   return evidence;
 }
 
+// Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding.
 function unfoldingSchematic() {
-  const stages = [
-    ['Underlying physics', '#373833', [1, 2, 5, 13, 32, 65, 91, 65, 32, 13, 5, 2, 1]],
-    ['Detector measurement', '#98795a', [4, 8, 16, 27, 41, 51, 56, 51, 41, 27, 16, 8, 4]],
-    ['Unfolded estimate', '#3d5744', [1, 3, 7, 17, 34, 61, 83, 61, 34, 17, 7, 3, 1]],
+  const tracks = [
+    [-80, -43],
+    [-60, 28],
+    [75, -48],
+    [90, 19],
+    [30, 52],
+    [-20, -57],
+    [50, -14],
   ];
-  return `<svg viewBox="0 0 760 170" role="img" aria-label="Schematic: a sharp distribution is blurred by the detector, then unfolding recovers an estimate of the sharp shape"><defs><filter id="unfold-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="800" height="210"><feDropShadow dx="0" dy="1.6" stdDeviation="1.6" flood-color="#1b1b1a" flood-opacity="0.2"/></filter></defs>${stages
+  const stages = [
+    ['Underlying physics', '#373833', 0],
+    ['Detector measurement', '#98795a', 6],
+    ['Unfolded estimate', '#3d5744', 1.2],
+  ];
+  const filters = stages
+    .filter(([, , blur]) => blur)
     .map(
-      ([title, color, values], k) =>
-        `<g transform="translate(${k * 255} 0)"><defs><linearGradient id="unfold-bar-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0.72"/><stop offset="1" stop-color="${color}"/></linearGradient></defs><path d="M10 10V130H235" fill="none" stroke="#dedbd3"/><g filter="url(#unfold-shadow)">${values
-          .map(
-            (value, i) =>
-              `<rect x="${16 + i * 16.5}" y="${130 - value * 1.2}" width="13" height="${value * 1.2}" rx="1.5" fill="url(#unfold-bar-${k})"/>`,
-          )
-          .join('')}</g><text x="120" y="156" text-anchor="middle">${title}</text></g>`,
+      ([, , blur], k) =>
+        `<filter id="unfold-blur-${k}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${blur}"/></filter>`,
+    )
+    .join('');
+  return `<svg viewBox="0 0 760 170" role="img" aria-label="Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding"><defs>${filters}</defs>${stages
+    .map(
+      ([title, color, blur], k) =>
+        `<g transform="translate(${k * 255} 0)"><g${blur ? ` filter="url(#unfold-blur-${k - 1})"` : ''} stroke="${color}" stroke-width="3" stroke-linecap="round" fill="none">${tracks
+          .map(([dx, dy]) => `<path d="M120 72l${dx} ${dy}"/>`)
+          .join('')}<circle cx="120" cy="72" r="4" fill="${color}" stroke="none"/></g><text x="120" y="156" text-anchor="middle">${title}</text></g>`,
     )
     .join(
       '',
