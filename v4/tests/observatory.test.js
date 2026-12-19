@@ -56,6 +56,8 @@ describe('observatory summary', () => {
     const summary = summarize(status(), now);
     expect(summary).toMatchObject({ running: 2, paused: 1, stale: false, checked: '15 min ago' });
     expect(summary.next).toMatchObject({ label: 'First results', joseph: false, day: 'Sat, Dec 19' });
+    expect(summary.next.late).toBe(false);
+    expect(summarize(status(), Date.parse('2026-12-19T20:00:00Z')).next.late).toBe(true);
   });
 
   it('marks the check-in stale after two missed heartbeats', () => {
