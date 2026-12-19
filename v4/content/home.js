@@ -218,7 +218,7 @@ function researchLead(id) {
 // keeps this sentence and its link.
 function observatoryCard() {
   return `<aside class="observatory-card" data-observatory aria-labelledby="observatory-title">
-        <div class="observatory-head"><p class="observatory-eyebrow" id="observatory-title">Live from the research observatory</p><p class="observatory-checked" data-observatory-checked hidden></p></div>
+        <div class="observatory-head"><p class="observatory-heading" id="observatory-title">Live from the research observatory</p><p class="observatory-checked" data-observatory-checked hidden></p></div>
         <p class="observatory-agents" data-observatory-agents>AI agents work on parts of this analysis. See what they’re doing now.</p>
         <p class="observatory-next" data-observatory-next hidden></p>
         <a class="observatory-open" href="/status/">Open the research observatory <span aria-hidden="true">→</span></a>

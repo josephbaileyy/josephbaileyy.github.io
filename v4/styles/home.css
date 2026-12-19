@@ -2729,7 +2729,7 @@ footer nav {
   gap: 4px 16px;
   margin-bottom: 4px;
 }
-.observatory-eyebrow,
+.observatory-heading,
 .observatory-checked {
   font-family: var(--home-code-font);
   font-size: 11px;
