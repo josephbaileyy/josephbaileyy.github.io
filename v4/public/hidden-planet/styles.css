@@ -163,7 +163,15 @@ svg .tick { font-size: 11px; }
 .result-row .verdict.pass { color: var(--ocean); }
 .result-row .verdict.fail { color: var(--coral); }
 .swatch { width: 0.85rem; height: 0.85rem; border-radius: 50%; display: inline-block; }
-.swatch.hollow { background: #fff !important; border: 2.5px solid; }
+.swatch { border: 2.5px solid transparent; }
+.swatch.mine { background: var(--coral); border-color: var(--coral); }
+.swatch.gemini { background: var(--sand); border-color: var(--sand); }
+.swatch.hollow { background: #fff; }
+/* Colours live here, not in inline styles, because the page's security policy blocks inline styles. */
+.planet-swatch { width: 0.7rem; height: 0.7rem; border-radius: 50%; display: inline-block; }
+.planet-swatch.p0 { background: #2f7f78; }
+.planet-swatch.p1 { background: #6b5fa0; }
+.planet-swatch.p2 { background: #c08a3e; }
 .fitting { opacity: 0.55; }
 
 .planet-row input[type='range'] { width: 100%; margin: 0; }

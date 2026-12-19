@@ -364,7 +364,7 @@
       .map(
         (pl, i) => `
         <div class="planet-row">
-          <span class="name"><i style="background:${PLANET_COLORS[i]};width:.7rem;height:.7rem;border-radius:50%;display:inline-block"></i>Planet ${i + 1}</span>
+          <span class="name"><i class="planet-swatch p${i}"></i>Planet ${i + 1}</span>
           <div><label for="mass-${S.key}-${i}">Mass (Jupiters)</label><div class="range-row"><input type="range" id="mass-${S.key}-${i}" data-i="${i}" data-k="mj" min="0.1" max="5" step="0.1" value="${pl.mj}"><output for="mass-${S.key}-${i}">${fmt(pl.mj, 1)}</output></div></div>
           <div><label for="dist-${S.key}-${i}">Distance (AU)</label><div class="range-row"><input type="range" id="dist-${S.key}-${i}" data-i="${i}" data-k="a" min="6" max="20" step="0.5" value="${pl.a}"><output for="dist-${S.key}-${i}">${fmt(pl.a, 1)}</output></div></div>
           <div><label for="pos-${S.key}-${i}">Position</label><div class="range-row"><input type="range" id="pos-${S.key}-${i}" data-i="${i}" data-k="deg" min="0" max="359" step="1" value="${Math.round(deg(pl.L))}"><output for="pos-${S.key}-${i}">${Math.round(deg(pl.L))}°</output></div></div>
@@ -501,7 +501,7 @@
       svg('circle', { cx: x, cy: y, r: 6.5, fill: r.hollow ? '#fff' : r.color, stroke: r.color, 'stroke-width': 2.5 }, root);
     });
     svg('circle', { cx: tx, cy: ty, r: 5, fill: 'var(--ocean)' }, root);
-    svg('text', { x: tx + 10, y: ty - 10, style: 'fill:var(--ocean)' }, root).textContent = 'where it really was';
+    svg('text', { x: tx + 10, y: ty - 10, fill: 'var(--ocean)' }, root).textContent = 'where it really was';
     const bar = Math.min(0.1, span / 2);
     svg('line', { x1: 20, x2: 20 + bar * k, y1: H - 20, y2: H - 20, stroke: 'var(--soft)', 'stroke-width': 2 }, root);
     svg('text', { x: 20, y: H - 28, class: 'tick' }, root).textContent = `${bar >= 0.1 ? '0.1' : fmt(bar, 2)} AU`;
@@ -513,7 +513,7 @@
         const pass = r.miss <= D.tolerance;
         const verdict = r.tail ? r.tail : r.miss < 0.001 ? 'missed by under 0.001 AU' : `missed by ${fmt(r.miss, r.miss < 0.1 ? 3 : 2)} AU`;
         const ok = r.tail ? r.who === g.model && r.sub.startsWith('sixty') : pass;
-        return `<div class="result-row"><span class="swatch${r.hollow ? ' hollow' : ''}" style="background:${r.color};border-color:${r.color}"></span>` +
+        return `<div class="result-row"><span class="swatch ${r.who === 'You' ? 'mine' : 'gemini'}${r.hollow ? ' hollow' : ''}"></span>` +
           `<div class="who">${r.who}<small>${r.sub}</small></div><span class="verdict ${ok ? 'pass' : 'fail'}">${verdict}</span></div>`;
       })
       .join('');

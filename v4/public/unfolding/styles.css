@@ -68,6 +68,9 @@ footer {
   color: var(--ink);
   text-decoration: none;
 }
+.home::before {
+  content: '← ';
+}
 
 h1,
 h2 {

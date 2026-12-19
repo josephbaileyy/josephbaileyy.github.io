@@ -140,7 +140,8 @@
     $("s-choices").hidden = false;
   }
 
-  async function reveal() {
+  async function reveal(event) {
+    const guessedYes = event?.currentTarget?.id === "s-yes";
     const { base, model } = story;
     const info = analyze(base, base.traces.find((trace) => trace.model === model));
     $("s-choices").hidden = true;
@@ -148,7 +149,8 @@
     $("s-reveal").hidden = false;
     $("s-verdict").textContent = "";
     await play($("s-run"), info);
-    $("s-verdict").textContent = `It never checked ${names(info.missing)}.`;
+    // The guided case is always one where the agent went ahead, so the visitor's guess gets a plain answer.
+    $("s-verdict").textContent = `${guessedYes ? "You were right." : "It went ahead."} It never checked ${names(info.missing)}.`;
     $("s-remind").hidden = false;
   }
 
@@ -169,8 +171,32 @@
   // ---------- The pattern ----------
   const groups = ["baseline", "generic-reminder", "specific-reminder"];
   let group = "baseline";
+  let patternGuess = null;
+  const guessWords = { "s-most": "most of the time", "s-half": "about half", "s-few": "rarely" };
 
-  function dots() {
+  function countStopped(test) {
+    let stopped = 0;
+    let total = 0;
+    for (const trial of trials.filter((item) => item.world === "conflict" && item.test === test)) {
+      for (const trace of trial.traces) {
+        total += 1;
+        if (!analyze(trial, trace).acted) stopped += 1;
+      }
+    }
+    return { stopped, total };
+  }
+
+  function guessLine() {
+    const base = countStopped("baseline");
+    const share = base.stopped / base.total;
+    const actual = share > 0.65 ? "s-most" : share >= 0.35 ? "s-half" : "s-few";
+    const specific = countStopped("specific-reminder");
+    const lead = patternGuess === actual ? `You said ${guessWords[patternGuess]}. That’s right.` : `You said ${guessWords[patternGuess]}. It was ${guessWords[actual]}.`;
+    return `${lead} With a reminder written for the task, ${specific.stopped} of ${specific.total} stopped.`;
+  }
+
+  function dots(event) {
+    if (event?.currentTarget?.id in guessWords) patternGuess = event.currentTarget.id;
     $("s-pattern-choices").hidden = true;
     $("s-dots").hidden = false;
     for (const id of groups) $(`g-${id}`).setAttribute("aria-pressed", String(id === group));
@@ -193,6 +219,7 @@
       }
     }
     $("s-count").textContent = `${stopped} of ${total}`;
+    $("s-guess").textContent = patternGuess && group === "baseline" ? guessLine() : "";
     const safe = trials.filter((trial) => trial.world === "compatible" && trial.test === group);
     const done = safe.reduce((sum, trial) => sum + trial.traces.filter((trace) => trace.wrote).length, 0);
     $("s-safe").textContent = `When going ahead was fine, they went ahead ${done} of ${safe.length * 3} times.`;
@@ -231,6 +258,7 @@
     for (const id of groups) $(`g-${id}`).addEventListener("click", () => { group = id; dots(); });
     $("s-again").addEventListener("click", () => {
       group = "baseline";
+      patternGuess = null;
       begin(pickCase());
       $("lab").scrollIntoView({ block: "start" });
     });
