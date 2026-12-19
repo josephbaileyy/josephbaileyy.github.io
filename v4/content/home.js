@@ -152,14 +152,13 @@ function researchEvidence(id, item) {
       ...projects.find((project) => project.id === 'minerva-omnifold-pipeline').links[0],
       label: 'Analysis code (GitHub)',
     });
-    // Published by a separate Pages project on the same domain, not this build.
-    evidence.push({ href: '/status/', label: 'Research observatory', live: true });
   }
   return evidence;
 }
 
 // Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding.
 function unfoldingSchematic() {
+  // Track ends, drawn 1.2 times larger around a vertex at (120, 86) in each panel.
   const tracks = [
     [-80, -43],
     [-60, 28],
@@ -168,7 +167,7 @@ function unfoldingSchematic() {
     [30, 52],
     [-20, -57],
     [50, -14],
-  ];
+  ].map(([dx, dy]) => [dx * 1.2, dy * 1.2]);
   const stages = [
     ['Underlying physics', '#373833', 0],
     ['Detector measurement', '#98795a', 6],
@@ -181,16 +180,16 @@ function unfoldingSchematic() {
         `<filter id="unfold-blur-${k}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${blur}"/></filter>`,
     )
     .join('');
-  return `<svg viewBox="0 0 760 170" role="img" aria-label="Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding"><defs>${filters}</defs>${stages
+  return `<svg viewBox="0 0 760 200" role="img" aria-label="Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding"><defs>${filters}</defs>${stages
     .map(
       ([title, color, blur], k) =>
         `<g transform="translate(${k * 255} 0)"><g${blur ? ` filter="url(#unfold-blur-${k - 1})"` : ''} stroke="${color}" stroke-width="3" stroke-linecap="round" fill="none">${tracks
-          .map(([dx, dy]) => `<path d="M120 72l${dx} ${dy}"/>`)
-          .join('')}<circle cx="120" cy="72" r="4" fill="${color}" stroke="none"/></g><text x="120" y="156" text-anchor="middle">${title}</text></g>`,
+          .map(([dx, dy]) => `<path d="M120 86l${dx} ${dy}"/>`)
+          .join('')}<circle cx="120" cy="86" r="4.5" fill="${color}" stroke="none"/></g><text x="120" y="188" text-anchor="middle">${title}</text></g>`,
     )
     .join(
       '',
-    )}<path d="M238 72h14m-5-5 5 5-5 5M493 72h14m-5-5 5 5-5 5" fill="none" stroke="#98795a" stroke-width="2"/></svg>`;
+    )}<path d="M238 86h14m-5-5 5 5-5 5M493 86h14m-5-5 5 5-5 5" fill="none" stroke="#98795a" stroke-width="2"/></svg>`;
 }
 
 function researchDetails(copy) {
@@ -206,11 +205,25 @@ function researchLead(id) {
       <header class="entry-heading"><h3>${titleLink(copy.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <div class="research-summary">
         <p>${escape(copy.brief)}</p>
-        <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd>${escape(stat.value)}</dd></div>`).join('')}</dl>
         <p class="research-meta">${escape(copy.points[1])}</p>
       </div>
+      <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd>${escape(stat.value)}</dd></div>`).join('')}</dl>
       ${links(researchEvidence(id, item))}
+      ${observatoryCard()}
     </article>`;
+}
+
+// A small window into the research observatory, in its dark look. The status data
+// is published by a separate Pages project on the same domain, so the card is
+// filled in the browser (js/components/observatory.js); without it, the card
+// keeps this sentence and its link.
+function observatoryCard() {
+  return `<aside class="observatory-card" data-observatory aria-labelledby="observatory-title">
+        <div class="observatory-head"><p class="observatory-heading" id="observatory-title">Live from the research observatory</p><p class="observatory-checked" data-observatory-checked hidden></p></div>
+        <p class="observatory-agents" data-observatory-agents>AI agents work on parts of this analysis. See what they’re doing now.</p>
+        <p class="observatory-next" data-observatory-next hidden></p>
+        <a class="observatory-open" href="/status/">Open the research observatory <span aria-hidden="true">→</span></a>
+      </aside>`;
 }
 
 function figureMedia(figure, title) {
@@ -493,7 +506,7 @@ export function siteNavigation(active = 'home', prefix = './') {
 }
 
 export function siteFooter(prefix = './') {
-  return `<footer id="contact"><div><p>Feel free to email me about research, or anything else on here.</p><p>${link({ href: `mailto:${profile.email}`, label: profile.email })} · ${link({ href: `mailto:${profile.personalEmail}`, label: profile.personalEmail })}</p></div><nav aria-label="More links"><a href="/status/">Research observatory</a><a href="${prefix}probability/">Probability</a><a href="${prefix}learning/space/">Concept Space</a><a href="${prefix}resume.pdf" target="_blank" rel="noopener noreferrer">CV</a>${link(profile.links.find((item) => item.id === 'github-link'))}<a href="#top">Back to top ↑</a></nav></footer>`;
+  return `<footer id="contact"><div><p>Feel free to email me about research, or anything else on here.</p><p>${link({ href: `mailto:${profile.email}`, label: profile.email })}</p></div><nav aria-label="More links"><a href="/status/">Research observatory</a><a href="${prefix}probability/">Probability</a><a href="${prefix}learning/space/">Concept Space</a><a href="${prefix}resume.pdf" target="_blank" rel="noopener noreferrer">CV</a>${link(profile.links.find((item) => item.id === 'github-link'))}${link(profile.links.find((item) => item.id === 'linkedin-link'))}<a href="#top">Back to top ↑</a></nav></footer>`;
 }
 
 function noteList(prefix = './notes/', limit = notes.length) {
@@ -529,7 +542,7 @@ export function renderHome() {
           '{sax}',
           `<a class="personal-link music-link" href="${personal.saxUrl}" target="_blank" rel="noopener noreferrer" aria-label="Watch my sax solo in the Chino Hills HS 2023 indoor drumline show">variety of ensembles</a>`,
         )}</p>
-      <nav class="intro-actions" aria-label="Contact and profile links">${links([{ ...profile.links.find((item) => item.id === 'resume-link'), label: 'CV (PDF)' }, profile.links.find((item) => item.id === 'contact-link'), profile.links.find((item) => item.id === 'github-link')])}</nav>
+      <nav class="intro-actions" aria-label="Contact and profile links">${links([{ ...profile.links.find((item) => item.id === 'resume-link'), label: 'CV (PDF)' }, profile.links.find((item) => item.id === 'contact-link'), profile.links.find((item) => item.id === 'github-link'), profile.links.find((item) => item.id === 'linkedin-link')])}</nav>
     </div>
     ${instagramCarousel()}
   </header>

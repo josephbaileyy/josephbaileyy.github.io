@@ -2,8 +2,10 @@ import { mountInstagramCarousel } from './components/instagram.js';
 import mountPianoRoll from './components/piano-roll.js';
 import { mountCourseAtlas } from './components/course-atlas.js';
 import mountNav from './components/nav.js';
+import { mountObservatory } from './components/observatory.js';
 
 mountInstagramCarousel(document.querySelector('[data-instagram]'));
+mountObservatory(document.querySelector('[data-observatory]'));
 
 // Highlight the section in view. When the section row scrolls sideways (phones),
 // keep the highlighted link visible without moving the page.

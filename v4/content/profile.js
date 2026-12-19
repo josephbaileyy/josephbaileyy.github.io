@@ -26,6 +26,12 @@ export const profile = Object.freeze({
       href: 'mailto:josephrb@stanford.edu',
     }),
     Object.freeze({
+      id: 'linkedin-link',
+      label: 'LinkedIn',
+      description: 'Experience and background.',
+      href: 'https://www.linkedin.com/in/baileyjosephr',
+    }),
+    Object.freeze({
       id: 'tfrrs-link',
       label: 'TFRRS athlete page',
       description: 'Stanford Track & Field competition results.',
