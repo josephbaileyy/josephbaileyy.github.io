@@ -1415,44 +1415,22 @@ footer nav {
   max-width: 62ch;
   margin: 6px 0 24px;
 }
-.atlas-columns {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 28px 24px;
-}
-.atlas-column h4 {
-  display: flex;
-  flex-direction: column;
-  margin: 0 0 12px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--home-secondary);
-}
-.atlas-count {
-  font: 500 28px/1.1 var(--home-heading-font);
-  color: var(--home-ink);
-}
 .atlas-dots,
 .atlas-legend {
   list-style: none;
   padding: 0;
   margin: 0;
 }
-.atlas-dots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-  max-width: 156px;
-}
 .course-dot {
+  --dot-color: var(--area-color, var(--course-color));
   position: relative;
   margin: 0;
 }
 .course-dot-mark {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: var(--dot-box, 26px);
+  height: var(--dot-box, 26px);
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -1460,15 +1438,18 @@ footer nav {
   cursor: pointer;
 }
 .course-dot-mark span {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: var(--course-color);
-  transition: transform 0.12s ease;
+  background: var(--dot-color);
+  transition:
+    transform 0.12s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
 }
 .course-dot[data-status='upcoming'] .course-dot-mark span {
   background: transparent;
-  box-shadow: inset 0 0 0 2px var(--course-color);
+  box-shadow: inset 0 0 0 2px var(--dot-color);
 }
 .course-dot[data-status='in-progress'] .course-dot-mark span {
   box-shadow:
@@ -1600,15 +1581,209 @@ footer nav {
   padding-top: 8px;
   border-top: 1px solid var(--home-rule);
 }
-@media (max-width: 860px) {
-  .atlas-columns {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+/* One chart: every course is a dot in the quarter it was first taken. The area
+   buttons light up one area in its subject colours and fade the rest. */
+.atlas-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 20px;
+}
+.course-atlas:not(.is-enhanced) .atlas-filters,
+.course-atlas:not(.is-enhanced) .atlas-subjects {
+  display: none;
+}
+.atlas-filter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 16px 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--area-color) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--area-color) 8%, var(--home-background));
+  color: var(--home-ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.atlas-filter-count {
+  font: 600 17px/1 var(--home-heading-font);
+  color: var(--area-color);
+  transition: color 0.2s ease;
+}
+.atlas-filter:hover {
+  background: color-mix(in srgb, var(--area-color) 16%, var(--home-background));
+}
+.atlas-filter[aria-pressed='true'] {
+  background: var(--area-color);
+  border-color: var(--area-color);
+  color: #fff;
+}
+.atlas-filter[aria-pressed='true'] .atlas-filter-count {
+  color: #fff;
+}
+.atlas-filter:focus-visible,
+.atlas-subject:focus-visible {
+  outline: 2px solid var(--home-link);
+  outline-offset: 2px;
+}
+.atlas-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px 48px;
+  align-items: end;
+}
+.atlas-chart {
+  --col-gap: 10px;
+  width: max-content;
+  max-width: 100%;
+}
+.atlas-quarters,
+.atlas-years {
+  display: grid;
+  grid-template-columns: repeat(var(--quarters), var(--dot-box, 26px));
+  column-gap: var(--col-gap);
+}
+.atlas-quarters {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+  align-items: end;
+  border-bottom: 1px solid var(--home-rule);
+}
+.atlas-quarter .atlas-dots {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.atlas-years {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--home-secondary);
+}
+.atlas-years span {
+  border-left: 1px solid var(--home-rule);
+  padding-left: 6px;
+  white-space: nowrap;
+}
+.course-dot.is-lit {
+  --dot-color: var(--course-color);
+}
+.course-dot.is-lit .course-dot-mark span {
+  transform: scale(1.15);
+  animation: atlas-pop 0.45s ease both;
+  animation-delay: calc(var(--order, 0) * 22ms);
+}
+.course-dot.is-dim .course-dot-mark span {
+  opacity: 0.18;
+  transform: scale(0.7);
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease,
+    background-color 0.3s ease;
+}
+.course-dot.is-lit .course-dot-mark:hover span,
+.course-dot.is-lit.is-pinned .course-dot-mark span {
+  transform: scale(1.4);
+}
+@keyframes atlas-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1.15);
   }
 }
-@media (max-width: 560px) {
-  .atlas-columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px 16px;
+.atlas-subjects {
+  align-self: end;
+  min-height: 1px;
+}
+.atlas-subjects .atlas-legend {
+  margin: 0;
+  gap: 4px;
+  font-size: 14px;
+  animation: atlas-fade 0.3s ease both;
+}
+.atlas-subject {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--home-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.atlas-subject .atlas-swatch {
+  width: 10px;
+  height: 10px;
+}
+.atlas-subject-count {
+  color: var(--home-secondary);
+  font-size: 13px;
+}
+.atlas-subject:hover {
+  background: color-mix(in srgb, var(--home-ink) 6%, transparent);
+}
+.atlas-subject[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--home-ink) 10%, transparent);
+  font-weight: 500;
+}
+@keyframes atlas-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-dot.is-lit .course-dot-mark span,
+  .atlas-subjects .atlas-legend {
+    animation: none;
+  }
+}
+@media (max-width: 760px) {
+  .atlas-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .atlas-subjects .atlas-legend {
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: 8px;
+  }
+}
+@media (max-width: 520px) {
+  .course-atlas {
+    --dot-box: 24px;
+  }
+  .atlas-chart {
+    --col-gap: 4px;
+  }
+}
+@media (max-width: 420px) {
+  .course-atlas {
+    --dot-box: 22px;
+  }
+  .course-dot-mark span {
+    width: 14px;
+    height: 14px;
+  }
+  .atlas-chart {
+    --col-gap: 2px;
+  }
+  .atlas-filter {
+    padding: 8px 12px;
   }
 }
 .about-honors {

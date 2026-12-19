@@ -44,6 +44,16 @@ function conceptLink(course) {
   return latest ? { key: latest, count: recordOfferings.get(latest) } : null;
 }
 
+// One colour per area. Dots wear their area colour until a visitor picks an
+// area; then that area's dots take their finer subject colours.
+const areaColors = {
+  ai: '#3e8176',
+  physics: '#8065a1',
+  math: '#4188a9',
+  systems: '#bf6a3d',
+  beyond: '#a8822f',
+};
+
 function renderCourse(course) {
   const subject = courseSubjects.find(([id]) => id === course.subject);
   const status = courseStatus(course);
@@ -56,7 +66,7 @@ function renderCourse(course) {
         : quarters.join(' and ');
   const link = conceptLink(course);
   const id = `course-${course.code.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-  return `<li class="course-dot" data-course-code="${escape(course.code)}" data-status="${status.id}" style="${courseColorStyle(course)}">
+  return `<li class="course-dot" data-course-code="${escape(course.code)}" data-status="${status.id}" data-area="${course.area}" data-subject="${course.subject}" style="${courseColorStyle(course)};--area-color:${areaColors[course.area]}">
     <button type="button" class="course-dot-mark" aria-describedby="${id}" aria-label="${escape(course.code)}: ${escape(course.title)}"><span aria-hidden="true"></span></button>
     <div class="course-card" id="${id}" role="tooltip">
       <p class="course-card-meta"><span class="course-card-code">${escape(course.code)}</span><span class="course-card-subject"><span class="atlas-swatch" aria-hidden="true"></span>${escape(subject[1])}</span></p>
@@ -70,23 +80,58 @@ function renderCourse(course) {
 
 export function renderCourseAtlas() {
   const upcoming = courses.filter((course) => courseStatus(course).id === 'upcoming').length;
+  const areaOrder = courseAreas.map(({ id }) => id);
+  const subjectOrder = courseSubjects.map(([id]) => id);
+  // Each course sits in the quarter it was first taken, stacked by area then subject.
+  const byQuarter = courseQuarters.map((quarter, index) =>
+    courses
+      .filter((course) => course.offerings[0].quarter === index)
+      .sort(
+        (a, b) =>
+          areaOrder.indexOf(a.area) - areaOrder.indexOf(b.area) ||
+          subjectOrder.indexOf(a.subject) - subjectOrder.indexOf(b.subject),
+      ),
+  );
+  const years = [];
+  for (const { year } of courseQuarters) {
+    if (years.at(-1)?.year === year) years.at(-1).span += 1;
+    else years.push({ year, span: 1 });
+  }
   return `<div class="course-atlas" data-course-atlas>
     <div class="atlas-heading"><h3>Courses</h3><p>${courses.length - upcoming} taken · ${upcoming} in progress</p></div>
-    <div class="atlas-columns">${courseAreas
+    <div class="atlas-filters" role="group" aria-label="Highlight courses by area">${courseAreas
       .map((area) => {
-        const group = courses.filter((course) => course.area === area.id);
-        const subjects = courseSubjects.filter(([id]) =>
-          group.some((course) => course.subject === id),
-        );
-        // Cluster by subject so colours read as blocks; keep course order inside each.
-        const ordered = subjects.flatMap(([id]) => group.filter((course) => course.subject === id));
-        return `<div role="group" class="atlas-column" data-atlas-group="${area.id}" aria-labelledby="atlas-${area.id}">
-          <h4 id="atlas-${area.id}"><span class="atlas-count">${group.length}</span>${escape(area.label)}</h4>
-          <ul class="atlas-dots" aria-label="${escape(area.label)} courses">${ordered.map(renderCourse).join('')}</ul>
-          <ul class="atlas-legend" aria-label="${escape(area.label)} subjects">${subjects.map(([, label, color]) => `<li><span class="atlas-swatch" style="background-color:${color}" aria-hidden="true"></span>${escape(label)}</li>`).join('')}</ul>
-        </div>`;
+        const count = courses.filter((course) => course.area === area.id).length;
+        return `<button type="button" class="atlas-filter" data-area="${area.id}" aria-pressed="false" style="--area-color:${areaColors[area.id]}"><span class="atlas-filter-count">${count}</span>${escape(area.label)}</button>`;
       })
       .join('')}</div>
+    <div class="atlas-body">
+      <div class="atlas-chart" style="--quarters:${courseQuarters.length}">
+        <ol class="atlas-quarters">${byQuarter
+          .map(
+            (group, index) =>
+              `<li class="atlas-quarter"><ul class="atlas-dots" aria-label="${escape(courseQuarters[index].label)}">${group.map(renderCourse).join('')}</ul></li>`,
+          )
+          .join('')}</ol>
+        <div class="atlas-years" aria-hidden="true">${years
+          .map(({ year, span }) => `<span style="grid-column:span ${span}">${escape(year)}</span>`)
+          .join('')}</div>
+      </div>
+      <div class="atlas-subjects">${courseAreas
+        .map((area) => {
+          const group = courses.filter((course) => course.area === area.id);
+          const subjects = courseSubjects.filter(([id]) =>
+            group.some((course) => course.subject === id),
+          );
+          return `<ul class="atlas-legend" data-area="${area.id}" aria-label="${escape(area.label)} subjects">${subjects
+            .map(
+              ([id, label, color]) =>
+                `<li><button type="button" class="atlas-subject" data-subject="${id}" aria-pressed="false"><span class="atlas-swatch" style="background-color:${color}" aria-hidden="true"></span>${escape(label)}<span class="atlas-subject-count">${group.filter((course) => course.subject === id).length}</span></button></li>`,
+            )
+            .join('')}</ul>`;
+        })
+        .join('')}</div>
+    </div>
     <p class="atlas-key"><span><span class="atlas-key-dot" aria-hidden="true"></span>Taken</span><span><span class="atlas-key-dot is-upcoming" aria-hidden="true"></span>${escape(courseQuarters.at(-1).label)}</span></p>
   </div>`;
 }

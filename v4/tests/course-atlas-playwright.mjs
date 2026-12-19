@@ -31,7 +31,7 @@ try {
     ['beyond', 14],
   ])
     assert.equal(
-      await atlas.locator(`[data-atlas-group="${area}"] [data-course-code]`).count(),
+      await atlas.locator(`[data-course-code][data-area="${area}"]`).count(),
       count,
     );
   assert.equal(await atlas.locator('.course-card:visible').count(), 0, 'Cards start closed');
@@ -77,7 +77,7 @@ try {
   }
   // Tap pins a card on small screens, and the card stays inside the viewport.
   await page.setViewportSize({ width: 390, height: 900 });
-  const last = atlas.locator('[data-atlas-group="beyond"] .course-dot').last();
+  const last = atlas.locator('.course-dot[data-area="beyond"]').last();
   await last.locator('.course-dot-mark').click();
   const bounds = await last.locator('.course-card').boundingBox();
   assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 390, 'Card fits the viewport');
