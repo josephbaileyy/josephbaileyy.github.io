@@ -584,8 +584,7 @@ async function start() {
     nodes.size +
     ' concepts · ' +
     data.links.length +
-    ' links' +
-    (documented ? ' · ' + documented + ' with entries' : '');
+    ' links';
   $('#key').innerHTML =
     '<span class="overviewKey"><span class="spectrum"></span>Graph proximity' +
     (documented ? '<span class="sizes">•••</span>Recorded work' : '') +
