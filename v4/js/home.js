@@ -3,6 +3,7 @@ import mountPianoRoll from './components/piano-roll.js';
 import { mountCourseAtlas } from './components/course-atlas.js';
 import mountNav from './components/nav.js';
 import { mountObservatory } from './components/observatory.js';
+import { mountConceptPreview } from './components/concept-preview.js';
 
 mountInstagramCarousel(document.querySelector('[data-instagram]'));
 mountObservatory(document.querySelector('[data-observatory]'));
@@ -52,6 +53,7 @@ if (recording && 'IntersectionObserver' in window) {
   observer.observe(recording);
 }
 mountCourseAtlas(document.querySelector('[data-course-atlas]'));
+mountConceptPreview(document.querySelector('[data-concept-preview]'));
 
 // Section links and Back to top glide to their target. Only these clicks animate,
 // so the page never smooth-scrolls on its own; reduced motion jumps instead.
