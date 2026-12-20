@@ -44,7 +44,7 @@ function card() {
       <p data-observatory-checked hidden></p>
       <p data-observatory-agents>Fallback sentence.</p>
       <p data-observatory-next hidden></p>
-      <a href="/status/">Open the research observatory</a>
+      <a href="/status/">Open mission control</a>
     </aside>`;
   return document.querySelector('[data-observatory]');
 }

@@ -232,10 +232,10 @@ function researchLead(id) {
 // keeps this sentence and its link.
 function observatoryCard() {
   return `<aside class="observatory-card" data-observatory aria-labelledby="observatory-title">
-        <div class="observatory-head"><p class="observatory-heading" id="observatory-title">Live from the research observatory</p><p class="observatory-checked" data-observatory-checked hidden></p></div>
+        <div class="observatory-head"><p class="observatory-heading" id="observatory-title">Live from mission control</p><p class="observatory-checked" data-observatory-checked hidden></p></div>
         <p class="observatory-agents" data-observatory-agents>AI agents work on parts of this analysis. See what they’re doing now.</p>
         <p class="observatory-next" data-observatory-next hidden></p>
-        <a class="observatory-open" href="/status/">Open the research observatory <span aria-hidden="true">→</span></a>
+        <a class="observatory-open" href="/status/">Open mission control <span aria-hidden="true">→</span></a>
       </aside>`;
 }
 
@@ -515,11 +515,11 @@ function pageIndex(sections) {
 }
 
 export function siteNavigation(active = 'home', prefix = './') {
-  return `<nav class="site-nav" aria-label="Main navigation"><a class="site-name" href="${prefix}"${active === 'home' ? ' aria-current="page"' : ''}>Joseph Bailey<span class="name-dot" aria-hidden="true">·</span></a><div class="site-links"><a href="/status/" class="observatory-link" title="Research observatory, live">Research observatory</a></div></nav>`;
+  return `<nav class="site-nav" aria-label="Main navigation"><a class="site-name" href="${prefix}"${active === 'home' ? ' aria-current="page"' : ''}>Joseph Bailey<span class="name-dot" aria-hidden="true">·</span></a><div class="site-links"><a href="/status/" class="observatory-link" title="Mission control, live">Mission control</a></div></nav>`;
 }
 
 export function siteFooter(prefix = './') {
-  return `<footer id="contact"><div><p>Feel free to email me about research, or anything else on here.</p><p>${link({ href: `mailto:${profile.email}`, label: profile.email })}</p></div><nav aria-label="More links"><a href="/status/">Research observatory</a><a href="${prefix}probability/">Probability</a><a href="${prefix}learning/space/">Concept Space</a><a href="${prefix}resume.pdf" target="_blank" rel="noopener noreferrer">CV</a>${link(profile.links.find((item) => item.id === 'github-link'))}${link(profile.links.find((item) => item.id === 'linkedin-link'))}<a href="#top">Back to top ↑</a></nav></footer>`;
+  return `<footer id="contact"><div><p>Feel free to email me about research, or anything else on here.</p><p>${link({ href: `mailto:${profile.email}`, label: profile.email })}</p></div><nav aria-label="More links"><a href="/status/">Mission control</a><a href="${prefix}probability/">Probability</a><a href="${prefix}learning/space/">Concept Space</a><a href="${prefix}resume.pdf" target="_blank" rel="noopener noreferrer">CV</a>${link(profile.links.find((item) => item.id === 'github-link'))}${link(profile.links.find((item) => item.id === 'linkedin-link'))}<a href="#top">Back to top ↑</a></nav></footer>`;
 }
 
 function noteList(prefix = './notes/', limit = notes.length) {
