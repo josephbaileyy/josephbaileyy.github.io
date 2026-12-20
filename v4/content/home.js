@@ -236,7 +236,7 @@ function observatoryCard() {
         <div class="observatory-head"><p class="observatory-heading" id="observatory-title">Live from mission control</p><p class="observatory-checked" data-observatory-checked hidden></p></div>
         <p class="observatory-agents" data-observatory-agents>AI agents work on parts of this analysis. See what they’re doing now.</p>
         <p class="observatory-next" data-observatory-next hidden></p>
-        <a class="observatory-open" href="/status/">Open mission control <span aria-hidden="true">→</span></a>
+        <a class="observatory-open" href="/status/" aria-label="Open mission control">Open <span aria-hidden="true">→</span></a>
       </aside>`;
 }
 

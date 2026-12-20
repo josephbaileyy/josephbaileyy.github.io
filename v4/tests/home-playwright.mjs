@@ -95,9 +95,7 @@ try {
   assert.equal(audioResponse.ok(), true);
   assert.match(audioResponse.headers()['content-type'], /audio\/(?:mp4|x-m4a)/);
   assert.equal(await page.locator('#research article').count(), 5);
-  const statusLink = page.locator('#minerva-omnifold > .observatory-card a', {
-    hasText: 'Open mission control',
-  });
+  const statusLink = page.getByRole('link', { name: 'Open mission control' });
   assert.equal(await statusLink.getAttribute('href'), '/status/');
   assert.equal(await statusLink.getAttribute('target'), null);
   assert.equal(await page.locator('#projects article').count(), 10);
@@ -179,7 +177,7 @@ try {
   assert.equal(await plain.locator('.instagram-profile').isVisible(), true);
   assert.equal(
     await plain.locator('#minerva-omnifold > .observatory-card a[href="/status/"]').innerText(),
-    'Open mission control →',
+    'Open →',
   );
   assert.equal(await plain.locator('a.unfolding-link').isVisible(), true);
   const localLinks = await plain.locator('a').evaluateAll((anchors) => [
