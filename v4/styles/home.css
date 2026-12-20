@@ -934,6 +934,25 @@ h1 em {
 .research-frame .tick {
   font-size: 11px;
 }
+/* The earlier-research and project pictures scale with the screen, so on a
+   375 px phone 13-unit labels came out near 8 px. Larger units and a thinner
+   inner margin keep them near 10 px; a label that now runs a unit or two past
+   the picture's edge shows in that margin instead of being cut. */
+@media (max-width: 520px) {
+  .research-grid .research-frame svg {
+    padding: 4px;
+    overflow: visible;
+  }
+  .research-grid .research-frame text {
+    font-size: 15px;
+  }
+  .research-grid .research-frame .tick {
+    font-size: 12.5px;
+  }
+  .project-preview svg text {
+    font-size: 15px;
+  }
+}
 .research-frame img {
   display: block;
   width: 100%;
