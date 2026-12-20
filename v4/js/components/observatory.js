@@ -23,7 +23,6 @@ export function ago(milliseconds) {
 
 function day(time) {
   return new Date(time).toLocaleDateString('en-US', {
-    weekday: 'short',
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
@@ -67,14 +66,11 @@ export function summarize(status, now = Date.now()) {
   };
 }
 
+// Short and countable: "12/14 agents active". Active means running; the total adds the paused ones.
 function agentsSentence({ running, paused, stale }) {
-  const agents = (n) => (n === 0 ? 'no agents' : n === 1 ? '1 agent' : `${n} agents`);
-  const be = (n) => (stale ? (n === 1 ? 'was' : 'were') : n === 1 ? 'is' : 'are');
-  const pausedPart = paused ? ` and ${paused} ${be(paused)} paused` : '';
-  const sentence = `${agents(running)} ${be(running)} running on this analysis${stale ? '' : ' now'}${pausedPart}.`;
-  return stale
-    ? `At the last check-in, ${sentence}`
-    : sentence.charAt(0).toUpperCase() + sentence.slice(1);
+  const total = running + paused;
+  const line = `${running}/${total} agent${total === 1 ? '' : 's'} active`;
+  return stale ? `${line} at the last check-in` : line;
 }
 
 export function mountObservatory(card, fetchImpl = globalThis.fetch) {
@@ -106,11 +102,8 @@ export function mountObservatory(card, fetchImpl = globalThis.fetch) {
         next.classList.toggle('is-joseph', summary.next.joseph);
         const lead = document.createElement('span');
         lead.className = 'observatory-label';
-        lead.textContent = summary.next.joseph ? 'Joseph’s call' : 'Next milestone';
-        next.append(
-          lead,
-          ` ${summary.next.label} · ${summary.next.late ? 'was expected' : 'expected'} ${summary.next.day}`,
-        );
+        lead.textContent = summary.next.joseph ? 'Joseph’s call' : 'Next';
+        next.append(lead, ` ${summary.next.label} · ${summary.next.day}`);
         next.hidden = false;
       }
       return true;

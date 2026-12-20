@@ -55,7 +55,7 @@ describe('observatory summary', () => {
   it('counts running and paused agents and picks the soonest open milestone', () => {
     const summary = summarize(status(), now);
     expect(summary).toMatchObject({ running: 2, paused: 1, stale: false, checked: '15 min ago' });
-    expect(summary.next).toMatchObject({ label: 'First results', joseph: false, day: 'Sat, Dec 19' });
+    expect(summary.next).toMatchObject({ label: 'First results', joseph: false, day: 'Dec 19' });
     expect(summary.next.late).toBe(false);
     expect(summarize(status(), Date.parse('2026-12-19T20:00:00Z')).next.late).toBe(true);
   });
@@ -85,12 +85,12 @@ describe('observatory card', () => {
     expect(await mountObservatory(element, respond(body))).toBe(true);
     expect(element.classList.contains('is-live')).toBe(true);
     expect(element.querySelector('[data-observatory-agents]').textContent).toBe(
-      '2 agents are running on this analysis now and 1 is paused.',
+      '2/3 agents active',
     );
     const next = element.querySelector('[data-observatory-next]');
     expect(next.hidden).toBe(false);
     expect(next.querySelector('img')).toBeNull();
-    expect(next.textContent).toContain('Next milestone <img src=x onerror=alert(1)>');
+    expect(next.textContent).toContain('Next <img src=x onerror=alert(1)>');
   });
 
   it('keeps the built-in sentence when the file cannot be read', async () => {
