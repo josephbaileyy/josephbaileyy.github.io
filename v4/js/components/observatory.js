@@ -96,7 +96,7 @@ export function mountObservatory(card, fetchImpl = globalThis.fetch) {
 
       const checked = card.querySelector('[data-observatory-checked]');
       if (summary.checked) {
-        checked.textContent = `Checked in ${summary.checked}`;
+        checked.textContent = `Updated ${summary.checked}`;
         checked.hidden = false;
       }
 
