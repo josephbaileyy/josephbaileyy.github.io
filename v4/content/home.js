@@ -130,7 +130,7 @@ const researchVisuals = {
     },
   },
   'ligo-interferometry': {
-    result: 'Recovered 98.3 mm for a known 100.0 mm lens from the beam model',
+    result: 'From one fringe photo, measured a curved mirror’s focal length at 668 mm, matching 670 mm from beam profiling',
     figure: {
       svg: ligoDiagram,
       caption:

@@ -1147,8 +1147,8 @@ a.research-frame:focus-visible {
   font-size: 14px;
 }
 .project-copy .evidence-links {
-  font-size: 13px;
-  gap: 6px 14px;
+  font-size: 15px;
+  gap: 6px 18px;
 }
 .more-projects {
   margin-top: 20px;
@@ -1560,8 +1560,9 @@ footer nav {
   align-items: center;
   gap: 6px;
 }
+/* Same colour as the dot: the area colour, or the subject colour once an area is picked. */
 .course-card-subject .atlas-swatch {
-  background: var(--course-color);
+  background: var(--dot-color);
 }
 .course-card-title {
   margin-top: 4px !important;
@@ -2572,6 +2573,45 @@ footer nav {
   }
   .page-index a[href='#instruments'] {
     margin-right: 24px;
+  }
+  /* Taller tap areas for card links, without moving the text. */
+  .project-copy .evidence-links {
+    row-gap: 14px;
+  }
+  .project-copy .evidence-links a {
+    display: inline-block;
+    padding: 8px 0;
+    margin: -8px 0;
+  }
+}
+/* On phones all five section links fit on one line, so none hide off the edge. */
+@media (max-width: 440px) {
+  .page-index-bar .page-index {
+    justify-content: space-between;
+    gap: 0;
+    margin: 0 -5px;
+    font-size: 13px;
+    mask-image: none;
+  }
+  .page-index a {
+    padding: 6px 5px;
+    gap: 0;
+  }
+  .page-index a::before {
+    display: none;
+  }
+  .page-index a[href='#instruments'] {
+    margin-right: 0;
+  }
+}
+@media (max-width: 370px) {
+  .page-index-bar .page-index {
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    mask-image: linear-gradient(90deg, #000 90%, transparent);
+  }
+  .page-index a {
+    padding: 6px 4px;
   }
 }
 @media (max-width: 520px) {
