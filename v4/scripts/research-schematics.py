@@ -173,7 +173,7 @@ def ligo():
         o.append(f'<path d="M{xa} 104h12m-5 -4 5 4 -5 4" fill="none" stroke="#b9b5ab" stroke-width="1.4"/>')
     for x, t in ((78, "1. Two beams interfere"), (240, "2. Ring photo"), (398, "3. Fit a beam model")):
         o.append(f'<text x="{x}" y="206" text-anchor="middle" fill="{INK}">{t}</text>')
-    o.append('<rect x="40" y="224" width="400" height="40" rx="8" fill="#ffffff" fill-opacity="0.7" filter="url(#ligo-shadow)"/>')
+    o.append('<rect class="ligo-note" x="40" y="224" width="400" height="40" rx="8" fill="#ffffff" fill-opacity="0.7" filter="url(#ligo-shadow)"/>')
     o.append(f'<text x="240" y="241" text-anchor="middle" fill="{INK}">Ring spacing sets the curved beam’s curvature → lens equation →</text>')
     o.append(f'<text x="240" y="258" text-anchor="middle"><tspan {acc("fill")} font-weight="600">f = 668 mm</tspan> from the photo · 670 mm from beam profiling</text>')
     o.append("</svg>")
