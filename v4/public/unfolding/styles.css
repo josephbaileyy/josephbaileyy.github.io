@@ -317,13 +317,19 @@ footer .links {
 
 @media (max-width: 640px) {
   .cards {
-    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+  .card {
+    padding: 1rem;
+  }
+  .card strong {
+    font-size: clamp(2rem, 10vw, 3rem);
   }
   svg text {
-    font-size: 20px;
+    font-size: 21px;
   }
   svg text.key {
-    font-size: 19px;
+    font-size: 21px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
