@@ -157,39 +157,52 @@ function researchEvidence(id, item) {
 }
 
 // Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding.
-function unfoldingSchematic() {
-  // Track ends, drawn 1.2 times larger around a vertex at (120, 86) in each panel.
-  const tracks = [
-    [-80, -43],
-    [-60, 28],
-    [75, -48],
-    [90, 19],
-    [30, 52],
-    [-20, -57],
-    [50, -14],
-  ].map(([dx, dy]) => [dx * 1.2, dy * 1.2]);
-  const stages = [
-    ['Underlying physics', '#373833', 0],
-    ['Detector measurement', '#98795a', 6],
-    ['Unfolded estimate', '#3d5744', 1.2],
-  ];
-  const filters = stages
-    .filter(([, , blur]) => blur)
-    .map(
-      ([, , blur], k) =>
-        `<filter id="unfold-blur-${k}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${blur}"/></filter>`,
+// The unfolding diagram comes in two layouts: three panels side by side for wide
+// screens, and three rows (label left, tracks right) for phones, where the wide one
+// would be too short to read. CSS shows one of them.
+const unfoldingTracks = [
+  [-80, -43],
+  [-60, 28],
+  [75, -48],
+  [90, 19],
+  [30, 52],
+  [-20, -57],
+  [50, -14],
+];
+const unfoldingStages = [
+  // Title, colour, blur (Gaussian standard deviation) in the wide layout.
+  ['Underlying physics', '#373833', 0],
+  ['Detector measurement', '#98795a', 6],
+  ['Unfolded estimate', '#3d5744', 1.2],
+];
+
+function unfoldingSchematic(layout = 'wide') {
+  const wide = layout === 'wide';
+  // The phone layout draws tracks at 0.75 scale instead of 1.2, so blur scales too.
+  const scale = wide ? 1.2 : 0.75;
+  const filterId = (k) => `unfold-${layout}-blur-${k}`;
+  const filters = unfoldingStages
+    .map(([, , blur], k) =>
+      blur
+        ? `<filter id="${filterId(k)}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${+((blur * scale) / 1.2).toFixed(2)}"/></filter>`
+        : '',
     )
     .join('');
-  return `<svg viewBox="0 0 760 200" role="img" aria-label="Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding"><defs>${filters}</defs>${stages
-    .map(
-      ([title, color, blur], k) =>
-        `<g transform="translate(${k * 255} 0)"><g${blur ? ` filter="url(#unfold-blur-${k - 1})"` : ''} stroke="${color}" stroke-width="3" stroke-linecap="round" fill="none">${tracks
-          .map(([dx, dy]) => `<path d="M120 86l${dx} ${dy}"/>`)
-          .join('')}<circle cx="120" cy="86" r="4.5" fill="${color}" stroke="none"/></g><text x="120" y="188" text-anchor="middle">${title}</text></g>`,
-    )
-    .join(
-      '',
-    )}<path d="M238 86h14m-5-5 5 5-5 5M493 86h14m-5-5 5 5-5 5" fill="none" stroke="#98795a" stroke-width="2"/></svg>`;
+  const panels = unfoldingStages
+    .map(([title, color, blur], k) => {
+      const [x, y] = wide ? [120, 86] : [252, 50];
+      const tracks = `<g${blur ? ` filter="url(#${filterId(k)})"` : ''} stroke="${color}" stroke-width="${wide ? 3 : 2.6}" stroke-linecap="round" fill="none">${unfoldingTracks
+        .map(([dx, dy]) => `<path d="M${x} ${y}l${dx * scale} ${dy * scale}"/>`)
+        .join('')}<circle cx="${x}" cy="${y}" r="4.5" fill="${color}" stroke="none"/></g>`;
+      return wide
+        ? `<g transform="translate(${k * 255} 0)">${tracks}<text x="120" y="188" text-anchor="middle">${title}</text></g>`
+        : `<g transform="translate(0 ${k * 112})">${tracks}<text x="8" y="55">${title}</text></g>`;
+    })
+    .join('');
+  const arrows = wide
+    ? '<path d="M238 86h14m-5-5 5 5-5 5M493 86h14m-5-5 5 5-5 5" fill="none" stroke="#98795a" stroke-width="2"/>'
+    : '<path d="M252 97v12m-5-5 5 5 5-5M252 209v12m-5-5 5 5 5-5" fill="none" stroke="#98795a" stroke-width="2"/>';
+  return `<svg class="unfold-${layout}" viewBox="${wide ? '0 0 760 200' : '0 0 340 324'}" role="img" aria-label="Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding"><defs>${filters}</defs>${panels}${arrows}</svg>`;
 }
 
 function researchDetails(copy) {
@@ -201,7 +214,7 @@ function researchLead(id) {
   const copy = sentences[id];
   const { stats } = researchVisuals[id];
   return `<article id="${id}" class="research-lead">
-      <figure class="research-visual research-visual--lead"><a class="research-frame unfolding-link" id="unfolding-explanation" href="./unfolding/">${unfoldingSchematic()}<span class="preview-caption">What is unfolding? Try the interactive demo →</span></a><figcaption class="visually-hidden">The detector blurs what happened; unfolding estimates it back.</figcaption></figure>
+      <figure class="research-visual research-visual--lead"><a class="research-frame unfolding-link" id="unfolding-explanation" href="./unfolding/">${unfoldingSchematic('wide')}${unfoldingSchematic('tall')}<span class="preview-caption">What is unfolding? Try the interactive demo →</span></a><figcaption class="visually-hidden">The detector blurs what happened; unfolding estimates it back.</figcaption></figure>
       <header class="entry-heading"><h3>${titleLink(copy.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <div class="research-summary">
         <p>${escape(copy.brief)}</p>

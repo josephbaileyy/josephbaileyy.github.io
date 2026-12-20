@@ -2657,7 +2657,23 @@ footer nav {
   grid-area: observatory;
   margin-top: 28px;
 }
+/* Phones get the diagram's three-row layout; the wide one would be too short. */
+.research-visual--lead .unfold-tall {
+  display: none;
+}
 @media (max-width: 760px) {
+  .research-visual--lead .unfold-wide {
+    display: none;
+  }
+  .research-visual--lead .unfold-tall {
+    display: block;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+  .research-visual--lead .preview-caption {
+    align-self: center;
+  }
   .research-lead {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'heading' 'visual' 'summary' 'stats' 'links' 'observatory';

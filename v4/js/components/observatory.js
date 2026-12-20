@@ -54,7 +54,9 @@ export function summarize(status, now = Date.now()) {
     }))
     .filter((milestone) => milestone.time !== null)
     .sort((a, b) => a.time - b.time);
-  const next = open[0] ? { ...open[0], day: day(open[0].time) } : null;
+  const next = open[0]
+    ? { ...open[0], day: day(open[0].time), late: open[0].time < now }
+    : null;
 
   return {
     running,
@@ -105,7 +107,10 @@ export function mountObservatory(card, fetchImpl = globalThis.fetch) {
         const lead = document.createElement('span');
         lead.className = 'observatory-label';
         lead.textContent = summary.next.joseph ? 'Joseph’s call' : 'Next milestone';
-        next.append(lead, ` ${summary.next.label} · expected ${summary.next.day}`);
+        next.append(
+          lead,
+          ` ${summary.next.label} · ${summary.next.late ? 'was expected' : 'expected'} ${summary.next.day}`,
+        );
         next.hidden = false;
       }
       return true;
