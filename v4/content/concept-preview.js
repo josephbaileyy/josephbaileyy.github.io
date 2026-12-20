@@ -47,7 +47,7 @@ export function conceptPreviewCard() {
       <a class="concept-globe" href="./learning/space/" tabindex="-1" aria-hidden="true"><canvas width="144" height="144"></canvas></a>
       <p class="concept-heading" id="concept-card-title">Concept Space</p>
       <p class="concept-summary">${globe.concepts} concepts from my courses and projects, and the ${globe.links} links between them.</p>
-      <a class="concept-open" href="./learning/space/">Open Concept Space <span aria-hidden="true">→</span></a>
+      <a class="concept-open" href="./learning/space/" aria-label="Open Concept Space">Open <span aria-hidden="true">→</span></a>
       <script type="application/json" data-concept-globe>${globe.json}</script>
     </aside>`;
 }
