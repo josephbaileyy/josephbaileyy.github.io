@@ -324,7 +324,7 @@ function drawBins(n) {
   $('bins-note').textContent =
     n === 14
       ? 'With the same bins, the two agree.'
-      : 'The binned result can’t be split after the fact. The unbinned one follows the truth.';
+      : 'The binned result is stuck at 14 bins. The unbinned one follows the truth.';
 }
 
 drawBlur();

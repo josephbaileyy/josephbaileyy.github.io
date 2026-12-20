@@ -66,7 +66,7 @@
     </section>
     <section aria-labelledby="s4">
       <h2 id="s4"><span>4</span>Binned or unbinned</h2>
-      <p>A binned method picks its bins before it starts. An unbinned one keeps every event. Try narrower bins.</p>
+      <p>Most methods sort events into bins before they start. OmniFold keeps each event, so the bins can come later. Try narrower bins.</p>
       <div class="bins" role="group" aria-label="Number of bins">
         <button type="button" data-bins="14" aria-pressed="true">14 bins</button>
         <button type="button" data-bins="50" aria-pressed="false">50 bins</button>
@@ -79,7 +79,7 @@
   </main>
 
   <footer>
-    <p>Synthetic events with a MINERvA-like detector. Unfolding uses OmniFold-style reweighting with a small classifier, run in your browser.</p>
+    <p>Synthetic events with a MINERvA-like detector, unfolded in your browser. The unbinned result uses OmniFold-style reweighting with a small classifier. The binned one uses iterative Bayesian unfolding.</p>
     <p class="links">
       <a href="/#minerva-omnifold">The research</a>
       <a href="/papers/neutrino-unfolding.pdf">Physics 191 review (PDF)</a>
