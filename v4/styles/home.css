@@ -2585,7 +2585,7 @@ footer nav {
   }
 }
 /* On phones all five section links fit on one line, so none hide off the edge. */
-@media (max-width: 440px) {
+@media (max-width: 560px) {
   .page-index-bar .page-index {
     justify-content: space-between;
     gap: 0;
