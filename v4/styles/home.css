@@ -949,8 +949,19 @@ h1 em {
   .research-grid .research-frame .tick {
     font-size: 12.5px;
   }
+  /* The LIGO note's two lines grow wider than their 400-unit box; widen the
+     box about its centre (to 6–474) so the text stays inside it. */
+  .research-grid .research-frame .ligo-note {
+    transform: scaleX(1.17);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
   .project-preview svg text {
     font-size: 15px;
+  }
+  /* The larger "Gemini's guesses" key label reaches the diamond beside it. */
+  .project-preview .eval-key-measured {
+    transform: translateX(16px);
   }
 }
 .research-frame img {
