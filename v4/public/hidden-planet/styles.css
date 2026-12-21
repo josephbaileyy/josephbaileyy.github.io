@@ -83,10 +83,10 @@ button, input { font: inherit; color: inherit; }
     radial-gradient(1.5px 1.5px at 86% 68%, #ffffff80 50%, transparent 51%),
     radial-gradient(1px 1px at 30% 82%, #ffffff59 50%, transparent 51%),
     radial-gradient(1px 1px at 58% 40%, #ffffff40 50%, transparent 51%),
+    radial-gradient(circle at 50% 50%, #f5c56a66 0, #f5c56a22 14px, #f5c56a00 34px),
     radial-gradient(circle at 50% 50%, #17233a, #080c16 72%);
   border-color: #1c2433;
 }
-#sky > g > circle:first-child { filter: drop-shadow(0 0 5px #f5c56a) drop-shadow(0 0 14px #f5c56a80); }
 figcaption { font-size: 0.85rem; color: var(--soft); margin-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; }
 .key { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-left: 0.4rem; }
 .key:first-child { margin-left: 0; }
