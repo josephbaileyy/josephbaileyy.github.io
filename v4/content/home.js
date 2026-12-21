@@ -91,7 +91,6 @@ const sentences = {
   },
 };
 
-
 // One real figure and one headline result per project; the fuller text sits in a disclosure.
 const researchVisuals = {
   'minerva-omnifold': {
@@ -130,7 +129,8 @@ const researchVisuals = {
     },
   },
   'ligo-interferometry': {
-    result: 'From one fringe photo, measured a curved mirror’s focal length at 668 mm, matching 670 mm from beam profiling',
+    result:
+      'From one fringe photo, measured a curved mirror’s focal length at 668 mm, matching 670 mm from beam profiling',
     figure: {
       svg: ligoDiagram,
       caption:
@@ -433,38 +433,38 @@ function experienceList() {
     .join('')}</ul>`;
 }
 
+// The Instagram carousel: posts piled like prints, newest on top.
+function igSlides(cls, { lazyFrom = 1, extra = () => '' } = {}) {
+  return instagram.posts
+    .map(
+      (
+        post,
+        index,
+      ) => `<a class="${cls}" data-instagram-slide data-post-date="${post.label}" href="https://www.instagram.com/p/${post.id}/" target="_blank" rel="noopener noreferrer" aria-label="Open Instagram post from ${post.label} (opens in a new tab)"${extra(index)}>
+        <img src="./img/instagram/${post.id}.jpg" alt="${escape(post.alt)}" width="640" height="800"${index >= lazyFrom ? ' loading="lazy"' : ''} draggable="false">
+      </a>`,
+    )
+    .join('');
+}
+
+const igStatus = `<p class="visually-hidden" data-instagram-status role="status" aria-atomic="true"></p>`;
+const igOpen = (label) =>
+  `<aside class="ig ig-stack" data-instagram role="region" aria-roledescription="carousel" aria-label="${label}">`;
+const igGlyph = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor" stroke="none"/></svg>`;
+const igProfile = `<a class="ig-profile" href="${instagram.profileUrl}" target="_blank" rel="noopener noreferrer" aria-label="View @${instagram.username} on Instagram (opens in a new tab)"><img src="${instagram.avatar}" alt="" width="28" height="28"><span>${instagram.username}</span>${igGlyph}</a>`;
+const chevron = (d) =>
+  `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
+
 function instagramCarousel() {
-  const icon = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg>`;
-  return `<aside class="instagram-card" data-instagram role="region" aria-roledescription="carousel" aria-label="Instagram posts by ${instagram.username}">
-    <a class="instagram-profile" href="${instagram.profileUrl}" target="_blank" rel="noopener noreferrer" aria-label="View @${instagram.username} on Instagram (opens in a new tab)">
-      <img class="instagram-avatar" src="${instagram.avatar}" alt="" width="32" height="32">
-      <span><strong>@${instagram.username}</strong><span class="instagram-network">Instagram</span></span>${icon}
-    </a>
-    <div class="instagram-view">
-      ${instagram.posts
-        .map(
-          (
-            post,
-            index,
-          ) => `<div class="instagram-slide" data-instagram-slide data-post-date="${post.label}" role="group" aria-roledescription="slide" aria-label="Post ${index + 1} of ${instagram.posts.length}"${index ? ' hidden' : ''}>
-        <a class="instagram-post" href="https://www.instagram.com/p/${post.id}/" target="_blank" rel="noopener noreferrer" aria-label="Open Instagram post from ${post.label} and view all photos (opens in a new tab)">
-          <img src="./img/instagram/${post.id}.jpg" alt="${escape(post.alt)}" width="640" height="800"${index ? ' loading="lazy"' : ''}>
-          <span class="instagram-album" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M8 20h10a2 2 0 0 0 2-2V8"/></svg></span>
-        </a>
-        <div class="instagram-caption"><time datetime="${post.date}">${post.label}</time><a href="https://www.instagram.com/p/${post.id}/" target="_blank" rel="noopener noreferrer">View post ↗</a></div>
-      </div>`,
-        )
-        .join('')}
-      <div class="instagram-arrows" data-instagram-controls hidden>
-        <button type="button" class="instagram-prev" data-instagram-prev aria-label="Previous Instagram post"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
-        <button type="button" class="instagram-next" data-instagram-next aria-label="Next Instagram post"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
-      </div>
+  return `${igOpen(`Instagram posts by ${instagram.username}`)}
+    <div class="ig-deck">${igSlides('ig-card', { extra: (i) => ` style="--i:${i}"` })}</div>
+    <div class="ig-foot">${igProfile}
+      <span class="ig-buttons" data-instagram-controls hidden>
+        <button type="button" data-instagram-prev aria-label="Previous Instagram post">${chevron('m14 6-6 6 6 6')}</button>
+        <button type="button" data-instagram-next aria-label="Next Instagram post">${chevron('m10 6 6 6-6 6')}</button>
+      </span>
     </div>
-    <div class="instagram-pagination" data-instagram-controls hidden>
-      <span class="instagram-dots" aria-hidden="true">${instagram.posts.map((_, index) => `<span data-instagram-dot${index === 0 ? ' class="is-active"' : ''}></span>`).join('')}</span>
-      <span data-instagram-count aria-hidden="true">1 / ${instagram.posts.length}</span>
-    </div>
-    <p class="visually-hidden" data-instagram-status role="status" aria-atomic="true"></p>
+    ${igStatus}
   </aside>`;
 }
 
@@ -537,9 +537,7 @@ export function renderHome() {
       <p class="intro-lead">${escape(personal.introduction).replace(
         '{agents}',
         `<a class="personal-link agents-link" href="${personal.agentsUrl}">AI agents</a>`,
-      )}</p><p class="intro-personal">${escape(
-        personal.outside,
-      )
+      )}</p><p class="intro-personal">${escape(personal.outside)
         .replace(
           '{track}',
           `<a class="personal-link track-link" href="${personal.trackUrl}" target="_blank" rel="noopener noreferrer">400-meter hurdler</a>`,
@@ -564,4 +562,3 @@ export function renderHome() {
   <section id="instruments" aria-labelledby="instruments-heading"><div class="section-heading"><div><h2 id="instruments-heading">Hobbies</h2></div></div>${personalList()}</section>
   ${siteFooter()}`;
 }
-

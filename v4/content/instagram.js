@@ -1,10 +1,16 @@
-// Public post covers saved from @josphbailey on 2026-10-07.
+// Public post covers saved from @josphbailey on 2026-10-07; the December 21, 2026 post added on 2026-12-21.
 // Add a local cover and a record here to update the carousel. No live API is used.
 export const instagram = {
   username: 'josphbailey',
   profileUrl: 'https://www.instagram.com/josphbailey/',
   avatar: './img/instagram/profile.jpg',
   posts: [
+    {
+      id: 'DhN2C5eIJBM',
+      date: '2026-12-21',
+      label: 'December 21, 2026',
+      alt: 'Joseph doing a handstand on a sandy beach with the sea and a small boat behind him',
+    },
     {
       id: 'DdXkvjlj4eb',
       date: '2026-09-16',

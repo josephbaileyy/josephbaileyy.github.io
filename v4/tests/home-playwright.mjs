@@ -54,27 +54,27 @@ try {
     );
     await page.mouse.move(0, 0);
   }
-  const visiblePost = instagram.locator('[data-instagram-slide]:not([hidden])');
-  assert.equal(await visiblePost.count(), 1);
-  const firstPost = await visiblePost.locator('.instagram-post').getAttribute('href');
-  assert.match(firstPost, /\/p\/DdXkvjlj4eb\/$/);
+  // The stack keeps every post in the page; the top print has depth 0.
+  const topPost = instagram.locator('[data-instagram-slide][data-depth="0"]');
+  const postCount = await instagram.locator('[data-instagram-slide]').count();
+  assert.equal(await topPost.count(), 1);
+  const firstPost = await topPost.getAttribute('href');
+  assert.match(firstPost, /\/p\/DhN2C5eIJBM\/$/);
+  assert.equal(await instagram.locator('.ig-profile').isVisible(), true);
   await instagram.getByRole('button', { name: 'Next Instagram post' }).click();
-  assert.match(await visiblePost.locator('.instagram-post').getAttribute('href'), /DcaDTaWDRd4/);
-  assert.equal(await instagram.locator('[data-instagram-count]').innerText(), '2 / 4');
+  assert.match(await topPost.getAttribute('href'), /DdXkvjlj4eb/);
   await page.keyboard.press('ArrowLeft');
-  assert.equal(await visiblePost.locator('.instagram-post').getAttribute('href'), firstPost);
+  assert.equal(await topPost.getAttribute('href'), firstPost);
   await instagram.getByRole('button', { name: 'Previous Instagram post' }).click();
-  assert.match(await visiblePost.locator('.instagram-post').getAttribute('href'), /DMVm3ckxOOf/);
+  assert.match(await topPost.getAttribute('href'), /DMVm3ckxOOf/);
   await page.keyboard.press('ArrowRight');
-  assert.equal(await visiblePost.locator('.instagram-post').getAttribute('href'), firstPost);
-  for (let index = 0; index < 4; index++) {
-    const photo = visiblePost.locator('.instagram-post img');
+  assert.equal(await topPost.getAttribute('href'), firstPost);
+  for (let index = 0; index < postCount; index++) {
     await page.waitForFunction(() => {
-      const img = document.querySelector('[data-instagram-slide]:not([hidden]) img');
+      const img = document.querySelector('[data-instagram-slide][data-depth="0"] img');
       return img?.complete && img.naturalWidth > 0;
     });
-    assert.ok(await photo.evaluate((img) => img.complete && img.naturalWidth > 0));
-    assert.equal(await visiblePost.locator('.instagram-post').getAttribute('target'), '_blank');
+    assert.equal(await topPost.getAttribute('target'), '_blank');
     await instagram.getByRole('button', { name: 'Next Instagram post' }).click();
   }
   assert.equal(await page.locator('#music audio').getAttribute('preload'), 'none');
@@ -172,9 +172,12 @@ try {
   assert.equal(await plain.locator('#research article').count(), 5);
   assert.equal(await plain.locator('#projects article').count(), 10);
   assert.equal(await plain.locator('#experience article').count(), 2);
-  assert.equal(await plain.locator('[data-instagram-slide]:not([hidden])').count(), 1);
+  assert.match(
+    await plain.locator('[data-instagram] [data-instagram-slide]').first().getAttribute('href'),
+    /DhN2C5eIJBM/,
+  );
   assert.equal(await plain.getByRole('button', { name: 'Next Instagram post' }).isVisible(), false);
-  assert.equal(await plain.locator('.instagram-profile').isVisible(), true);
+  assert.equal(await plain.locator('.ig-profile').isVisible(), true);
   assert.equal(
     await plain.locator('#minerva-omnifold > .observatory-card a[href="/status/"]').innerText(),
     'Open →',

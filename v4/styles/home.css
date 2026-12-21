@@ -257,143 +257,6 @@ img {
   white-space: nowrap;
   border: 0;
 }
-.instagram-card {
-  min-width: 0;
-  width: 100%;
-  max-width: 280px;
-  border: 1px solid var(--home-rule);
-  border-radius: 10px;
-  background: #fff;
-  font: 13px/1.4 var(--home-font);
-}
-.instagram-profile {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 12px;
-  color: var(--home-ink);
-  text-decoration: none;
-  border-radius: 10px 10px 0 0;
-}
-.instagram-profile > svg {
-  margin-left: auto;
-  flex-shrink: 0;
-}
-.instagram-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-.instagram-profile strong {
-  font-size: 12px;
-  font-weight: 600;
-}
-.instagram-network {
-  display: block;
-  font-size: 11px;
-  color: var(--home-secondary);
-}
-.instagram-view,
-.instagram-post {
-  position: relative;
-}
-.instagram-post {
-  display: block;
-  background: #f3f2ed;
-}
-.instagram-post img {
-  width: 100%;
-  aspect-ratio: 6 / 5;
-  object-fit: cover;
-  object-position: center 45%;
-}
-.instagram-post:focus-visible {
-  outline-offset: -3px;
-}
-.instagram-album {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: flex;
-  padding: 5px;
-  color: #fff;
-  background: #0008;
-  border-radius: 5px;
-}
-.instagram-caption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 8px;
-  padding: 12px 12px 4px;
-  font-size: 10px;
-  color: var(--home-secondary);
-}
-.instagram-caption a {
-  font-size: 11px;
-  text-decoration: none;
-}
-.instagram-caption a:hover {
-  text-decoration: underline;
-}
-.instagram-arrows {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  aspect-ratio: 6 / 5;
-  pointer-events: none;
-}
-.instagram-arrows button {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid #fff8;
-  border-radius: 22px;
-  background: #fffffff0;
-  color: #252525;
-  box-shadow: 0 1px 6px #0002;
-  pointer-events: auto;
-}
-.instagram-arrows button:hover {
-  background: #fff;
-  color: var(--home-link);
-}
-.instagram-prev {
-  left: 8px;
-}
-.instagram-next {
-  right: 8px;
-}
-.instagram-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 9px 12px 12px;
-  color: var(--home-secondary);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-}
-.instagram-dots {
-  display: flex;
-  gap: 5px;
-}
-.instagram-dots span {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--home-rule);
-}
-.instagram-dots .is-active {
-  background: var(--home-link);
-}
 .page-index {
   display: flex;
   flex-wrap: wrap;
@@ -656,13 +519,6 @@ footer {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-  .instagram-card {
-    max-width: 320px;
-  }
-  .instagram-post img,
-  .instagram-arrows {
-    aspect-ratio: 3 / 2;
-  }
   .personal-photos {
     grid-template-columns: 1fr;
     gap: 22px;
@@ -792,10 +648,6 @@ h1 em {
   background: #698269;
   margin-top: 7px;
   flex: 0 0 auto;
-}
-.introduction > .instagram-card {
-  max-width: 300px;
-  justify-self: end;
 }
 .page-index {
   margin-top: 46px;
@@ -1982,9 +1834,6 @@ footer nav {
   .introduction {
     grid-template-columns: 1fr;
   }
-  .introduction > .instagram-card {
-    justify-self: center;
-  }
   .page-index {
     margin-top: 30px;
     gap: 10px 20px;
@@ -2789,8 +2638,7 @@ footer nav {
     radial-gradient(1px 1px at 78% 18%, #ffffffa6 50%, transparent 51%),
     radial-gradient(1.5px 1.5px at 91% 72%, #ffffff80 50%, transparent 51%),
     radial-gradient(1px 1px at 22% 58%, #ffffff59 50%, transparent 51%),
-    radial-gradient(120% 140% at 100% 0%, #2b5fa047, transparent 60%),
-    #070b12;
+    radial-gradient(120% 140% at 100% 0%, #2b5fa047, transparent 60%), #070b12;
   overflow: hidden;
 }
 /* Corner brackets, as on the observatory's panels. */
@@ -2962,8 +2810,7 @@ footer nav {
     radial-gradient(1px 1px at 79% 66%, #ffffff73 50%, transparent 51%),
     radial-gradient(1px 1px at 92% 24%, #ffffffa6 50%, transparent 51%),
     radial-gradient(1px 1px at 44% 56%, #ffffff59 50%, transparent 51%),
-    radial-gradient(120% 140% at 100% 0%, #6b5fa047, transparent 60%),
-    #070b12;
+    radial-gradient(120% 140% at 100% 0%, #6b5fa047, transparent 60%), #070b12;
   overflow: hidden;
 }
 .concept-card::before,
@@ -3078,5 +2925,126 @@ footer nav {
   .concept-open {
     justify-self: start;
     margin: 8px 0 0 8px;
+  }
+}
+
+/* Instagram carousel: posts piled like prints, newest on top. */
+.ig {
+  --ig-w: 280px;
+  position: relative;
+  width: 100%;
+  max-width: var(--ig-w);
+  font: 13px/1.4 var(--home-font);
+}
+.introduction > .ig {
+  justify-self: end;
+}
+.ig img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* Stack: prints piled on a table. */
+.ig-deck {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin: 10px 14px 0;
+}
+.ig-card {
+  --depth: var(--i);
+  position: absolute;
+  inset: 0;
+  padding: 7px 7px 26px;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow:
+    0 1px 2px #0000001a,
+    0 8px 24px -8px #00000033;
+  transform: rotate(calc(min(var(--depth), 2) * 4.5deg * var(--tilt, 1)))
+    translate(calc(min(var(--depth), 2) * 9px * var(--tilt, 1)), calc(min(var(--depth), 2) * 3px));
+  z-index: calc(20 - var(--i));
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.3s;
+}
+.ig-card:nth-child(even) {
+  --tilt: -1;
+}
+.ig-card img {
+  border-radius: 1px;
+  background: #ecebe6;
+}
+.ig.is-ready .ig-card[aria-hidden='true'] {
+  pointer-events: none;
+}
+.ig-stack .ig-card:not([data-depth='0'], [data-depth='1'], [data-depth='2']) {
+  opacity: 0;
+}
+.ig-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26px 8px 0;
+}
+.ig-buttons {
+  display: flex;
+  gap: 6px;
+}
+.ig-buttons button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--home-rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--home-ink);
+  cursor: pointer;
+}
+.ig-buttons button:hover {
+  background: #fff;
+}
+
+/* Profile chip under the stack: photo, handle and the Instagram mark. */
+.ig-profile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--home-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ig-profile img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.ig-profile svg {
+  color: var(--home-secondary);
+}
+.ig-profile:hover svg {
+  color: var(--home-ink);
+}
+
+@media (max-width: 640px) {
+  .ig {
+    --ig-w: 300px;
+  }
+  .introduction > .ig {
+    justify-self: center;
+  }
+  .ig-deck {
+    aspect-ratio: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ig-card {
+    transition: none;
   }
 }
