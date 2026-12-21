@@ -83,7 +83,6 @@ button, input { font: inherit; color: inherit; }
     radial-gradient(1.5px 1.5px at 86% 68%, #ffffff80 50%, transparent 51%),
     radial-gradient(1px 1px at 30% 82%, #ffffff59 50%, transparent 51%),
     radial-gradient(1px 1px at 58% 40%, #ffffff40 50%, transparent 51%),
-    radial-gradient(circle 44px at 50% 50%, #f5c56a8c, #f5c56a26 45%, #f5c56a00),
     radial-gradient(circle at 50% 50%, #17233a, #080c16 72%);
   border-color: #1c2433;
 }

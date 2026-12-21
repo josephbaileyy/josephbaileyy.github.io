@@ -543,6 +543,9 @@
   // ---------- Step 1: look ----------
   function drawSky() {
     const g = svg('g', { transform: 'scale(1,-1)' }, $('sky'));
+    // A soft halo so the star glows against the night sky.
+    svg('circle', { cx: 0, cy: 0, r: 0.7, fill: 'var(--sand)', opacity: 0.08 }, g);
+    svg('circle', { cx: 0, cy: 0, r: 0.38, fill: 'var(--sand)', opacity: 0.16 }, g);
     svg('circle', { cx: 0, cy: 0, r: 0.16, fill: 'var(--sand)' }, g);
     const dots = svg('g', { fill: 'var(--ink)' }, g);
     const nodes = D.obs6.map(([, x, y]) => svg('circle', { cx: x, cy: y, r: 0.05, opacity: calm ? 1 : 0 }, dots));
