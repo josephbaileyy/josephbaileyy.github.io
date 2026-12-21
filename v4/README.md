@@ -110,10 +110,12 @@ rewrite this snapshot or add personal notes to it.
   day). This is a curated snapshot, not an automatically synchronized feed. To add
   a post, save its cover as `<post-id>.jpg` (4:5) and add its ID, date, label, and alt
   text at the top of the records. The top photo opens its Instagram post in a new
-  tab; the profile chip (photo, handle, Instagram mark) opens the profile. Arrow
-  buttons, keyboard Left/Right and a sideways swipe move through the posts with
-  wraparound: the top print swings out and tucks in at the back (no motion with
-  reduced motion). Without JavaScript the newest post and the profile link remain
+  tab; the profile chip (photo, handle, Instagram mark) opens the profile. Visitors
+  can drag the top print and fling it to either side; a short drag springs back.
+  Arrow buttons and keyboard Left/Right do the same toss, with wraparound: the top
+  print swings out and tucks in at the back (no motion with reduced motion). Each
+  print keeps its own tilt (seeded from the post ID), and a thrown print lands at a
+  new angle. Without JavaScript the newest post and the profile link remain
   usable. No Instagram script, token, or third-party widget service is loaded.
 - The main pages use local Outfit for headings and a native system sans-serif stack
   with Google Sans Flex as a fallback for text, navigation, and plots. Dates and code
