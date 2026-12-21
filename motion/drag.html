@@ -124,6 +124,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #1b1b1a;outline-offset:2p
 }
 
 
+@media (max-width: 640px){.ig{--ig-w:300px}.ig-deck{aspect-ratio:1}}
 @media (prefers-reduced-motion: reduce){.ig-card{transition:none}}
 </style></head><body><main>
 <h1>Drag and fling the photos</h1>
@@ -277,7 +278,9 @@ function mountInstagramCarousel(card) {
     drag = { print, id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0 };
     drag.trail = [{ x: event.clientX, t: event.timeStamp }];
   });
-  deck.addEventListener('pointermove', (event) => {
+  // Follow the pointer anywhere on the page, so a quick throw that leaves the
+  // pile still counts.
+  window.addEventListener('pointermove', (event) => {
     if (!drag || event.pointerId !== drag.id) return;
     drag.dx = event.clientX - drag.x;
     drag.dy = event.clientY - drag.y;
@@ -289,7 +292,6 @@ function mountInstagramCarousel(card) {
         return;
       }
       moved = true;
-      drag.print.setPointerCapture(drag.id);
       drag.print.style.transition = 'none';
       card.classList.add('is-dragging');
     }
@@ -316,8 +318,8 @@ function mountInstagramCarousel(card) {
       springBack(print, from);
     }
   }
-  deck.addEventListener('pointerup', release);
-  deck.addEventListener('pointercancel', release);
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
   // A drag never opens the post; a plain click still does.
   deck.addEventListener(
     'click',
