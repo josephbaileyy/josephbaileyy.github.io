@@ -8,7 +8,6 @@ import { renderNow } from './now.js';
 // The "What I'm Currently Doing" checklist is hidden for now. Set to true to bring it back.
 const showNow = false;
 import { profile } from './profile.js';
-import { notes } from './notes.js';
 import { personal } from './personal.js';
 import { projects } from './projects.js';
 import { research } from './research.js';
@@ -523,16 +522,6 @@ export function siteFooter(prefix = './') {
   return `<footer id="contact"><div><p>Feel free to email me about research, or anything else on here.</p><p>${link({ href: `mailto:${profile.email}`, label: profile.email })}</p></div><nav aria-label="More links"><a href="/status/">Mission control</a><a href="${prefix}probability/">Probability</a><a href="${prefix}learning/space/">Concept Space</a><a href="${prefix}resume.pdf" target="_blank" rel="noopener noreferrer">CV</a>${link(profile.links.find((item) => item.id === 'github-link'))}${link(profile.links.find((item) => item.id === 'linkedin-link'))}<a href="#top">Back to top ↑</a></nav></footer>`;
 }
 
-function noteList(prefix = './notes/', limit = notes.length) {
-  return `<ul class="note-list">${notes
-    .slice(0, limit)
-    .map(
-      (note) =>
-        `<li><a href="${prefix}${escape(note.slug)}.html"><div><h3>${escape(note.title)}</h3><p>${escape(note.summary)}</p></div><time datetime="${escape(note.date)}">${new Date(`${note.date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</time></a></li>`,
-    )
-    .join('')}</ul>`;
-}
-
 export function renderHome() {
   const featured = [
     'knowing-when-to-push-back',
@@ -576,8 +565,3 @@ export function renderHome() {
   ${siteFooter()}`;
 }
 
-export function renderNotes(slug) {
-  const note = slug ? notes.find((item) => item.slug === slug) : null;
-  if (slug && !note) throw new Error(`Unknown note: ${slug}`);
-  return `${siteNavigation('notes', '../')}${note ? `<article class="note-article" id="top"><header class="page-header"><p class="note-back"><a href="./">← All notes</a></p><h1>${escape(note.title)}</h1><p class="note-meta"><time datetime="${escape(note.date)}">${escape(note.date)}</time> · Joseph Bailey</p></header>${slug === 'how-this-site-works' ? '<aside class="archive-note">From the archive: this describes the earlier universe version of my website.</aside>' : ''}<div class="note-body">${note.html}</div></article>` : `<header class="page-header" id="top"><h1>Things I’m <em>figuring out.</em></h1><p class="intro-lead">Notes on physics, machine learning, and building things.</p></header>${noteList('./')}`}${siteFooter('../')}`;
-}

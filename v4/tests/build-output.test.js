@@ -64,15 +64,12 @@ describe('v4 production output', () => {
       'agentabstain/index.html',
       'agentabstain/AgentAbstain_slides_Joseph_Bailey.pdf',
       'agentabstain/AgentAbstain_receipt_audit.zip',
-      'lab/index.html',
       'learning/index.html',
       'learning/data/concepts.public.json',
       'learning/data/record.public.json',
       'learning/space/atlas.html',
       'learning/space/index.html',
       'about.html',
-      'notes/index.html',
-      'notes/how-this-site-works.html',
       'img/home/track-start.webp',
       'img/projects/splora-chart.webp',
       'img/projects/lord-model.webp',
@@ -130,27 +127,21 @@ describe('v4 production output', () => {
     expect(html).not.toContain('<!-- HOME_CONTENT -->');
     expect(html).not.toContain('id="unfolding-machine"');
     expect(html).toContain('What is unfolding?');
-    const note = readFileSync(path.join(outputDir, 'notes/how-this-site-works.html'), 'utf8');
-    const notesIndex = readFileSync(path.join(outputDir, 'notes/index.html'), 'utf8');
-    for (const page of [html, about, note, notesIndex]) expect(page).not.toContain('eyebrow');
-    expect(note).toContain('The seam theorem');
-    expect(note).toContain('earlier universe version');
-    expect(note).not.toContain('<!-- NOTE_CONTENT:');
+    for (const page of [html, about]) expect(page).not.toContain('eyebrow');
     expect(html).toContain('Try the interactive demo');
     expect(html).toContain('href="./case-explorer/"');
     expect(html).toContain('Open the Case Explorer');
     expect(html).not.toContain('Details and links');
-    const lab = readFileSync(path.join(outputDir, 'lab/index.html'), 'utf8');
     const conceptSpace = readFileSync(path.join(outputDir, 'learning/space/index.html'), 'utf8');
-    for (const page of [html, about, note, notesIndex, lab, redirect, conceptSpace]) {
+    for (const page of [html, about, redirect, conceptSpace]) {
       expect(page).toContain('href="/favicon.svg"');
       expect(page.match(/rel="icon"/g)).toHaveLength(2);
       expect(page).toContain('href="/favicon.ico"');
       expect(page).toContain('href="/apple-touch-icon.png"');
     }
-    expect(lab).toContain('id="unfolding-machine"');
-    expect(lab).toContain('href="../papers/neutrino-unfolding.pdf"');
-    expect(lab).toContain('href="../resume.pdf"');
+    for (const removed of ['lab', 'notes']) {
+      expect(existsSync(path.join(outputDir, removed))).toBe(false);
+    }
     expect(existsSync(path.join(outputDir, 'assets'))).toBe(true);
 
     // Vite must copy the complete standalone reader unchanged beneath its public

@@ -1,20 +1,19 @@
 # Current portfolio
 
-The current site has an editorial homepage, an About page, and Markdown-backed Notes in this directory. `lab/index.html`
-preserves the earlier interactive collision chamber. Older versions at the repository
-root, `v3/`, and `worldline/` are not the deployed homepage.
+The current site is an editorial homepage in this directory; `about.html` only
+redirects to it. The earlier collision-chamber page (`/lab/`) and the Notes pages
+were removed in December 2026.
 
 From the repository root:
 
 ```sh
 npm run dev       # http://localhost:5177
-npm run build     # v4/dist, home, About, Notes, and /lab/
+npm run build     # v4/dist
 npm run preview   # http://localhost:4177
 npm test
 npm run lint
 npm run test:e2e  # run with the preview server already running
 npm run test:e2e:coursework # coursework filters, colors, and no-JavaScript fallback
-npm run test:e2e:lab
 ```
 
 The homepage is rendered at build time by `content/home.js`. The section links
@@ -33,7 +32,7 @@ the AM CVn card is the real light curve folded on its
 1050 s period, drawn by `scripts/amcvn-folded-svg.py` from the physics-100-project
 photometry CSV (writes `content/amcvn-figure.js`). Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
-Four projects have visual previews, including the AgentAbstain video; the remaining six are under “More projects.” Notes are temporarily hidden from the homepage and shared navigation; their existing URLs and Markdown sources remain available. Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
+Four projects have visual previews, including the AgentAbstain video; the remaining six are under “More projects.” Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing
 disclosures when JavaScript is available. The homepage loads no Three.js or Rapier.
 
@@ -120,7 +119,7 @@ rewrite this snapshot or add personal notes to it.
 - The main pages use local Outfit for headings and a native system sans-serif stack
   with Google Sans Flex as a fallback for text, navigation, and plots. Dates and code
   use Google Sans Code. These match the font families on tania.dev (checked October 10, 2026). No remote font service is requested. Licenses
-  remain in `public/fonts/`; the legacy lab keeps its own typography.
+  remain in `public/fonts/`.
 - Instagram photos appear only inside the header widget. The track card uses
   `public/img/home/track-start.png`, copied unchanged from the supplied image. Project previews
   `public/img/projects/splora-chart.webp` and `lord-model.webp` are complete,
@@ -138,14 +137,6 @@ rewrite this snapshot or add personal notes to it.
   slide, rendered from the slides PDF in `public/agentabstain/` at 960 × 540. Its
   featured card links to `/agentabstain/`; _The Proton Hidden in Plastic_ now sits
   under More projects.
-- Add Markdown notes under `content/notes/`, with `title`, `date`, and `summary`
-  frontmatter. `content/notes.js` renders them with the Markdown helper in
-  `scripts/lib/note-markdown.js`. At Vite startup, `content/note-pages.js` prepares
-  every note's HTML entry and the sitemap. Notes appear on the notes index
-  automatically and are rendered into the production build. Generated note HTML
-  wrappers under `notes/` should be committed along with their Markdown source.
-  The existing write-up of the earlier 3D universe site is labelled as archived
-  so it does not describe the current homepage.
 - The music card links to the user-supplied Chino Hills HS 2023 indoor drumline
   show and includes the confirmed piano performance of Bach's Fugue No. 2 in
   C minor, BWV 847 (The Well-Tempered Clavier, Book I). The native audio player

@@ -1,7 +1,7 @@
 # josephrbailey.com
 
 Joseph Bailey's personal site: a list-first portfolio of research, projects and
-hobbies, with an About page, Markdown notes, and an educational OmniFold demo.
+hobbies, with an educational OmniFold demo.
 Hosted on GitHub Pages at [josephrbailey.com](https://josephrbailey.com).
 
 The site lives in [`v4/`](v4/). Its [README](v4/README.md) covers content editing,
@@ -25,8 +25,6 @@ npm run test:e2e  # browser checks, with the preview server running
 
 - `v4/content/`: copy and records (research, projects, experience, coursework)
 - `v4/public/`: papers, CV, images, audio, data and fonts served as-is
-- `v4/lab/`: the earlier collision-chamber game, still served at `/lab/`
-- `v4/notes/` and `src/content/notes/`: Markdown notes and their generated pages
 - `scripts/`: build helpers
 
 ## Deploying
