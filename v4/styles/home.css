@@ -2954,7 +2954,6 @@ footer nav {
   margin: 10px 14px 0;
 }
 .ig-card {
-  --depth: var(--i);
   position: absolute;
   inset: 0;
   padding: 7px 7px 26px;
@@ -2963,25 +2962,25 @@ footer nav {
   box-shadow:
     0 1px 2px #0000001a,
     0 8px 24px -8px #00000033;
-  transform: rotate(calc(min(var(--depth), 2) * 4.5deg * var(--tilt, 1)))
-    translate(calc(min(var(--depth), 2) * 9px * var(--tilt, 1)), calc(min(var(--depth), 2) * 3px));
-  z-index: calc(20 - var(--i));
-  transition:
-    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.3s;
+  transform: translate(8px, 6px) rotate(3.5deg);
+  z-index: 1;
+  transition: transform 0.5s cubic-bezier(0.22, 0.8, 0.3, 1);
+  will-change: transform;
 }
-.ig-card:nth-child(even) {
-  --tilt: -1;
+.ig-card[data-depth='0'] {
+  transform: none;
+  z-index: 3;
+}
+.ig-card[data-depth='1'] {
+  transform: translate(-7px, 4px) rotate(-3deg);
+  z-index: 2;
 }
 .ig-card img {
   border-radius: 1px;
   background: #ecebe6;
 }
-.ig.is-ready .ig-card[aria-hidden='true'] {
+.ig.is-ready .ig-card:not([data-depth='0']) {
   pointer-events: none;
-}
-.ig-stack .ig-card:not([data-depth='0'], [data-depth='1'], [data-depth='2']) {
-  opacity: 0;
 }
 .ig-foot {
   display: flex;
