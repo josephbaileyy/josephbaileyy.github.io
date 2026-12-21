@@ -545,7 +545,10 @@ export function renderHome() {
     : homeSections;
   return `<header class="introduction" id="top">
     <div class="intro-copy"><h1>Hi, I’m <em>Joseph.</em></h1>
-      <p class="intro-lead">${escape(personal.introduction)}</p><p class="intro-personal">${escape(
+      <p class="intro-lead">${escape(personal.introduction).replace(
+        '{agents}',
+        `<a class="personal-link agents-link" href="${personal.agentsUrl}">AI agents</a>`,
+      )}</p><p class="intro-personal">${escape(
         personal.outside,
       )
         .replace(

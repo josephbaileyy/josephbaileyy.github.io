@@ -2,7 +2,8 @@
 // easy to revise independently of the layout. Only established facts go live.
 export const personal = {
   introduction:
-    'I study physics and computer science at Stanford. Right now I’m working on neutrino physics, using machine learning to undo the distortions a detector adds to its measurements.',
+    'I study physics and computer science at Stanford. Right now I’m using {agents} to measure how neutrinos scatter off atomic nuclei.',
+  agentsUrl: '/status/research.html',
   outside:
     'Outside of research, I compete as a {track} on Stanford’s Track & Field team. I also play piano and saxophone, both classical and jazz, in a {sax}.',
   music:

@@ -2053,6 +2053,9 @@ footer nav {
 .music-link {
   color: #385f9b;
 }
+.agents-link {
+  color: var(--c-teal);
+}
 .personal-link:hover,
 .personal-link:focus-visible {
   text-decoration-line: underline;
