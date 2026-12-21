@@ -83,7 +83,7 @@ button, input { font: inherit; color: inherit; }
     radial-gradient(1.5px 1.5px at 86% 68%, #ffffff80 50%, transparent 51%),
     radial-gradient(1px 1px at 30% 82%, #ffffff59 50%, transparent 51%),
     radial-gradient(1px 1px at 58% 40%, #ffffff40 50%, transparent 51%),
-    radial-gradient(circle at 50% 50%, #f5c56a66 0, #f5c56a22 14px, #f5c56a00 34px),
+    radial-gradient(circle 44px at 50% 50%, #f5c56a8c, #f5c56a26 45%, #f5c56a00),
     radial-gradient(circle at 50% 50%, #17233a, #080c16 72%);
   border-color: #1c2433;
 }
@@ -138,8 +138,8 @@ output { font: 500 0.95rem/1 var(--code); min-width: 5.5rem; text-align: right; 
 .bar-row .who small { display: block; color: var(--soft); font-size: 0.8rem; }
 .track { position: relative; height: 1.4rem; background: #ece9e1; border-radius: 4px; }
 .fill { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
-.fill.you { background: var(--coral); }
-.fill.ai { background: var(--sand); }
+.fill.you { background: var(--teal); }
+.fill.ai { background: var(--violet); }
 .fill.truth { background: var(--ocean); }
 .track .val { position: absolute; top: 50%; transform: translateY(-50%); font: 500 0.8rem/1 var(--code); padding-left: 0.4rem; white-space: nowrap; }
 
@@ -187,8 +187,8 @@ svg .tick { font-size: 11px; }
 /* Colours live here, not in inline styles, because the page's security policy blocks inline styles. */
 .planet-swatch { width: 0.7rem; height: 0.7rem; border-radius: 50%; display: inline-block; }
 .planet-swatch.p0 { background: #007d75; }
-.planet-swatch.p1 { background: #6b5fa0; }
-.planet-swatch.p2 { background: #ac7b36; }
+.planet-swatch.p1 { background: #00564f; }
+.planet-swatch.p2 { background: #2e9e94; }
 .fitting { opacity: 0.55; }
 
 .planet-row input[type='range'] { width: 100%; margin: 0; }
