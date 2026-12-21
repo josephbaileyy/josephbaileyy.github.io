@@ -1,20 +1,21 @@
 :root {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   color-scheme: light;
-  --page: #f3f6fa;
-  --surface: #fff;
-  --soft: #f0f4f9;
-  --line: #d8e1ec;
-  --ink: #162339;
-  --muted: #526277;
-  --accent: #244eaa;
-  --accent-soft: #eaf0ff;
-  --agent: #e5efff;
-  --user: #eef1f6;
-  --success: #185b40;
-  --success-bg: #e7f5ed;
-  --miss: #943516;
-  --miss-bg: #fff0e9;
+  /* Same cream, ink and accent family as the rest of josephrbailey.com */
+  --page: #f9f8f3;
+  --surface: #fffefa;
+  --soft: #f3f2ed;
+  --line: #dedbd3;
+  --ink: #1b1b1a;
+  --muted: #62605a;
+  --accent: #2b5d86;
+  --accent-soft: #e6eff6;
+  --agent: #e3eef6;
+  --user: #f1efe8;
+  --success: #37553d;
+  --success-bg: #edf1e8;
+  --miss: #9a3f2b;
+  --miss-bg: #f8e9e3;
   background: var(--page);
   color: var(--ink);
 }

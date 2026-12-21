@@ -26,6 +26,7 @@
   --link: #3d5744;
   --ocean: #2b5d86;
   --coral: #c45a43;
+  --coral-text: #b54f39;
   --sand: #c08a3e;
   --rival: #9b978d;
   --font: -apple-system, BlinkMacSystemFont, 'Google Sans Flex Variable', Helvetica, Arial, sans-serif;
@@ -150,7 +151,7 @@ svg .tick { font-size: 11px; }
 .planet-row output { min-width: 0; width: 2.6rem; font-size: 0.85rem; }
 .planet-row button { padding: 0.3rem 0.8rem; font-size: 0.85rem; }
 #add-planet { margin-top: 0.75rem; }
-.readout.big.bad strong { color: var(--coral); }
+.readout.big.bad strong { color: var(--coral-text); }
 @media (max-width: 560px) {
   .planet-row { grid-template-columns: minmax(0, 1fr); }
   .planet-row button { justify-self: start; }
@@ -161,7 +162,7 @@ svg .tick { font-size: 11px; }
 .result-row .who small { display: block; color: var(--soft); font-size: 0.82rem; }
 .result-row .verdict { font: 500 0.9rem/1.2 var(--code); text-align: right; }
 .result-row .verdict.pass { color: var(--ocean); }
-.result-row .verdict.fail { color: var(--coral); }
+.result-row .verdict.fail { color: var(--coral-text); }
 .swatch { width: 0.85rem; height: 0.85rem; border-radius: 50%; display: inline-block; }
 .swatch { border: 2.5px solid transparent; }
 .swatch.mine { background: var(--coral); border-color: var(--coral); }

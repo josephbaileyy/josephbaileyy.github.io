@@ -2048,13 +2048,13 @@ footer nav {
   text-decoration-thickness: 1px;
 }
 .track-link {
-  color: #a52a36;
+  color: var(--c-coral-text);
 }
 .music-link {
-  color: #385f9b;
+  color: var(--c-ocean);
 }
 .agents-link {
-  color: var(--c-teal);
+  color: var(--c-teal-text);
 }
 .personal-link:hover,
 .personal-link:focus-visible {
@@ -2246,6 +2246,9 @@ time,
   --c-coral: #c45a43;
   --c-violet: #6b5fa0;
   --c-sky: #e3eef6;
+  /* Darker shades of the same hues, for small text on the cream page (4.7:1 or more). */
+  --c-teal-text: #2e7b74;
+  --c-coral-text: #b54f39;
 }
 body {
   background:
@@ -2317,7 +2320,7 @@ body {
   --dot: var(--c-sand);
 }
 #experience .entry-date {
-  color: var(--c-coral);
+  color: var(--c-coral-text);
 }
 
 /* Research accents: each project gets its own hue for frame tint, tag and stat. */
