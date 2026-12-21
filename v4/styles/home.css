@@ -2952,6 +2952,9 @@ footer nav {
   position: relative;
   aspect-ratio: 4 / 5;
   margin: 10px 14px 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .ig-card {
   position: absolute;
@@ -2981,6 +2984,12 @@ footer nav {
 }
 .ig.is-ready .ig-card:not([data-depth='0']) {
   pointer-events: none;
+}
+.ig.is-ready .ig-card[data-depth='0'] {
+  cursor: grab;
+}
+.ig.is-dragging .ig-card[data-depth='0'] {
+  cursor: grabbing;
 }
 .ig-foot {
   display: flex;
