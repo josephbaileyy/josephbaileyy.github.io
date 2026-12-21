@@ -10,6 +10,8 @@ export const personal = {
     'I play classical piano (I finished MTAC Level 10) and jazz on alto saxophone, plus some flute and clarinet. The recording below is me playing a Bach fugue.',
   trackUrl: 'https://gostanford.com/sports/track-field/roster/player/joseph-bailey',
   saxUrl: 'https://www.youtube.com/watch?v=ry0rKeoQI0o',
+  // The "variety of ensembles" link in the intro, starting 14 seconds in.
+  ensemblesUrl: 'https://youtu.be/Dt_AHK2O1kc?t=14',
   saxCaption: 'My sax solo in the Chino Hills HS 2023 indoor drumline show',
   piano: {
     src: './audio/fugue.m4a',

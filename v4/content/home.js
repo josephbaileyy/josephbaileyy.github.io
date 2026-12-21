@@ -557,7 +557,7 @@ export function renderHome() {
         )
         .replace(
           '{sax}',
-          `<a class="personal-link music-link" href="${personal.saxUrl}" target="_blank" rel="noopener noreferrer" aria-label="Watch my sax solo in the Chino Hills HS 2023 indoor drumline show">variety of ensembles</a>`,
+          `<a class="personal-link music-link" href="${personal.ensemblesUrl}" target="_blank" rel="noopener noreferrer">variety of ensembles</a>`,
         )}</p>
       <nav class="intro-actions" aria-label="Contact and profile links">${links([{ ...profile.links.find((item) => item.id === 'resume-link'), label: 'CV (PDF)' }, profile.links.find((item) => item.id === 'contact-link'), profile.links.find((item) => item.id === 'github-link'), profile.links.find((item) => item.id === 'linkedin-link')])}</nav>
     </div>

@@ -125,6 +125,7 @@ describe('v4 production output', () => {
     expect(html).toContain('WisdomTree Connect');
     expect(html).toContain('BWV 847');
     expect(html).toContain('ry0rKeoQI0o');
+    expect(html).toContain('youtu.be/Dt_AHK2O1kc?t=14');
     expect(html).not.toContain('<!-- RESEARCH_CONTENT -->');
     expect(html).not.toContain('<!-- HOME_CONTENT -->');
     expect(html).not.toContain('id="unfolding-machine"');
