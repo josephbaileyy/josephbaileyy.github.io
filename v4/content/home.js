@@ -174,7 +174,7 @@ const unfoldingStages = [
   // Title, colour, blur (Gaussian standard deviation) in the wide layout.
   ['Underlying physics', '#373833', 0],
   ['Detector measurement', '#98795a', 6],
-  ['Unfolded estimate', '#3d5744', 1.2],
+  ['Unfolded estimate', '#2b5d86', 1.2],
 ];
 
 function unfoldingSchematic(layout = 'wide') {

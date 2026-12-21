@@ -2359,33 +2359,15 @@ body {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--c-ocean);
   margin-right: 9px;
   transform: translateY(-2px);
 }
-.research-stats div:nth-child(1) dd {
+.research-stats dd {
   color: var(--c-ocean);
-}
-.research-stats div:nth-child(2) dd {
-  color: var(--c-teal);
-}
-.research-stats div:nth-child(3) dd {
-  color: var(--c-leaf);
 }
 #collider-ml-slac {
   --signal: var(--c-ocean);
-}
-.project-grid > li:nth-child(4n + 1) .project-card {
-  --card: var(--c-teal);
-}
-.project-grid > li:nth-child(4n + 2) .project-card {
-  --card: var(--c-coral);
-}
-.project-grid > li:nth-child(4n + 3) .project-card {
-  --card: var(--c-violet);
-}
-.project-grid > li:nth-child(4n + 4) .project-card {
-  --card: var(--c-ocean);
 }
 .project-grid .project-card {
   border-top: 4px solid var(--card, var(--c-teal));
@@ -2396,9 +2378,9 @@ footer {
       90deg,
       var(--c-ocean),
       var(--c-teal),
-      var(--c-leaf),
-      var(--c-sand),
-      var(--c-coral)
+      var(--c-coral),
+      var(--c-violet),
+      var(--c-sand)
     )
     top / 100% 3px no-repeat;
 }

@@ -12,7 +12,8 @@
   const SIGMA = 0.001; // AU, measurement error per coordinate
     const JUPITER = 9.546e-4; // solar masses
   const MAX_PLANETS = 3;
-  const PLANET_COLORS = ['#007d75', '#6b5fa0', '#ac7b36'];
+  // Planets are part of your model, so they share its teal.
+  const PLANET_COLORS = ['#007d75', '#00564f', '#2e9e94'];
   const NS = 'http://www.w3.org/2000/svg';
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (id) => document.getElementById(id);
@@ -268,8 +269,8 @@
     clear(root);
     S.plainPath = svg('path', { fill: 'none', stroke: '#8a867c', 'stroke-width': 1, opacity: 0.6 }, root);
     svg('circle', { cx: P(0, 0)[0], cy: P(0, 0)[1], r: 6, fill: 'var(--sand)' }, root);
-    S.past = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': S.residual ? 1.4 : 2 }, root);
-    S.future = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, root);
+    S.past = svg('path', { fill: 'none', stroke: 'var(--teal)', 'stroke-width': S.residual ? 1.4 : 2 }, root);
+    S.future = svg('path', { fill: 'none', stroke: 'var(--teal)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, root);
     S.dots = svg('g', { fill: 'var(--ink)' }, root);
     S.label = svg('text', { x: 16, y: 430 }, root);
     const m = V.map;
@@ -280,7 +281,7 @@
       svg('text', { x: m.x - rr * 0.71 - 3, y: m.y + rr * 0.71 + 12, 'text-anchor': 'end', class: 'tick' }, root).textContent = `${au} AU`;
     }
     svg('circle', { cx: m.x, cy: m.y, r: 3.5, fill: 'var(--sand)' }, root);
-    S.mapObj = svg('path', { fill: 'none', stroke: 'var(--coral)', 'stroke-width': 1.5 }, root);
+    S.mapObj = svg('path', { fill: 'none', stroke: 'var(--teal)', 'stroke-width': 1.5 }, root);
     S.mapPlanets = svg('g', {}, root);
     svg('text', { x: m.x, y: m.y + m.r + 24, 'text-anchor': 'middle' }, root).textContent = 'your model, year 0';
   }
@@ -460,7 +461,7 @@
   }
 
   // ---------- Step 4: where it really went ----------
-  const COLORS = { mine: 'var(--coral)', gemini: 'var(--sand)', truth: 'var(--ocean)' };
+  const COLORS = { mine: 'var(--teal)', gemini: 'var(--violet)', truth: 'var(--ocean)' };
   function showResult() {
     lock(stages.sixty);
     show('step-result');

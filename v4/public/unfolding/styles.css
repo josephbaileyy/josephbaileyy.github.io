@@ -235,7 +235,7 @@ svg text.key {
   box-shadow: 0 0 0 1px var(--ink);
 }
 .done .card[data-pick='a'] strong {
-  color: var(--warn);
+  color: var(--muted);
 }
 .done .card[data-pick='b'] strong {
   color: var(--blue);

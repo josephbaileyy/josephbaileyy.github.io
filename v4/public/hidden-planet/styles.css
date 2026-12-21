@@ -28,6 +28,8 @@
   --coral: #aa5643;
   --coral-text: var(--coral);
   --sand: #ac7b36;
+  --teal: #007d75;
+  --violet: #6b5fa0;
   --rival: #9b978d;
   --font: -apple-system, BlinkMacSystemFont, 'Google Sans Flex Variable', Helvetica, Arial, sans-serif;
   --heading: 'Outfit Variable', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
@@ -76,7 +78,7 @@ figcaption { font-size: 0.85rem; color: var(--soft); margin-top: 0.5rem; display
 .key:first-child { margin-left: 0; }
 .key.data { background: var(--ink); }
 .key.star { background: var(--sand); }
-.key.you { border: 2px solid var(--coral); }
+.key.you { border: 2px solid var(--teal); }
 .key.fit-key { border: 2px solid var(--ink); }
 .key.line { border-radius: 2px; height: 2px; width: 1rem; background: var(--rival); }
 
@@ -165,8 +167,8 @@ svg .tick { font-size: 11px; }
 .result-row .verdict.fail { color: var(--coral-text); }
 .swatch { width: 0.85rem; height: 0.85rem; border-radius: 50%; display: inline-block; }
 .swatch { border: 2.5px solid transparent; }
-.swatch.mine { background: var(--coral); border-color: var(--coral); }
-.swatch.gemini { background: var(--sand); border-color: var(--sand); }
+.swatch.mine { background: var(--teal); border-color: var(--teal); }
+.swatch.gemini { background: var(--violet); border-color: var(--violet); }
 .swatch.hollow { background: #fff; }
 /* Colours live here, not in inline styles, because the page's security policy blocks inline styles. */
 .planet-swatch { width: 0.7rem; height: 0.7rem; border-radius: 50%; display: inline-block; }

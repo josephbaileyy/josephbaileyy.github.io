@@ -6,9 +6,12 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const C = {
   ink: '#1b1b1a',
   muted: '#62605a',
-  guess: '#9c988e',
-  unfolded: '#2b5d86',
-  warn: '#aa5643',
+  // One meaning per color, shared with the homepage figure.
+  guess: '#8a867c', // starting guess (simulation)
+  measured: '#98795a', // what the detector recorded
+  unfolded: '#2b5d86', // unbinned result
+  binned: '#6b5fa0', // binned result
+  warn: '#aa5643', // only for "more than 10% off"
   rule: '#dedbd3',
   grid: '#ece9e1',
   band: '#efece4',
@@ -132,11 +135,11 @@ function drawBlur() {
   reco.forEach((n, i) => {
     const mid = (E.RECO_EDGES[i] + E.RECO_EDGES[i + 1]) / 2;
     if (mid > E.TRUE_MAX) return;
-    el('circle', { cx: x(mid), cy: y(n / 0.1), r: 4.2, fill: C.warn }, svg);
+    el('circle', { cx: x(mid), cy: y(n / 0.1), r: 4.2, fill: C.measured }, svg);
   });
   key(svg, box, [
     ['line', C.ink, 'What really happened'],
-    ['dot', C.warn, 'What the detector recorded'],
+    ['dot', C.measured, 'What the detector recorded'],
   ]);
 }
 
@@ -233,7 +236,7 @@ function drawTrap() {
   el('line', { x1: x(0), x2: x(2), y1: ry(1), y2: ry(1), stroke: C.ink, 'stroke-width': 1 }, svg);
   el('text', { x: x(0) + 6, y: ry(0.9) + (narrow ? 26 : 18) }, svg, 'Grey band: within 10% of the truth');
   for (const [vals, color] of [
-    [trapA, C.warn],
+    [trapA, C.guess],
     [trapB, C.unfolded],
   ]) {
     const pts = Array.from(vals, (v, i) => [x(centers[i]), ry(v / E.NATURE_TRUTH[i])]);
@@ -256,7 +259,7 @@ function drawTrap() {
     svg,
     box,
     [
-      ['line', C.warn, 'A: the starting guess, not unfolded'],
+      ['line', C.guess, 'A: the starting guess, not unfolded'],
       ['line', C.unfolded, 'B: fully unfolded, but 3% high overall'],
     ],
     470,
@@ -302,7 +305,7 @@ function drawBins(n) {
     },
     svg,
   );
-  steps(svg, x, y, E.TRUTH_EDGES, binned, C.warn);
+  steps(svg, x, y, E.TRUTH_EDGES, binned, C.binned);
   if (n === 14) steps(svg, x, y, E.TRUTH_EDGES, results[MAX_STEPS].coarse, C.unfolded, { 'stroke-dasharray': '6 4' });
   else {
     const per = E.NT / n;
@@ -316,7 +319,7 @@ function drawBins(n) {
   }
   key(svg, box, [
     ['line', C.ink, 'Truth'],
-    ['line', C.warn, 'Binned: fixed at 14 bins'],
+    ['line', C.binned, 'Binned: fixed at 14 bins'],
     ['line', C.unfolded, `Unbinned: ${n} bins`],
   ]);
   for (const b of document.querySelectorAll('.bins button'))
