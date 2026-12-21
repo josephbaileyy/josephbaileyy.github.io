@@ -2261,7 +2261,8 @@ body {
   background-repeat: no-repeat;
 }
 .introduction h1 em {
-  color: var(--c-ocean);
+  /* Deep brick: warm so the name comes forward against the cool top, and unlike any link color. */
+  color: #892b20;
 }
 #research {
   --section: var(--c-ocean);
