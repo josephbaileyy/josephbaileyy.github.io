@@ -434,6 +434,28 @@ function experienceList() {
 }
 
 // The Instagram carousel: posts piled like prints, newest on top.
+// Each print in the stack keeps its own small tilt and offset, like a real
+// pile. The values come from the post id, so a page always renders the same
+// pile, and a print never sits at nearly the same angle as the one above it.
+function igPose(id, previous) {
+  let h = 2166136261;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const unit = (shift) => ((h >>> shift) & 255) / 255;
+  let rot = (unit(0) < 0.5 ? -1 : 1) * (1.2 + unit(8) * 3.3);
+  if (previous !== undefined && Math.abs(rot - previous) < 2.5) rot = -rot;
+  const x = Math.round((unit(16) * 2 - 1) * 6);
+  const y = Math.round((unit(24) * 2 - 1) * 5);
+  return { rot: Math.round(rot * 10) / 10, x, y };
+}
+const igPoses = (() => {
+  let previous;
+  return instagram.posts.map((post) => {
+    const pose = igPose(post.id, previous);
+    previous = pose.rot;
+    return `--x:${pose.x}px;--y:${pose.y}px;--rot:${pose.rot}deg`;
+  });
+})();
+
 function igSlides(cls, { lazyFrom = 1, extra = () => '' } = {}) {
   return instagram.posts
     .map(
@@ -457,7 +479,7 @@ const chevron = (d) =>
 
 function instagramCarousel() {
   return `${igOpen(`Instagram posts by ${instagram.username}`)}
-    <div class="ig-deck">${igSlides('ig-card', { extra: (i) => ` data-depth="${Math.min(i, 2)}"` })}</div>
+    <div class="ig-deck">${igSlides('ig-card', { extra: (i) => ` data-depth="${Math.min(i, 2)}" style="${igPoses[i]};z-index:${instagram.posts.length - i}"` })}</div>
     <div class="ig-foot">${igProfile}
       <span class="ig-buttons" data-instagram-controls hidden>
         <button type="button" data-instagram-prev aria-label="Previous Instagram post">${chevron('m14 6-6 6 6 6')}</button>

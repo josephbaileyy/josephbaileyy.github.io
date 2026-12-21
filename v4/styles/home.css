@@ -2957,6 +2957,9 @@ footer nav {
   -webkit-user-select: none;
 }
 .ig-card {
+  --x: 0px;
+  --y: 0px;
+  --rot: 0deg;
   position: absolute;
   inset: 0;
   padding: 7px 7px 26px;
@@ -2965,18 +2968,9 @@ footer nav {
   box-shadow:
     0 1px 2px #0000001a,
     0 8px 24px -8px #00000033;
-  transform: translate(8px, 6px) rotate(3.5deg);
-  z-index: 1;
-  transition: transform 0.5s cubic-bezier(0.22, 0.8, 0.3, 1);
+  /* Each print keeps its own tilt (set per post in home.js). */
+  transform: translate(var(--x), var(--y)) rotate(var(--rot));
   will-change: transform;
-}
-.ig-card[data-depth='0'] {
-  transform: none;
-  z-index: 3;
-}
-.ig-card[data-depth='1'] {
-  transform: translate(-7px, 4px) rotate(-3deg);
-  z-index: 2;
 }
 .ig-card img {
   border-radius: 1px;
@@ -3049,10 +3043,5 @@ footer nav {
   }
   .ig-deck {
     aspect-ratio: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ig-card {
-    transition: none;
   }
 }

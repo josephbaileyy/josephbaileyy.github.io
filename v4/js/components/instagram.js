@@ -1,12 +1,12 @@
 // The homepage Instagram stack: posts piled like prints, newest on top.
 // Visitors can drag the top print and fling it; it swings out and tucks in at
 // the back of the pile. Arrows and Left/Right keys do the same toss. A short
-// drag springs back. Each print's resting place comes from its data-depth
-// (0 on top, 1 just under, 2 for the rest) in home.css; this file only animates
-// the print that moves. Without JavaScript the newest post shows on top.
+// drag springs back. Each print keeps its own tilt and offset (--rot, --x, --y,
+// first set per post in home.js), and a thrown print lands at a new angle, so
+// the pile looks a little different after every toss. Only the print that
+// moves is animated. Without JavaScript the newest post shows on top.
 
 const TOSS_MS = 760;
-const OTHERS = 'transform 0.5s cubic-bezier(0.22, 0.8, 0.3, 1) 0.1s';
 const FLING_DISTANCE = 90; // px dragged that counts as a fling
 const FLING_SPEED = 0.45; // px per ms at release that counts as a fling
 const CLICK_SLOP = 6; // px moved before a press stops being a click
@@ -34,7 +34,18 @@ export function mountInstagramCarousel(card) {
     status.textContent = `Post ${index + 1} of ${n}, ${slides[index].dataset.postDate}.`;
   }
 
-  // The transform a print rests at for its current data-depth.
+  // A new resting angle and offset for a print, never too close to the angle
+  // of the print it lands next to, so its edges show.
+  function reshuffle(print, neighbour) {
+    const near = parseFloat(neighbour.style.getPropertyValue('--rot')) || 0;
+    let rot = (Math.random() < 0.5 ? -1 : 1) * (1.2 + Math.random() * 3.3);
+    if (Math.abs(rot - near) < 2.5) rot = -rot;
+    print.style.setProperty('--rot', `${rot.toFixed(1)}deg`);
+    print.style.setProperty('--x', `${Math.round((Math.random() * 2 - 1) * 6)}px`);
+    print.style.setProperty('--y', `${Math.round((Math.random() * 2 - 1) * 5)}px`);
+  }
+
+  // The transform a print rests at, from its own tilt and offset.
   function restingPose(print) {
     print.style.transition = 'none';
     const saved = print.style.transform;
@@ -60,7 +71,6 @@ export function mountInstagramCarousel(card) {
     animation.onfinish = () => {
       running = running.filter((a) => a !== animation);
       print.style.transition = '';
-      slides.forEach((slide) => (slide.style.transition = ''));
       render();
     };
   }
@@ -71,25 +81,20 @@ export function mountInstagramCarousel(card) {
   function toss(step, { from, side = 1, speed = 0 } = {}) {
     stopMotion();
     const print = step > 0 ? slides[index] : slides[(index - 1 + n) % n];
-    if (still || !print.animate) {
-      print.style.transform = '';
-      index = (index + step + n) % n;
-      render();
-      return;
-    }
-    slides.forEach((slide) => {
-      if (slide !== print) slide.style.transition = OTHERS;
-    });
-    const start = from || restingPose(print);
+    const goingBack = step > 0;
+    const start = still || !print.animate ? null : from || restingPose(print);
     index = (index + step + n) % n;
+    // Landing at the back it sits under the print now second from the bottom;
+    // coming to the top it sits over the new second print.
+    reshuffle(print, slides[goingBack ? (index + n - 2) % n : (index + 1) % n]);
     render();
     print.style.transform = '';
+    if (!start) return;
     const end = restingPose(print);
     const far = `translate(${side * 112}%, -3%) rotate(${side * 8}deg)`;
     const duration = Math.round(Math.max(480, TOSS_MS - speed * 260));
     // Stay above the pile on the way out and switch layers only at the far
     // point, where the print no longer overlaps the others.
-    const goingBack = step > 0;
     print.style.zIndex = goingBack ? String(n + 1) : '0';
     play(
       print,
@@ -160,7 +165,7 @@ export function mountInstagramCarousel(card) {
     drag.trail.push({ x: event.clientX, t: event.timeStamp });
     if (drag.trail.length > 6) drag.trail.shift();
     const lift = drag.dy * 0.35;
-    drag.print.style.transform = `translate(${drag.dx}px, ${lift}px) rotate(${drag.dx * 0.06}deg)`;
+    drag.print.style.transform = `translate(calc(var(--x) + ${drag.dx}px), calc(var(--y) + ${lift}px)) rotate(calc(var(--rot) + ${drag.dx * 0.06}deg))`;
   });
   function release(event) {
     if (!drag || event.pointerId !== drag.id) return;
