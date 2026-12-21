@@ -12,7 +12,7 @@
   const SIGMA = 0.001; // AU, measurement error per coordinate
     const JUPITER = 9.546e-4; // solar masses
   const MAX_PLANETS = 3;
-  const PLANET_COLORS = ['#2f7f78', '#6b5fa0', '#c08a3e'];
+  const PLANET_COLORS = ['#007d75', '#6b5fa0', '#ac7b36'];
   const NS = 'http://www.w3.org/2000/svg';
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (id) => document.getElementById(id);

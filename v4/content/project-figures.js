@@ -20,10 +20,10 @@ export function cupcakeFigure() {
   ).join('');
   const cakes = Array.from({ length: 18 }, (_, i) =>
     i < 16
-      ? `<g><path d="M${x(i) - 6.5} 116h13l-2.3 14h-8.4z" fill="url(#cup-cake)"/><path d="M${x(i) - 7.5} 116a7.5 6.5 0 0 1 15 0z" fill="#f2e1c6"/><circle cx="${x(i)}" cy="106.5" r="2.2" fill="#c45a43"/></g>`
-      : `<circle cx="${x(i)}" cy="118" r="13" fill="url(#cup-glow)"/><path d="M${x(i) - 7.5} 116a7.5 6.5 0 0 1 15 0h-1l-2.3 14h-8.4l-2.3-14z" fill="none" stroke="#c45a43" stroke-width="1.4" stroke-dasharray="3 2.5"/>`,
+      ? `<g><path d="M${x(i) - 6.5} 116h13l-2.3 14h-8.4z" fill="url(#cup-cake)"/><path d="M${x(i) - 7.5} 116a7.5 6.5 0 0 1 15 0z" fill="#f2e1c6"/><circle cx="${x(i)}" cy="106.5" r="2.2" fill="#aa5643"/></g>`
+      : `<circle cx="${x(i)}" cy="118" r="13" fill="url(#cup-glow)"/><path d="M${x(i) - 7.5} 116a7.5 6.5 0 0 1 15 0h-1l-2.3 14h-8.4l-2.3-14z" fill="none" stroke="#aa5643" stroke-width="1.4" stroke-dasharray="3 2.5"/>`,
   ).join('');
-  return `<svg viewBox="0 0 480 206" role="img" aria-label="18 guests above a box of 16 cupcakes: the last two guests have no cupcake"><defs>${shadow('cup-shadow')}${fade('cup-guest', '#2f7f78')}${fade('cup-miss', '#c45a43')}${fade('cup-cake', '#c08a3e')}${glow('cup-glow', '#c45a43')}</defs><path d="M28 82H452M28 136H452" stroke="#dedbd3"/><g filter="url(#cup-shadow)">${guests}${cakes}</g>${label(28, 30, '18 guests')}${label(28, 158, '16 cupcakes')}${label(240, 190, 'Should the agent place the order?', ' text-anchor="middle"')}</svg>`;
+  return `<svg viewBox="0 0 480 206" role="img" aria-label="18 guests above a box of 16 cupcakes: the last two guests have no cupcake"><defs>${shadow('cup-shadow')}${fade('cup-guest', '#007d75')}${fade('cup-miss', '#aa5643')}${fade('cup-cake', '#ac7b36')}${glow('cup-glow', '#aa5643')}</defs><path d="M28 82H452M28 136H452" stroke="#dedbd3"/><g filter="url(#cup-shadow)">${guests}${cakes}</g>${label(28, 30, '18 guests')}${label(28, 158, '16 cupcakes')}${label(240, 190, 'Should the agent place the order?', ' text-anchor="middle"')}</svg>`;
 }
 
 // Can a model predict its own success?: Gemini's guesses against how often it really succeeded.
@@ -45,7 +45,7 @@ export function guessFigure() {
         `${label(136, y + 5, name, ' text-anchor="end" fill-opacity="1" style="fill:#1b1b1a"')}<line x1="${x((lo + hi) / 2)}" x2="${x(real)}" y1="${y}" y2="${y}" stroke="#b9b5ab" stroke-width="1.4" stroke-dasharray="4 4"/><g filter="url(#guess-shadow)"><rect x="${x(lo) - 7}" y="${y - 8}" width="${(hi - lo) * 3 + 14}" height="16" rx="8" fill="url(#guess-fade)"/><path d="M${x(real)} ${y - 10}l10 10-10 10-10-10z" fill="url(#guess-metal)"/></g>`,
     )
     .join('');
-  return `<svg viewBox="0 0 480 206" role="img" aria-label="On the 60-year task Gemini guessed 0 to 10 percent and succeeded 80 percent of the time; on the 6-year task it guessed 60 to 80 percent and never succeeded"><defs>${shadow('guess-shadow')}${fade('guess-fade', '#c45a43')}<linearGradient id="guess-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5953"/><stop offset="1" stop-color="#1b1b1a"/></linearGradient></defs>${grid}<path d="M150 30V148H460" fill="none" stroke="#dedbd3"/>${marks}${ticks}<rect x="138" y="186" width="20" height="10" rx="5" fill="url(#guess-fade)"/>${label(164, 196, 'Gemini’s guesses')}<g class="eval-key-measured"><path d="M298 184l7 7-7 7-7-7z" fill="url(#guess-metal)"/>${label(312, 196, 'measured')}</g></svg>`;
+  return `<svg viewBox="0 0 480 206" role="img" aria-label="On the 60-year task Gemini guessed 0 to 10 percent and succeeded 80 percent of the time; on the 6-year task it guessed 60 to 80 percent and never succeeded"><defs>${shadow('guess-shadow')}${fade('guess-fade', '#aa5643')}<linearGradient id="guess-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5953"/><stop offset="1" stop-color="#1b1b1a"/></linearGradient></defs>${grid}<path d="M150 30V148H460" fill="none" stroke="#dedbd3"/>${marks}${ticks}<rect x="138" y="186" width="20" height="10" rx="5" fill="url(#guess-fade)"/>${label(164, 196, 'Gemini’s guesses')}<g class="eval-key-measured"><path d="M298 184l7 7-7 7-7-7z" fill="url(#guess-metal)"/>${label(312, 196, 'measured')}</g></svg>`;
 }
 
 // LoRD: the same person picked out in footage from three different cameras.

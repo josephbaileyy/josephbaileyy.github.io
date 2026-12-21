@@ -25,9 +25,9 @@
   --rule: #dedbd3;
   --link: #3d5744;
   --ocean: #2b5d86;
-  --coral: #c45a43;
-  --coral-text: #b54f39;
-  --sand: #c08a3e;
+  --coral: #aa5643;
+  --coral-text: var(--coral);
+  --sand: #ac7b36;
   --rival: #9b978d;
   --font: -apple-system, BlinkMacSystemFont, 'Google Sans Flex Variable', Helvetica, Arial, sans-serif;
   --heading: 'Outfit Variable', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
@@ -170,9 +170,9 @@ svg .tick { font-size: 11px; }
 .swatch.hollow { background: #fff; }
 /* Colours live here, not in inline styles, because the page's security policy blocks inline styles. */
 .planet-swatch { width: 0.7rem; height: 0.7rem; border-radius: 50%; display: inline-block; }
-.planet-swatch.p0 { background: #2f7f78; }
+.planet-swatch.p0 { background: #007d75; }
 .planet-swatch.p1 { background: #6b5fa0; }
-.planet-swatch.p2 { background: #c08a3e; }
+.planet-swatch.p2 { background: #ac7b36; }
 .fitting { opacity: 0.55; }
 
 .planet-row input[type='range'] { width: 100%; margin: 0; }

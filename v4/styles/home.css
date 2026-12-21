@@ -2240,15 +2240,16 @@ time,
    tones so the page stays clean rather than poppy. */
 :root {
   --c-ocean: #2b5d86;
-  --c-teal: #2f7f78;
-  --c-leaf: #5c8a45;
-  --c-sand: #c08a3e;
-  --c-coral: #c45a43;
+  /* Evened out: same lightness and saturation range, so no section shouts. */
+  --c-teal: #007d75;
+  --c-leaf: #567f42;
+  --c-sand: #ac7b36;
+  --c-coral: #aa5643;
   --c-violet: #6b5fa0;
   --c-sky: #e3eef6;
   /* Darker shades of the same hues, for small text on the cream page (4.7:1 or more). */
-  --c-teal-text: #2e7b74;
-  --c-coral-text: #b54f39;
+  --c-teal-text: var(--c-teal);
+  --c-coral-text: var(--c-coral);
 }
 body {
   background:
@@ -2270,7 +2271,7 @@ body {
   --section: var(--c-coral);
 }
 #education {
-  --section: var(--c-leaf);
+  --section: var(--c-violet);
 }
 #instruments {
   --section: var(--c-sand);
@@ -2314,7 +2315,7 @@ body {
   --dot: var(--c-coral);
 }
 .page-index a[href='#education'] {
-  --dot: var(--c-leaf);
+  --dot: var(--c-violet);
 }
 .page-index a[href='#instruments'] {
   --dot: var(--c-sand);
@@ -2432,7 +2433,7 @@ html {
   margin-right: 8px;
   border-radius: 50%;
   background: var(--c-teal);
-  box-shadow: 0 0 0 3px rgb(47 127 120 / 0.18);
+  box-shadow: 0 0 0 3px rgb(0 125 117 / 0.18);
   transform: translateY(-1px);
 }
 .page-index-bar {

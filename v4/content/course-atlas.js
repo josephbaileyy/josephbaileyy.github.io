@@ -46,12 +46,13 @@ function conceptLink(course) {
 
 // One colour per area. Dots wear their area colour until a visitor picks an
 // area; then that area's dots take their finer subject colours.
+// Picked so all five stay apart for red-green and blue-yellow color blindness.
 const areaColors = {
-  ai: '#3e8176',
-  physics: '#8065a1',
-  math: '#4188a9',
-  systems: '#bf6a3d',
-  beyond: '#a8822f',
+  ai: '#007b73',
+  physics: '#8c81c4',
+  math: '#054b7a',
+  systems: '#7b2815',
+  beyond: '#b48226',
 };
 
 function renderCourse(course) {

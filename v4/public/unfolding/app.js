@@ -8,7 +8,7 @@ const C = {
   muted: '#62605a',
   guess: '#9c988e',
   unfolded: '#2b5d86',
-  warn: '#c45a43',
+  warn: '#aa5643',
   rule: '#dedbd3',
   grid: '#ece9e1',
   band: '#efece4',
