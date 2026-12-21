@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#131518" />
+    <meta
+      name="description"
+      content="Explore four courses through a shared map of mathematical relationships, syllabus timelines and practice priorities."
+    />
+    <title>Concept Space · Joseph Bailey</title>
+    <link rel="canonical" href="https://josephrbailey.com/learning/space/" />
+    <script type="module" crossorigin src="../../assets/atlas-BOcMbGw_.js"></script>
+    <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="modulepreload" crossorigin href="../../assets/three-BT8FYvWX.js">
+    <link rel="stylesheet" crossorigin href="../../assets/atlas-Dis54-xk.css">
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <main class="cs-shell">
+      <header class="cs-header">
+        <nav class="cs-crumbs" aria-label="Breadcrumb">
+          <a href="../../">Portfolio</a><span aria-hidden="true">/</span
+          ><a href="./">Concept Space</a> / Study atlas
+        </nav>
+        <span class="cs-source" id="cs-source"><i></i> Public curriculum</span>
+        <h1>Concept Space<span>.</span></h1>
+        <p class="cs-lede" id="cs-lede">
+          Explore probability, complex analysis, algebra and quantum field theory in one
+          mathematical map.
+        </p>
+      </header>
+
+      <div class="cs-mapbar">
+        <fieldset id="cs-courses" class="cs-courses">
+          <legend>Filter by course</legend>
+        </fieldset>
+        <nav aria-label="Jump to study tools" class="cs-jumps">
+          <a href="#cs-overview">Timeline</a>
+          <a href="#cs-practice">Practice</a>
+          <a href="#cs-evidence">Evidence</a>
+        </nav>
+      </div>
+
+      <section class="cs-app" aria-label="Concept space explorer">
+        <div class="cs-stage" id="cs-stage">
+          <canvas id="cs-canvas" aria-label="3D concept graph" aria-describedby="cs-help"></canvas>
+          <div class="cs-labels" id="cs-labels" aria-hidden="true"></div>
+          <svg class="cs-gizmo" id="cs-gizmo" viewBox="-30 -30 60 60" aria-hidden="true"></svg>
+          <p class="cs-axes" id="cs-axes" aria-hidden="true"></p>
+
+          <div class="cs-topbar">
+            <div class="cs-search" id="cs-search-wrap">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <circle cx="10.8" cy="10.8" r="5.8" />
+                <path d="m15 15 4 4" />
+              </svg>
+              <input
+                id="cs-search"
+                type="search"
+                placeholder="Find a concept…"
+                autocomplete="off"
+                aria-label="Find a concept"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="cs-results"
+                aria-expanded="false"
+              />
+              <kbd aria-hidden="true">/</kbd>
+              <ul id="cs-results" class="cs-results" role="listbox" hidden></ul>
+            </div>
+            <div class="cs-buttons" role="group" aria-label="View">
+              <button type="button" id="cs-global" title="Global course view">Global</button>
+              <button type="button" id="cs-list-toggle" aria-pressed="false" title="Text list">
+                List
+              </button>
+              <button
+                type="button"
+                id="cs-reset-camera"
+                title="Reset camera"
+                aria-label="Reset camera"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4" />
+                  <circle cx="12" cy="12" r="2.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <article class="cs-detail" id="cs-detail" aria-label="Concept inspector" hidden></article>
+          <div class="cs-list" id="cs-list" hidden></div>
+          <p class="cs-map-note" id="cs-map-note" aria-live="polite"></p>
+          <p class="cs-status" id="cs-status" role="status"></p>
+          <noscript><p class="cs-status">The concept space needs JavaScript.</p></noscript>
+          <span id="cs-help" class="sr-only"
+            >Drag to orbit, scroll or pinch to zoom, right-drag or two fingers to pan. Use Find a
+            concept or the List view to browse every concept by keyboard.</span
+          >
+        </div>
+
+        <section class="cs-panel" id="cs-panel" aria-label="Study and display controls">
+          <section id="cs-overview" aria-labelledby="cs-overview-title">
+            <div class="cs-panel-heading">
+              <h2 id="cs-overview-title">Course scope &amp; timeline</h2>
+              <a class="cs-return" href="#cs-stage">Map ↑</a>
+            </div>
+            <label class="cs-cutoff" for="cs-cutoff"
+              >Schedule through
+              <input type="date" id="cs-cutoff" />
+            </label>
+            <label class="cs-check"
+              ><input type="checkbox" id="cs-scheduled" /> Show only material scheduled by this
+              date</label
+            >
+            <p class="cs-note" id="cs-schedule-note">Dates describe the published schedule.</p>
+            <div id="cs-timeline" class="cs-timeline"></div>
+          </section>
+
+          <section id="cs-practice" aria-labelledby="cs-practice-title">
+            <div class="cs-panel-heading">
+              <h2 id="cs-practice-title">Practice next</h2>
+              <a class="cs-return" href="#cs-stage">Map ↑</a>
+            </div>
+            <div id="cs-queue"></div>
+          </section>
+
+          <section class="cs-private" id="cs-evidence">
+            <h2>Private evidence</h2>
+            <p class="cs-note">
+              Load a concept overlay from the private ledger to see your progress and tailor the
+              practice queue. The file stays in this tab.
+            </p>
+            <label class="cs-file"
+              >Load local overlay…<input
+                id="cs-overlay"
+                type="file"
+                accept=".json,application/json"
+            /></label>
+            <button type="button" class="cs-wide" id="cs-clear-overlay" hidden>
+              Remove overlay
+            </button>
+          </section>
+
+          <section>
+            <h2>Map display</h2>
+            <label class="cs-select"
+              >Colour by
+              <select id="cs-color">
+                <option value="course">Course</option>
+                <option value="schedule">First scheduled date</option>
+                <option value="depth">Dependency depth</option>
+                <option value="evidence" disabled>Evidence (local overlay)</option>
+              </select>
+            </label>
+            <div class="cs-legend" id="cs-legend"></div>
+            <label class="cs-check"
+              ><input type="checkbox" id="cs-bridges" checked /> Show cross-course links</label
+            >
+            <details class="cs-explore">
+              <summary>Filter concepts and connections</summary>
+              <fieldset class="cs-chips" id="cs-kinds"><legend>Concept kinds</legend></fieldset>
+              <fieldset class="cs-chips" id="cs-relations">
+                <legend>Relations drawn</legend>
+              </fieldset>
+              <label class="cs-check"
+                ><input type="checkbox" id="cs-unsourced" checked /> Show unchecked relations</label
+              >
+            </details>
+          </section>
+
+          <details class="cs-method" id="cs-advanced">
+            <summary>Advanced layout &amp; evaluation</summary>
+            <p class="cs-note" id="cs-shape-note"></p>
+            <div class="cs-segment" role="radiogroup" aria-label="Projection mode" id="cs-mode">
+              <button type="button" role="radio" data-mode="pca" aria-checked="false">PCA</button>
+              <button type="button" role="radio" data-mode="force" aria-checked="false">
+                Force
+              </button>
+              <button type="button" role="radio" data-mode="hybrid" aria-checked="true">
+                Hybrid
+              </button>
+            </div>
+            <p class="cs-note" id="cs-mode-note"></p>
+            <div
+              class="cs-segment"
+              role="radiogroup"
+              aria-label="Sphere constraint"
+              id="cs-geometry"
+            >
+              <button type="button" role="radio" data-geometry="volume" aria-checked="true">
+                Ball ‖x‖ ≤ R
+              </button>
+              <button type="button" role="radio" data-geometry="surface" aria-checked="false">
+                Surface ‖x‖ = R <small>exp.</small>
+              </button>
+            </div>
+            <label class="cs-check"
+              ><input type="checkbox" id="cs-shells" /> Foundations toward the centre
+              <small>(experimental radial weighting)</small></label
+            >
+            <div class="cs-diagnostic" id="cs-diagnostic" aria-live="polite"></div>
+            <details class="cs-explore" id="cs-explore">
+              <summary>Explore other affinities</summary>
+              <p class="cs-note">
+                Mix in shared language (from the lecture notes) or syllabus proximity to see how
+                each would reshape the map. Neither is a dependency.
+              </p>
+              <p class="cs-formula">
+                W<sub>ij</sub> = α S<sup>sem</sup> + β S<sup>math</sup> + γ S<sup>src</sup>
+              </p>
+              <div id="cs-weights" class="cs-weights"></div>
+              <div class="cs-presets" role="group" aria-label="Weight presets" id="cs-presets">
+                <button type="button" data-preset="semantic">Language</button>
+                <button type="button" data-preset="source">Syllabus</button>
+                <button type="button" data-preset="balanced">Mixed</button>
+                <button type="button" data-preset="default">Structure</button>
+              </div>
+            </details>
+            <button type="button" class="cs-wide" id="cs-reset-layout">Reset layout</button>
+          </details>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

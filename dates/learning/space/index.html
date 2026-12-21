@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Concept Space · Joseph Bailey</title>
+    <meta
+      name="description"
+      content="Joseph Bailey’s map of ideas across mathematics, computing and physics, with dated examples from projects and study."
+    />
+    <meta name="theme-color" content="#05070b" />
+    <link rel="canonical" href="https://josephrbailey.com/learning/space/" />
+    <script type="module" crossorigin src="../../assets/conceptSpace-C1e_20bj.js"></script>
+    <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="modulepreload" crossorigin href="../../assets/globe-DusnTTrp.js">
+    <link rel="stylesheet" crossorigin href="../../assets/conceptSpace-BNcIcKFW.css">
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./">Concept Space</a>
+      <a class="owner" href="../../">← Joseph Bailey</a>
+      <button id="find" data-icon="search" aria-label="Search concepts">
+        <span>Search concepts</span><kbd>/</kbd>
+      </button>
+      <button data-view="index" data-icon="index" aria-label="Concept index">
+        <span>Index</span>
+      </button>
+      <button data-view="timeline" data-icon="time" aria-label="Timeline">
+        <span>Timeline</span>
+      </button>
+      <button id="help" data-icon="help" aria-label="Guide" title="Guide"></button>
+    </header>
+    <main>
+      <section id="map" aria-label="Explore concepts">
+        <canvas
+          id="chart"
+          tabindex="0"
+          aria-label="3D concept graph. Drag or use arrow keys to rotate. Use plus and minus to zoom. Search or open the index to select a concept by name."
+        ></canvas>
+        <div id="totals" role="status">Loading record…</div>
+        <div class="modes" role="group" aria-label="Graph layout">
+          <button id="globe" aria-pressed="true">Globe</button>
+          <button id="space" aria-pressed="false">Space</button>
+        </div>
+        <output id="hint"></output>
+        <div class="bottom">
+          <button id="key" aria-label="How to read the graph"></button>
+          <div class="zoom">
+            <button data-icon="minus" id="less" aria-label="Zoom out"></button>
+            <button data-icon="plus" id="more" aria-label="Zoom in"></button>
+            <button data-icon="fit" id="fit" aria-label="Reset view" title="Reset view"></button>
+          </div>
+        </div>
+      </section>
+      <aside id="detail" aria-label="Concept details" hidden></aside>
+    </main>
+    <dialog aria-labelledby="dialogTitle">
+      <div class="dhead">
+        <h2 id="dialogTitle"></h2>
+        <button data-icon="close" id="close" aria-label="Close"></button>
+      </div>
+      <div id="contents"></div>
+    </dialog>
+    <noscript
+      >Enable JavaScript to explore the map or open the
+      <a href="../data/record.public.json">knowledge record</a>.</noscript
+    >
+  </body>
+</html>
