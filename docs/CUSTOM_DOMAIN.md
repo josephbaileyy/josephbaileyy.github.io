@@ -28,9 +28,7 @@ published from this repo with GitHub Pages and GitHub Actions.
 ## Where the domain appears in the repo
 
 Canonical links, `og:url`, `og:image`, and JSON-LD `url` in `v4/index.html`,
-`v4/about.html`, `v4/lab/index.html`, `v4/notes/*.html`; the origin in
-`v4/content/note-pages.js` (which feeds note pages and the sitemap);
-`v4/content/profile.js` (footer text); `v4/public/sitemap.xml`; and
+`v4/about.html`; `v4/content/profile.js` (footer text); `v4/public/sitemap.xml`; and
 `v4/public/robots.txt`. Change them together if the domain ever changes.
 
 ## Other places to keep in sync
