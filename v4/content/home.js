@@ -452,13 +452,11 @@ const igPosts = [
   ...instagram.posts.filter((post) => post.pinned),
   ...instagram.posts.filter((post) => !post.pinned),
 ];
-const igShortDate = (iso) =>
-  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+// Dates are written the way people mark prints: month.day.year, like 12.21.26.
+const igShortDate = (iso) => {
+  const [year, month, day] = iso.split('-');
+  return `${Number(month)}.${Number(day)}.${year.slice(2)}`;
+};
 const igPoses = (() => {
   let previous;
   return igPosts.map((post) => {
