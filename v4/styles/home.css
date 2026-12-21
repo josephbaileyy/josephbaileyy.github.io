@@ -2976,6 +2976,16 @@ footer nav {
   border-radius: 1px;
   background: #ecebe6;
 }
+/* The post's date, written small on the print's white bottom edge. */
+.ig-date {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  color: var(--home-secondary);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.02em;
+}
 .ig.is-ready .ig-card:not([data-depth='0']) {
   pointer-events: none;
 }

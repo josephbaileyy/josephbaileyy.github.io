@@ -447,9 +447,21 @@ function igPose(id, previous) {
   const y = Math.round((unit(24) * 2 - 1) * 5);
   return { rot: Math.round(rot * 10) / 10, x, y };
 }
+// Pinned posts open the stack; the rest keep their newest-first order.
+const igPosts = [
+  ...instagram.posts.filter((post) => post.pinned),
+  ...instagram.posts.filter((post) => !post.pinned),
+];
+const igShortDate = (iso) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 const igPoses = (() => {
   let previous;
-  return instagram.posts.map((post) => {
+  return igPosts.map((post) => {
     const pose = igPose(post.id, previous);
     previous = pose.rot;
     return `--x:${pose.x}px;--y:${pose.y}px;--rot:${pose.rot}deg`;
@@ -457,13 +469,14 @@ const igPoses = (() => {
 })();
 
 function igSlides(cls, { lazyFrom = 1, extra = () => '' } = {}) {
-  return instagram.posts
+  return igPosts
     .map(
       (
         post,
         index,
       ) => `<a class="${cls}" data-instagram-slide data-post-date="${post.label}" href="https://www.instagram.com/p/${post.id}/" target="_blank" rel="noopener noreferrer" aria-label="Open Instagram post from ${post.label} (opens in a new tab)"${extra(index)}>
         <img src="./img/instagram/${post.id}.jpg" alt="${escape(post.alt)}" width="640" height="800"${index >= lazyFrom ? ' loading="lazy"' : ''} draggable="false">
+        <time class="ig-date" datetime="${post.date}" aria-hidden="true">${igShortDate(post.date)}</time>
       </a>`,
     )
     .join('');
@@ -479,7 +492,7 @@ const chevron = (d) =>
 
 function instagramCarousel() {
   return `${igOpen(`Instagram posts by ${instagram.username}`)}
-    <div class="ig-deck">${igSlides('ig-card', { extra: (i) => ` data-depth="${Math.min(i, 2)}" style="${igPoses[i]};z-index:${instagram.posts.length - i}"` })}</div>
+    <div class="ig-deck">${igSlides('ig-card', { extra: (i) => ` data-depth="${Math.min(i, 2)}" style="${igPoses[i]};z-index:${igPosts.length - i}"` })}</div>
     <div class="ig-foot">${igProfile}
       <span class="ig-buttons" data-instagram-controls hidden>
         <button type="button" data-instagram-prev aria-label="Previous Instagram post">${chevron('m14 6-6 6 6 6')}</button>
