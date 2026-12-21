@@ -750,7 +750,7 @@ footer {
   color: var(--home-ink);
 }
 .name-dot {
-  color: #b56539;
+  color: var(--c-coral);
   margin-left: 8px;
   font-size: 24px;
   line-height: 0;
@@ -1239,14 +1239,14 @@ a.research-frame:focus-visible {
   font-size: 13px;
 }
 .music-card {
-  background: #e9eee5;
+  background: #f5ecdc;
 }
 .music-visual {
   height: 320px;
   padding: 26px;
   position: relative;
   overflow: hidden;
-  background: #dee6d6;
+  background: #efe1c8;
 }
 .music-word {
   display: block;
@@ -1257,7 +1257,7 @@ a.research-frame:focus-visible {
 }
 .music-word em {
   font-style: normal;
-  color: #547054;
+  color: #7d5a26;
 }
 .music-symbol {
   position: absolute;
@@ -1266,7 +1266,7 @@ a.research-frame:focus-visible {
   font:
     400 140px/1 Georgia,
     serif;
-  color: #c2ceb7;
+  color: #dcc59c;
   transform: rotate(12deg);
 }
 /* Keyboard and falling notes share one tilted stage, so notes fall at the tilt. */
@@ -1302,7 +1302,7 @@ a.research-frame:focus-visible {
 .piano-keys > span {
   flex: 1;
   background: #fbfaf6;
-  border: 1px solid #bfc6b8;
+  border: 1px solid #cdbb9a;
   border-left-width: 0;
   border-radius: 0 0 3px 3px;
   position: relative;
@@ -1317,17 +1317,17 @@ a.research-frame:focus-visible {
   right: -28%;
   width: 56%;
   height: 60%;
-  background: #303b30;
+  background: #3a3128;
   border-radius: 0 0 2px 2px;
   z-index: 1;
   transition: background-color 0.12s ease-out;
 }
 .piano-keys > span.is-on {
-  background: #b9cfae;
+  background: #ecd29a;
   transition-duration: 0s;
 }
 .piano-keys i.is-on {
-  background: #6f9268;
+  background: #ac7b36;
   transition-duration: 0s;
 }
 .music-symbol,
@@ -2061,7 +2061,7 @@ footer nav {
   text-decoration-line: underline;
 }
 .piano-recording {
-  border-top: 1px solid #c8d1c2;
+  border-top: 1px solid #ddcdb0;
   margin: 24px 0 0;
   padding-top: 20px;
 }
