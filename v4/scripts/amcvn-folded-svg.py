@@ -64,23 +64,37 @@ parts = [
 for v in (-4, -2, 0, 2, 4):
     parts.append(f'<line x1="{x0}" x2="{x1}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{RULE}"/>')
     parts.append(f'<text x="{x0 - 8}" y="{Y(v) + 4:.1f}" text-anchor="end" class="tick">{v:+d}%</text>'.replace("+0%", "0%"))
-parts.append(f'<line x1="{X(1):.1f}" x2="{X(1):.1f}" y1="{y1}" y2="{y0}" stroke="{RULE}" stroke-dasharray="3 4"/>')
+# Groups and data-t (seconds since the first image) let js/components/amcvn-fold.js
+# replay the fold: dots start in time order across the night, then slide onto the cycle.
+span = float(t.max())
+parts.append(f'<g data-amcvn="fold-axis"><line x1="{X(1):.1f}" x2="{X(1):.1f}" y1="{y1}" y2="{y0}" stroke="{RULE}" stroke-dasharray="3 4"/>')
+for ph, lab in ((0, "0"), (0.5, "8.75"), (1, "17.5"), (1.5, "26.25"), (2, "35 min")):
+    parts.append(f'<text x="{X(ph):.1f}" y="{y0 + 17}" text-anchor="middle" class="tick">{lab}</text>')
+parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">Time within the 17.5-minute cycle, shown twice →</text></g>')
+# The night's own time axis, shown only while the replay starts (opacity 0 when still).
+TX = lambda sec: x0 + sec / span * (x1 - x0)
+parts.append(f'<g data-amcvn="time-axis" opacity="0">')
+for m in range(0, int(span // 60) + 1, 30):
+    parts.append(f'<text x="{TX(m * 60):.1f}" y="{y0 + 17}" text-anchor="middle" class="tick">{m}</text>')
+parts.append(f'<text x="{x1}" y="{y0 + 17}" text-anchor="end" class="tick">{span / 60:.0f} min</text>')
+parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">Time through the night, in minutes →</text></g>')
 for k in (0, 1):
-    for ph, v in zip(phase, y):
-        parts.append(f'<circle cx="{X(ph + k):.1f}" cy="{Y(v):.1f}" r="1.9" fill="{MUTED}"/>')
+    parts.append(f'<g data-amcvn="{"dots" if k == 0 else "echo"}" data-span="{span:.0f}">')
+    for ph, v, tt in zip(phase, y, t):
+        stamp = f' data-t="{tt:.0f}"' if k == 0 else ""
+        parts.append(f'<circle cx="{X(ph + k):.1f}" cy="{Y(v):.1f}" r="1.9" fill="{MUTED}"{stamp}/>')
+    parts.append("</g>")
 pts = " ".join(f"{X(g):.1f},{Y(m):.1f}" for g, m in zip(grid, model))
-parts.append(f'<polygon points="{pts} {X(2):.1f},{y0} {X(0):.1f},{y0}" fill="url(#amcvn-fade)"/>')
+parts.append(f'<g data-amcvn="fit"><polygon points="{pts} {X(2):.1f},{y0} {X(0):.1f},{y0}" fill="url(#amcvn-fade)"/>')
 parts.append(f'<polyline points="{pts}" fill="none" {acc("stroke")} stroke-width="2.4" filter="url(#amcvn-shadow)"/>')
+parts.append(f'<text x="{x1}" y="{y1 - 8}" text-anchor="end" {acc("fill")}>double-wave fit, 1050 s</text></g>')
+parts.append('<g data-amcvn="means">')
 for k in (0, 1):
     for c, m, e in zip(centres, means, sems):
         parts.append(f'<line x1="{X(c + k):.1f}" x2="{X(c + k):.1f}" y1="{Y(m - e):.1f}" y2="{Y(m + e):.1f}" stroke="{INK}" stroke-width="1.3"/>')
         parts.append(f'<circle cx="{X(c + k):.1f}" cy="{Y(m):.1f}" r="3.8" fill="url(#amcvn-dot)" filter="url(#amcvn-shadow)"/>')
-for ph, lab in ((0, "0"), (0.5, "8.75"), (1, "17.5"), (1.5, "26.25"), (2, "35 min")):
-    parts.append(f'<text x="{X(ph):.1f}" y="{y0 + 17}" text-anchor="middle" class="tick">{lab}</text>')
-parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">Time within the 17.5-minute cycle, shown twice →</text>')
-parts.append(f'<text x="{x1}" y="{y1 - 8}" text-anchor="end" {acc("fill")}>double-wave fit, 1050 s</text>')
+parts.append(f'<text x="{x0}" y="{y1 - 8}">● mean of each tenth of a cycle</text></g>')
 parts.append(f'<text transform="translate(13 {(y0 + y1) / 2:.0f}) rotate(-90)" text-anchor="middle" class="tick">brighter →</text>')
-parts.append(f'<text x="{x0}" y="{y1 - 8}">● mean of each tenth of a cycle</text>')
 parts.append("</svg>")
 out = Path(__file__).resolve().parent.parent / "content/amcvn-figure.js"
 out.write_text(

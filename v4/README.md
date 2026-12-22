@@ -30,7 +30,12 @@ fringe photo) come from `scripts/research-schematics.py` (writes
 from `scripts/research-renders/pileup-detector.html` to `public/img/research/pileup-detector.webp`;
 the AM CVn card is the real light curve folded on its
 1050 s period, drawn by `scripts/amcvn-folded-svg.py` from the physics-100-project
-photometry CSV (writes `content/amcvn-figure.js`). Native “Details and links”
+photometry CSV (writes `content/amcvn-figure.js`). Two figures move when JavaScript is on
+and motion is allowed, and stay still otherwise: the unfolding schematic slowly turns its
+tracks while the unfolded panel sharpens and softens them one by one, only while it is on
+screen (`js/components/unfolding-motion.js`), and the AM CVn card replays the fold once
+when it first comes into view, from the night in time order to the folded cycle
+(`js/components/amcvn-fold.js`). Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
 Four projects have visual previews, including the AgentAbstain video; the remaining six are under “More projects.” Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing
