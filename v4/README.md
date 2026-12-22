@@ -32,8 +32,8 @@ the AM CVn card is the real light curve folded on its
 1050 s period, drawn by `scripts/amcvn-folded-svg.py` from the physics-100-project
 photometry CSV (writes `content/amcvn-figure.js`). Two figures move when JavaScript is on
 and motion is allowed, and stay still otherwise: in the unfolding schematic the physics drifts
-gently while the measurement holds still, and the unfolded panel follows the physics while it
-sharpens and softens its tracks one by one, only while it is on screen
+gently while the measurement holds still, and the unfolded panel follows the physics, each
+track sharp while the physics lines up with the measurement and softer as it drifts away, only while it is on screen
 (`js/components/unfolding-motion.js`); the AM CVn card shows the fold once, with no fades,
 when it first comes into view: the night in time order stretches to two cycles, the rest of
 the night slides back in 35-minute strips that stack, and each image copies itself into the other cycle
