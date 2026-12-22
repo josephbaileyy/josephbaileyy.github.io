@@ -35,9 +35,8 @@ and motion is allowed, and stay still otherwise: in the unfolding schematic the 
 gently while the measurement holds still, and the unfolded panel follows the physics, each
 track sharp while the physics lines up with the measurement and softer as it drifts away, only while it is on screen
 (`js/components/unfolding-motion.js`); the AM CVn card shows the fold once, with no fades,
-when it first comes into view: the night in time order stretches to two cycles, the rest of
-the night slides back in 35-minute strips that stack, and each image copies itself into the other cycle
-(`js/components/amcvn-fold.js`). Native “Details and links”
+when it first comes into view: the night in time order slides smoothly into one cycle, then
+that cycle extends into the second (`js/components/amcvn-fold.js`). Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
 Four projects have visual previews, including the AgentAbstain video; the remaining six are under “More projects.” Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing
