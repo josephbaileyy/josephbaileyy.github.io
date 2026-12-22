@@ -210,12 +210,12 @@ const GLYPHS = {
     dot: true,
   },
   '/': {
-    w: 4.4,
+    w: 5.6,
     s: [
       [
-        [4.1, 1.2],
-        [2.3, 7.4],
-        [0.5, 13.6],
+        [5.4, 2],
+        [3, 7.6],
+        [0.6, 13.2],
       ],
     ],
   },
@@ -278,7 +278,7 @@ export function handwrite(text, seed, { height = 13, ink = '#1e2126' } = {}) {
   const rand = rng(seed);
   const jitter = (amount) => (rand() * 2 - 1) * amount;
   const unit = height / 14;
-  const slant = -0.12 + jitter(0.05); // the whole date leans a little
+  const slant = 0.07 + jitter(0.05); // the whole date leans forward a little
   const width = 1.95 + jitter(0.2);
   let x = 1.2;
   let drift = jitter(0.6); // baseline wanders up or down across the date
