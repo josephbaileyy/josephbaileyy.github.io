@@ -104,7 +104,7 @@ rewrite this snapshot or add personal notes to it.
 - `public/img/home/with-camera.jpg`, `amcvn-fit.png`, and
   `public/img/unfolding/face2024.png`, `face2025.png` were copied unchanged from
   the user-supplied design handoff. The camera photo remains the social preview.
-- The header Instagram carousel is a stack of prints (newest on top) built from
+- The header Instagram carousel is a stack of prints built from
   `content/instagram.js` and local covers in `public/img/instagram/`, saved from the
   public @josphbailey profile (October 7, 2026; the December 21, 2026 post added that
   day). This is a curated snapshot, not an automatically synchronized feed. To add
@@ -115,8 +115,14 @@ rewrite this snapshot or add personal notes to it.
   Arrow buttons and keyboard Left/Right do the same toss, with wraparound: the top
   print swings out and tucks in at the back (no motion with reduced motion). Each
   print keeps its own tilt (seeded from the post ID), and a thrown print lands at a
-  new angle. Without JavaScript the newest post and the profile link remain
-  usable. No Instagram script, token, or third-party widget service is loaded.
+  new angle. A record marked `pinned: true` opens the stack (currently the
+  November 4, 2025 Stanford track photo); the rest follow newest first. Each print
+  carries its posting date (month/day/year) on its white edge in Joseph's own
+  handwriting: `content/jo-hand.js` holds digit strokes traced from Joseph's homework
+  and drawn with one even pen width, and the dates are built as inline SVG at
+  build time, so no font is loaded. Without JavaScript the first post and the
+  profile link remain usable. No Instagram script, token, or third-party widget
+  service is loaded.
 - The main pages use local Outfit for headings and a native system sans-serif stack
   with Google Sans Flex as a fallback for text, navigation, and plots. Dates and code
   use Google Sans Code. These match the font families on tania.dev (checked October 10, 2026). No remote font service is requested. Licenses

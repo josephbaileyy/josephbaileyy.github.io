@@ -1,5 +1,7 @@
 // Public post covers saved from @josphbailey on 2026-10-07; the December 21, 2026 post added on 2026-12-21.
 // Add a local cover and a record here to update the carousel. No live API is used.
+// A post with `pinned: true` opens the stack, like a pinned post on Instagram;
+// the rest follow newest first.
 export const instagram = {
   username: 'josphbailey',
   profileUrl: 'https://www.instagram.com/josphbailey/',
@@ -28,6 +30,7 @@ export const instagram = {
       date: '2025-11-04',
       label: 'November 4, 2025',
       alt: 'Joseph in a red Stanford track uniform in front of a Stanford backdrop',
+      pinned: true,
     },
     {
       id: 'DMVm3ckxOOf',

@@ -2976,6 +2976,21 @@ footer nav {
   border-radius: 1px;
   background: #ecebe6;
 }
+/* The post's date in Joseph's handwriting on the print's white bottom edge
+   (see content/jo-hand.js). */
+.ig-date {
+  position: absolute;
+  right: 10px;
+  bottom: 4px;
+  line-height: 0;
+  transform: rotate(-2deg);
+}
+.ig-hand {
+  overflow: visible;
+}
+.ig-glyphs {
+  position: absolute;
+}
 .ig.is-ready .ig-card:not([data-depth='0']) {
   pointer-events: none;
 }
