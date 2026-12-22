@@ -45,13 +45,18 @@ function prepare(svg) {
     }),
   );
   const blurs = [...svg.querySelectorAll('filter[id*="-blur-2-"] feGaussianBlur')];
-  return { svg, x, y, blurScale: scale / 1.2, stages, blurs };
+  // Keep turned tracks inside their panel: no track may reach further up or down
+  // than the still picture's tallest one, so long tracks shorten as they tilt.
+  const reach = Math.max(
+    ...stages[0].map(({ length, angle }) => Math.abs(length * Math.sin(angle))),
+  );
+  return { svg, x, y, blurScale: scale / 1.2, stages, blurs, reach };
 }
 
 function draw(figure, t) {
   const ramp = ease(Math.min(1, t / 2.5));
   const turn = ramp * 9 * Math.sin((TAU * t) / 26) * DEG;
-  const { x, y, stages, blurs, blurScale } = figure;
+  const { x, y, stages, blurs, blurScale, reach } = figure;
 
   tracks.forEach((track, i) => {
     const tilt = ramp * track.tilt * Math.sin((TAU * t) / track.tiltPeriod + track.phase) * DEG;
@@ -65,8 +70,9 @@ function draw(figure, t) {
       const line = stage[i];
       if (!line) return;
       const angle = line.angle + turn + tilt + (k === 2 ? miss : 0);
-      const dx = (line.length * Math.cos(angle)).toFixed(1);
-      const dy = (line.length * Math.sin(angle)).toFixed(1);
+      const length = Math.min(line.length, reach / Math.max(Math.abs(Math.sin(angle)), 1e-6));
+      const dx = (length * Math.cos(angle)).toFixed(1);
+      const dy = (length * Math.sin(angle)).toFixed(1);
       line.path.setAttribute('d', `M${x} ${y}l${dx} ${dy}`);
     });
     blurs[i]?.setAttribute('stdDeviation', (blur * blurScale).toFixed(2));
