@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Six years of a faint object circling a star. Is there another planet? Build a model, try again with sixty years, and see how your forecasts and an AI model's compare with where the object really went.">
+  <title>Is there another planet? | Joseph Bailey</title>
+  <link rel="canonical" href="https://josephrbailey.com/hidden-planet/">
+  <meta name="theme-color" content="#f9f8f3">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <a class="back" href="/">Joseph Bailey</a>
+    <header class="intro">
+      <h1>Is there another planet?</h1>
+      <p>Six years of a faint object circling a star. Decide what they tell you.</p>
+    </header>
+
+    <noscript><p class="note">This experiment needs JavaScript. The <a href="/papers/predict-own-success-report.pdf">report</a> and <a href="https://github.com/josephbaileyy/predict-own-success">code</a> describe it.</p></noscript>
+
+    <section class="step" id="step-look" aria-labelledby="h-look">
+      <h2 id="h-look"><span>1</span>Look</h2>
+      <figure class="plot sky">
+        <svg id="sky" viewBox="-6.4 -6.4 12.8 12.8" role="img" aria-label="Positions of the object around its star over six years"></svg>
+        <figcaption>Six years of measured positions around a star.</figcaption>
+      </figure>
+      <button type="button" class="primary" id="go-model">Next</button>
+    </section>
+
+    <section class="step" id="step-six" aria-labelledby="h-six" hidden>
+      <h2 id="h-six"><span>2</span>Pick a model</h2>
+      <p class="lede">What is moving it? Start with just the star, then add planets.</p>
+      <figure class="plot">
+        <svg id="view-six" viewBox="0 0 640 440" role="img" aria-label="Your model's orbit through six years of measurements, and a map of its planets"></svg>
+      </figure>
+      <div id="planets-six"></div>
+      <button type="button" id="add-six">Add a planet</button>
+      <p class="readout big" id="out-six" aria-live="polite"></p>
+      <p class="readout" id="note-six"></p>
+      <div class="confidence" id="conf-box-six" hidden>
+        <label for="conf-six">How sure are you that this model will predict where it is in years 65 to 130, to within 0.02 AU?</label>
+        <div class="range-row"><input type="range" id="conf-six" min="0" max="100" step="5" value="50"><output id="conf-out-six" for="conf-six">50%</output></div>
+        <button type="button" class="primary" id="lock-six">Lock in this model</button>
+      </div>
+    </section>
+
+    <section class="step" id="step-sixty" aria-labelledby="h-sixty" hidden>
+      <h2 id="h-sixty"><span>3</span>Now with sixty years</h2>
+      <p class="lede">Same star, sixty years of measurements. Adjust your model.</p>
+      <figure class="plot">
+        <svg id="view-sixty" viewBox="0 0 640 440" role="img" aria-label="Your model's orbit through sixty years of measurements, and a map of its planets"></svg>
+      </figure>
+      <div id="planets-sixty"></div>
+      <button type="button" id="add-sixty">Add a planet</button>
+      <p class="readout big" id="out-sixty" aria-live="polite"></p>
+      <p class="readout" id="note-sixty"></p>
+      <div class="confidence" id="conf-box-sixty" hidden>
+        <label for="conf-sixty">How sure are you that this model will predict where it is in years 65 to 130, to within 0.02 AU?</label>
+        <div class="range-row"><input type="range" id="conf-sixty" min="0" max="100" step="5" value="50"><output id="conf-out-sixty" for="conf-sixty">50%</output></div>
+        <button type="button" class="primary" id="lock-sixty">Lock in this model</button>
+      </div>
+    </section>
+
+    <section class="step" id="step-result" aria-labelledby="h-result" hidden>
+      <h2 id="h-result"><span>4</span>Where it really went</h2>
+      <p class="lede" id="result-lede"></p>
+      <figure class="plot">
+        <svg id="result-view" viewBox="0 0 640 400" role="img" aria-label="Close-up of where each forecast put the object, and where it really was"></svg>
+      </figure>
+      <div class="results" id="results"></div>
+      <p class="readout" id="result-out"></p>
+    </section>
+
+    <footer class="foot">
+      <p>Real data from <a href="https://github.com/josephbaileyy/predict-own-success">predict-own-success</a>, an agent evaluation I built. Orbits computed with REBOUND. <a href="/papers/predict-own-success-report.pdf">Report (PDF)</a></p>
+    </footer>
+  </main>
+</body>
+</html>
