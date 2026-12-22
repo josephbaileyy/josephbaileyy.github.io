@@ -1,10 +1,3 @@
-/* Permanent Marker (Apache 2.0), cut down to digits and dots, for the
-   handwritten dates on the Instagram prints. */
-@font-face {
-  font-family: 'Permanent Marker Digits';
-  src: url('/fonts/permanent-marker-digits.woff2') format('woff2');
-  font-display: swap;
-}
 @font-face {
   font-family: 'Outfit Variable';
   src: url('/fonts/outfit-latin-variable.woff2') format('woff2');
@@ -2983,18 +2976,21 @@ footer nav {
   border-radius: 1px;
   background: #ecebe6;
 }
-/* The post's date, written in marker on the print's white bottom edge. */
+/* The post's date, hand-drawn in marker on the print's white bottom edge
+   (see content/handwriting.js). The ink filter roughens the stroke edges. */
 .ig-date {
   position: absolute;
-  right: 12px;
-  bottom: 3px;
-  color: #23262b;
-  font-family: 'Permanent Marker Digits', 'Comic Sans MS', cursive;
-  font-size: 15px;
-  line-height: 20px;
-  letter-spacing: 0.04em;
-  transform: rotate(-2.5deg);
-  opacity: 0.9;
+  right: 10px;
+  bottom: 4px;
+  line-height: 0;
+  transform: rotate(-2deg);
+}
+.ig-hand {
+  overflow: visible;
+  filter: url(#ig-ink);
+}
+.ig-ink {
+  position: absolute;
 }
 .ig.is-ready .ig-card:not([data-depth='0']) {
   pointer-events: none;
