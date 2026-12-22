@@ -29,8 +29,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
-      # The site lives in v4/ and builds to v4/dist; the collision chamber is
-      # included at /lab/.
+      # The site lives in v4/ and builds to v4/dist.
       #
       # Everything fetched at runtime must live under v4/public/: files outside
       # publicDir are never copied by vite build, so fetches 404 in production

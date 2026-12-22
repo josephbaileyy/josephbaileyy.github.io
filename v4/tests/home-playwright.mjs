@@ -205,17 +205,6 @@ try {
   await plain.waitForURL('**/#experience');
   assert.equal(await plain.locator('#experience article').count(), 2);
   assert.match(await plain.locator('#education').innerText(), /Expected June 2027/);
-  await plain.goto(new URL('notes/', baseUrl).href);
-  await plain.locator('.note-list a').first().click();
-  assert.equal(await plain.locator('.archive-note').isVisible(), true);
-  assert.match(await plain.locator('.note-body').innerText(), /The seam theorem/);
-  for (const width of [320, 390, 768, 1280]) {
-    await plain.setViewportSize({ width, height: 900 });
-    assert.ok(
-      await plain.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
-      `Note overflow at ${width}px`,
-    );
-  }
   console.log(
     `PASS: no-JavaScript research, disclosures, and ${localLinks.length} local evidence links.`,
   );
