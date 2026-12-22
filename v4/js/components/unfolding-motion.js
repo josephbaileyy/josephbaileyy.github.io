@@ -3,10 +3,10 @@
 // The same particle tracks appear three times: as they happened, as the detector
 // recorded them, and as unfolding estimates them back. The measurement is the one
 // thing actually recorded, so it holds still. The underlying physics drifts and
-// tilts, since many slightly different events could have left that same blurred
-// record. The unfolded estimate stays tied to the measurement, but each of its
-// tracks sharpens and softens on its own clock, and a softer track wavers a little
-// off its angle, so the estimate is better in some places than in others.
+// tilts a little, within what that blurred record allows. The unfolded estimate
+// follows the physics: each of its tracks sharpens and softens on its own clock,
+// staying close to the true angle while sharp and missing it a little while soft,
+// so the estimate is better in some places than in others.
 //
 // The figure is drawn at build time (content/home.js) and stays still without
 // JavaScript or with reduced motion. Motion runs only while the figure is on
@@ -15,8 +15,11 @@
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const UNFOLDED_BLUR = 1.2; // the still picture's unfolded blur, in wide-layout units
-const SHARPEST = 0.15;
-const SOFTEST = 3.4;
+const SHARPEST = 0.5;
+const SOFTEST = 2.4;
+// Kept gentle on purpose: tilts at about half these figures, and slower clocks.
+const TILT = 0.55;
+const SLOW = 1.5;
 
 // Each track gets its own tilt, sharpness clock and phase, fixed so the motion
 // looks the same on every visit.
@@ -56,21 +59,27 @@ function prepare(svg) {
 
 function draw(figure, t) {
   const ramp = ease(Math.min(1, t / 2.5));
-  const turn = ramp * 9 * Math.sin((TAU * t) / 26) * DEG;
+  const turn = ramp * 5 * Math.sin((TAU * t) / (26 * SLOW)) * DEG;
   const { x, y, stages, blurs, blurScale, reach } = figure;
 
   tracks.forEach((track, i) => {
-    const tilt = ramp * track.tilt * Math.sin((TAU * t) / track.tiltPeriod + track.phase) * DEG;
+    const tilt =
+      ramp *
+      TILT *
+      track.tilt *
+      Math.sin((TAU * t) / (track.tiltPeriod * SLOW) + track.phase) *
+      DEG;
     // Mostly sharp, now and then soft: a raised cosine squared spends more time low.
-    const wave = 0.5 - 0.5 * Math.cos((TAU * t) / track.blurPeriod + track.phase * 1.3);
+    const wave = 0.5 - 0.5 * Math.cos((TAU * t) / (track.blurPeriod * SLOW) + track.phase * 1.3);
     const target = SHARPEST + (SOFTEST - SHARPEST) * wave * wave;
     const blur = UNFOLDED_BLUR + (target - UNFOLDED_BLUR) * ramp;
-    const miss = ramp * (blur / SOFTEST) * 9 * Math.sin((TAU * t) / 5.3 + i) * DEG;
+    const miss = ramp * (blur / SOFTEST) * 4 * Math.sin((TAU * t) / (5.3 * SLOW) + i) * DEG;
 
-    // Stage 0 is the physics, 1 the detector (left as recorded), 2 the estimate.
+    // Stage 0 is the physics, 1 the detector (left as recorded), 2 the estimate,
+    // which follows the physics closely where sharp and misses a little where soft.
     [
       [0, turn + tilt],
-      [2, miss],
+      [2, turn + tilt + miss],
     ].forEach(([k, shift]) => {
       const line = stages[k]?.[i];
       if (!line) return;
