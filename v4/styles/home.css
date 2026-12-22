@@ -2976,8 +2976,8 @@ footer nav {
   border-radius: 1px;
   background: #ecebe6;
 }
-/* The post's date, hand-drawn in marker on the print's white bottom edge
-   (see content/handwriting.js). The ink filter roughens the stroke edges. */
+/* The post's date in Joseph's handwriting on the print's white bottom edge
+   (see content/jo-hand.js). */
 .ig-date {
   position: absolute;
   right: 10px;
@@ -2987,9 +2987,8 @@ footer nav {
 }
 .ig-hand {
   overflow: visible;
-  filter: url(#ig-ink);
 }
-.ig-ink {
+.ig-glyphs {
   position: absolute;
 }
 .ig.is-ready .ig-card:not([data-depth='0']) {

@@ -2,7 +2,7 @@ import { education } from './education.js';
 import { renderCourseAtlas } from './course-atlas.js';
 import { conceptPreviewCard } from './concept-preview.js';
 import { experience } from './experience.js';
-import { handwrite } from './handwriting.js';
+import { handwrite, handwritingDefs } from './jo-hand.js';
 import { instagram } from './instagram.js';
 import { renderNow } from './now.js';
 
@@ -453,7 +453,7 @@ const igPosts = [
   ...instagram.posts.filter((post) => post.pinned),
   ...instagram.posts.filter((post) => !post.pinned),
 ];
-// Dates are hand-drawn the way people mark prints: month/day/year, like 12/21/26.
+// Dates are written in Joseph's own handwriting, month/day/year, like 12/21/26.
 const igDate = (post) => {
   const [year, month, day] = post.date.split('-');
   return handwrite(`${Number(month)}/${Number(day)}/${year.slice(2)}`, post.id);
@@ -491,8 +491,8 @@ const chevron = (d) =>
 
 function instagramCarousel() {
   return `${igOpen(`Instagram posts by ${instagram.username}`)}
-    <svg class="ig-ink" width="0" height="0" aria-hidden="true"><filter id="ig-ink" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="0.9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
     <div class="ig-deck">${igSlides('ig-card', { extra: (i) => ` data-depth="${Math.min(i, 2)}" style="${igPoses[i]};z-index:${igPosts.length - i}"` })}</div>
+    ${handwritingDefs()}
     <div class="ig-foot">${igProfile}
       <span class="ig-buttons" data-instagram-controls hidden>
         <button type="button" data-instagram-prev aria-label="Previous Instagram post">${chevron('m14 6-6 6 6 6')}</button>
