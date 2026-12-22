@@ -4,9 +4,9 @@
 // recorded them, and as unfolding estimates them back. The measurement is the one
 // thing actually recorded, so it holds still. The underlying physics drifts and
 // tilts a little, within what that blurred record allows. The unfolded estimate
-// follows the physics: each of its tracks sharpens and softens on its own clock,
-// staying close to the true angle while sharp and missing it a little while soft,
-// so the estimate is better in some places than in others.
+// follows the physics: a track stays sharp while the physics still lines up with
+// the measurement, and grows softer, and misses the true angle a little, the
+// further the physics drifts from it.
 //
 // The figure is drawn at build time (content/home.js) and stays still without
 // JavaScript or with reduced motion. Motion runs only while the figure is on
@@ -15,23 +15,26 @@
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const UNFOLDED_BLUR = 1.2; // the still picture's unfolded blur, in wide-layout units
-const SHARPEST = 0.5;
+const SHARPEST = 0.3;
 const SOFTEST = 2.4;
-// Kept gentle on purpose: tilts at about half these figures, and slower clocks.
+// Kept gentle on purpose: tilts at about half these figures, and slow clocks.
 const TILT = 0.55;
-const SLOW = 1.5;
+const SLOW = 2.2;
+const TURN = 5; // degrees the whole event rocks
 
-// Each track gets its own tilt, sharpness clock and phase, fixed so the motion
-// looks the same on every visit.
+// Each track gets its own tilt, clock and phase, fixed so the motion looks the
+// same on every visit.
 const tracks = [
-  { tilt: 13, tiltPeriod: 9.5, blurPeriod: 7.0, phase: 0.0 },
-  { tilt: 16, tiltPeriod: 12.0, blurPeriod: 9.5, phase: 1.7 },
-  { tilt: 11, tiltPeriod: 8.0, blurPeriod: 6.0, phase: 3.1 },
-  { tilt: 15, tiltPeriod: 10.5, blurPeriod: 11.0, phase: 4.4 },
-  { tilt: 12, tiltPeriod: 13.0, blurPeriod: 8.0, phase: 2.3 },
-  { tilt: 17, tiltPeriod: 11.0, blurPeriod: 10.0, phase: 5.2 },
-  { tilt: 10, tiltPeriod: 7.5, blurPeriod: 12.5, phase: 0.9 },
+  { tilt: 13, tiltPeriod: 9.5, phase: 0.0 },
+  { tilt: 16, tiltPeriod: 12.0, phase: 1.7 },
+  { tilt: 11, tiltPeriod: 8.0, phase: 3.1 },
+  { tilt: 15, tiltPeriod: 10.5, phase: 4.4 },
+  { tilt: 12, tiltPeriod: 13.0, phase: 2.3 },
+  { tilt: 17, tiltPeriod: 11.0, phase: 5.2 },
+  { tilt: 10, tiltPeriod: 7.5, phase: 0.9 },
 ];
+
+const MAX_DRIFT = TURN + TILT * Math.max(...tracks.map((track) => track.tilt));
 
 const ease = (u) => u * u * (3 - 2 * u);
 
@@ -59,7 +62,7 @@ function prepare(svg) {
 
 function draw(figure, t) {
   const ramp = ease(Math.min(1, t / 2.5));
-  const turn = ramp * 5 * Math.sin((TAU * t) / (26 * SLOW)) * DEG;
+  const turn = ramp * TURN * Math.sin((TAU * t) / (26 * SLOW)) * DEG;
   const { x, y, stages, blurs, blurScale, reach } = figure;
 
   tracks.forEach((track, i) => {
@@ -69,9 +72,10 @@ function draw(figure, t) {
       track.tilt *
       Math.sin((TAU * t) / (track.tiltPeriod * SLOW) + track.phase) *
       DEG;
-    // Mostly sharp, now and then soft: a raised cosine squared spends more time low.
-    const wave = 0.5 - 0.5 * Math.cos((TAU * t) / (track.blurPeriod * SLOW) + track.phase * 1.3);
-    const target = SHARPEST + (SOFTEST - SHARPEST) * wave * wave;
+    // The estimate is sharp where the physics still lines up with what the
+    // detector recorded, and softens only as the physics drifts away from it.
+    const drift = Math.min(1, Math.abs(turn + tilt) / (0.75 * MAX_DRIFT * DEG));
+    const target = SHARPEST + (SOFTEST - SHARPEST) * drift ** 1.5;
     const blur = UNFOLDED_BLUR + (target - UNFOLDED_BLUR) * ramp;
     const miss = ramp * (blur / SOFTEST) * 4 * Math.sin((TAU * t) / (5.3 * SLOW) + i) * DEG;
 
