@@ -3,10 +3,10 @@
 // smoothed a little and rebuilt as the pen strokes that digit takes (one for
 // 2, 5 and 6, two for 4 and 7), scaled so a digit is 14 units tall and drawn
 // with one even pen width, like a Sharpie. The 8 is two of their 0s stacked,
-// and the 6s and the 7 are redrawn in their shape with cleaner lines.
-// Most digits have a few real copies; each date picks among them with a seeded
-// random number generator and nudges size, tilt and spacing slightly, so no
-// two dates look the same. Glyphs are defined once per page (handwritingDefs)
+// and the 6s and the 7 are redrawn in their shape with cleaner lines. Most
+// digits have a few copies; each date picks among them (least used first) with
+// a seeded random number generator and nudges size, tilt and spacing slightly,
+// so no two dates look the same. Glyphs are defined once per page (handwritingDefs)
 // and placed with <use>.
 
 const PEN = 1.9;
@@ -65,11 +65,19 @@ const GLYPHS = {
   6: [
     {
       d: 'M6.6 0.9C6.26 1.16 5.16 1.8 4.54 2.45C3.91 3.11 3.3 3.95 2.84 4.82C2.39 5.69 2 6.73 1.78 7.67C1.57 8.6 1.57 9.85 1.55 10.43C1.54 11.01 1.55 10.81 1.69 11.15C1.84 11.48 2.16 12.12 2.42 12.45C2.69 12.78 2.79 12.99 3.28 13.13C3.77 13.26 4.71 13.5 5.35 13.25C5.99 13.01 6.78 12.07 7.1 11.67C7.42 11.26 7.26 11.26 7.27 10.82C7.27 10.37 7.23 9.42 7.12 9C7.01 8.58 6.89 8.57 6.6 8.3C6.31 8.04 5.71 7.56 5.39 7.4C5.07 7.24 5.05 7.29 4.68 7.35C4.32 7.4 3.71 7.39 3.19 7.73C2.68 8.07 1.87 9.12 1.6 9.4',
-      w: 8.7,
+      w: 8.6,
     },
     {
-      d: 'M7 1.1C6.67 1.28 5.64 1.65 5.03 2.16C4.42 2.66 3.84 3.32 3.34 4.13C2.85 4.94 2.34 6.06 2.04 7.02C1.75 7.98 1.56 9.02 1.58 9.89C1.6 10.76 1.97 11.74 2.18 12.24C2.4 12.74 2.44 12.7 2.88 12.9C3.32 13.1 4.17 13.54 4.82 13.43C5.47 13.31 6.37 12.83 6.79 12.21C7.21 11.59 7.49 10.49 7.36 9.73C7.23 8.96 6.36 8.01 6.03 7.62C5.71 7.23 5.77 7.43 5.39 7.39C5.02 7.35 4.36 7.14 3.78 7.39C3.2 7.64 2.21 8.65 1.9 8.9',
-      w: 8.7,
+      d: 'M5.6 0.6C5.19 1.42 3.66 4.24 3.11 5.5C2.56 6.76 2.47 7.31 2.3 8.16C2.13 9.01 1.99 9.85 2.09 10.59C2.19 11.33 2.48 12.11 2.9 12.59C3.31 13.07 4.18 13.34 4.58 13.49C4.98 13.64 4.98 13.59 5.28 13.52C5.59 13.44 6.09 13.2 6.41 13.05C6.73 12.9 7 12.75 7.19 12.6C7.37 12.45 7.38 12.55 7.51 12.13C7.64 11.71 8.08 10.81 7.96 10.06C7.84 9.31 7.36 8.15 6.8 7.61C6.24 7.06 5.31 6.72 4.61 6.77C3.91 6.82 2.93 7.71 2.6 7.9',
+      w: 9.4,
+    },
+    {
+      d: 'M7.6 1.8C7.47 1.68 7.05 1.23 6.8 1.08C6.56 0.93 6.41 0.9 6.13 0.91C5.84 0.93 5.4 0.99 5.1 1.14C4.81 1.3 4.67 1.45 4.37 1.84C4.06 2.22 3.62 2.76 3.28 3.46C2.93 4.16 2.58 5 2.31 6.03C2.04 7.05 1.68 8.56 1.67 9.6C1.66 10.64 1.89 11.68 2.24 12.29C2.6 12.9 3.37 13.08 3.77 13.26C4.18 13.44 4.26 13.41 4.66 13.38C5.06 13.34 5.73 13.28 6.16 13.02C6.59 12.77 7.05 12.2 7.24 11.82C7.44 11.44 7.45 11.11 7.32 10.73C7.18 10.36 6.87 9.82 6.45 9.57C6.04 9.32 5.39 9.16 4.82 9.22C4.24 9.27 3.3 9.79 3 9.9',
+      w: 8.9,
+    },
+    {
+      d: 'M8.4 0.9C8.04 1.17 6.9 1.87 6.23 2.54C5.55 3.21 4.92 4.01 4.33 4.92C3.74 5.82 3.09 7 2.7 7.98C2.3 8.95 1.99 10.01 1.94 10.76C1.89 11.51 2.17 12.06 2.38 12.48C2.59 12.9 2.75 13.1 3.19 13.26C3.63 13.42 4.44 13.58 5.02 13.43C5.6 13.27 6.34 12.72 6.67 12.32C7.01 11.93 7 11.4 7.05 11.05C7.11 10.7 7.15 10.52 7 10.21C6.86 9.9 6.45 9.4 6.19 9.18C5.92 8.95 5.77 8.89 5.41 8.85C5.06 8.81 4.37 8.86 4.03 8.93C3.69 8.99 3.7 8.97 3.35 9.22C3 9.47 2.34 10 1.95 10.43C1.55 10.86 1.16 11.57 1 11.8',
+      w: 9.7,
     },
   ],
   7: [
@@ -97,6 +105,7 @@ const GLYPHS = {
 };
 
 const used = new Set();
+const counts = new Map();
 
 function rng(seed) {
   let a = 2166136261;
@@ -129,8 +138,13 @@ export function handwrite(text, seed, { height = 13, ink = '#1e2126' } = {}) {
     const seen = picked[ch] || [];
     const all = variants.map((_, k) => k);
     const fresh = all.filter((k) => !seen.includes(k));
-    const pool = fresh.length ? fresh : all;
+    // Across the page, prefer the copies used least so far, so the same
+    // digit on different prints looks different too.
+    const base = fresh.length ? fresh : all;
+    const least = Math.min(...base.map((k) => counts.get(glyphId(ch, k)) || 0));
+    const pool = base.filter((k) => (counts.get(glyphId(ch, k)) || 0) === least);
     const pick = pool[Math.floor(rand() * pool.length)];
+    counts.set(glyphId(ch, pick), least + 1);
     picked[ch] = [...seen, pick];
     used.add(glyphId(ch, pick));
     const glyph = variants[pick];
