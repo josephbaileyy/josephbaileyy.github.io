@@ -1,11 +1,12 @@
 // Slow motion for the unfolding schematic at the top of Research.
 //
 // The same particle tracks appear three times: as they happened, as the detector
-// blurred them, and as unfolding estimates them back. Here the event slowly turns
-// and each track tilts on its own, and all three panels follow it. The detector
-// keeps its heavy blur. In the unfolded panel each track sharpens and softens on
-// its own clock, and a softer track also drifts a little off the true angle, so
-// the estimate is better in some places than in others at any moment.
+// recorded them, and as unfolding estimates them back. The measurement is the one
+// thing actually recorded, so it holds still. The underlying physics drifts and
+// tilts, since many slightly different events could have left that same blurred
+// record. The unfolded estimate stays tied to the measurement, but each of its
+// tracks sharpens and softens on its own clock, and a softer track wavers a little
+// off its angle, so the estimate is better in some places than in others.
 //
 // The figure is drawn at build time (content/home.js) and stays still without
 // JavaScript or with reduced motion. Motion runs only while the figure is on
@@ -64,12 +65,16 @@ function draw(figure, t) {
     const wave = 0.5 - 0.5 * Math.cos((TAU * t) / track.blurPeriod + track.phase * 1.3);
     const target = SHARPEST + (SOFTEST - SHARPEST) * wave * wave;
     const blur = UNFOLDED_BLUR + (target - UNFOLDED_BLUR) * ramp;
-    const miss = ramp * (blur / SOFTEST) * 7 * Math.sin((TAU * t) / 5.3 + i) * DEG;
+    const miss = ramp * (blur / SOFTEST) * 9 * Math.sin((TAU * t) / 5.3 + i) * DEG;
 
-    stages.forEach((stage, k) => {
-      const line = stage[i];
+    // Stage 0 is the physics, 1 the detector (left as recorded), 2 the estimate.
+    [
+      [0, turn + tilt],
+      [2, miss],
+    ].forEach(([k, shift]) => {
+      const line = stages[k]?.[i];
       if (!line) return;
-      const angle = line.angle + turn + tilt + (k === 2 ? miss : 0);
+      const angle = line.angle + shift;
       const length = Math.min(line.length, reach / Math.max(Math.abs(Math.sin(angle)), 1e-6));
       const dx = (length * Math.cos(angle)).toFixed(1);
       const dy = (length * Math.sin(angle)).toFixed(1);

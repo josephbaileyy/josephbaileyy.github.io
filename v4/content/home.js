@@ -158,8 +158,9 @@ function researchEvidence(id, item) {
 }
 
 // Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding.
-// With JavaScript and motion allowed, js/components/unfolding-motion.js slowly
-// turns the tracks and lets the unfolded estimate's sharpness vary track by track.
+// With JavaScript and motion allowed, js/components/unfolding-motion.js lets the
+// physics drift while the measurement holds still, and varies the unfolded
+// estimate's sharpness track by track.
 // The unfolding diagram comes in two layouts: three panels side by side for wide
 // screens, and three rows (label left, tracks right) for phones, where the wide one
 // would be too short to read. CSS shows one of them.
