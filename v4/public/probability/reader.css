@@ -120,12 +120,13 @@ html:has(body.split-view){scroll-behavior:auto}
 
 /* Reserve the toolbar for finding and moving through lessons. */
 .toolbar .reader-controls{margin-left:auto}
-#history-back,#history-forward{min-width:36px}
+.toolbar .site-home{font:13px/1.4 system-ui;letter-spacing:0;white-space:nowrap;text-decoration:none}
+#history-back[hidden]{display:none}
 .sidebar-foot button{border:0;background:none;padding:0;font:12px system-ui;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){
  .toolbar .reader-controls{flex:none;margin-left:0;flex-wrap:nowrap}
  .reader-controls button{font-size:11px!important;padding:7px!important}
- #history-back,#history-forward{min-width:44px}
+ .toolbar .site-home{display:flex;align-items:center;min-height:44px;font-size:12px}
 }
 
 /* First-visit orientation; shown in the split reader until dismissed. */

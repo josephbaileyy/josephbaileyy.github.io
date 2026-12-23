@@ -1,10 +1,10 @@
 {
-  "sourceCommit": "796216a69d28387bd491a42e77975b5070a0548b",
+  "sourceCommit": "af0aa7b9f7e305b302c1ca025089335954d98ac1",
   "url": "https://josephrbailey.com/probability/",
   "files": [
     {
       "file": "app.js",
-      "sha256": "153216eab1cb68787d14466bb28c044bac0c0b72b371ba70dd398f9539a2c3ea"
+      "sha256": "97523adbc9a248ffafc4df461de1e3c681d644e14e76bcd75cea1556a9aa6822"
     },
     {
       "file": "appearance.css",
@@ -132,7 +132,7 @@
     },
     {
       "file": "explanations.html",
-      "sha256": "e3b94ed321718290c38fad91754f26d9e61c3d1feac1d38eac057a0d381cf4d7"
+      "sha256": "f8b543b95a1eff9376ea38d26f490cc30160679ab6e38188a0ffcd19f19d45d9"
     },
     {
       "file": "explanations.js",
@@ -152,7 +152,7 @@
     },
     {
       "file": "index.html",
-      "sha256": "8a8b233adfe787af2c2245e8b2d8d9978997f045d793043a38b4da2dddbc2800"
+      "sha256": "10909bb90611e506dd75aa5626bb2b75fb300cfed2ce885e2493a757f023dd45"
     },
     {
       "file": "intuition-models.js",
@@ -216,11 +216,11 @@
     },
     {
       "file": "lectures.css",
-      "sha256": "bb31f4f3e1e014427ce313eebd5b4f579dd421c9ae5f86d47a391217dc90a577"
+      "sha256": "0fabbc1229ed93d0223127c9087df7fd62871068882015019b0717558c21a21d"
     },
     {
       "file": "lectures.html",
-      "sha256": "eb285c29a4ba571ff234775dd2ed23ea4f3945fa9c76009bf9dee31d602667a6"
+      "sha256": "b9400df7ee9971dd5765adfe84c634c06daea090005e014cbfd7b468a5a0c632"
     },
     {
       "file": "math.js",
@@ -256,7 +256,7 @@
     },
     {
       "file": "practice.html",
-      "sha256": "fa84583b0d5e5093df74a5be729d144946138a67f1ca7c84018b16d4c5e7b243"
+      "sha256": "206181d98b2a87e53039ba8ada17e4a661b61e617484ea7b782ae97c6f7e491c"
     },
     {
       "file": "practice.js",
@@ -276,11 +276,11 @@
     },
     {
       "file": "reader.css",
-      "sha256": "f77fcff4a47d4a6d993fb6e3b687769eea86822ba9e5897e7b8c7bfdd1478368"
+      "sha256": "d9f76d88bfe6d664732501974366d4685b14abc4ac38d9f816d06d390c625532"
     },
     {
       "file": "reader.js",
-      "sha256": "39140513564df2749d58fe9752005c14c12de6a0a9ffd06f16509ba2b08e37df"
+      "sha256": "542f3db845f88d88e862f00b8a1c133c8ad9afb12f74c172a82d034d603fd9a8"
     },
     {
       "file": "reasoning.css",
@@ -312,7 +312,7 @@
     },
     {
       "file": "style.css",
-      "sha256": "6b313a6851ec36ba46e26b6c8c03eeb73edd8a1cee0fd121386c2e2ececdad35"
+      "sha256": "057d5a88448fc5a685aaa98160a67d87cc10d594a0d488114df6feecb17c060e"
     },
     {
       "file": "vendor/KATEX-LICENSE",
@@ -1500,7 +1500,7 @@
     },
     {
       "file": "visuals-index.js",
-      "sha256": "5c7c744cebb8a5484fb35a56e6b82ca9596fbe3f48888b5219b5ce3d419cf9ca"
+      "sha256": "4da871dcafe3adf17487372a8fec620e5b0f8a3935920cfb4957db279cceeea3"
     },
     {
       "file": "visuals-inequalities.js",
@@ -1556,11 +1556,11 @@
     },
     {
       "file": "visuals.css",
-      "sha256": "8e53ea79a6731b74cc4e7fa12fa441a5085061c0fa38fd2ffe5495ece1b8d4cb"
+      "sha256": "73b5724ab215e1338b1bffdb2590a71a76567f4cdee9b8300431c7901214ded2"
     },
     {
       "file": "visuals.html",
-      "sha256": "cfcbfe0c1406a9eb8c158e1a88c32fae73bda497c7adb0acac4cdcecde705866"
+      "sha256": "848356e9a6fd6cab90481b13986090ff201b4f745f87d98d58c1e47c302c0df7"
     }
   ]
 }

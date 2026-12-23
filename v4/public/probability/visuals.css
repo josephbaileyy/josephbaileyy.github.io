@@ -12,8 +12,14 @@
 .visuals-search{display:block;font:600 12px/1.5 system-ui;color:var(--muted);max-width:360px}
 .visuals-search input{display:block;width:100%;margin-top:4px;padding:9px 10px;font:14px system-ui;border:1px solid var(--line);border-radius:4px;background:var(--surface,#fff);color:var(--ink)}
 #visuals-status{font:13px/1.5 system-ui;color:var(--muted);min-height:20px;margin:12px 0 0}
-.visuals-group{margin-top:34px}
-.visuals-group h2{font:600 12px/1.5 system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--green);border-bottom:1px solid var(--line);padding-bottom:8px;margin:0 0 4px}
+.visuals-group{margin-top:14px;padding:0;border:0}
+.visuals-group>summary{display:flex;align-items:center;gap:10px;min-height:44px;border-bottom:1px solid var(--line);cursor:pointer;list-style:none}
+.visuals-group>summary::-webkit-details-marker{display:none}
+.visuals-group>summary::before{content:'';flex:none;width:6px;height:6px;border:solid var(--green);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}
+.visuals-group[open]>summary::before{transform:rotate(45deg)}
+.visuals-group>summary span{margin-left:auto;font:13px/1.5 system-ui;color:var(--muted);font-variant-numeric:tabular-nums}
+/* No capitals here: they would turn a lowercase σ into Σ, a different symbol. */
+.visuals-group h2{font:600 14px/1.5 system-ui;color:var(--green);margin:0}
 .visuals-group ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 28px}
 .visuals-group li{border-bottom:1px solid var(--line);padding:13px 0}
 .visuals-group a{display:block;text-decoration:none;color:var(--ink)}
@@ -21,4 +27,5 @@
 .visuals-group .kind{display:block;font:11px/1.5 system-ui;letter-spacing:.6px;color:var(--muted);font-variant-numeric:tabular-nums}
 .visuals-group strong{display:block;font-weight:400;font-size:17px;line-height:1.4;color:var(--green)}
 .visuals-group .what{display:block;font:13px/1.6 system-ui;color:var(--muted);margin-top:4px}
+@media(max-width:700px){.visuals-toolbar>span{display:none}}
 @media(max-width:600px){.visuals-main{padding:24px 16px 60px}.visuals-toolbar{padding:12px 14px}}
