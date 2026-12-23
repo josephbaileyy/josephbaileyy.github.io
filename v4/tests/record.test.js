@@ -9,12 +9,9 @@ import {
   resolveDetail,
   placeLabels,
 } from '../js/concept-space/constellation.js';
-const read = (name) =>
-  JSON.parse(
-    readFileSync(new URL('../public/learning/data/' + name + '.public.json', import.meta.url)),
-  );
-const data = read('record'),
-  legacy = read('concepts');
+const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+const data = read('../public/learning/data/record.public.json'),
+  legacy = read('./fixtures/archived-concepts.json');
 const { nodes } = indexRecord(data);
 const start = 'concept:fourier_transform',
   other = 'concept:characteristic_function';
