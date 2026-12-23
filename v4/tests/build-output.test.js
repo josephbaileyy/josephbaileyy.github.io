@@ -64,11 +64,11 @@ describe('v4 production output', () => {
       'case-explorer/trials.js',
       'case-explorer/course.js',
       'case-explorer/styles.css',
+      '404.html',
       'agentabstain/index.html',
       'agentabstain/AgentAbstain_slides_Joseph_Bailey.pdf',
       'agentabstain/AgentAbstain_receipt_audit.zip',
       'learning/index.html',
-      'learning/data/concepts.public.json',
       'learning/data/record.public.json',
       'learning/space/atlas.html',
       'learning/space/index.html',
@@ -101,22 +101,21 @@ describe('v4 production output', () => {
     ].forEach((asset) => expect(files, asset).toContain(asset));
 
     expect(files.filter((file) => file.startsWith('learning/')).sort()).toEqual([
-      'learning/data/concepts.public.json',
       'learning/data/record.public.json',
       'learning/index.html',
       'learning/space/atlas.html',
       'learning/space/index.html',
     ]);
-    const conceptChunks = files.filter((file) =>
-      /(?:conceptSpace|layout-worker).*\.js$/.test(file),
-    );
-    expect(conceptChunks).toHaveLength(2);
+    const conceptChunks = files.filter((file) => /conceptSpace.*\.js$/.test(file));
+    expect(conceptChunks).toHaveLength(1);
     for (const file of conceptChunks) {
       const script = readFileSync(path.join(outputDir, file), 'utf8');
       expect(script).not.toMatch(/sourceMappingURL|github_pat_|ghp_|sessions\/|api\.github\.com/);
     }
     const redirect = readFileSync(path.join(outputDir, 'learning/index.html'), 'utf8');
     expect(redirect).toContain('url=./space/');
+    const atlas = readFileSync(path.join(outputDir, 'learning/space/atlas.html'), 'utf8');
+    expect(atlas).toContain('url=./');
 
     const html = readFileSync(path.join(outputDir, 'index.html'), 'utf8');
     const about = readFileSync(path.join(outputDir, 'about.html'), 'utf8');

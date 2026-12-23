@@ -24,12 +24,16 @@ export const projects = Object.freeze([
     stack: Object.freeze(['Python', 'Harbor', 'REBOUND', 'SciPy', 'agent evaluation']),
     links: Object.freeze([
       Object.freeze({
-        label: 'GitHub',
-        href: 'https://github.com/josephbaileyy/predict-own-success',
-      }),
-      Object.freeze({
         label: 'Report (PDF)',
         href: './papers/predict-own-success-report.pdf',
+      }),
+      Object.freeze({
+        label: 'Try the planet demo',
+        href: './hidden-planet/',
+      }),
+      Object.freeze({
+        label: 'GitHub',
+        href: 'https://github.com/josephbaileyy/predict-own-success',
       }),
     ]),
   }),
@@ -126,16 +130,36 @@ export const projects = Object.freeze([
     stack: Object.freeze(['Python', 'PyTorch', 'DINOv2/v3', 'LoRA', 'computer vision']),
     links: Object.freeze([
       Object.freeze({
-        label: 'GitHub',
-        href: 'https://github.com/anandkrishnan27/lord',
+        label: 'Poster (PDF)',
+        href: './papers/lord-poster.pdf',
       }),
       Object.freeze({
         label: 'Report (PDF)',
         href: './papers/lord-report.pdf',
       }),
       Object.freeze({
-        label: 'Poster (PDF)',
-        href: './papers/lord-poster.pdf',
+        label: 'GitHub',
+        href: 'https://github.com/anandkrishnan27/lord',
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'probability-notebook',
+    title: 'Probability, a visual notebook',
+    summary:
+      'An interactive companion to Amir Dembo’s course notes for Stanford’s graduate probability course (MATH 230A / STATS 310A).',
+    work: 'Paired each numbered statement in Chapters 1–3 of the notes with a plain-language reading, and many with interactive models, proofs and hints that stay closed until opened.',
+    evidence:
+      'Covers 416 entries, 244 of them with an interactive model or computed figure, each linked to its page in the original notes.',
+    stack: Object.freeze(['JavaScript', 'SVG', 'KaTeX', 'PDF.js', 'probability']),
+    links: Object.freeze([
+      Object.freeze({
+        label: 'Open the notebook',
+        href: './probability/',
+      }),
+      Object.freeze({
+        label: 'Interactive models',
+        href: './probability/visuals.html',
       }),
     ]),
   }),

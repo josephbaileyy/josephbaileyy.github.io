@@ -44,7 +44,7 @@ function card() {
       <p data-observatory-checked hidden></p>
       <p data-observatory-agents>Fallback sentence.</p>
       <p data-observatory-next hidden></p>
-      <a href="/status/">Open mission control</a>
+      <a href="/status/research.html">Open mission control</a>
     </aside>`;
   return document.querySelector('[data-observatory]');
 }
@@ -58,6 +58,14 @@ describe('observatory summary', () => {
     expect(summary.next).toMatchObject({ label: 'First results', joseph: false, day: 'Dec 19' });
     expect(summary.next.late).toBe(false);
     expect(summarize(status(), Date.parse('2026-12-19T20:00:00Z')).next.late).toBe(true);
+  });
+
+  it('uses the status page’s plain wording for a milestone when it has one', () => {
+    const body = status();
+    body.milestones[2].plain = 'First results, checked';
+    expect(summarize(body, now).next.label).toBe('First results, checked');
+    body.milestones[2].plain = ' ';
+    expect(summarize(body, now).next.label).toBe('First results');
   });
 
   it('marks the check-in stale after two missed heartbeats', () => {

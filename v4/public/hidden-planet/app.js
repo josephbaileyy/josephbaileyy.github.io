@@ -272,7 +272,7 @@
     S.past = svg('path', { fill: 'none', stroke: 'var(--teal)', 'stroke-width': S.residual ? 1.4 : 2 }, root);
     S.future = svg('path', { fill: 'none', stroke: 'var(--teal)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, root);
     S.dots = svg('g', { fill: 'var(--ink)' }, root);
-    S.label = svg('text', { x: 16, y: 430 }, root);
+    S.label = $(`caption-${S.key}`);
     const m = V.map;
     svg('circle', { cx: m.x, cy: m.y, r: m.r + 4, fill: '#fff', stroke: 'var(--rule)', 'stroke-width': 1.5 }, root);
     for (const au of [10, 20]) {
@@ -416,6 +416,7 @@
   }
 
   async function openSix() {
+    $('go-model').hidden = true;
     show('step-six');
     const S = stages.six;
     if (S.obj) return;

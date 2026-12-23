@@ -130,6 +130,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--ocean); out
 button[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 button.primary { background: var(--ocean); color: #fff; border-color: var(--ocean); margin-top: 0.75rem; }
 button.primary:hover { background: #224b6d; }
+button[hidden] { display: none; }
 button:disabled { opacity: 0.5; cursor: default; }
 
 .confidence { margin-top: 1.25rem; }
@@ -189,11 +190,13 @@ svg .tick { font-size: 11px; }
 .planet-row .range-row { display: grid; grid-template-columns: minmax(0, 1fr) 2.6rem; gap: 0.4rem; }
 .planet-row output { min-width: 0; width: 2.6rem; font-size: 0.85rem; }
 .planet-row button { padding: 0.3rem 0.8rem; font-size: 0.85rem; }
-#add-planet { margin-top: 0.75rem; }
+#add-six, #add-sixty { margin-top: 0.75rem; }
 .readout.big.bad strong { color: var(--coral-text); }
 @media (max-width: 560px) {
   .planet-row { grid-template-columns: minmax(0, 1fr); }
   .planet-row button { justify-self: start; }
+  /* The charts shrink to about half size here, so their labels grow to stay readable. */
+  svg text, svg .tick { font-size: 21px; }
 }
 
 .results { display: grid; gap: 0.1rem; margin-top: 0.5rem; }

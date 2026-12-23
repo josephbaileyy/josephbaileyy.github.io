@@ -96,9 +96,9 @@ try {
   assert.match(audioResponse.headers()['content-type'], /audio\/(?:mp4|x-m4a)/);
   assert.equal(await page.locator('#research article').count(), 5);
   const statusLink = page.getByRole('link', { name: 'Open mission control' });
-  assert.equal(await statusLink.getAttribute('href'), '/status/');
+  assert.equal(await statusLink.getAttribute('href'), '/status/research.html');
   assert.equal(await statusLink.getAttribute('target'), null);
-  assert.equal(await page.locator('#projects article').count(), 10);
+  assert.equal(await page.locator('#projects article').count(), 11);
   assert.equal(await page.locator('#unfolding-machine').count(), 0);
   assert.equal(
     requests.some((url) => /(?:three-|rapier-|\/unfolding-|\/img\/unfolding\/)/.test(url)),
@@ -170,7 +170,7 @@ try {
   const plain = await noJs.newPage();
   await plain.goto(baseUrl, { waitUntil: 'networkidle' });
   assert.equal(await plain.locator('#research article').count(), 5);
-  assert.equal(await plain.locator('#projects article').count(), 10);
+  assert.equal(await plain.locator('#projects article').count(), 11);
   assert.equal(await plain.locator('#experience article').count(), 2);
   assert.match(
     await plain.locator('[data-instagram] [data-instagram-slide]').first().getAttribute('href'),
@@ -179,7 +179,7 @@ try {
   assert.equal(await plain.getByRole('button', { name: 'Next Instagram post' }).isVisible(), false);
   assert.equal(await plain.locator('.ig-profile').isVisible(), true);
   assert.equal(
-    await plain.locator('#minerva-omnifold > .observatory-card a[href="/status/"]').innerText(),
+    await plain.locator('#minerva-omnifold > .observatory-card a[href="/status/research.html"]').innerText(),
     'Open →',
   );
   assert.equal(await plain.locator('a.unfolding-link').isVisible(), true);
@@ -192,7 +192,7 @@ try {
             href.startsWith(location.origin) &&
             !href.includes('#') &&
             // Published by the separate status Pages project, not this build.
-            href !== `${location.origin}/status/`,
+            href !== `${location.origin}/status/research.html`,
         ),
     ),
   ]);

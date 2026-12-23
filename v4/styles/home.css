@@ -2393,6 +2393,49 @@ main > .introduction:first-child {
 #research .research-grid {
   margin-top: 0;
 }
+.research-stats sup {
+  font-size: 0.6em;
+  line-height: 0;
+}
+
+/* Earlier research is a disclosure: open on laptops, folded on phones (content/home.js). */
+.earlier-research > summary {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  text-decoration: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 30px 0 4px;
+  list-style: none;
+  cursor: pointer;
+}
+.earlier-research > summary::-webkit-details-marker {
+  display: none;
+}
+.earlier-research > summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 150ms;
+}
+.earlier-research > summary > span {
+  margin-left: auto;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 14px;
+}
+.earlier-research > summary:hover {
+  color: var(--home-ink);
+}
+.earlier-research:not([open]) > summary {
+  border-block: 1px solid var(--home-rule);
+}
 
 /* Disclosures read as controls: a chevron that turns when open. */
 .research-more > summary,
@@ -2644,6 +2687,13 @@ footer nav {
   }
   .research-lead > .research-stats dd {
     font-size: 26px;
+  }
+  /* The cross section is a long number, so it gets the first row to itself. */
+  .research-lead > .research-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .research-lead > .research-stats > div:first-child {
+    grid-column: 1 / -1;
   }
 }
 
@@ -3094,5 +3144,64 @@ footer nav {
   }
   .ig-deck {
     aspect-ratio: 1;
+  }
+}
+
+/* The fifth project card fills the last row: picture on the left, text on the right. */
+.preview-probability {
+  background: #e6eef5;
+}
+.project-card .preview-probability {
+  padding: 12px;
+  gap: 8px;
+}
+.preview-probability svg {
+  width: 100%;
+  height: 206px;
+  min-height: 0;
+}
+@media (min-width: 701px) {
+  .project-grid > li:has(#probability-notebook) {
+    grid-column: 1 / -1;
+  }
+  #probability-notebook {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  #probability-notebook .project-preview {
+    border-bottom: 0;
+    border-right: 1px solid var(--home-rule);
+  }
+}
+
+/* Phone tap areas: at least 44px tall for the links people reach for. */
+@media (max-width: 700px) {
+  .intro-actions .evidence-links a,
+  #research .evidence-links a,
+  footer nav a,
+  footer p a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .intro-actions li:first-child a {
+    min-height: 0;
+    padding-block: 10px;
+  }
+  .intro-actions .evidence-links {
+    row-gap: 0;
+  }
+  #research .evidence-links {
+    row-gap: 0;
+    margin-top: 2px;
+  }
+  footer nav {
+    gap: 0 24px;
+    font-size: 14px;
+  }
+  .ig-buttons button {
+    width: 44px;
+    height: 44px;
   }
 }

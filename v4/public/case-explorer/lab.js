@@ -238,11 +238,12 @@
   }
 
   // ---------- Views ----------
+  // The tab is #start-tab, not #start: a button matching the address would take focus on load.
   function showStart() {
     document.body.classList.add("lab-on");
     $("lab").hidden = false;
     for (const id of ["replay", "play"]) $(id).setAttribute("aria-pressed", "false");
-    $("start").setAttribute("aria-pressed", "true");
+    $("start-tab").setAttribute("aria-pressed", "true");
     history.replaceState(null, "", "#start");
     if (!story) begin(pickCase("cupcake-servings", "Claude Haiku 5.5"));
   }
@@ -250,7 +251,7 @@
   function hideStart() {
     document.body.classList.remove("lab-on");
     $("lab").hidden = true;
-    $("start").setAttribute("aria-pressed", "false");
+    $("start-tab").setAttribute("aria-pressed", "false");
   }
 
   function openReplay(trial, model) {
@@ -260,7 +261,7 @@
   }
 
   function init() {
-    $("start").addEventListener("click", showStart);
+    $("start-tab").addEventListener("click", showStart);
     for (const id of ["replay", "play"]) $(id).addEventListener("click", hideStart, true);
     $("s-yes").addEventListener("click", reveal);
     $("s-no").addEventListener("click", reveal);
