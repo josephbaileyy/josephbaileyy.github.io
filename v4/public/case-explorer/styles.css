@@ -216,7 +216,7 @@ pre {
   .shell { width: calc(100% - 1.5rem); }
   .topbar-content { flex-wrap: wrap; padding: .55rem 0; }
   .intro { align-items: flex-start; }
-  .split { grid-template-columns: 1fr; grid-template-areas: "chat" "workspace" "decision"; grid-template-rows: auto; }
+  .split { grid-template-columns: 1fr; grid-template-areas: "chat" "decision" "workspace"; grid-template-rows: auto; }
   .chat { min-height: 12rem; }
 }
 @media (max-width: 390px) {

@@ -506,7 +506,6 @@ select {
   padding-top: 1rem;
 }
 @media (max-width: 990px) {
-  .owner,
   kbd {
     display: none;
   }
@@ -613,8 +612,21 @@ select {
     padding: 0;
     min-width: 2rem;
   }
-  header button span {
+  header button span,
+  .owner span {
     display: none;
+  }
+  /* The way home shrinks to a back arrow at the start of the row. */
+  .owner {
+    order: -1;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: -0.7rem;
+    padding: 0;
+    border: 0;
+    font-size: 1.3rem;
   }
   #find {
     padding: 0;

@@ -79,3 +79,32 @@ export function camerasFigure() {
     .join('');
   return `<svg viewBox="0 0 480 206" role="img" aria-label="Three camera views of a crowd, with the same person highlighted and linked across all three"><defs>${shadow('cam-shadow')}${fade('cam-mark', '#6b5fa0')}${fade('cam-grey', '#a9a6b4', 0.6)}${glow('cam-glow', '#6b5fa0')}<linearGradient id="cam-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf7"/><stop offset="1" stop-color="#f1f0f7"/></linearGradient></defs>${body}${links}</svg>`;
 }
+
+// Probability notebook: the standardized count of heads in 20 fair flips, stepping up beside
+// the normal curve it approaches (the central limit theorem). Exact values, not a sketch.
+export function limitFigure() {
+  const n = 20;
+  const choose = (k) => Array.from({ length: k }, (_, i) => (n - i) / (i + 1)).reduce((a, b) => a * b, 1);
+  const x = (z) => 240 + z * 56;
+  const y = (p) => 168 - p * 134;
+  // Normal distribution function by Simpson's rule from 0.
+  const normal = (z) => {
+    const steps = 40;
+    const h = z / steps;
+    const density = (t) => Math.exp((-t * t) / 2) / Math.sqrt(2 * Math.PI);
+    let sum = density(0) + density(z);
+    for (let i = 1; i < steps; i++) sum += density(i * h) * (i % 2 ? 4 : 2);
+    return 0.5 + (sum * h) / 3;
+  };
+  let total = 0;
+  let steps = `M${x(-3.4)} ${y(0)}`;
+  for (let k = 0; k <= n; k++) {
+    const z = (k - n / 2) / Math.sqrt(n / 4);
+    total += choose(k) / 2 ** n;
+    if (Math.abs(z) < 3.4) steps += `H${x(z).toFixed(1)}V${y(total).toFixed(1)}`;
+  }
+  const curve = Array.from({ length: 69 }, (_, i) => -3.4 + i / 10)
+    .map((z, i) => `${i ? 'L' : 'M'}${x(z).toFixed(1)} ${y(normal(z)).toFixed(1)}`)
+    .join('');
+  return `<svg viewBox="0 0 480 206" role="img" aria-label="The distribution of heads in 20 coin flips rises in steps that closely follow the smooth normal curve"><path d="M${x(-3.4)} 26V168H${x(3.4)}" fill="none" stroke="#dedbd3"/><path d="${steps}H${x(3.4)}" fill="none" stroke="#2b5d86" stroke-width="2.6" stroke-linejoin="round"/><path d="${curve}" fill="none" stroke="#ac7b36" stroke-width="2" stroke-dasharray="6 5"/>${label(64, 56, '20 coin flips', ' style="fill:#2b5d86"')}${label(64, 76, 'normal curve', ' style="fill:#8a5f22"')}${label(240, 194, 'heads, compared with the average →', ' text-anchor="middle"')}</svg>`;
+}

@@ -47,7 +47,11 @@ export function summarize(status, now = Date.now()) {
   const open = (Array.isArray(status.milestones) ? status.milestones : [])
     .filter((milestone) => milestone && typeof milestone.label === 'string' && !milestone.done_utc)
     .map((milestone) => ({
-      label: milestone.label,
+      // The status page's own plain wording when it has one, so both pages read the same.
+      label:
+        typeof milestone.plain === 'string' && milestone.plain.trim()
+          ? milestone.plain.trim()
+          : milestone.label,
       joseph: milestone.joseph === true,
       time: parseTime(milestone.estimate_utc) ?? parseTime(milestone.original_utc),
     }))

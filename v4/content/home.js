@@ -14,7 +14,7 @@ import { projects } from './projects.js';
 import { research } from './research.js';
 import { amcvnFolded } from './amcvn-figure.js';
 import { ligoDiagram, x17Schematic } from './research-figures.js';
-import { camerasFigure, cupcakeFigure, guessFigure } from './project-figures.js';
+import { camerasFigure, cupcakeFigure, guessFigure, limitFigure } from './project-figures.js';
 
 const escape = (value) =>
   String(value).replace(
@@ -96,7 +96,11 @@ const sentences = {
 const researchVisuals = {
   'minerva-omnifold': {
     stats: [
-      { value: '1.010', label: 'ratio to MINERvA’s published total cross section' },
+      {
+        // 3.069e-38 in the analysis note, against 3.039e-38 published: the ratio is 1.010.
+        value: '3.07 × 10<sup>−38</sup> cm²',
+        label: 'muon-neutrino cross section per nucleon, 1% above MINERvA’s published total',
+      },
       { value: '95.1%', label: 'of 205 bins agree within 10%' },
       { value: '5', label: 'observables in the extended unfolding, in progress' },
     ],
@@ -235,7 +239,7 @@ function researchLead(id) {
         <p>${escape(copy.brief)}</p>
         <p class="research-meta">${escape(copy.points[1])}</p>
       </div>
-      <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd>${escape(stat.value)}</dd></div>`).join('')}</dl>
+      <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd>${stat.value}</dd></div>`).join('')}</dl>
       ${links(researchEvidence(id, item))}
       ${observatoryCard()}
     </article>`;
@@ -250,7 +254,7 @@ function observatoryCard() {
         <div class="observatory-head"><p class="observatory-heading" id="observatory-title">Live from mission control</p><p class="observatory-checked" data-observatory-checked hidden></p></div>
         <p class="observatory-agents" data-observatory-agents>AI agents work on parts of this analysis. See what they’re doing now.</p>
         <p class="observatory-next" data-observatory-next hidden></p>
-        <a class="observatory-open" href="/status/" aria-label="Open mission control">Open <span aria-hidden="true">→</span></a>
+        <a class="observatory-open" href="/status/research.html" aria-label="Open mission control">Open <span aria-hidden="true">→</span></a>
       </aside>`;
 }
 
@@ -272,6 +276,10 @@ function researchCard(id) {
     </article></li>`;
 }
 
+// Earlier research starts folded on phones, so Projects isn't many screens down.
+// This runs before the first paint. Without JavaScript the group stays open.
+const foldOnPhones = `<script>if (matchMedia('(max-width: 700px)').matches) document.getElementById('earlier-research').open = false;</script>`;
+
 function researchList() {
   const cards = [
     'x17-bump-hunting',
@@ -279,7 +287,7 @@ function researchList() {
     'am-cvn-photometry',
     'ligo-interferometry',
   ];
-  return `${researchLead('minerva-omnifold')}<p class="group-label">Earlier research</p><ul class="research-grid">${cards.map(researchCard).join('')}</ul>`;
+  return `${researchLead('minerva-omnifold')}<details class="earlier-research" id="earlier-research" open><summary class="group-label">Earlier research <span>${cards.length} projects</span></summary><ul class="research-grid">${cards.map(researchCard).join('')}</ul></details>${foldOnPhones}`;
 }
 
 function projectList(items, featured = false) {
@@ -295,6 +303,11 @@ function projectList(items, featured = false) {
       points: [
         'For CS 329Z · Gemini rated itself 0–10% on a task it solves 4 times in 5, and 60–80% on the unsolvable one when shown it alone',
       ],
+    },
+    'probability-notebook': {
+      brief:
+        'A visual companion to Amir Dembo’s course notes on measure-theoretic probability, from σ-algebras to the central limit theorem.',
+      points: ['416 entries beside the original pages · 244 with an interactive model or figure'],
     },
     'neutrino-video': {
       brief:
@@ -522,6 +535,8 @@ function projectPreview(item) {
     return `<a class="project-preview preview-eval" href="./papers/predict-own-success-report.pdf" target="_blank" rel="noopener noreferrer" aria-label="View the report for Can a model predict its own success?">${guessFigure()}<span class="preview-caption">From the report ↗</span></a>`;
   if (item.id === 'knowing-when-to-push-back')
     return `<a class="project-preview preview-soccer" href="./case-explorer/" aria-label="Open the Agent Case Explorer">${cupcakeFigure()}<span class="preview-caption">Try the Case Explorer →</span></a>`;
+  if (item.id === 'probability-notebook')
+    return `<a class="project-preview preview-probability" href="./probability/" aria-label="Open the probability notebook">${limitFigure()}<span class="preview-caption">Open the notebook →</span></a>`;
   if (item.id === 'agentabstain-video')
     return `<a class="project-preview preview-video" href="${escape(item.links[0].href)}" target="_blank" rel="noopener noreferrer" aria-label="Watch Would You Shred This Receipt? on YouTube"><img src="./img/projects/agentabstain-thumbnail.webp" alt="A therapy bill stamped Do not shred, half fed into a paper shredder" width="960" height="540" loading="lazy"><span class="video-play" aria-hidden="true">▶</span><span class="preview-caption">Watch the video ↗</span></a>`;
   if (item.id === 'neutrino-video')
@@ -564,11 +579,11 @@ function pageIndex(sections) {
 }
 
 export function siteNavigation(active = 'home', prefix = './') {
-  return `<nav class="site-nav" aria-label="Main navigation"><a class="site-name" href="${prefix}"${active === 'home' ? ' aria-current="page"' : ''}>Joseph Bailey<span class="name-dot" aria-hidden="true">·</span></a><div class="site-links"><a href="/status/" class="observatory-link" title="Mission control, live">Mission control</a></div></nav>`;
+  return `<nav class="site-nav" aria-label="Main navigation"><a class="site-name" href="${prefix}"${active === 'home' ? ' aria-current="page"' : ''}>Joseph Bailey<span class="name-dot" aria-hidden="true">·</span></a><div class="site-links"><a href="/status/research.html" class="observatory-link" title="Mission control, live">Mission control</a></div></nav>`;
 }
 
 export function siteFooter(prefix = './') {
-  return `<footer id="contact"><div><p>Feel free to email me about research, or anything else on here.</p><p>${link({ href: `mailto:${profile.email}`, label: profile.email })}</p></div><nav aria-label="More links"><a href="/status/">Mission control</a><a href="${prefix}probability/">Probability</a><a href="${prefix}learning/space/">Concept Space</a><a href="${prefix}resume.pdf" target="_blank" rel="noopener noreferrer">CV</a>${link(profile.links.find((item) => item.id === 'github-link'))}${link(profile.links.find((item) => item.id === 'linkedin-link'))}<a href="#top">Back to top ↑</a></nav></footer>`;
+  return `<footer id="contact"><div><p>Feel free to email me about research, or anything else on here.</p><p>${link({ href: `mailto:${profile.email}`, label: profile.email })}</p></div><nav aria-label="More links"><a href="/status/research.html">Mission control</a><a href="${prefix}probability/">Probability</a><a href="${prefix}learning/space/">Concept Space</a><a href="${prefix}resume.pdf" target="_blank" rel="noopener noreferrer">CV</a>${link(profile.links.find((item) => item.id === 'github-link'))}${link(profile.links.find((item) => item.id === 'linkedin-link'))}<a href="#top">Back to top ↑</a></nav></footer>`;
 }
 
 export function renderHome() {
@@ -577,6 +592,7 @@ export function renderHome() {
     'predict-own-success',
     'lord',
     'agentabstain-video',
+    'probability-notebook',
   ];
   const sections = showNow
     ? [...homeSections.slice(0, 2), ['now', 'Now'], ...homeSections.slice(2)]

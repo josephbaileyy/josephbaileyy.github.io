@@ -31,7 +31,6 @@ const download = snapshot
   ? URL.createObjectURL(new Blob([snapshot.textContent], { type: 'application/json' }))
   : '../data/record.public.json';
 const portfolio = snapshot ? 'https://josephrbailey.com' : '';
-const atlas = snapshot ? portfolio + '/learning/space/' : 'atlas.html';
 const dialog = $('dialog'),
   detail = $('#detail'),
   host = $('#chart');
@@ -398,11 +397,10 @@ function guide() {
   open(
     'Reading the map',
     '<p>Each dot is a concept. Larger dots have more dated entries in my record.</p>' +
+      '<p>Color follows position: concepts close together on the map share similar colors.</p>' +
       '<p>Open circles mark encounters. Filled, enlarged dots show use in a project or exercise. An extra ring marks independent evidence.</p>' +
       '<p>Drag to rotate. Scroll or pinch to zoom. Select a line to see why two ideas connect.</p>' +
       '<a href="' +
-      atlas +
-      '">Original study atlas</a><a href="' +
       download +
       '" download="record.json">Download graph data</a>',
   );

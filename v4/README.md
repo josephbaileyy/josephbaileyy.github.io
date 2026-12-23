@@ -20,9 +20,9 @@ The homepage is rendered at build time by `content/home.js`. The section links
 sit under the introduction and stay pinned to the top once you scroll past it,
 with the section in view marked (`js/components/nav.js`). The home page has no top row
 and opens on the introduction (Notes pages keep a row with a link home); Probability, Concept Space and the CV are linked
-from the footer (and the CV from the introduction). Research leads with
-the neutrino work (a full-width unfolding schematic, three headline numbers and the observatory card), then a grid of
-four cards, each with one result line, labeled evidence links and a “Details” disclosure.
+from the footer (the CV also from the introduction, and Probability from its project card). Research leads with
+the neutrino work (a full-width unfolding schematic, three headline numbers and the observatory card), then “Earlier research”, a disclosure that
+starts open on laptops and folded on phones: a grid of four cards, each with one result line, labeled evidence links and a “Details” disclosure.
 All research figures share the site palette and carry no visible caption or kind tag (each is labelled well enough to stand alone, and the full description stays for screen readers):
 the X17 schematic and the LIGO focal-length diagram (which embeds the real, recoloured
 fringe photo) come from `scripts/research-schematics.py` (writes
@@ -38,7 +38,7 @@ track sharp while the physics lines up with the measurement and softer as it dri
 when it first comes into view: the night in time order slides smoothly into one cycle, then
 the plot's right edge slides over to uncover the second (`js/components/amcvn-fold.js`). Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
-Four projects have visual previews, including the AgentAbstain video; the remaining six are under “More projects.” Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
+Five projects have visual previews, including the AgentAbstain video and the probability notebook; the remaining six are under “More projects.” Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing
 disclosures when JavaScript is available. The homepage loads no Three.js or Rapier.
 
@@ -67,15 +67,15 @@ true position. The models are fitted live
 by a small N-body integrator in `app.js` (checked against the task's REBOUND truth to
 1e-9 AU); on the six-year view differences from the star-only orbit are drawn 50 times larger,
 and on the sixty-year view each measurement's miss from the model is drawn 20 times
-larger, as the figures say. It is not linked from the homepage or sitemap
-yet. `data.json` holds only real task data, Gemini's forecasts and REBOUND fits; rebuild
+larger, as the figures say. The homepage links it from the
+“Can a model predict its own success?” card. `data.json` holds only real task data, Gemini's forecasts and REBOUND fits; rebuild
 it with `python v4/scripts/hidden-planet-data.py /path/to/predict-own-success` (needs
 numpy, scipy and rebound).
 
 ## Observatory card
 
 The neutrino entry ends with a small dark card in the research observatory's look
-(`.observatory-card` in `styles/home.css`) that links to `/status/`. That page and
+(`.observatory-card` in `styles/home.css`) that links to `/status/research.html` (not `/status/`, which loads the larger owner page first and then redirects). That page and
 its data are published by a separate Pages project on the same domain, not by this
 build, so `js/components/observatory.js` reads `/status/status.json` in the browser
 and fills in how many agents are running or paused, the soonest open milestone and
@@ -322,6 +322,6 @@ exports instead.
 
 ## Concept Space
 
-`/learning/space/` is the four-course curriculum map. The original Learning Atlas address redirects to it. The public snapshot contains concepts, reviewed links, source anchors and syllabus scope. Evidence and personalized practice indicators are available through a local file picker for the unified or legacy probability concept overlay.
+`/learning/space/` is the map of concepts from courses and projects. The older Learning Atlas and study atlas addresses redirect to it.
 
-See [Concept Space](../docs/CONCEPT_SPACE.md) for the refresh commands, layout evaluation and privacy boundary.
+See [Concept Space](../docs/CONCEPT_SPACE.md) for how to read it and the refresh commands.

@@ -35,7 +35,6 @@ export default defineConfig({
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
         about: fileURLToPath(new URL('./about.html', import.meta.url)),
-        atlas: fileURLToPath(new URL('./learning/space/atlas.html', import.meta.url)),
         conceptSpace: fileURLToPath(new URL('./learning/space/index.html', import.meta.url)),
       },
       output: {
