@@ -13,16 +13,20 @@ export function matches(e,chapter,query){
 }
 if(typeof document!=='undefined'){
  const models=interactiveEntries(entries),list=document.getElementById('visuals-list'),status=document.getElementById('visuals-status'),query=document.getElementById('visuals-query');
- let chapter='';
+ // Opens on Chapter 1 with its first section unfolded, so the list starts short.
+ // A word search looks through every chapter and unfolds what it finds.
+ let chapter='1';
+ const setChapter=value=>{chapter=value;document.querySelectorAll('.visuals-filter button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.chapter===value)));};
  document.getElementById('visuals-count').textContent=`${models.length} entries include an interactive model or computed figure. Each link opens the entry beside its page in the course notes.`;
  function render(){
   const shown=models.filter(e=>matches(e,chapter,query.value));
-  list.innerHTML=groupBySection(shown).map(([key,items])=>`<section class="visuals-group"><h2>${key} · ${esc(sectionTitles[key]||'')}</h2><ul>${items.map(e=>`<li><a href="./#${id(e.n)}"><span class="kind">${esc(e.type)} ${e.n} · p. ${esc(e.page)}</span><strong>${esc(e.title)}</strong>${e.caption?`<span class="what">${e.caption.replace(/\$\$[\s\S]*?\$\$|\$[^$]*?\$/g,esc)}</span>`:''}</a></li>`).join('')}</ul></section>`).join('');
-  status.textContent=shown.length===models.length?'':shown.length?`${shown.length} of ${models.length} shown.`:'No model matches. Try a shorter word.';
+  list.innerHTML=groupBySection(shown).map(([key,items],i)=>`<details class="visuals-group"${i===0||query.value.trim()?' open':''}><summary><h2>${key} · ${esc(sectionTitles[key]||'')}</h2><span>${items.length}</span></summary><ul>${items.map(e=>`<li><a href="./#${id(e.n)}"><span class="kind">${esc(e.type)} ${e.n} · p. ${esc(e.page)}</span><strong>${esc(e.title)}</strong>${e.caption?`<span class="what">${e.caption.replace(/\$\$[\s\S]*?\$\$|\$[^$]*?\$/g,esc)}</span>`:''}</a></li>`).join('')}</ul></details>`).join('');
+  status.textContent=shown.length===models.length?'':shown.length?`${shown.length} of ${models.length} listed.`:'No model matches. Try a shorter word.';
   window.renderMathInElement?.(list,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
  }
- document.querySelector('.visuals-filter').addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;chapter=b.dataset.chapter;document.querySelectorAll('.visuals-filter button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();});
- query.addEventListener('input',render);
+ document.querySelector('.visuals-filter').addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;chapterChosen=true;setChapter(b.dataset.chapter);render();});
+ let chapterChosen=false;
+ query.addEventListener('input',()=>{if(!chapterChosen)setChapter(query.value.trim()?'':'1');render();});
  // KaTeX loads with defer; module scripts run after it, but guard against a slow vendor file.
  render();window.addEventListener('load',render,{once:true});
 }

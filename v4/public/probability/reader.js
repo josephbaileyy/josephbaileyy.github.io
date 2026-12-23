@@ -37,8 +37,8 @@ export function initReader({entries,sections,id,toast}){
   history.replaceState({...history.state,[historyKey]:position()},'',location.href);
  }
  function historyButtons(){
-  $('#history-back').disabled=historyIndex<=0;
-  $('#history-forward').disabled=historyIndex>=historyEnd;
+  // Shown only once there is a place to return to. The browser's own Forward still works.
+  $('#history-back').hidden=historyIndex<=0;
  }
  function pushURL(url){
   restoreReadingPosition();pendingRestore=null;restoring=false;
@@ -70,7 +70,6 @@ export function initReader({entries,sections,id,toast}){
  },{passive:true});
  window.addEventListener('pagehide',rememberPosition);
  $('#history-back').onclick=()=>{rememberPosition();history.back()};
- $('#history-forward').onclick=()=>{rememberPosition();history.forward()};
 
  function updateSelection({scrollSource=false}={}){
   document.querySelectorAll('.entry').forEach(a=>a.classList.toggle('is-selected',a.dataset.entry===active?.n));
