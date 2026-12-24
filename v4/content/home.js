@@ -135,7 +135,7 @@ const researchVisuals = {
     figure: {
       svg: amcvnFolded,
       caption:
-        'All 138 usable images folded onto one 1050 s cycle (shown twice): the star brightens twice per cycle, a double wave.',
+        'All 138 usable images folded onto one 17.5-minute (1050 s) cycle: the star brightens twice per cycle, a double wave.',
     },
   },
   'ligo-interferometry': {

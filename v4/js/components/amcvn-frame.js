@@ -7,6 +7,9 @@
 //   3. AM CVn is circled, and the image closes in on it;
 //   4. the star crosses the night, leaving one dot per image. It follows the running
 //      mean of the dots.
+// The dots come from the final run, which divided by the April 16 flat instead. It has the
+// same rings in the same places (the two flats differ by about 0.3%), so the pictures and
+// captions hold for it too.
 // amcvn-fold.js takes over from there. Every picture is real; scripts/amcvn-frames.py
 // says where each comes from. Nothing fades: edges move.
 
