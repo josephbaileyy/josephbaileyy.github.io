@@ -110,7 +110,7 @@ const researchVisuals = {
     figure: {
       svg: x17Schematic,
       caption:
-        'Look for a small bump on top of a smooth background, without fixing the background’s shape in advance.',
+        'Simulated data, not a measurement: the method learns the smooth background from the data itself, and the test signal added at 17 MeV stands above it as a small bump.',
     },
   },
   'collider-ml-slac': {

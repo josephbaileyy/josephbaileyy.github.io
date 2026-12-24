@@ -19,6 +19,7 @@
 // Without JavaScript or with reduced motion, the still figure is all there is.
 
 import { INTRO, createIntro, glide, loadFrames } from './amcvn-frame.js';
+import { replayButton } from './replay-button.js';
 
 const PATIENCE = 3000; // ms to wait for the opening's pictures once the card is in view
 const HOLD = 500; // ms showing the night in time order
@@ -201,24 +202,13 @@ function finish(figure) {
   group('fold-axis').removeAttribute('visibility');
 }
 
-function replayButton() {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'figure-replay';
-  button.title = 'Replay';
-  button.setAttribute('aria-label', 'Replay the AM CVn animation');
-  button.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5A7.5 7.5 0 1 1 4.5 12.5M5 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  return button;
-}
-
 export function mountAmcvnFold(root) {
   const svg = root?.querySelector('[data-amcvn="dots"]')?.ownerSVGElement;
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   if (!svg || !('IntersectionObserver' in window) || reduce?.matches) return { destroy() {} };
 
   const figure = prepare(svg);
-  const button = replayButton();
+  const button = replayButton('AM CVn');
   let raf = 0;
   let opening = false; // true while the pictures are up
   let pictures = false; // true once they have loaded
