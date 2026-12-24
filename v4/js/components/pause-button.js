@@ -1,4 +1,4 @@
-// A small pause button for a figure that keeps moving while it is on screen. It is added
+// A small pause button for a figure that keeps turning while it is on screen (the Concept Space globe). It is added
 // by the figure's own script, so it appears only when there is motion to stop.
 const icon = (path) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}" fill="currentColor"/></svg>`;

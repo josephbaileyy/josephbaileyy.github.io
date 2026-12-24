@@ -840,19 +840,13 @@ h1 em {
   color: var(--home-ink);
   text-decoration: none;
 }
-/* Pause for the two figures that keep moving (js/components/pause-button.js). */
-.research-visual--lead {
-  position: relative;
-}
-.figure-pause {
-  z-index: 1;
-  inset: 8px 8px auto auto;
-}
+/* Pause for the Concept Space globe (js/components/pause-button.js). */
 .figure-pause svg {
   width: 14px;
   height: 14px;
 }
 .concept-card .figure-pause {
+  z-index: 1;
   inset: auto;
   grid-area: globe;
   place-self: end;

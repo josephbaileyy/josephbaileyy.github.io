@@ -34,7 +34,7 @@ photometry CSV (writes `content/amcvn-figure.js`). Two figures move when JavaScr
 and motion is allowed, and stay still otherwise: in the unfolding schematic the physics drifts
 gently while the measurement holds still, and the unfolded panel follows the physics, each
 track sharp while the physics lines up with the measurement and softer as it drifts away, only while it is on screen
-(`js/components/unfolding-motion.js`), with a pause button in its corner (`js/components/pause-button.js`, also on the Concept Space globe); the AM CVn card shows how the light curve was made, once, with no fades,
+(`js/components/unfolding-motion.js`), slowly enough to need no pause button (the turning Concept Space globe has one, `js/components/pause-button.js`); the AM CVn card shows how the light curve was made, once, with no fades,
 when it first comes into view: a real image of the field is cleaned with the May 20 flat and closes in on the star,
 which crosses the night leaving a dot per image (`js/components/amcvn-frame.js`; pictures from `scripts/amcvn-frames.py`);
 then the night in time order slides smoothly into one cycle, then
