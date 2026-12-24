@@ -124,7 +124,7 @@ describe('v4 production output', () => {
     const about = readFileSync(path.join(outputDir, 'about.html'), 'utf8');
     expect(html).toContain('Coterm B.S. Physics');
     expect(about).toContain('url=./#experience');
-    expect(html).toContain('Neutrino unfolding with machine learning');
+    expect(html).toContain('Measuring how neutrinos hit atoms');
     expect(html).toContain('WisdomTree Connect');
     expect(html).toContain('BWV 847');
     expect(html).toContain('ry0rKeoQI0o');

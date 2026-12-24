@@ -47,9 +47,9 @@ function links(items) {
 
 const sentences = {
   'minerva-omnifold': {
-    title: 'Neutrino unfolding with machine learning',
+    title: 'Measuring how neutrinos hit atoms',
     brief:
-      'Neutrino experiments like DUNE depend on knowing how neutrinos hit atomic nuclei. I measure that from MINERvA data with OmniFold, an unbinned machine-learning method.',
+      'Neutrinos slip through almost everything, so big experiments like DUNE need to know what happens when one does hit an atom. I measure that with machine learning (OmniFold), using data from Fermilab’s MINERvA detector.',
     points: [
       'Reproduced MINERvA’s published double-differential cross section, then extended it to five observables',
       'With Prof. Benjamin Nachman · presented to the MINERvA collaboration · analysis note in preparation',
@@ -103,9 +103,10 @@ const researchVisuals = {
       {
         // 3.069e-38 in the analysis note, against 3.039e-38 published: the ratio is 1.010.
         value: '3.07 × 10<sup>−38</sup> cm²',
-        label: 'muon-neutrino cross section per nucleon, 1% above MINERvA’s published total',
+        label:
+          'how big a target each proton or neutron is to a neutrino, 1% above MINERvA’s published total',
       },
-      { value: '5', label: 'observables in the extended unfolding, in progress' },
+      { value: '5', label: 'properties of each collision measured together, in progress' },
     ],
   },
   'x17-bump-hunting': {
