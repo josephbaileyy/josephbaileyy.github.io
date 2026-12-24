@@ -82,7 +82,7 @@ const sentences = {
     ],
   },
   'ligo-interferometry': {
-    title: 'Interferometry at Caltech LIGO',
+    title: 'Measuring a mirror from one photo at Caltech LIGO',
     brief:
       'At Caltech’s LIGO Laboratory, I modeled how two laser beams interfere, so a single photo of the fringes can reveal an optic’s focal length.',
     points: [
@@ -140,7 +140,7 @@ const researchVisuals = {
   },
   'ligo-interferometry': {
     result:
-      'From one fringe photo, measured a curved mirror’s focal length at 668 mm, matching 670 mm from beam profiling',
+      'A photo of light rings gave the curved mirror’s focal length as 668 mm. Measuring the laser beam directly gave 670 mm.',
     figure: {
       svg: ligoDiagram,
       caption:
