@@ -6,11 +6,10 @@
 // dots instead.
 //
 // The still figure (content/amcvn-figure.js, drawn by scripts/amcvn-folded-svg.py)
-// shows the night's 138 images folded onto the 1050 s cycle, drawn twice. Here:
+// shows the night's 138 images folded onto the 1050 s cycle. Here:
 //   1. the images sit in time order across the night's 111 minutes;
-//   2. every image slides smoothly into its place in one cycle (the left half);
-//   3. the means are drawn one by one from left to right. Past the first cycle, the
-//      second cycle's dots and time labels are drawn along with them;
+//   2. every image slides smoothly into its place in one cycle;
+//   3. the means are drawn one by one from left to right;
 //   4. the fit line is drawn from left to right, and its shading runs down to the axis.
 // A button in the corner then plays it again (figure-turns.js, which also keeps it from
 // playing at the same time as the X17 card). Nothing fades. The drop shadows on the fit and means are left off while the
@@ -25,8 +24,8 @@ import { mountFigureTurn } from './figure-turns.js';
 const PATIENCE = 3000; // ms to wait for the opening's pictures once the card is in view
 const HOLD = 500; // ms showing the night in time order
 const FOLD = 2100; // ms for the images to slide into one cycle
-const PAUSE = 300; // ms with one cycle shown
-const DRAW = 3000; // ms to draw the means, and the second cycle with them
+const PAUSE = 300; // ms with the folded cycle shown
+const DRAW = 3000; // ms to draw the means
 const LINE = 1400; // ms for the fit line to be drawn
 const SHADE = 800; // ms for the shading to run down from it
 const BEAT = 150; // ms between those
@@ -90,7 +89,6 @@ function prepare(svg) {
     node,
   });
   const drawn = [
-    ...[...group('echo').querySelectorAll('circle')].map(circle(10)),
     ...[...group('means').querySelectorAll('circle')].map(circle(22)),
     ...[...group('means').querySelectorAll('line')].map((node) => ({
       x: number(node, 'x1'),
@@ -99,10 +97,6 @@ function prepare(svg) {
       node,
     })),
   ];
-  const middle = (left + right) / 2;
-  const labels = [...group('fold-axis').querySelectorAll('text.tick')]
-    .map((node) => ({ node, x: number(node, 'x') }))
-    .filter(({ x }) => x > middle + 1);
 
   const clipped = [
     [group('means').querySelector('text'), label],
@@ -118,7 +112,6 @@ function prepare(svg) {
     points,
     intro,
     drawn,
-    labels,
     label,
     wipe,
     shade,
@@ -143,8 +136,7 @@ function drawMark({ node, size, bar }, grown) {
 }
 
 function frame(figure, ms) {
-  const { points, group, drawn, labels, label, wipe, shade, box, left, right, top, bottom } =
-    figure;
+  const { points, group, drawn, label, wipe, shade, box, left, right, top, bottom } = figure;
   const folding = ms >= FOLD_START;
   group('time-axis').setAttribute('visibility', folding ? 'hidden' : 'visible');
   group('fold-axis').setAttribute('visibility', folding ? 'visible' : 'hidden');
@@ -161,9 +153,6 @@ function frame(figure, ms) {
     if (grown === mark.grown) return;
     mark.grown = grown;
     drawMark(mark, grown);
-  });
-  labels.forEach(({ node, x }) => {
-    node.setAttribute('visibility', front >= Math.min(x, right) ? 'inherit' : 'hidden');
   });
   label.rect.setAttribute('width', (front - left).toFixed(1));
 
@@ -186,7 +175,7 @@ function start(figure) {
 }
 
 function finish(figure) {
-  const { group, points, drawn, labels, clipped, shadowed } = figure;
+  const { group, points, drawn, clipped, shadowed } = figure;
   points.forEach((point) => point.node.setAttribute('cx', point.folded.toFixed(1)));
   clipped.forEach(([node, clip]) => {
     node.removeAttribute('clip-path');
@@ -197,7 +186,6 @@ function finish(figure) {
     mark.grown = 1;
     drawMark(mark, 1);
   });
-  labels.forEach(({ node }) => node.removeAttribute('visibility'));
   group('time-axis').setAttribute('opacity', '0');
   group('time-axis').removeAttribute('visibility');
   group('fold-axis').removeAttribute('visibility');
