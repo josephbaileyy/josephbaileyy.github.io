@@ -8,7 +8,7 @@ const fade = (id, color, top = 0.72) =>
 const glow = (id, color) =>
   `<radialGradient id="${id}"><stop offset="0" stop-color="${color}" stop-opacity="0.4"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`;
 const label = (x, y, text, extra = '') =>
-  `<text x="${x}" y="${y}" fill="#6f6d66" font-size="13"${extra}>${text}</text>`;
+  `<text x="${x}" y="${y}" fill="#62605a" font-size="13"${extra}>${text}</text>`;
 
 // Do Agents Do Due Diligence Yet?: 18 guests, a box of 16 cupcakes, two guests left without.
 export function cupcakeFigure() {

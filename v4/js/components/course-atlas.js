@@ -1,6 +1,7 @@
 // Course cards open on hover and focus with CSS alone. This adds tap-to-pin for
 // touch screens, Escape to close, and keeps each card inside the viewport.
-// It also runs the area and subject buttons above the chart.
+// It also runs the area and subject buttons above the chart, and makes the chart one
+// Tab stop: arrow keys move between dots, Home and End jump to the first and last.
 export function mountCourseAtlas(root) {
   if (!root) return;
   const dots = [...root.querySelectorAll('.course-dot')];
@@ -41,6 +42,45 @@ export function mountCourseAtlas(root) {
       } else pin(dot);
     });
   }
+
+  const columns = [...root.querySelectorAll('.atlas-quarter')]
+    .map((column) => [...column.querySelectorAll('.course-dot-mark')])
+    .filter((column) => column.length);
+  const marks = columns.flat();
+  function setTabStop(mark) {
+    for (const other of marks) other.tabIndex = other === mark ? 0 : -1;
+  }
+  // Dots stack upward from the axis, so Up means the next one in the list.
+  function neighbour(mark, key) {
+    const x = columns.findIndex((column) => column.includes(mark));
+    const y = columns[x].indexOf(mark);
+    if (key === 'ArrowUp') return columns[x][y + 1];
+    if (key === 'ArrowDown') return columns[x][y - 1];
+    if (key === 'Home') return marks[0];
+    if (key === 'End') return marks.at(-1);
+    const column = columns[x + (key === 'ArrowRight' ? 1 : -1)];
+    return column?.[Math.min(y, column.length - 1)];
+  }
+  if (marks.length) {
+    setTabStop(marks[0]);
+    root
+      .querySelector('.atlas-quarters')
+      .setAttribute('aria-label', 'Courses by quarter. Arrow keys move between courses.');
+  }
+  root.addEventListener('focusin', (event) => {
+    if (marks.includes(event.target)) setTabStop(event.target);
+  });
+  root.addEventListener('keydown', (event) => {
+    if (!marks.includes(event.target)) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key))
+      return;
+    event.preventDefault();
+    const next = neighbour(event.target, event.key);
+    if (!next) return;
+    pin(null);
+    next.focus();
+  });
   document.addEventListener('click', (event) => {
     if (pinned && !pinned.contains(event.target)) pin(null);
   });

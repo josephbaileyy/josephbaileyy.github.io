@@ -18,7 +18,7 @@ npm run test:e2e:coursework # coursework filters, colors, and no-JavaScript fall
 
 The homepage is rendered at build time by `content/home.js`. The section links
 sit under the introduction and stay pinned to the top once you scroll past it,
-with the section in view marked (`js/components/nav.js`). The home page has no top row
+with the section in view marked, and none marked above the first section (`js/components/nav.js`). The home page has no top row
 and opens on the introduction (Notes pages keep a row with a link home); Probability, Concept Space and the CV are linked
 from the footer (the CV also from the introduction, and Probability from its project card). Research leads with
 the neutrino work (a full-width unfolding schematic, three headline numbers and the observatory card), then “Earlier research”, a disclosure that
@@ -34,7 +34,7 @@ photometry CSV (writes `content/amcvn-figure.js`). Two figures move when JavaScr
 and motion is allowed, and stay still otherwise: in the unfolding schematic the physics drifts
 gently while the measurement holds still, and the unfolded panel follows the physics, each
 track sharp while the physics lines up with the measurement and softer as it drifts away, only while it is on screen
-(`js/components/unfolding-motion.js`); the AM CVn card shows how the light curve was made, once, with no fades,
+(`js/components/unfolding-motion.js`), slowly enough to need no pause button (the turning Concept Space globe has one, `js/components/pause-button.js`); the AM CVn card shows how the light curve was made, once, with no fades,
 when it first comes into view: a real image of the field is cleaned with the May 20 flat and closes in on the star,
 which crosses the night leaving a dot per image (`js/components/amcvn-frame.js`; pictures from `scripts/amcvn-frames.py`);
 then the night in time order slides smoothly into one cycle, then
@@ -53,7 +53,7 @@ colored by subject with a per-column legend; upcoming courses are hollow rings. 
 focusing, or tapping a dot opens a card with the full title, quarters, related work, and,
 when the public record has concepts for it, a link to `learning/space/?course=<when>-<CODE>`,
 which highlights that course in Concept Space. Cards work without JavaScript through
-`:hover` and `:focus-within`.
+`:hover` and `:focus-within`. With JavaScript the chart is one Tab stop, and the arrow keys, Home and End move between dots.
 
 The "What I'm Currently Doing" checklist is hidden by `showNow` in `content/home.js`;
 set it to `true` to restore the section and its page-index link.
@@ -80,10 +80,9 @@ The neutrino entry ends with a small dark card in the research observatory's loo
 (`.observatory-card` in `styles/home.css`) that links to `/status/research.html` (not `/status/`, which loads the larger owner page first and then redirects). That page and
 its data are published by a separate Pages project on the same domain, not by this
 build, so `js/components/observatory.js` reads `/status/status.json` in the browser
-and fills in how many agents are running or paused, the soonest open milestone and
-the last check-in. As on the observatory, colour means status only: green running,
-a dashed gray dot when the check-in is stale, amber when the next milestone is
-Joseph's call. Without JavaScript, or when the file can't be read (as in local
+and fills in how many agents are running or paused and the last check-in. It leaves out
+the milestones, whose names are the agents' working words. As on the observatory, colour
+means status only: green running, a dashed gray dot when the check-in is stale. Without JavaScript, or when the file can't be read (as in local
 preview), the card keeps its built-in sentence and link. The homepage e2e check
 skips `/status/` in its local-link check.
 

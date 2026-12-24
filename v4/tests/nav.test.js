@@ -52,6 +52,26 @@ describe('v4 navigation', () => {
     expect(movementSpy).not.toHaveBeenCalled();
   });
 
+  it('marks nothing until a section is reached, and again above the first one', () => {
+    const { nav, sections } = buildNavigation();
+    const onChange = vi.fn();
+    mountNav(nav, sections, { onChange });
+    expect(nav.querySelector('[aria-current]')).toBeNull();
+
+    const research = document.querySelector('#research');
+    const report = (isIntersecting, top) => {
+      research.getBoundingClientRect = () => ({ top });
+      window.__navigationObserver.callback([
+        { isIntersecting, target: research, boundingClientRect: { top } },
+      ]);
+    };
+    report(true, 8);
+    expect(nav.querySelector('[aria-current]').textContent).toBe('Research');
+    report(false, innerHeight);
+    expect(nav.querySelector('[aria-current]')).toBeNull();
+    expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
   it('cleans up observer state', () => {
     const { nav, sections } = buildNavigation();
     const mounted = mountNav(nav, sections);

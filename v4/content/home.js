@@ -101,7 +101,7 @@ const researchVisuals = {
         value: '3.07 × 10<sup>−38</sup> cm²',
         label: 'muon-neutrino cross section per nucleon, 1% above MINERvA’s published total',
       },
-      { value: '95.1%', label: 'of 205 bins agree within 10%' },
+      { value: '95.1%', label: 'of 205 bins land within 10% of MINERvA’s published values' },
       { value: '5', label: 'observables in the extended unfolding, in progress' },
     ],
   },
@@ -253,7 +253,6 @@ function observatoryCard() {
   return `<aside class="observatory-card" data-observatory aria-labelledby="observatory-title">
         <div class="observatory-head"><p class="observatory-heading" id="observatory-title">Live from mission control</p><p class="observatory-checked" data-observatory-checked hidden></p></div>
         <p class="observatory-agents" data-observatory-agents>AI agents work on parts of this analysis. See what they’re doing now.</p>
-        <p class="observatory-next" data-observatory-next hidden></p>
         <a class="observatory-open" href="/status/research.html" aria-label="Open mission control">Open <span aria-hidden="true">→</span></a>
       </aside>`;
 }

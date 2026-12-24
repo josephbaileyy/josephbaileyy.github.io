@@ -20,7 +20,7 @@ if (pageIndex) {
   mountNav(pageIndex, ids.map((id) => document.getElementById(id)).filter(Boolean), {
     onChange(link) {
       if (pageIndex.scrollWidth <= pageIndex.clientWidth) return;
-      const left = link.offsetLeft - (pageIndex.clientWidth - link.offsetWidth) / 2;
+      const left = link ? link.offsetLeft - (pageIndex.clientWidth - link.offsetWidth) / 2 : 0;
       pageIndex.scrollTo({ left, behavior: 'smooth' });
     },
   });

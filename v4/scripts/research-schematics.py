@@ -48,8 +48,8 @@ def x17():
         f'<polyline points="{pts(b)}" fill="none" stroke="{ACCENT}" style="stroke: var(--accent, {ACCENT})" stroke-width="2" stroke-dasharray="5 4"/>'
         f'<line x1="{mx(17):.1f}" x2="{mx(17):.1f}" y1="{top - 10:.1f}" y2="{top - 34:.1f}" stroke="{INK}" stroke-width="1.5"/>'
         f'<text x="{mx(17) + 6:.1f}" y="{top - 30:.1f}" fill="{INK}">excess at 17 MeV?</text>'
-        f'<text x="{mx(33):.1f}" y="{vy(b(33)) - 26:.1f}" fill="{ACCENT}" style="fill: var(--accent, {ACCENT})">background learned by the</text>'
-        f'<text x="{mx(33):.1f}" y="{vy(b(33)) - 10:.1f}" fill="{ACCENT}" style="fill: var(--accent, {ACCENT})">Gaussian process</text>'
+        f'<text x="{mx(33):.1f}" y="{vy(b(33)) - 26:.1f}" fill="{ACCENT}" style="fill: var(--accent-text, {ACCENT})">background learned by the</text>'
+        f'<text x="{mx(33):.1f}" y="{vy(b(33)) - 10:.1f}" fill="{ACCENT}" style="fill: var(--accent-text, {ACCENT})">Gaussian process</text>'
         f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 14}" text-anchor="middle">Electron–positron pair mass (MeV) →</text>'
         + "".join(f'<text x="{mx(m):.1f}" y="{y0 + 16}" text-anchor="middle" class="tick">{m}</text>' for m in (10, 17, 55))
         + f'<text x="{x0 - 10}" y="{(y0 + y1) / 2}" text-anchor="middle" transform="rotate(-90 {x0 - 10} {(y0 + y1) / 2})">Events →</text></svg>'
@@ -173,9 +173,9 @@ def ligo():
         o.append(f'<path d="M{xa} 104h12m-5 -4 5 4 -5 4" fill="none" stroke="#b9b5ab" stroke-width="1.4"/>')
     for x, t in ((78, "1. Two beams interfere"), (240, "2. Ring photo"), (398, "3. Fit a beam model")):
         o.append(f'<text x="{x}" y="206" text-anchor="middle" fill="{INK}">{t}</text>')
-    o.append('<rect class="ligo-note" x="40" y="224" width="400" height="40" rx="8" fill="#ffffff" fill-opacity="0.7" filter="url(#ligo-shadow)"/>')
+    o.append('<rect class="ligo-note" x="24" y="224" width="432" height="40" rx="8" fill="#ffffff" fill-opacity="0.7" filter="url(#ligo-shadow)"/>')
     o.append(f'<text x="240" y="241" text-anchor="middle" fill="{INK}">Ring spacing sets the curved beam’s curvature → lens equation →</text>')
-    o.append(f'<text x="240" y="258" text-anchor="middle"><tspan {acc("fill")} font-weight="600">f = 668 mm</tspan> from the photo · 670 mm from beam profiling</text>')
+    o.append(f'<text x="240" y="258" text-anchor="middle"><tspan fill="{TEAL}" style="fill: var(--accent-text, {TEAL})" font-weight="600">f = 668 mm</tspan> from the photo · 670 mm from beam profiling</text>')
     o.append("</svg>")
     return "".join(o)
 

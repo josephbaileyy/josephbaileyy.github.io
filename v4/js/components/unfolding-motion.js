@@ -10,16 +10,18 @@
 //
 // The figure is drawn at build time (content/home.js) and stays still without
 // JavaScript or with reduced motion. Motion runs only while the figure is on
-// screen and the tab is visible, and eases in from the still picture.
+// screen and the tab is visible, and eases in from the still picture. It is slow
+// enough (a track's end moves about 1 px a second, 4 at most) to need no pause button.
 
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const UNFOLDED_BLUR = 1.2; // the still picture's unfolded blur, in wide-layout units
 const SHARPEST = 0.3;
 const SOFTEST = 2.4;
-// Kept gentle on purpose: tilts at about half these figures, and slow clocks.
+// Kept gentle on purpose: tilts at about half these figures, and very slow clocks.
 const TILT = 0.55;
-const SLOW = 2.2;
+const SLOW = 8;
+const EASE_IN = 24; // seconds from the still picture to the full drift
 const TURN = 5; // degrees the whole event rocks
 
 // Each track gets its own tilt, clock and phase, fixed so the motion looks the
@@ -61,7 +63,7 @@ function prepare(svg) {
 }
 
 function draw(figure, t) {
-  const ramp = ease(Math.min(1, t / 2.5));
+  const ramp = ease(Math.min(1, t / EASE_IN));
   const turn = ramp * TURN * Math.sin((TAU * t) / (26 * SLOW)) * DEG;
   const { x, y, stages, blurs, blurScale, reach } = figure;
 
