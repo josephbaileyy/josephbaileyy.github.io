@@ -1,8 +1,11 @@
 """Write v4/content/amcvn-figure.js: AM CVn's light curve folded on the superhump period.
 
-Usage: python amcvn-folded-svg.py <differential_light_curve.csv>
-The CSV is analysis/am_cvn/photometry/sequence_X42421BZ/differential_light_curve.csv
-in josephbaileyy/physics-100-project. Needs numpy only.
+Usage: python amcvn-folded-svg.py <light curve CSV>
+The CSV is the light curve behind the final report and slides: differential_light_curve.csv
+as written by the project's final notebook (amcvn_final.ipynb), which cleans the images with
+the April 16, 2026 flats. It is not in a public repository. The CSV of that name in
+josephbaileyy/physics-100-project is an earlier run with the May 20 flats, and gives
+different dots. Needs numpy only.
 
 Same fit as amcvn-figure.py: weighted least squares of a constant plus fundamental
 plus first harmonic at the report's period of 1050.05 s. Every good image is drawn
@@ -46,11 +49,13 @@ for a, b in zip(edges[:-1], edges[1:]):
     sems.append(float(np.std(y[m], ddof=1) / np.sqrt(m.sum())))
 grid = np.linspace(0, 2, 400)
 model = design(grid * P) @ beta - beta[0]
-print(f"N={len(t)} period={P} s bins={nb}")
+rms = np.std(y - (design(t) @ beta - beta[0]))
+print(f"N={len(t)} period={P} s bins={nb} rms={rms:.2f}% (the report: 138, 1.25%)")
+assert np.abs(y).max() < 4.7, "a dot would be clipped: widen lo, hi"
 
 W, H = 480, 280
 x0, x1, y0, y1 = 52, 462, 214, 26
-lo, hi = -4.5, 4.5
+lo, hi = -4.7, 4.7  # wide enough that no image is clipped
 X = lambda ph: x0 + ph / 2 * (x1 - x0)
 Y = lambda v: y0 - (np.clip(v, lo, hi) - lo) / (hi - lo) * (y0 - y1)
 ACC, INK, RULE, MUTED = "#6b5fa0", "#1b1b1a", "#dedbd3", "#b8b4c8"

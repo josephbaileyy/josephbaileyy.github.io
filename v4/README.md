@@ -29,8 +29,9 @@ fringe photo) come from `scripts/research-schematics.py` (writes
 `content/research-figures.js`); the pileup card is a three.js detector cutaway rendered
 from `scripts/research-renders/pileup-detector.html` to `public/img/research/pileup-detector.webp`;
 the AM CVn card is the real light curve folded on its
-1050 s period, drawn by `scripts/amcvn-folded-svg.py` from the physics-100-project
-photometry CSV (writes `content/amcvn-figure.js`). The X17 schematic is a small simulation
+1050 s period, drawn by `scripts/amcvn-folded-svg.py` from the light curve
+behind the final report (writes `content/amcvn-figure.js`; that CSV is not public, and the one in
+physics-100-project is an earlier run with different dots). The X17 schematic is a small simulation
 made for the figure, in the shape of the ones in Joseph's talk, and is labelled as simulated. Three figures move when JavaScript is on
 and motion is allowed, and stay still otherwise: in the unfolding schematic the physics drifts
 gently while the measurement holds still, and the unfolded panel follows the physics, each

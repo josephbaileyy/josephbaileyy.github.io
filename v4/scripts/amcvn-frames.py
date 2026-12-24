@@ -6,8 +6,10 @@ figures from that repository, both drawn from the May 20, 2026 data:
 
   - AM_CVn_sequence_reference_overlay.png: one calibrated V-band image of the AM CVn
     field. The labels and circles drawn on it are painted over with nearby sky.
-  - flat_4s_masked_clipmean.png: the combined May 20 flat that calibrated the images
-    in the light-curve CSV.
+  - flat_4s_masked_clipmean.png: the combined May 20 flat that calibrated that image.
+
+The dots on the card come from the final run, which used the April 16 flats. Those show
+the same rings in the same places (page 5 of the slides), and differ by about 0.3%.
 
 amcvn-clean.webp is the calibrated image, amcvn-flat.webp the flat, and
 amcvn-dusty.webp the calibrated image multiplied back by the flat, which undoes the
