@@ -1,10 +1,10 @@
 {
-  "sourceCommit": "847e9f6556e6a565101a3399eff1249d08e5fb94",
+  "sourceCommit": "7a7c1447e1e35fd77d81cb4da1866da48e5fbb70",
   "url": "https://josephrbailey.com/probability/",
   "files": [
     {
       "file": "app.js",
-      "sha256": "159d999baf25c8d569a509e295c77dc865c0a5bd300ea7cbd6aa432c1b6fbecd"
+      "sha256": "c7b5d306a7990839cf01c786d4845d73560c0f471c4521c2a0e47c84546983dd"
     },
     {
       "file": "appearance.css",
@@ -152,7 +152,7 @@
     },
     {
       "file": "index.html",
-      "sha256": "ba960df14acc94ef0802956abbd9b36e8416c06b77c4f7392f485808da1af759"
+      "sha256": "2d04e9c927097d52ad21b3be43e3d61281ebe6d8f11156456d7bfeb7d690ae26"
     },
     {
       "file": "intuition-models.js",
@@ -220,11 +220,11 @@
     },
     {
       "file": "lectures.css",
-      "sha256": "ec995a2e69a4b058e704544ced5983e133a80c9f4c162eb2c42cfa3de0b3e407"
+      "sha256": "6520b1a83e71ca8ca7f528ad854d72d4afdbabae4fafebe06a698db565d42531"
     },
     {
       "file": "lectures.html",
-      "sha256": "ee68dc663f2e40eb1569cfe9283f0bd5c4e84d4d49d890833b7cda996dda89cc"
+      "sha256": "2bb2536cc3bbb3c38263fc0384d97b7f0bfe5d120a3d57e3ca7846e3e87f7bf4"
     },
     {
       "file": "math.js",
@@ -260,11 +260,11 @@
     },
     {
       "file": "practice.css",
-      "sha256": "9b2d94afef4b15ce40f1229c6ef1a1804f56598584ec5a4162731d8504d5050f"
+      "sha256": "379133f8270f4b506ab158fe58dd6bec62d3c8229d14a6f0fefef180f9aa11cb"
     },
     {
       "file": "practice.html",
-      "sha256": "6c9144b1e0a97fdf3ddfa34f48f6d606f20e44c4e3ed27336e1afa99b265a8b1"
+      "sha256": "14465d5d76f617e2d02e6fcf545f0c32280a2522ad016aad0ccc510584d8e93b"
     },
     {
       "file": "practice.js",
@@ -284,7 +284,7 @@
     },
     {
       "file": "reader.css",
-      "sha256": "63b50c06c8fb16eb7798cbe3d9798929fb2bbe79566ba3d611e50998e1695871"
+      "sha256": "6af3c1cee43fceb3accaea07df18d6788b97a87cf3505b13d01a581e01690462"
     },
     {
       "file": "reader.js",

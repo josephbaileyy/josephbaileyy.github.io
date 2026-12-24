@@ -251,7 +251,7 @@
     $("lab").hidden = false;
     for (const id of ["replay", "play"]) $(id).setAttribute("aria-pressed", "false");
     $("start-tab").setAttribute("aria-pressed", "true");
-    history.replaceState(null, "", "#start");
+    setAddress("#start");
     if (!story) begin(pickCase("cupcake-servings", "Claude Haiku 5.5"));
   }
 
@@ -268,7 +268,10 @@
   }
 
   function init() {
-    $("start-tab").addEventListener("click", showStart);
+    $("start-tab").addEventListener("click", () => {
+      changingTab = true;
+      showStart();
+    });
     for (const id of ["replay", "play"]) $(id).addEventListener("click", hideStart, true);
     $("s-yes").addEventListener("click", reveal);
     $("s-no").addEventListener("click", reveal);
@@ -286,6 +289,7 @@
       const hash = pendingHash;
       pendingHash = null;
       if (hash === "#start") setTimeout(showStart, 0);
+      else hideStart();
     });
     if (!startingHash || startingHash === "#" || startingHash === "#start") showStart();
   }

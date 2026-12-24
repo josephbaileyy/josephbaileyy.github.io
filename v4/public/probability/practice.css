@@ -13,3 +13,5 @@
 .practice-panel{scroll-margin-top:calc(var(--toolbar-height,65px) + 78px)}
 @media(max-width:760px){.practice-panel{scroll-margin-top:calc(var(--toolbar-height,100px) + 112px)}.practice-problem,.tool-detail{scroll-margin-top:calc(var(--toolbar-height,100px) + 14px)}}
 @media print{.practice-done{display:none}}
+/* Phones: links under a problem are easy to hit with a thumb. */
+@media(max-width:650px){.practice-links{gap:0}.practice-links>a,.practice-lecture-links a{display:flex;align-items:center;min-height:44px}.practice-lecture-links{gap:0 17px}}

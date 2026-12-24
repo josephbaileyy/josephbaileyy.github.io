@@ -96,7 +96,7 @@ try {
   assert.match(audioResponse.headers()['content-type'], /audio\/(?:mp4|x-m4a)/);
   assert.equal(await page.locator('#research article').count(), 5);
   const statusLink = page.getByRole('link', { name: 'Open mission control' });
-  assert.equal(await statusLink.getAttribute('href'), '/status/research.html');
+  assert.equal(await statusLink.getAttribute('href'), '/status/');
   assert.equal(await statusLink.getAttribute('target'), null);
   assert.equal(await page.locator('#projects article').count(), 11);
   assert.equal(await page.locator('#unfolding-machine').count(), 0);
@@ -179,7 +179,7 @@ try {
   assert.equal(await plain.getByRole('button', { name: 'Next Instagram post' }).isVisible(), false);
   assert.equal(await plain.locator('.ig-profile').isVisible(), true);
   assert.equal(
-    await plain.locator('#minerva-omnifold > .observatory-card a[href="/status/research.html"]').innerText(),
+    await plain.locator('#minerva-omnifold > .observatory-card a[href="/status/"]').innerText(),
     'Open →',
   );
   assert.equal(await plain.locator('a.unfolding-link').isVisible(), true);
@@ -192,7 +192,7 @@ try {
             href.startsWith(location.origin) &&
             !href.includes('#') &&
             // Published by the separate status Pages project, not this build.
-            href !== `${location.origin}/status/research.html`,
+            href !== `${location.origin}/status/`,
         ),
     ),
   ]);
