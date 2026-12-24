@@ -1,17 +1,19 @@
 // The opening of the AM CVn animation: where the light curve's dots come from.
 //
 //   1. one of the night's images before flat-fielding, dust rings and all. It is rebuilt
-//      by multiplying the calibrated image back by the flat, and its caption says so;
+//      by multiplying the calibrated image back by the flat, and the card's Details say so;
 //   2. a window onto the May 20 flat crosses it. The flat has the same rings in the
-//      same places, and behind the window the image has been divided by it;
+//      same places, and behind the window the image has been divided by it and the sky's
+//      glow subtracted, which leaves the stars on black;
 //   3. AM CVn is circled, and the image closes in on it;
 //   4. the star crosses the night, leaving one dot per image. It follows the running
 //      mean of the dots.
 // The dots come from the final run, which divided by the April 16 flat instead. It has the
 // same rings in the same places (the two flats differ by about 0.3%), so the pictures and
 // captions hold for it too.
-// amcvn-fold.js takes over from there. Every picture is real; scripts/amcvn-frames.py
-// says where each comes from. Nothing fades: edges move.
+// amcvn-fold.js takes over from there. Every picture is real. The camera saw one filter, so
+// the stars' colors are ones measured elsewhere, made stronger; scripts/amcvn-frames.py
+// says where each picture and color comes from. Nothing fades: edges move.
 
 const dusty = './img/research/amcvn-dusty.webp';
 const flat = './img/research/amcvn-flat.webp';
@@ -41,8 +43,8 @@ export const INTRO = LAND_START + LAND;
 // From CIRCLE_START on, the time axis's own title is the caption, and it stays until the
 // fold, so nothing flashes past in between.
 const CAPTIONS = [
-  [0, 'One image before cleaning (rebuilt). The rings are dust.'],
-  [LOOK, 'A blank “flat” photo has the same rings, so they divide out.'],
+  [0, 'One image before cleaning. The rings are dust on the camera.'],
+  [LOOK, 'Subtract out the atmosphere and divide out the dust.'],
 ];
 
 const clamp = (u) => Math.max(0, Math.min(1, u));
@@ -97,8 +99,8 @@ export function createIntro({ svg, points, dots, timeAxis, left, right }) {
   const flatPicture = picture(flat, 'amcvn-flat-clip');
   const cleanPicture = picture(clean, 'amcvn-clean-clip');
   const dustyPicture = picture(dusty);
-  // A plain dark frame until the pictures arrive.
-  const blank = make('rect', { ...PHOTO, fill: '#5a5a5a' });
+  // A plain frame in the sky's color until the pictures arrive.
+  const blank = make('rect', { ...PHOTO, fill: '#1d2f63' });
   const zoomed = make('g', {}, blank, dustyPicture, cleanPicture, flatPicture, ...edges);
   const photo = make('g', { 'clip-path': 'url(#amcvn-photo-clip)' }, zoomed);
   const ring = make('circle', { fill: 'none', stroke: '#fff', 'stroke-width': 1.8, r: 0 });
