@@ -29,6 +29,10 @@ export function mountHurdlesPov(card) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'race-run';
+  // Says where the pace comes from: under the button, and in the sky during the race.
+  const source = document.createElement('span');
+  source.className = 'race-source';
+  source.textContent = 'with Joseph’s race splits';
   const best = time.textContent;
   let run = null; // the race on screen
   let loading = false;
@@ -38,7 +42,16 @@ export function mountHurdlesPov(card) {
     button.setAttribute('aria-label', spoken);
   }
   const offer = () =>
-    label(PLAY, 'Run the race', 'Run the race in 3D, through the runner’s eyes, in 52 seconds');
+    label(
+      PLAY,
+      'Run the race',
+      'Run the race in 3D, through the runner’s eyes, with Joseph’s race splits, in 52 seconds',
+    );
+
+  function withdraw() {
+    button.remove();
+    source.remove();
+  }
 
   function frame(now) {
     if (!run) return;
@@ -130,7 +143,7 @@ export function mountHurdlesPov(card) {
     } catch {
       // The photo stays; there is just no race to run on this device.
       canvas.remove();
-      button.remove();
+      withdraw();
       return;
     } finally {
       loading = false;
@@ -181,8 +194,8 @@ export function mountHurdlesPov(card) {
   const allow = () => {
     if (reduce?.matches) {
       if (run) end();
-      button.remove();
-    } else box.append(button);
+      withdraw();
+    } else box.append(button, source);
   };
   reduce?.addEventListener?.('change', allow);
   offer();
