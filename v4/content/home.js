@@ -47,9 +47,9 @@ function links(items) {
 
 const sentences = {
   'minerva-omnifold': {
-    title: 'Neutrino unfolding with machine learning',
+    title: 'Measuring how neutrinos hit atoms',
     brief:
-      'Neutrino experiments like DUNE depend on knowing how neutrinos hit atomic nuclei. I measure that from MINERvA data with OmniFold, an unbinned machine-learning method.',
+      'Neutrinos slip through almost everything, so big experiments like DUNE need to know what happens when one does hit an atom. I measure that with machine learning (OmniFold), using data from Fermilab’s MINERvA detector.',
     points: [
       'Reproduced MINERvA’s published double-differential cross section, then extended it to five observables',
       'With Prof. Benjamin Nachman · presented to the MINERvA collaboration · analysis note in preparation',
@@ -65,7 +65,7 @@ const sentences = {
     ],
   },
   'collider-ml-slac': {
-    title: 'Pileup at a proposed Higgs factory',
+    title: 'Cutting the clutter at a Higgs factory',
     brief:
       'A Higgs factory would make Higgs bosons in large numbers. At SLAC, I studied how overlapping collisions (“pileup”) could hide the signal.',
     points: [
@@ -74,7 +74,7 @@ const sentences = {
     ],
   },
   'am-cvn-photometry': {
-    title: 'Measuring the variability of AM CVn',
+    title: 'Measuring AM CVn, an ultra-compact binary star system',
     brief:
       'AM CVn is two stars so close that one pulls helium off the other, and its brightness rises and falls every 17.5 minutes.',
     points: [
@@ -82,7 +82,7 @@ const sentences = {
     ],
   },
   'ligo-interferometry': {
-    title: 'Interferometry at Caltech LIGO',
+    title: 'Measuring a mirror from one photo at Caltech LIGO',
     brief:
       'At Caltech’s LIGO Laboratory, I modeled how two laser beams interfere, so a single photo of the fringes can reveal an optic’s focal length.',
     points: [
@@ -97,12 +97,16 @@ const researchVisuals = {
   'minerva-omnifold': {
     stats: [
       {
+        value: '95.1%',
+        label: 'of 205 results land within 10% of MINERvA’s published ones',
+      },
+      {
         // 3.069e-38 in the analysis note, against 3.039e-38 published: the ratio is 1.010.
         value: '3.07 × 10<sup>−38</sup> cm²',
-        label: 'muon-neutrino cross section per nucleon, 1% above MINERvA’s published total',
+        label:
+          'how big a target each proton or neutron is to a neutrino, 1% above MINERvA’s published total',
       },
-      { value: '95.1%', label: 'of 205 bins land within 10% of MINERvA’s published values' },
-      { value: '5', label: 'observables in the extended unfolding, in progress' },
+      { value: '5', label: 'properties of each collision measured together, in progress' },
     ],
   },
   'x17-bump-hunting': {
@@ -114,7 +118,8 @@ const researchVisuals = {
     },
   },
   'collider-ml-slac': {
-    result: '1.5 million simulated di-Higgs events · cutting |cos θ| > 0.8 worked best',
+    result:
+      'In 1.5 million simulated collisions at a proposed collider, ignoring particles near the beam worked best',
     figure: {
       render: true,
       src: './img/research/pileup-detector.webp',
@@ -126,7 +131,7 @@ const researchVisuals = {
     },
   },
   'am-cvn-photometry': {
-    result: '140 images in one night · recovered the known 1051-second superhump',
+    result: 'Picked up its known 17.5-minute brightness cycle with 140 images from a single night',
     figure: {
       svg: amcvnFolded,
       caption:
@@ -135,7 +140,7 @@ const researchVisuals = {
   },
   'ligo-interferometry': {
     result:
-      'From one fringe photo, measured a curved mirror’s focal length at 668 mm, matching 670 mm from beam profiling',
+      'A photo of light rings gave the curved mirror’s focal length as 668 mm. Measuring the laser beam directly gave 670 mm.',
     figure: {
       svg: ligoDiagram,
       caption:
@@ -328,9 +333,10 @@ function projectList(items, featured = false) {
     },
     lord: {
       brief:
-        'Matching the same person across video from different cameras, using DINOv2 vision transformers with LoRA adapters.',
+        'LoRD teaches a general-purpose vision model (DINOv2) to recognize people in video by training a small add-on (LoRA).',
       points: [
-        'On the MARS benchmark, simple mean pooling over frames beat a learned temporal-attention head, pointing to per-frame features as the bottleneck',
+        'In our tests, no: simply averaging the video frames beat a model that learned which frames to focus on',
+        'The add-on itself raised the matching score from 1.8% to 76.7% (mAP on the MARS benchmark)',
       ],
     },
     'soccer-gnn': {
