@@ -74,7 +74,7 @@ const sentences = {
     ],
   },
   'am-cvn-photometry': {
-    title: 'Measuring the variability of AM CVn',
+    title: 'AM CVn: two stars on a 17.5-minute rhythm',
     brief:
       'AM CVn is two stars so close that one pulls helium off the other, and its brightness rises and falls every 17.5 minutes.',
     points: [
@@ -131,7 +131,7 @@ const researchVisuals = {
     },
   },
   'am-cvn-photometry': {
-    result: '140 images in one night · recovered the known 1051-second superhump',
+    result: 'Picked up the pair’s known brightness cycle with 140 images from a single night',
     figure: {
       svg: amcvnFolded,
       caption:
