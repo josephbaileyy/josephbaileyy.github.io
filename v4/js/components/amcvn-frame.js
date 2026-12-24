@@ -94,7 +94,9 @@ export function createIntro({ svg, points, dots, timeAxis, left, right }) {
   const flatPicture = picture(flat, 'amcvn-flat-clip');
   const cleanPicture = picture(clean, 'amcvn-clean-clip');
   const dustyPicture = picture(dusty);
-  const zoomed = make('g', {}, dustyPicture, cleanPicture, flatPicture, ...edges);
+  // A plain dark frame until the pictures arrive.
+  const blank = make('rect', { ...PHOTO, fill: '#5a5a5a' });
+  const zoomed = make('g', {}, blank, dustyPicture, cleanPicture, flatPicture, ...edges);
   const photo = make('g', { 'clip-path': 'url(#amcvn-photo-clip)' }, zoomed);
   const ring = make('circle', { fill: 'none', stroke: '#fff', 'stroke-width': 1.8, r: 0 });
   const name = make('text', {

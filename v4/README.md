@@ -38,7 +38,7 @@ track sharp while the physics lines up with the measurement and softer as it dri
 when it first comes into view: a real image of the field is cleaned with the May 20 flat and closes in on the star,
 which crosses the night leaving a dot per image (`js/components/amcvn-frame.js`; pictures from `scripts/amcvn-frames.py`);
 then the night in time order slides smoothly into one cycle, then
-the plot's right edge slides over to uncover the second, the means slide in, the fit line is drawn and its shading runs down (`js/components/amcvn-fold.js`). A button in the figure's corner replays it. Native “Details and links”
+the means are drawn from left to right, with the second cycle's dots drawn as they reach it, then the fit line and its shading (`js/components/amcvn-fold.js`). A button in the figure's corner replays it. Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
 Five projects have visual previews, including the AgentAbstain video and the probability notebook; the remaining six are under “More projects.” Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing
