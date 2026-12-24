@@ -333,9 +333,10 @@ function projectList(items, featured = false) {
     },
     lord: {
       brief:
-        'Teaching DINOv2, a general-purpose vision model, to recognize people in video, using lightweight LoRA adapters.',
+        'Taught a general-purpose vision model (DINOv2) to recognize people in video by training a small add-on (LoRA).',
       points: [
-        'On the MARS benchmark, simple mean pooling over frames beat a learned temporal-attention head, pointing to per-frame features as the bottleneck',
+        'Raised the matching score from 1.8% to 76.7% on a standard test (mAP on MARS)',
+        'Simply averaging the video frames beat a model that learned which frames to focus on',
       ],
     },
     'soccer-gnn': {
