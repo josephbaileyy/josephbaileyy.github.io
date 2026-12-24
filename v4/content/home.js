@@ -74,7 +74,7 @@ const sentences = {
     ],
   },
   'am-cvn-photometry': {
-    title: 'AM CVn: two stars on a 17.5-minute rhythm',
+    title: 'Measuring AM CVn, an ultra-compact binary star system',
     brief:
       'AM CVn is two stars so close that one pulls helium off the other, and its brightness rises and falls every 17.5 minutes.',
     points: [
@@ -131,7 +131,7 @@ const researchVisuals = {
     },
   },
   'am-cvn-photometry': {
-    result: 'Picked up the pair’s known brightness cycle with 140 images from a single night',
+    result: 'Picked up its known 17.5-minute brightness cycle with 140 images from a single night',
     figure: {
       svg: amcvnFolded,
       caption:
@@ -333,10 +333,10 @@ function projectList(items, featured = false) {
     },
     lord: {
       brief:
-        'Taught a general-purpose vision model (DINOv2) to recognize people in video by training a small add-on (LoRA).',
+        'LoRD teaches a general-purpose vision model (DINOv2) to recognize people in video by training a small add-on (LoRA).',
       points: [
-        'Raised the matching score from 1.8% to 76.7% on a standard test (mAP on MARS)',
-        'Simply averaging the video frames beat a model that learned which frames to focus on',
+        'In our tests, no: simply averaging the video frames beat a model that learned which frames to focus on',
+        'The add-on itself raised the matching score from 1.8% to 76.7% (mAP on the MARS benchmark)',
       ],
     },
     'soccer-gnn': {
