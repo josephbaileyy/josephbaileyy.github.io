@@ -8,14 +8,15 @@
 //      under the few that stand too high;
 //   3. the test signal rises slowly from that line up to those dots, and its label is
 //      drawn from left to right.
-// A button in the corner then plays it again. Nothing fades. The background's drop shadow
+// A button in the corner then plays it again (figure-turns.js, which also keeps it from
+// playing at the same time as the AM CVn card). Nothing fades. The background's drop shadow
 // is left off while the figure moves, as in amcvn-fold.js, and the last frame is exactly
 // the still figure.
 //
 // Without JavaScript or with reduced motion, the still figure is all there is.
 
 import { glide } from './amcvn-frame.js';
-import { replayButton } from './replay-button.js';
+import { mountFigureTurn } from './figure-turns.js';
 
 const HOLD = 300; // ms showing the empty plot
 const DATA = 3600; // ms to draw the dots
@@ -146,58 +147,15 @@ function finish(figure) {
 
 export function mountX17Search(root) {
   const svg = root?.querySelector('[data-x17="dots"]')?.ownerSVGElement;
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  if (!svg || !('IntersectionObserver' in window) || reduce?.matches) return { destroy() {} };
-
+  if (!svg) return { destroy() {} };
   const figure = prepare(svg);
-  const button = replayButton('X17 search');
-  let raf = 0;
-  // Start from the empty plot, so the dots are the first thing drawn.
-  start(figure);
-
-  const stop = () => {
-    cancelAnimationFrame(raf);
-    raf = 0;
-    finish(figure);
-    button.classList.remove('is-playing');
-  };
-  const play = () => {
-    button.classList.add('is-playing');
-    let begin; // from the first frame's own clock, which can run behind performance.now()
-    const step = (now) => {
-      begin ??= now;
-      const ms = now - begin;
-      if (ms >= END || reduce?.matches) {
-        stop();
-        svg.after(button);
-        return;
-      }
-      frame(figure, ms);
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-  };
-  button.addEventListener('click', () => {
-    if (raf) return;
-    start(figure);
-    play();
+  return mountFigureTurn(svg, 'X17 search', {
+    // The empty plot, so the dots are the first thing drawn.
+    reset: () => start(figure),
+    frame: (ms) => frame(figure, ms),
+    finish: () => finish(figure),
+    // An empty plot would look broken while another figure plays.
+    wait: () => finish(figure),
+    end: END,
   });
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      play();
-    },
-    { threshold: 0.5 },
-  );
-  observer.observe(svg);
-
-  return {
-    destroy() {
-      observer.disconnect();
-      stop();
-      button.remove();
-    },
-  };
 }

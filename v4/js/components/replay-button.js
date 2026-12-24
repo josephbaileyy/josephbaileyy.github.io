@@ -1,5 +1,5 @@
-// The corner button that plays a figure's animation again. It is added by the figure's
-// own script once the animation has played, so it appears only where there was motion.
+// The corner button that plays a figure's animation again. It is added by
+// figure-turns.js once the animation has played, so it appears only where there was motion.
 export function replayButton(name) {
   const button = document.createElement('button');
   button.type = 'button';
