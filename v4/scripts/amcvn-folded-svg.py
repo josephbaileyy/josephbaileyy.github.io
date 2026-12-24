@@ -70,7 +70,7 @@ span = float(t.max())
 parts.append(f'<g data-amcvn="fold-axis"><line x1="{X(1):.1f}" x2="{X(1):.1f}" y1="{y1}" y2="{y0}" stroke="{RULE}" stroke-dasharray="3 4"/>')
 for ph, lab in ((0, "0"), (0.5, "8.75"), (1, "17.5"), (1.5, "26.25"), (2, "35 min")):
     parts.append(f'<text x="{X(ph):.1f}" y="{y0 + 17}" text-anchor="middle" class="tick">{lab}</text>')
-parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">Time within the 17.5-minute cycle, shown twice →</text></g>')
+parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">Time within the 17.5-minute cycle (shown twice)</text></g>')
 # The night's own time axis, shown only while the replay starts (opacity 0 when still).
 TX = lambda sec: x0 + sec / span * (x1 - x0)
 parts.append(f'<g data-amcvn="time-axis" opacity="0">')

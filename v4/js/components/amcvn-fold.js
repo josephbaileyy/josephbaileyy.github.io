@@ -2,17 +2,16 @@
 //
 // It opens on one of the night's real images, cleaned with the May 20 flat
 // (amcvn-frame.js), whose star then crosses the night and leaves a dot per image.
-// If those pictures haven't loaded by then, or the visitor asked to save data, it
-// starts from the dots instead.
+// If those pictures don't load, or the visitor asked to save data, it starts from the
+// dots instead.
 //
 // The still figure (content/amcvn-figure.js, drawn by scripts/amcvn-folded-svg.py)
 // shows the night's 138 images folded onto the 1050 s cycle, drawn twice. Here:
 //   1. the images sit in time order across the night's 111 minutes;
 //   2. every image slides smoothly into its place in one cycle (the left half);
-//   3. the right edge of the plot slides over and uncovers the second cycle,
-//      whose copies are already in place, along with its time labels;
-//   4. the means slide in from the left in one row, the fit line is drawn through them
-//      from left to right, and its shading runs down from the line to the axis.
+//   3. the means are drawn one by one from left to right. Past the first cycle, the
+//      second cycle's dots and time labels are drawn along with them;
+//   4. the fit line is drawn from left to right, and its shading runs down to the axis.
 // A button in the corner then plays it again. Nothing fades. The drop shadows on the fit and means are left off while the
 // figure moves, since redrawing them every frame makes phones stutter, and come
 // back at the end, when the figure is exactly the still one.
@@ -21,18 +20,17 @@
 
 import { INTRO, createIntro, glide, loadFrames } from './amcvn-frame.js';
 
+const PATIENCE = 3000; // ms to wait for the opening's pictures once the card is in view
 const HOLD = 500; // ms showing the night in time order
 const FOLD = 2100; // ms for the images to slide into one cycle
 const PAUSE = 300; // ms with one cycle shown
-const EXTEND = 1300; // ms for the right edge to uncover the second cycle
-const MEANS = 1400; // ms for the means to slide in
+const DRAW = 3000; // ms to draw the means, and the second cycle with them
 const LINE = 1400; // ms for the fit line to be drawn
 const SHADE = 800; // ms for the shading to run down from it
-const BEAT = 150; // ms between those three
+const BEAT = 150; // ms between those
 const FOLD_START = HOLD;
-const EXTEND_START = FOLD_START + FOLD + PAUSE;
-const MEANS_START = EXTEND_START + EXTEND;
-const LINE_START = MEANS_START + MEANS + BEAT;
+const DRAW_START = FOLD_START + FOLD + PAUSE;
+const LINE_START = DRAW_START + DRAW + BEAT;
 const SHADE_START = LINE_START + LINE + BEAT;
 const END = SHADE_START + SHADE;
 const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
@@ -48,7 +46,6 @@ function prepare(svg) {
     Number(node.getAttribute('x')),
   );
   const [left, right] = [Math.min(...ticks), Math.max(...ticks)];
-  // The second cycle's copies stay where they are, hidden until the edge uncovers them.
   const points = [...dots.querySelectorAll('circle[data-t]')].map((node) => ({
     node,
     night: left + (Number(node.dataset.t) / span) * (right - left),
@@ -69,15 +66,7 @@ function prepare(svg) {
     node.append(rect);
     return { node, rect, x };
   };
-  const middle = (left + right) / 2;
-  // The means move as one row; their key stays put above them.
-  const means = group('means');
-  const key = means.querySelector('text');
-  const row = document.createElementNS(SVG_NS, 'g');
-  row.append(...[...means.children].filter((node) => node !== key));
-  means.prepend(row);
-  const slide = makeClip('amcvn-slide', left - 6);
-  const label = makeClip('amcvn-key', left - 6);
+  const label = makeClip('amcvn-key', left - 6); // the means' key, uncovered with them
   const wipe = makeClip('amcvn-wipe', box.x);
   const shade = makeClip('amcvn-shade', box.x);
   shade.rect.setAttribute('width', String(box.width));
@@ -88,20 +77,34 @@ function prepare(svg) {
     .split(/\s+/)
     .map((pair) => Number(pair.split(',')[1]));
   const [top, bottom] = [Math.min(...heights), Math.max(...heights)];
-  // The second cycle starts at the middle of the plot; its labels sit to the right of it.
-  const reveal = makeClip('amcvn-reveal', middle - 4);
-  const revealed = [
-    group('echo'),
-    ...[...group('fold-axis').querySelectorAll('text.tick')].filter(
-      (node) => Number(node.getAttribute('x')) > middle + 1,
-    ),
+
+  // Everything the front draws as it crosses: a dot or mean grows from its centre over
+  // `reach` units, and an error bar opens from its middle.
+  const number = (node, name) => Number(node.getAttribute(name));
+  const circle = (reach) => (node) => ({
+    x: number(node, 'cx'),
+    reach,
+    size: number(node, 'r'),
+    node,
+  });
+  const drawn = [
+    ...[...group('echo').querySelectorAll('circle')].map(circle(10)),
+    ...[...group('means').querySelectorAll('circle')].map(circle(22)),
+    ...[...group('means').querySelectorAll('line')].map((node) => ({
+      x: number(node, 'x1'),
+      reach: 22,
+      bar: [number(node, 'y1'), number(node, 'y2')],
+      node,
+    })),
   ];
+  const middle = (left + right) / 2;
+  const labels = [...group('fold-axis').querySelectorAll('text.tick')]
+    .map((node) => ({ node, x: number(node, 'x') }))
+    .filter(({ x }) => x > middle + 1);
 
   const clipped = [
-    [row, slide],
-    [key, label],
+    [group('means').querySelector('text'), label],
     ...[...group('fit').children].map((node) => [node, node === shading ? shade : wipe]),
-    ...revealed.map((node) => [node, reveal]),
   ];
 
   const shadowed = [
@@ -112,12 +115,11 @@ function prepare(svg) {
     group,
     points,
     intro,
-    row,
-    slide,
+    drawn,
+    labels,
     label,
     wipe,
     shade,
-    reveal,
     clipped,
     shadowed,
     box,
@@ -128,8 +130,18 @@ function prepare(svg) {
   };
 }
 
+function drawMark({ node, size, bar }, grown) {
+  if (size) {
+    node.setAttribute('r', (size * grown).toFixed(2));
+    return;
+  }
+  const middle = (bar[0] + bar[1]) / 2;
+  node.setAttribute('y1', (middle + (bar[0] - middle) * grown).toFixed(1));
+  node.setAttribute('y2', (middle + (bar[1] - middle) * grown).toFixed(1));
+}
+
 function frame(figure, ms) {
-  const { points, group, row, slide, label, wipe, shade, reveal, box, left, right, top, bottom } =
+  const { points, group, drawn, labels, label, wipe, shade, box, left, right, top, bottom } =
     figure;
   const folding = ms >= FOLD_START;
   group('time-axis').setAttribute('visibility', folding ? 'hidden' : 'visible');
@@ -139,19 +151,19 @@ function frame(figure, ms) {
   points.forEach((point) => {
     point.node.setAttribute('cx', (point.night + (point.folded - point.night) * fold).toFixed(1));
   });
-  // The right edge slides from the middle of the plot to its end.
-  const extend = ease(clamp((ms - EXTEND_START) / EXTEND));
-  // (20 past it: on phones the larger last label runs over the picture's edge.)
-  const reach = (box.x + box.width + 20 - reveal.x) * extend;
-  reveal.rect.setAttribute('width', reach.toFixed(1));
-
-  // The means move as one row, so none of them cross, and appear at the plot's left edge.
-  const arrived = glide(clamp((ms - MEANS_START) / MEANS));
-  const away = (1 - arrived) * (right - left + 12);
-  label.rect.setAttribute('width', (arrived * (right - left)).toFixed(1));
-  row.setAttribute('transform', `translate(${(-away).toFixed(1)} 0)`);
-  slide.rect.setAttribute('x', (slide.x + away).toFixed(1));
-  slide.rect.setAttribute('width', away > right - left ? '0' : String(box.width));
+  // A front crosses the plot, drawing what it passes; it ends far enough past the edge
+  // for the last mean to be whole.
+  const front = left + glide(clamp((ms - DRAW_START) / DRAW)) * (right - left + 24);
+  drawn.forEach((mark) => {
+    const grown = clamp((front - mark.x) / mark.reach);
+    if (grown === mark.grown) return;
+    mark.grown = grown;
+    drawMark(mark, grown);
+  });
+  labels.forEach(({ node, x }) => {
+    node.setAttribute('visibility', front >= Math.min(x, right) ? 'inherit' : 'hidden');
+  });
+  label.rect.setAttribute('width', (front - left).toFixed(1));
 
   const line = ease(clamp((ms - LINE_START) / LINE));
   wipe.rect.setAttribute('width', line > 0 ? (left + (right + 4 - left) * line).toFixed(1) : '0');
@@ -172,14 +184,18 @@ function start(figure) {
 }
 
 function finish(figure) {
-  const { group, points, clipped, shadowed } = figure;
+  const { group, points, drawn, labels, clipped, shadowed } = figure;
   points.forEach((point) => point.node.setAttribute('cx', point.folded.toFixed(1)));
   clipped.forEach(([node, clip]) => {
     node.removeAttribute('clip-path');
     clip.node.remove();
   });
   shadowed.forEach(([node, filter]) => node.setAttribute('filter', filter));
-  figure.row.removeAttribute('transform');
+  drawn.forEach((mark) => {
+    mark.grown = 1;
+    drawMark(mark, 1);
+  });
+  labels.forEach(({ node }) => node.removeAttribute('visibility'));
   group('time-axis').setAttribute('opacity', '0');
   group('time-axis').removeAttribute('visibility');
   group('fold-axis').removeAttribute('visibility');
@@ -204,7 +220,6 @@ export function mountAmcvnFold(root) {
   const figure = prepare(svg);
   const button = replayButton();
   let raf = 0;
-  let waiting = true; // for the card's first time in view
   let opening = false; // true while the pictures are up
   let pictures = false; // true once they have loaded
   // Start from the night in time order, so the fold is the first thing seen.
@@ -226,7 +241,6 @@ export function mountAmcvnFold(root) {
     button.classList.remove('is-playing');
   };
   const play = () => {
-    waiting = false;
     button.classList.add('is-playing');
     let begin; // from the first frame's own clock, which can run behind performance.now()
     const step = (now) => {
@@ -253,28 +267,44 @@ export function mountAmcvnFold(root) {
     play();
   });
 
-  // Fetch the opening's pictures when the card is a screen or so away.
+  // Fetch the opening's pictures when the card is a screen or so away. The card shows
+  // their dark frame until then, so someone who jumps straight to it sees the opening too.
+  let destroyed = false;
+  let arrive;
+  const loaded = new Promise((resolve) => {
+    arrive = resolve;
+  });
   const loader = new IntersectionObserver(
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       loader.disconnect();
-      loadFrames().then(
-        () => {
+      loadFrames()
+        .then(() => {
           pictures = true;
-          if (waiting) open();
-        },
-        () => {},
-      );
+        })
+        .catch(() => {})
+        .finally(arrive);
     },
     { rootMargin: '100% 0px' },
   );
-  if (!navigator.connection?.saveData) loader.observe(svg);
+  if (navigator.connection?.saveData) arrive();
+  else {
+    open();
+    loader.observe(svg);
+  }
 
   const observer = new IntersectionObserver(
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
-      play();
+      const late = new Promise((resolve) => {
+        setTimeout(resolve, PATIENCE);
+      });
+      Promise.race([loaded, late]).then(() => {
+        if (destroyed) return;
+        if (!pictures) closeOpening();
+        play();
+      });
     },
     { threshold: 0.5 },
   );
@@ -282,7 +312,7 @@ export function mountAmcvnFold(root) {
 
   return {
     destroy() {
-      waiting = false;
+      destroyed = true;
       loader.disconnect();
       observer.disconnect();
       stop();
