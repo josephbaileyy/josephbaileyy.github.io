@@ -209,6 +209,10 @@ export function mountAmcvnFold(root) {
     if (opening) figure.intro.finish();
     opening = false;
   };
+  const settle = () => {
+    closeOpening();
+    finish(figure);
+  };
 
   let arrive;
   const loaded = new Promise((resolve) => {
@@ -241,10 +245,9 @@ export function mountAmcvnFold(root) {
       closeOpening();
       frame(figure, ms);
     },
-    finish() {
-      closeOpening();
-      finish(figure);
-    },
+    finish: settle,
+    // On another card's turn it shows the finished light curve, as the other cards do.
+    wait: settle,
     end: END,
   });
 

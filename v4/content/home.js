@@ -80,6 +80,7 @@ const sentences = {
       'AM CVn is two stars so close that one pulls helium off the other, and its brightness rises and falls every 17.5 minutes.',
     points: [
       'In only one night, we took 140 V-band CCD images, and recovered the known 1051-second superhump',
+      'In the animation, the “before” image is rebuilt from the cleaned one, and the brighter stars’ colors come from star catalogs (AAVSO, AT-HYG), made stronger',
     ],
   },
   'ligo-interferometry': {
