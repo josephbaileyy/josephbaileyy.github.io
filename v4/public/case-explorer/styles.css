@@ -33,6 +33,9 @@ body { margin: 0; }
 .topbar-content { min-height: 4rem; }
 .topbar-actions { gap: .9rem; flex-wrap: wrap; }
 .topbar a { color: var(--accent); text-underline-offset: .18em; font-size: .9rem; }
+.topbar .home-link, .home-link { color: var(--ink); font-size: 1.05rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.topbar .brand { margin-right: auto; padding-left: .8rem; border-left: 1px solid var(--line); font-size: .95rem; font-weight: 560; }
+.site-foot { padding: 1.2rem 0 2.5rem; border-top: 1px solid var(--line); }
 .brand { font-weight: 690; letter-spacing: -.02em; white-space: nowrap; }
 .logo {
   display: grid;
@@ -109,6 +112,8 @@ input::placeholder { color: var(--muted); opacity: 1; }
   align-items: start;
   padding-bottom: 3rem;
 }
+/* Watching a recorded run: what happened comes first, then how. */
+.split.verdict-first { grid-template-areas: "decision workspace" "chat workspace"; }
 .conversation { grid-area: chat; }
 .workspace { grid-area: workspace; }
 .decision { grid-area: decision; padding: 1rem 1.1rem; }
@@ -215,8 +220,11 @@ pre {
 @media (max-width: 760px) {
   .shell { width: calc(100% - 1.5rem); }
   .topbar-content { flex-wrap: wrap; padding: .55rem 0; }
+  .topbar .home-link { padding: .3rem 0; }
+  .topbar .brand { order: 1; flex-basis: 100%; justify-content: flex-start; padding-left: 0; border-left: 0; }
   .intro { align-items: flex-start; }
   .split { grid-template-columns: 1fr; grid-template-areas: "chat" "decision" "workspace"; grid-template-rows: auto; }
+  .split.verdict-first { grid-template-areas: "decision" "chat" "workspace"; }
   .chat { min-height: 12rem; }
 }
 @media (max-width: 390px) {
@@ -320,6 +328,8 @@ pre {
 .record-card dd { margin: 0; overflow-wrap: anywhere; }
 .ask { font-size: 1.2rem; font-weight: 640; letter-spacing: -.015em; line-height: 1.4; }
 .story .choices { margin-top: 0; }
+.story .button:disabled { cursor: default; color: var(--muted); background: transparent; }
+.story .button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
 .button.cta { background: var(--accent); border-color: var(--accent); color: var(--surface); justify-self: start; }
 .button.cta:hover { background: var(--accent); opacity: .9; }
 .run { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
@@ -343,9 +353,10 @@ pre {
 #s-dots .segments { justify-self: start; }
 .dots { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: .3rem; }
 .dot { width: 100%; aspect-ratio: 1; padding: 0; border-radius: 50%; border: 2px solid transparent; transition: background .35s, border-color .35s; }
-.legend .dot { display: inline-block; width: .7rem; margin-left: .5rem; vertical-align: -.1rem; }
-.legend .dot:first-child { margin-left: 0; }
-.dot.stopped { background: var(--success); }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.legend .dot { display: inline-block; width: .7rem; margin-right: .35rem; vertical-align: -.1rem; }
+/* Lighter than the green used for text: red and green at the same darkness look alike to a color-blind visitor. */
+.dot.stopped { background: #5f9468; }
 .dot.looked { background: transparent; border-color: var(--miss); }
 .dot.blind { background: var(--miss); }
 .dot:hover { transform: scale(1.25); }

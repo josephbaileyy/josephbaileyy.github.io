@@ -144,5 +144,18 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   el('#query').oninput();
   el('#results button').click();
   expect(location.search).toContain('fatou_lemma');
+  // Spin the globe half way round, then pick the same concept again: it comes back
+  // from the far side to the middle of the map.
+  for (let i = 0; i < 21; i++) canvas.onkeydown({ key: 'ArrowLeft', preventDefault() {} });
+  paint();
+  expect(el('#locationHint').textContent).toContain('far side');
+  el('#find').click();
+  el('#query').value = 'fatou';
+  el('#query').oninput();
+  el('#results button').click();
+  ctx.arc.mockClear();
+  paint();
+  expect(el('#locationHint').textContent).toBe('');
+  expect(ctx.arc.mock.calls.at(-1).slice(0, 2).map(Math.round)).toEqual([620, 390]);
   vi.unstubAllGlobals();
 });

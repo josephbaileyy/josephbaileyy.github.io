@@ -38,7 +38,8 @@ const color = (n) => points.get(n.id).color;
 const dot = (n) => '<i style="--c:' + color(n) + '"></i>';
 const date = (s) => s.replace(/^(\d{4})-([A-Za-z]+)$/, '$2 $1');
 const kind = (k) =>
-  k === 'demonstrated' ? 'Demonstrated independently' : k[0].toUpperCase() + k.slice(1);
+  ({ demonstrated: 'Demonstrated independently', encountered: 'Studied' })[k] ||
+  k[0].toUpperCase() + k.slice(1);
 const pretty = (s) => s.replaceAll('_', ' ');
 
 let nodes,
@@ -150,7 +151,7 @@ function showLink(next, from = id) {
   );
 }
 const sources = {
-  atlas: 'Mapped curriculum',
+  atlas: 'Course topic',
   catalog: 'Catalog topics',
   title: 'Course title',
   research: 'Research context',
@@ -398,7 +399,7 @@ function guide() {
     'Reading the map',
     '<p>Each dot is a concept. Larger dots have more dated entries in my record.</p>' +
       '<p>Color follows position: concepts close together on the map share similar colors.</p>' +
-      '<p>Open circles mark encounters. Filled, enlarged dots show use in a project or exercise. An extra ring marks independent evidence.</p>' +
+      '<p>Open circles mark concepts I studied. Filled, enlarged dots show use in a project or exercise. An extra ring marks independent evidence.</p>' +
       '<p>Drag to rotate. Scroll or pinch to zoom. Select a line to see why two ideas connect.</p>' +
       '<a href="' +
       download +
@@ -557,6 +558,17 @@ function restoreView() {
 window.addEventListener(snapshot ? 'hashchange' : 'popstate', restoreView);
 $('#help').onclick = $('#key').onclick = guide;
 $('#close').onclick = () => dialog.close();
+// A press that starts and ends outside the window closes it.
+const outside = (e) => {
+  if (e.target !== dialog) return false;
+  const r = dialog.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+};
+let pressedOutside = false;
+dialog.onpointerdown = (e) => (pressedOutside = outside(e));
+dialog.onclick = (e) => {
+  if (pressedOutside && outside(e)) dialog.close();
+};
 $('#find').onclick = () => nodes && search();
 document.onkeydown = (e) => {
   if (dialog.open || !nodes) return;
@@ -580,13 +592,13 @@ async function start() {
   $('#totals').textContent =
     (snapshot ? 'Local preview · ' : '') +
     nodes.size +
-    ' concepts · ' +
+    ' concepts from my courses and projects · ' +
     data.links.length +
     ' links';
   $('#key').innerHTML =
-    '<span class="overviewKey"><span class="spectrum"></span>Graph proximity' +
-    (documented ? '<span class="sizes">•••</span>Recorded work' : '') +
-    '</span><span class="focusKey"><i></i>Reviewed link' +
+    '<span class="overviewKey"><span class="spectrum"></span>Similar color, closely linked' +
+    (documented ? '<span class="sizes">•••</span>Bigger, more work' : '') +
+    '</span><span class="focusKey"><i></i>Direct link' +
     (documented ? '<i></i>Same work' : '') +
     '</span>';
   map = createMap(
@@ -607,6 +619,17 @@ async function start() {
     (text) => {
       const hint = $('#locationHint');
       if (hint && hint.textContent !== text) hint.textContent = text;
+    },
+    () => {
+      if (detail.hidden) return null;
+      const box = detail.getBoundingClientRect(),
+        map = host.getBoundingClientRect();
+      return {
+        l: box.left - map.left,
+        r: box.right - map.left,
+        t: box.top - map.top,
+        b: box.bottom - map.top,
+      };
     },
   );
   for (const layout of ['globe', 'space']) {

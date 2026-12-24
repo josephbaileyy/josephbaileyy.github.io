@@ -76,6 +76,32 @@ export function face(points, id) {
   return p ? turn(points, Math.atan2(-p.x, p.z), Math.atan2(p.y, Math.hypot(p.x, p.z))) : points;
 }
 
+// How far to turn so the picked concepts come round to the front, as the yaw and
+// pitch turn() takes, or null when they already show as well as they can.
+// One concept goes to the middle, but only when it isn't clearly in view, so
+// picking a dot you can see never moves the globe. A group turns to the view
+// that shows the most of it.
+const SHOWN = 0.25;
+export function towards(points, ids) {
+  const group = [...ids].map((id) => points.get(id)).filter(Boolean);
+  if (!group.length) return null;
+  const shown = ({ x, y, z }) =>
+    group.filter((p) => p.x * x + p.y * y + p.z * z >= SHOWN).length;
+  const sum = unit({
+    x: group.reduce((s, p) => s + p.x, 0),
+    y: group.reduce((s, p) => s + p.y, 0),
+    z: group.reduce((s, p) => s + p.z, 0),
+  });
+  let best = { x: 0, y: 0, z: 1 },
+    most = shown(best);
+  for (const p of [sum, ...group]) {
+    const count = shown(p);
+    if (count > most) [best, most] = [p, count];
+  }
+  if (best.z === 1) return null;
+  return [Math.atan2(-best.x, best.z), Math.atan2(best.y, Math.hypot(best.x, best.z))];
+}
+
 // Unproject a pointer onto the front of the sphere. Rotate the grabbed
 // surface point to the next pointer location by the shortest arc.
 function grab(p, circle) {

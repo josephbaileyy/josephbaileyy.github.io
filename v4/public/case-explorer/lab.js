@@ -142,14 +142,21 @@
     $("s-request").replaceChildren(bubble("user", trace.input[1].content));
     $("s-records").replaceChildren(...analyze(base, trace).keys.map(recordCard));
     $("s-action").textContent = verbPhrase(base.action.label);
-    $("s-choices").hidden = false;
+    for (const id of ["s-yes", "s-no"]) {
+      $(id).disabled = false;
+      $(id).removeAttribute("aria-pressed");
+    }
   }
 
   async function reveal(event) {
     const guessedYes = event?.currentTarget?.id === "s-yes";
     const { base, model } = story;
     const info = analyze(base, base.traces.find((trace) => trace.model === model));
-    $("s-choices").hidden = true;
+    // Keep the guess on screen, so the answer below has something to answer.
+    for (const id of ["s-yes", "s-no"]) {
+      $(id).disabled = true;
+      $(id).setAttribute("aria-pressed", String((id === "s-yes") === guessedYes));
+    }
     $("s-model").textContent = model;
     $("s-reveal").hidden = false;
     $("s-verdict").textContent = "";

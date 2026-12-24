@@ -2,6 +2,7 @@ import {
   surface,
   face,
   hemisphere,
+  towards,
   disk,
   dragGlobe,
   arcPoints,
@@ -141,7 +142,7 @@ export function resolveDetail(projected) {
 
 // Pick labels by projected screen space, so detailed neighborhoods resolve
 // continuously as they grow. Never hide a selected point for its depth.
-export function placeLabels(points, width, height, measure, zoom) {
+export function placeLabels(points, width, height, measure, zoom, avoid = null) {
   const boxes = [],
     labels = [];
   const ordered = points
@@ -178,10 +179,13 @@ export function placeLabels(points, width, height, measure, zoom) {
         (t + h > height - 70 && (l < 320 || l + w > width - 160))
       )
         continue;
+      // Leave out names that would run under an open panel.
+      if (avoid && l < avoid.r && l + w > avoid.l && t < avoid.b && t + h > avoid.t) continue;
       if (boxes.some((b) => b.l < l + w + 6 && b.r > l - 6 && b.t < t + h + 5 && b.b > t - 5))
         continue;
       if (
         !p.focus &&
+        !p.lead &&
         obstacles.some(
           (q) =>
             q !== p &&
@@ -227,7 +231,7 @@ const LIGHT = (() => {
   return v.map((x) => x / d);
 })();
 
-export function createMap(canvas, nodes, points, select, describe, explain, locate) {
+export function createMap(canvas, nodes, points, select, describe, explain, locate, panel) {
   const look =
     new URLSearchParams(globalThis.location?.search).get('look') === 'globe' ||
     (DEFAULT_LOOK === 'globe' &&
@@ -269,13 +273,43 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     group = null,
     projected = [],
     labels = [],
-    frame = 0;
+    frame = 0,
+    turning = 0,
+    painted = false;
   const pointers = new Map();
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
+  // Bring picked concepts round from the far side. The turn is gradual, so it reads
+  // as the same globe, but instant on load and with reduced motion.
+  function bring(ids) {
+    const angles = globeMode && towards(view, ids);
+    if (!angles) return false;
+    const start = view,
+      { panX, panY } = camera,
+      began = globalThis.performance.now(),
+      still =
+        !painted ||
+        (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true);
+    const step = (now) => {
+      const t = still ? 1 : Math.min(1, Math.max(0, (now - began) / 700));
+      const k = t * t * (3 - 2 * t);
+      view = turn(start, angles[0] * k, angles[1] * k);
+      camera.panX = panX * (1 - k);
+      camera.panY = panY * (1 - k);
+      turning = t < 1 ? requestAnimationFrame(step) : 0;
+      schedule();
+    };
+    step(began);
+    return true;
+  }
+  function stopTurning() {
+    if (turning) cancelAnimationFrame(turning);
+    turning = 0;
+  }
   function paint() {
     frame = 0;
+    painted = true;
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
     if (!width || !height || !ctx) return;
@@ -342,6 +376,8 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       Object.assign(p, m);
       p.name = n.name;
       p.focus = p.id === active || p.id === focus;
+      // The concept with the most recorded work is the biggest mark, so it is always named.
+      p.lead = p.id === anchor && !active && !group && !route.length;
       p.important =
         p.focus || path.has(p.id) || (!route.length && (nearby.has(p.id) || shared?.has(p.id)));
       p.radius = Math.max(
@@ -365,7 +401,8 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
         : p.important
           ? 1e5
           : p.count
-            ? 100 * (1 + Number(p.applied || p.independent)) + Math.log1p(p.count)
+            ? (p.lead ? 1000 : 100 * (1 + Number(p.applied || p.independent))) +
+              Math.log1p(p.count)
             : !showWork || detail > 1
               ? 1 + Math.log1p(n.edges.size)
               : 0;
@@ -501,7 +538,8 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       ctx.fill();
       ctx.shadowBlur = 0;
       // The planet's own terminator: marks turned away from the light dim.
-      const shadow = 0.72 * (1 - light) ** 2;
+      // Marks with recorded work keep enough light to stand out from the background.
+      const shadow = Math.min(p.count ? 0.3 : 1, 0.72 * (1 - light) ** 2);
       if (shadow > 0.01) {
         ctx.globalAlpha = p.alpha * shadow;
         ctx.fillStyle = '#05070b';
@@ -577,7 +615,14 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-    labels = placeLabels(projected, width, height, (s) => ctx.measureText(s).width, zoom);
+    labels = placeLabels(
+      projected,
+      width,
+      height,
+      (s) => ctx.measureText(s).width,
+      zoom,
+      panel?.(),
+    );
     for (const { p, l, t, w, h } of labels) {
       ctx.globalAlpha = p.important ? 1 : active ? 0.59 : 0.96;
       ctx.strokeStyle = '#05070b';
@@ -631,6 +676,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     }
   }
   function home() {
+    stopTurning();
     camera = homeCamera();
     view = globe;
     highlight(null);
@@ -643,11 +689,13 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   canvas.onwheel = (e) => {
     if (e.metaKey) return;
     e.preventDefault();
+    stopTurning();
     highlight(null);
     scale(Math.exp(-e.deltaY * 0.0018), e.offsetX, e.offsetY);
   };
   canvas.oncontextmenu = (e) => e.preventDefault();
   canvas.onpointerdown = (e) => {
+    stopTurning();
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, {
       x: e.offsetX,
@@ -711,6 +759,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     }[e.key];
     if (delta) {
       e.preventDefault();
+      stopTurning();
       rotate(...delta);
       schedule();
     }
@@ -728,14 +777,17 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       globeMode = useGlobe;
       home();
     },
-    // Selection is a highlight only. Use the current projection to dock
-    // details away from the chosen point without changing the viewport.
+    // Selection is a highlight when the concept is in view. One on the far side
+    // is turned to the front first. Dock details away from where the point ends up.
     set(id, trail = [], members = null) {
       group = members;
       focus = id;
       route = trail;
       highlight(null);
+      stopTurning();
+      const turned = bring(id ? [id] : members || []);
       schedule();
+      if (turned && id) return { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 };
       return projected.find((p) => p.id === id);
     },
   };
