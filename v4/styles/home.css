@@ -3024,19 +3024,30 @@ footer nav {
   margin-right: 10px;
   border-radius: 50%;
   background: var(--ro-running);
-  box-shadow: 0 0 8px #3dd6a3bf;
+  box-shadow: 0 0 2px #3dd6a340;
   transform: translateY(-1px);
+}
+/* The glow is a layer of its own that only fades. Animating the shadow itself made the browser
+   repaint on every frame, wherever the page was scrolled to, and phones scrolled at half speed. */
+.observatory-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #3dd6a3bf;
   animation: observatory-pulse 2s ease-in-out infinite;
 }
 .observatory-card.is-stale .observatory-dot {
   background: transparent;
   border: 1.5px dashed var(--ro-paused);
   box-shadow: none;
-  animation: none;
+}
+.observatory-card.is-stale .observatory-dot::after {
+  content: none;
 }
 @keyframes observatory-pulse {
   50% {
-    box-shadow: 0 0 2px #3dd6a340;
+    opacity: 0;
   }
 }
 .observatory-open {
@@ -3088,7 +3099,7 @@ footer nav {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .observatory-dot {
+  .observatory-dot::after {
     animation: none;
   }
 }
