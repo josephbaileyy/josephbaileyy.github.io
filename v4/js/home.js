@@ -9,6 +9,7 @@ import { mountX17Search } from './components/x17-search.js';
 import { mountPileupCut } from './components/pileup-cut.js';
 import { mountAmcvnFold } from './components/amcvn-fold.js';
 import { mountLigoRings } from './components/ligo-rings.js';
+import { mountHurdlesPov } from './components/hurdles-pov.js';
 
 mountInstagramCarousel(document.querySelector('[data-instagram]'));
 mountObservatory(document.querySelector('[data-observatory]'));
@@ -17,6 +18,7 @@ mountX17Search(document.getElementById('x17-bump-hunting'));
 mountPileupCut(document.getElementById('collider-ml-slac'));
 mountAmcvnFold(document.getElementById('am-cvn-photometry'));
 mountLigoRings(document.getElementById('ligo-interferometry'));
+mountHurdlesPov(document.getElementById('athletics'));
 
 // Highlight the section in view. When the section row scrolls sideways (phones),
 // keep the highlighted link visible without moving the page.
