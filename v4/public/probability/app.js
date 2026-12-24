@@ -106,7 +106,11 @@ initReader({entries,sections,id,toast,buildEntry,buildNearby,buildAll});
   const dismiss=()=>{welcome.hidden=true;watcher.disconnect();try{localStorage.setItem(welcomeKey,'dismissed')}catch{}};
   const watcher=new MutationObserver(()=>{const now=$('.entry.is-selected')?.dataset.entry;if(now&&now!==first)dismiss()});
   watcher.observe($('#entries'),{subtree:true,attributes:true,attributeFilter:['class']});
-  $('#welcome-dismiss').onclick=()=>{dismiss();$('#entry-next').focus()};}}
+  $('#welcome-dismiss').onclick=()=>{dismiss();$('#entry-next').focus()};
+  // Someone who follows a link to one entry came for that entry: the panel folds to its title, which opens it.
+  if(location.hash&&location.hash!=='#'+id('1.1.1')){const title=$('#welcome-title'),open=document.createElement('button');open.type='button';open.textContent=title.textContent;
+   const fold=folded=>{welcome.classList.toggle('is-folded',folded);open.setAttribute('aria-expanded',String(!folded))};
+   open.onclick=()=>fold(!welcome.classList.contains('is-folded'));title.replaceChildren(open);fold(true)}}}
 initEntrySearch(entries);
 initStudy({cards:studyCards,sections,renderRich(root,html){root.innerHTML=safeMath(html);renderMath(root)}});
 if(location.hash&&!document.body.classList.contains('split-view'))setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView(),100);

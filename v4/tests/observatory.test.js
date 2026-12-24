@@ -27,7 +27,7 @@ function card() {
     <aside data-observatory>
       <p data-observatory-checked hidden></p>
       <p data-observatory-agents>Fallback sentence.</p>
-      <a href="/status/research.html">Open mission control</a>
+      <a href="/status/">Open mission control</a>
     </aside>`;
   return document.querySelector('[data-observatory]');
 }

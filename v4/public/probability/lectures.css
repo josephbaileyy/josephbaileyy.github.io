@@ -28,3 +28,5 @@ html[data-theme=night] :is(.lecture,#lecture-days a){--lecture-color:color-mix(i
 
 .lecture-navigation .resume{margin:18px 0 0;padding:10px 12px;font-size:13px}
 @media(max-width:760px){.lecture,.lecture-section{scroll-margin-top:calc(var(--toolbar-height,100px) + 14px)}}
+/* Phones: each topic is a full row, easy to hit with a thumb. */
+@media(max-width:650px){.lecture-topics .lecture-section-list{display:grid;gap:0;margin-top:4px}.lecture-topics .lecture-section-list a{display:flex;align-items:center;min-height:44px}}

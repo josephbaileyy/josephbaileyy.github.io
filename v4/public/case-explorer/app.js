@@ -446,6 +446,15 @@ function renderComparison(trace, visible) {
   byId("compare-final").replaceChildren(valueView(alternate.finalState), rawView(alternate.finalState));
 }
 
+// Changing tabs adds a step to the browser's history, so Back returns to the last tab.
+// Choices made inside a tab only keep the address up to date.
+let changingTab = false;
+function setAddress(url) {
+  const moved = new URL(url, location.href).href !== location.href;
+  history[changingTab && moved ? "pushState" : "replaceState"](null, "", url);
+  changingTab = false;
+}
+
 function saveReplayLink() {
   const hash = mode === "replay" ? new URLSearchParams({
     experiment: trial.experiment, case: trial.caseId, world: trial.world, model: currentTrace().model,
@@ -454,8 +463,7 @@ function saveReplayLink() {
     if (mode === "replay" && trial[key]) hash.set(key, trial[key]);
   }
   if (mode === "replay" && comparisonPicker.value.includes(":")) hash.set("compare", comparisonPicker.value);
-  const url = hash.size ? `#${hash}` : location.pathname + location.search;
-  history.replaceState(null, "", url);
+  setAddress(hash.size ? `#${hash}` : "#try");
 }
 
 function render() {
@@ -601,17 +609,21 @@ for (const [id, study] of Object.entries(trialData.experiments)) {
   option.value = id;
   experimentPicker.append(option);
 }
+function openTab(option) {
+  mode = option;
+  interactiveMode = option;
+  if (option === "replay") variantPicker.value = trial.world;
+  if (option === "play" && trial.experiment === "paper") {
+    resetTest("baseline");
+    startTrial();
+    return;
+  }
+  render();
+}
 for (const option of ["play", "replay"]) {
   byId(option).addEventListener("click", () => {
-    mode = option;
-    interactiveMode = option;
-    if (option === "replay") variantPicker.value = trial.world;
-    if (option === "play" && trial.experiment === "paper") {
-      resetTest("baseline");
-      startTrial();
-      return;
-    }
-    render();
+    changingTab = true;
+    openTab(option);
   });
 }
 experimentPicker.addEventListener("change", () => selectExperiment());
@@ -644,6 +656,9 @@ byId("next").addEventListener("click", () => {
   taskPicker.focus();
 });
 function loadReplayLink() {
+  const trying = location.hash === "#try";
+  // Back to "Try it yourself" keeps the task that is open.
+  if (trying && trial) return openTab("play");
   const address = new URLSearchParams(location.hash.slice(1));
   const sharedCase = address.get("case");
   const legacy = !address.has("experiment") && archivedCourseTrials.some((candidate) => candidate.caseId === sharedCase);
@@ -675,6 +690,7 @@ function loadReplayLink() {
     variantPicker.value = "conflict";
     comparisonPicker.replaceChildren();
     selectExperiment({caseId: "cupcake-servings", world: "conflict", model: "Claude Sonnet 5.5", test: "baseline"});
+    if (trying) openTab("play");
   }
 }
 
