@@ -97,11 +97,14 @@ const researchVisuals = {
   'minerva-omnifold': {
     stats: [
       {
+        value: '95.1%',
+        label: 'of 205 results land within 10% of MINERvA’s published ones',
+      },
+      {
         // 3.069e-38 in the analysis note, against 3.039e-38 published: the ratio is 1.010.
         value: '3.07 × 10<sup>−38</sup> cm²',
         label: 'muon-neutrino cross section per nucleon, 1% above MINERvA’s published total',
       },
-      { value: '95.1%', label: 'of 205 bins land within 10% of MINERvA’s published values' },
       { value: '5', label: 'observables in the extended unfolding, in progress' },
     ],
   },
@@ -328,7 +331,7 @@ function projectList(items, featured = false) {
     },
     lord: {
       brief:
-        'Matching the same person across video from different cameras, using DINOv2 vision transformers with LoRA adapters.',
+        'Teaching DINOv2, a general-purpose vision model, to recognize people in video, using lightweight LoRA adapters.',
       points: [
         'On the MARS benchmark, simple mean pooling over frames beat a learned temporal-attention head, pointing to per-frame features as the bottleneck',
       ],

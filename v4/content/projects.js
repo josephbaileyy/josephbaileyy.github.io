@@ -122,7 +122,7 @@ export const projects = Object.freeze([
   }),
   Object.freeze({
     id: 'lord',
-    title: 'LoRD',
+    title: 'LoRD: spotting the same person across cameras',
     summary: 'Video person re-identification with LoRA-adapted DINOv2/v3 backbones.',
     work: 'In a three-person team, built LoRA-adapted DINO frame encoders with a BNNeck layer and compared mean pooling with a learned temporal-attention head.',
     evidence:
