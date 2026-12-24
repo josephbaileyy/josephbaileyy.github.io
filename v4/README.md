@@ -24,15 +24,15 @@ from the footer (the CV also from the introduction, and Probability from its pro
 the neutrino work (a full-width unfolding schematic, three headline numbers and the observatory card), then “Earlier research”, a disclosure that
 starts open on laptops and folded on phones: a grid of four cards, each with one result line, labeled evidence links and a “Details” disclosure.
 All research figures share the site palette and carry no visible caption or kind tag (each is labelled well enough to stand alone, and the full description stays for screen readers):
-the X17 schematic and the LIGO focal-length diagram (which embeds the real, recoloured
-fringe photo) come from `scripts/research-schematics.py` (writes
-`content/research-figures.js`); the pileup card is a three.js detector cutaway rendered
-from `scripts/research-renders/pileup-detector.html` to `public/img/research/pileup-detector.webp`;
+the X17 schematic and the LIGO focal-length diagram (which holds a real ring photo, its measured brightness and a
+beam model fitted to it) come from `scripts/research-schematics.py` (writes
+`content/research-figures.js`; `scripts/ligo-rings.py` prepares the photo and measures it); the Higgs factory card is a
+drawing of one event in three dimensions (`js/components/higgs-scene.js`, made into the still figure by `content/higgs-event.js`);
 the AM CVn card is the real light curve folded on its
 1050 s period, drawn by `scripts/amcvn-folded-svg.py` from the light curve
 behind the final report (writes `content/amcvn-figure.js`; that CSV is not public, and the one in
 physics-100-project is an earlier run with different dots). The X17 schematic is a small simulation
-made for the figure, in the shape of the ones in Joseph's talk, and is labelled as simulated. Three figures move when JavaScript is on
+made for the figure, in the shape of the ones in Joseph's talk, and is labelled as simulated. All five figures move when JavaScript is on
 and motion is allowed, and stay still otherwise: in the unfolding schematic the physics drifts
 gently while the measurement holds still, and the unfolded panel follows the physics, each
 track sharp while the physics lines up with the measurement and softer as it drifts away, only while it is on screen
@@ -40,7 +40,7 @@ track sharp while the physics lines up with the measurement and softer as it dri
 when it first comes into view: a real image of the field is cleaned with the May 20 flat and closes in on the star,
 which crosses the night leaving a dot per image (`js/components/amcvn-frame.js`; pictures from `scripts/amcvn-frames.py`);
 then the night in time order slides smoothly into one cycle, then
-the means are drawn from left to right, then the fit line and its shading (`js/components/amcvn-fold.js`). The X17 card shows the search the same way, once: simulated dots are drawn from left to right, then the background learned from them, then the test signal rises from it (`js/components/x17-search.js`). A button in either figure's corner replays it (`js/components/replay-button.js`). The two never play together: the upper one in view goes first and the other follows, unless the visitor points at the one that is waiting (`js/components/figure-turns.js`). Native “Details and links”
+the means are drawn from left to right, then the fit line and its shading (`js/components/amcvn-fold.js`). The X17 card shows the search the same way, once: simulated dots are drawn from left to right, then the background learned from them, then the test signal rises from it (`js/components/x17-search.js`). The Higgs factory card draws two beams of light until they meet, the particles that fly out of the Higgs bosons there, then the pileup over them, then the low angles the cut removes grow and what the pileup left there goes pale, while the camera moves slowly round it all (`js/components/pileup-cut.js`). The LIGO card draws the light through the setup, the rings from their centre, their brightness beside a line reaching across the photo, then the fitted beam model and the result (`js/components/ligo-rings.js`). A button in each of these four figures' corners replays it (`js/components/replay-button.js`). They never play together: the first in view goes first and the others follow in page order, unless the visitor points at one that is waiting (`js/components/figure-turns.js`). Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
 Five projects have visual previews, including the AgentAbstain video and the probability notebook; the remaining six are under “More projects.” Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing

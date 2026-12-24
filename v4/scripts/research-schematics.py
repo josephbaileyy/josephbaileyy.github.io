@@ -8,17 +8,19 @@ The drawings are explanations, not data:
   a quarter of the background's height (slide 14). The background line is a real
   Gaussian-process fit to those dots, with the talk's kernel length of 5 MeV. The fit
   leaves out 16 to 18 MeV, the window marked in slide 14, so the added signal can't pull it.
-- XCC pileup: a side view with the main collision's jets, pileup collisions
-  along the beam line, and the |cos θ| > 0.8 forward regions shaded (the cut
-  from the SLAC poster).
+- LIGO: a drawing of the setup, then a real ring photo from Joseph's technical note
+  (public/papers/ligo-caltech-report.pdf, figure 7) and its real brightness, averaged all
+  the way round at each distance from the centre, as in the note's figure 12. The teal line
+  is a least-squares fit of the note's model, two interfering Gaussian beams. The note's
+  668 mm comes from its own fit to another photo of the same rings (figures 11 to 13).
+The Higgs factory card is drawn by js/components/higgs-scene.js.
 """
 import math
-import random
 from pathlib import Path
 
 import numpy as np
 
-INK, ACCENT, BROWN, RULE = "#1b1b1a", "#3d5744", "#98795a", "#dedbd3"
+INK, RULE = "#1b1b1a", "#dedbd3"
 
 
 def depth_defs(pid, col):
@@ -84,126 +86,100 @@ def x17():
     )
 
 
-def pileup():
-    """Three panels: the signal event, the same event with pileup, then the |cos θ| > 0.8 cut."""
-    hw, hh = 68, 80  # half width / height of each detector box
-    th = math.acos(0.8)
-    acc = lambda prop, var, col: f'{prop}="{col}" style="{prop}: var({var}, {col})"'
-    random.seed(7)
-    pile = []
-    for vx in (-54, -38, -22, 20, 36, 52):
-        tracks = []
-        for _ in range(random.randint(3, 4)):
-            a = random.uniform(0.1, 0.62) * random.choice([-1, 1])
-            d = random.choice([-1, 1])
-            r = random.uniform(22, 40)
-            x2 = max(-hw + 2, min(hw - 2, vx + d * r * math.cos(a)))
-            tracks.append((vx, x2, -r * math.sin(a)))
-        pile.append(tracks)
-    jets = []
-    for deg in (64, 103, 236, 292):
-        a = math.radians(deg)
-        r = (hh - 3) / abs(math.sin(a))
-        jets.append((r * math.cos(a), -r * math.sin(a)))
+# Average brightness of the ring photo (0 to 255) at every second pixel out from the centre
+# of the rings, from ligo-rings.py, which also makes the picture.
+RINGS = [
+    154, 155, 155, 155, 154, 153, 152, 151, 150, 150, 149, 149, 149, 150, 151, 154, 157, 160, 165, 171,
+    177, 183, 191, 198, 206, 212, 215, 217, 217, 216, 211, 205, 196, 185, 173, 161, 150, 140, 133, 129,
+    129, 131, 137, 146, 156, 165, 173, 177, 176, 170, 161, 149, 138, 129, 117, 107, 120, 129, 137, 145,
+    151, 153, 150, 143, 134, 124, 98, 79, 112, 128, 134, 140, 142, 138, 132, 123, 93, 76, 104, 126, 130,
+    133, 132, 128, 123, 98, 78, 104, 124, 128, 130, 128, 124, 104, 84, 103, 123, 126, 127, 125, 112, 93,
+    101, 120, 124, 124, 123, 112, 100, 105, 118, 122, 122, 119, 112, 107, 112, 117, 119, 118, 115, 111,
+    111, 114, 116, 115
+]
 
-    def panel(cx, cy, title, show_pile, cut):
-        out = []
-        if cut:
-            for sg in (1, -1):
-                # wedge from the collision point out to the box end, |cos θ| > 0.8
-                dy = min(hh, hw * math.tan(th))
-                out.append(
-                    f'<path d="M{cx} {cy} L{cx + sg * hw} {cy - dy:.1f} L{cx + sg * hw} {cy + dy:.1f} Z" {acc("fill", "--accent", BROWN)} opacity="0.2"/>'
-                )
-        out.append(f'<rect x="{cx - hw}" y="{cy - hh}" width="{2 * hw}" height="{2 * hh}" rx="5" fill="none" stroke="{RULE}"/>')
-        out.append(f'<line x1="{cx - hw - 8}" x2="{cx + hw + 8}" y1="{cy}" y2="{cy}" stroke="#c9c5bb" stroke-dasharray="2 3"/>')
-        if show_pile:
-            style = f'{acc("stroke", "--accent", BROWN)} stroke-width="1.3"' + (' opacity="0.35" stroke-dasharray="2 2"' if cut else "")
-            g = []
-            for tracks in pile:
-                for vx, x2, dy in tracks:
-                    g.append(f'<line x1="{cx + vx}" y1="{cy}" x2="{cx + x2:.1f}" y2="{cy + dy:.1f}"/>')
-            out.append(f"<g {style}>{''.join(g)}</g>")
-            out.append(
-                "".join(
-                    f'<circle cx="{cx + tracks[0][0]}" cy="{cy}" r="2.4" {acc("fill", "--accent", BROWN)}{' opacity="0.45"' if cut else ""}/>'
-                    for tracks in pile
-                )
-            )
-        out.append(
-            f'<g {acc("stroke", "--signal", ACCENT)} stroke-width="3" stroke-linecap="round">'
-            + "".join(f'<line x1="{cx}" y1="{cy}" x2="{cx + x:.1f}" y2="{cy + y:.1f}"/>' for x, y in jets)
-            + "</g>"
-        )
-        out.append(f'<circle cx="{cx}" cy="{cy}" r="3" fill="{INK}"/>')
-        out.append(f'<text x="{cx}" y="{cy + hh + 22}" text-anchor="middle" fill="{INK}">{title}</text>')
-        return "".join(out)
 
-    cy = 120
-    xs = (82, 240, 398)
-    arrows = "".join(
-        f'<path d="M{x + hw + 6} {cy}h{158 - 2 * hw - 12}m-5 -4 5 4 -5 4" fill="none" stroke="#b9b5ab" stroke-width="1.4"/>'
-        for x in xs[:2]
-    )
-    return (
-        '<svg viewBox="0 0 480 250" role="img" aria-label="Three side views of a detector. First: four signal jets from the di-Higgs collision. Second: the same jets plus short pileup tracks from extra collisions along the beam line, mostly at small angles. Third: the forward regions with |cos θ| greater than 0.8 are shaded and the pileup inside them is removed, while the jets are kept.">'
-        + panel(xs[0], cy, "1. Di-Higgs event", False, False)
-        + panel(xs[1], cy, "2. Add pileup", True, False)
-        + panel(xs[2], cy, "3. Drop |cos θ| > 0.8", True, True)
-        + arrows
-        + f'<text x="{xs[0]}" y="{cy - hh - 12}" text-anchor="middle" {acc("fill", "--signal", ACCENT)} class="tick">signal jets</text>'
-        + f'<text x="{xs[1]}" y="{cy - hh - 12}" text-anchor="middle" {acc("fill", "--accent", BROWN)} class="tick">extra collisions along the beam</text>'
-        + f'<text x="{xs[2]}" y="{cy - hh - 12}" text-anchor="middle" fill="#62605a" class="tick">forward region removed</text>'
-        + "</svg>"
-    )
+def beam_model(r, seen):
+    """Two interfering Gaussian beams plus stray light, fitted to the brightness seen at r.
+    One beam is flat, so the phase between them grows like r squared."""
+
+    def model(t):
+        a, w, b, k, phase, stray = t
+        one, two = a * np.exp(-((r / w) ** 2)), b * np.exp(-((r / 400) ** 2))
+        return one**2 + two**2 + 2 * one * two * np.cos(k * r * r + phase) + stray
+
+    fits = []
+    for k in np.linspace(0.9e-3, 1.4e-3, 26):
+        t, damp = np.array([9, 200, 3, k, 2.8, 90.0]), 1e-2
+        off = model(t) - seen
+        for _ in range(150):
+            step = 1e-6 * np.abs(t)
+            slope = np.stack([(model(t + d) - model(t)) / d.sum() for d in np.diag(step)], 1)
+            normal = slope.T @ slope
+            t2 = t - np.linalg.solve(normal + damp * np.diag(np.diag(normal)), slope.T @ off)
+            off2 = model(t2) - seen
+            if off2 @ off2 < off @ off:
+                t, off, damp = t2, off2, damp / 3
+            else:
+                damp = min(damp * 4, 1e8)
+        fits.append((off @ off, tuple(t)))
+    return model(np.array(min(fits)[1]))
 
 
 def ligo():
     """How the focal length comes out of one fringe photo (LIGO-T2300319): setup, rings, radial fit, result."""
     TEAL = "#007d75"
     acc = lambda prop: f'{prop}="{TEAL}" style="{prop}: var(--accent, {TEAL})"'
-    o = ['<svg viewBox="0 0 480 280" role="img" aria-label="How the focal length comes from the fringes: a Michelson interferometer with a flat and a curved mirror makes ring-shaped fringes on a camera; the brightness measured outward from the ring centre is fitted with a Gaussian-beam model; the fitted curvature of the curved beam, put through the Gaussian-beam lens equation, gives a focal length of 668 millimetres, against 670 from beam profiling.">']
+    o = ['<svg viewBox="0 0 480 280" role="img" aria-label="How the focal length comes from the fringes: a Michelson interferometer with a flat and a curved mirror makes ring-shaped fringes on a camera; the brightness measured outward from the ring center is fitted with a Gaussian-beam model; the fitted curvature of the curved beam, put through the Gaussian-beam lens equation, gives a focal length of 668 millimetres, against 670 from beam profiling.">']
     o.append(f'<defs><clipPath id="ligo-ring-clip"><circle cx="240" cy="104" r="62"/></clipPath>{depth_defs("ligo", TEAL)}</defs>')
     # 1. Michelson interferometer
     bs = (78, 104)
     o.append('<rect x="14" y="96" width="22" height="16" rx="2" fill="url(#ligo-metal)" filter="url(#ligo-shadow)"/>')
-    o.append(f'<path d="M36 104H{bs[0]}" {acc("stroke")} stroke-width="2"/>')
+    # Thin lines out, thicker ones where the light comes back; js/components/ligo-rings.js
+    # draws them in this order.
+    beam = lambda name, d, width: f'<path data-ligo="{name}" d="{d}" fill="none" {acc("stroke")} stroke-width="{width}"/>'
+    o.append(beam("in", f"M36 104H{bs[0]}", 1.6))
     o.append(f'<line x1="{bs[0] - 9}" y1="{bs[1] + 9}" x2="{bs[0] + 9}" y2="{bs[1] - 9}" stroke="{INK}" stroke-width="2.4"/>')
-    o.append(f'<path d="M{bs[0]} 104V52M{bs[0]} 104H128M{bs[0]} 104V156" {acc("stroke")} stroke-width="2" opacity="0.85"/>')
+    o.append(beam("out", f"M{bs[0]} 104V50", 1) + beam("out", f"M{bs[0]} 104H131", 1))
+    o.append(beam("back", f"M{bs[0]} 50V104", 2.4) + beam("back", f"M131 104H{bs[0]}", 2.4))
+    o.append(beam("camera", f"M{bs[0]} 104V156", 2.4))
     o.append(f'<line x1="{bs[0] - 13}" x2="{bs[0] + 13}" y1="48" y2="48" stroke="{INK}" stroke-width="3" filter="url(#ligo-shadow)"/>')
-    o.append(f'<path d="M132 91Q124 104 132 117" fill="none" stroke="{INK}" stroke-width="3" filter="url(#ligo-shadow)"/>')
+    o.append(f'<path d="M129 91Q137 104 129 117" fill="none" stroke="{INK}" stroke-width="3" filter="url(#ligo-shadow)"/>')
     o.append(f'<rect x="{bs[0] - 10}" y="156" width="20" height="12" rx="2" fill="url(#ligo-metal)" filter="url(#ligo-shadow)"/>')
     o.append(f'<text x="{bs[0]}" y="38" text-anchor="middle" class="tick">flat mirror</text>')
     o.append('<text x="132" y="134" text-anchor="middle" class="tick">curved</text><text x="132" y="146" text-anchor="middle" class="tick">mirror</text>')
     o.append(f'<text x="{bs[0]}" y="182" text-anchor="middle" class="tick">camera</text>')
     o.append('<text x="25" y="90" text-anchor="middle" class="tick">laser</text>')
     # 2. the real photo, cropped round
-    o.append('<circle cx="240" cy="104" r="62" fill="#f4f1ea" filter="url(#ligo-shadow)"/>')
-    o.append('<image href="./img/research/ligo-fringes.webp" x="108" y="29.4" width="259.2" height="151.2" clip-path="url(#ligo-ring-clip)" preserveAspectRatio="none"/>')
+    o.append('<circle cx="240" cy="104" r="62" fill="#052b29" filter="url(#ligo-shadow)"/>')
+    o.append('<image href="./img/research/ligo-rings.webp" x="175.2" y="39.2" width="129.6" height="129.6" clip-path="url(#ligo-ring-clip)"/>')
     o.append(f'<circle cx="240" cy="104" r="62" fill="none" stroke="{RULE}"/>')
-    o.append(f'<line x1="240" y1="104" x2="296" y2="80" stroke="{INK}" stroke-width="1.6"/><circle cx="240" cy="104" r="2.6" fill="{INK}"/>')
-    o.append(f'<text x="276" y="84" fill="{INK}" class="tick">r</text>')
-    # 3. brightness vs r: rings bunch up outward because the phase grows like r²
+    # 3. its brightness against r. r runs as far in the plot as the line does in the photo:
+    # 0.24 units a pixel there, so 60 units are 250 pixels, where the note's own fit stops.
+    reach, scale = 60, 0.24
+    tip = (240 + reach * math.cos(0.4), 104 - reach * math.sin(0.4))
+    o.append(f'<line data-ligo="radius" x1="240" y1="104" x2="{tip[0]:.1f}" y2="{tip[1]:.1f}" stroke="#ffffff" stroke-width="1.6"/><circle data-ligo="centre" cx="240" cy="104" r="2.6" fill="#ffffff" stroke="#052b29" stroke-width="0.8"/>')
+    o.append(f'<text data-ligo="r" x="277" y="83" fill="#ffffff" class="tick">r</text>')
     x0, x1, yb = 346, 468, 160
-    pts = []
-    for i in range(301):
-        rr = i / 300
-        env = math.exp(-((rr / 0.85) ** 2))
-        val = env * (0.5 + 0.5 * math.cos(2 * math.pi * 5.5 * rr * rr))
-        pts.append(f"{x0 + rr * (x1 - x0):.1f},{yb - val * 100:.1f}")
+    r = np.arange(len(RINGS)) * 2.0
+    seen = np.array(RINGS, float)
+    height = lambda v: yb - 8 - (v - 60) / (seen.max() - 60) * 92
+    pts = lambda v: " ".join(f"{x0 + q * scale / reach * (x1 - x0):.1f},{height(u):.1f}" for q, u in zip(r, v))
     o.append(f'<path d="M{x0} 52V{yb}H{x1}" fill="none" stroke="{RULE}"/>')
-    o.append(f'<polygon points="{" ".join(pts)} {x1},{yb} {x0},{yb}" fill="url(#ligo-fade)"/>')
-    o.append(f'<polyline points="{" ".join(pts)}" fill="none" {acc("stroke")} stroke-width="2" filter="url(#ligo-shadow)"/>')
-    o.append(f'<text x="{(x0 + x1) / 2}" y="{yb + 16}" text-anchor="middle" class="tick">distance from centre, r →</text>')
+    o.append(f'<g data-ligo="brightness"><polygon points="{pts(seen)} {x1},{yb} {x0},{yb}" fill="url(#ligo-fade)"/>')
+    o.append(f'<polyline points="{pts(seen)}" fill="none" stroke="#6f6c64" stroke-width="1.5" stroke-linejoin="round"/></g>')
+    o.append(f'<polyline data-ligo="fit" points="{pts(beam_model(r, seen))}" fill="none" {acc("stroke")} stroke-width="1.8" stroke-linejoin="round"/>')
+    o.append(f'<text x="{(x0 + x1) / 2}" y="{yb + 16}" text-anchor="middle" class="tick">distance from center, r →</text>')
     o.append(f'<text x="{x0 - 8}" y="{(yb + 52) / 2}" text-anchor="middle" class="tick" transform="rotate(-90 {x0 - 8} {(yb + 52) / 2})">brightness</text>')
+    o.append(f'<text data-ligo="photo-key" x="{x1 + 2}" y="66" text-anchor="end" fill="#6f6c64" class="tick">photo</text>')
+    o.append(f'<text data-ligo="fit-key" x="{x1 + 2}" y="81" text-anchor="end" fill="{TEAL}" style="fill: var(--accent-text, {TEAL})" class="tick">beam model</text>')
     # arrows and step labels
     for xa in (150, 310):
         o.append(f'<path d="M{xa} 104h12m-5 -4 5 4 -5 4" fill="none" stroke="#b9b5ab" stroke-width="1.4"/>')
     for x, t in ((78, "1. Two beams interfere"), (240, "2. Ring photo"), (398, "3. Fit a beam model")):
         o.append(f'<text x="{x}" y="206" text-anchor="middle" fill="{INK}">{t}</text>')
-    o.append('<rect class="ligo-note" x="24" y="224" width="432" height="40" rx="8" fill="#ffffff" fill-opacity="0.7" filter="url(#ligo-shadow)"/>')
-    o.append(f'<text x="240" y="241" text-anchor="middle" fill="{INK}">Ring spacing sets the curved beam’s curvature → lens equation →</text>')
-    o.append(f'<text x="240" y="258" text-anchor="middle"><tspan fill="{TEAL}" style="fill: var(--accent-text, {TEAL})" font-weight="600">f = 668 mm</tspan> from the photo · 670 mm from beam profiling</text>')
+    o.append('<rect x="100" y="223" width="280" height="28" rx="8" fill="#ffffff" fill-opacity="0.7" filter="url(#ligo-shadow)"/>')
+    o.append(f'<text data-ligo="answer" x="240" y="242" text-anchor="middle" fill="{INK}">Mirror’s focal length: <tspan fill="{TEAL}" style="fill: var(--accent-text, {TEAL})" font-weight="600">668 mm</tspan></text>')
     o.append("</svg>")
     return "".join(o)
 
@@ -211,8 +187,8 @@ def ligo():
 out = Path(__file__).resolve().parent.parent / "content/research-figures.js"
 out.write_text(
     "// Explanatory schematics for the homepage research cards, drawn in the site palette.\n"
-    "// They illustrate each method and contain no measured data. Generated by\n"
+    "// They illustrate each method; the script says which parts are real data. Generated by\n"
     "// v4/scripts/research-schematics.py; edit there and regenerate rather than by hand.\n"
-    f"export const x17Schematic = `{x17()}`;\n\nexport const pileupSchematic = `{pileup()}`;\n\nexport const ligoDiagram = `{ligo()}`;\n"
+    f"export const x17Schematic = `{x17()}`;\n\nexport const ligoDiagram = `{ligo()}`;\n"
 )
 print("wrote", out)

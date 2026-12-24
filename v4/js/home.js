@@ -6,13 +6,17 @@ import { mountObservatory } from './components/observatory.js';
 import { mountConceptPreview } from './components/concept-preview.js';
 import { mountUnfoldingMotion } from './components/unfolding-motion.js';
 import { mountX17Search } from './components/x17-search.js';
+import { mountPileupCut } from './components/pileup-cut.js';
 import { mountAmcvnFold } from './components/amcvn-fold.js';
+import { mountLigoRings } from './components/ligo-rings.js';
 
 mountInstagramCarousel(document.querySelector('[data-instagram]'));
 mountObservatory(document.querySelector('[data-observatory]'));
 mountUnfoldingMotion(document.querySelector('.research-visual--lead'));
 mountX17Search(document.getElementById('x17-bump-hunting'));
+mountPileupCut(document.getElementById('collider-ml-slac'));
 mountAmcvnFold(document.getElementById('am-cvn-photometry'));
+mountLigoRings(document.getElementById('ligo-interferometry'));
 
 // Highlight the section in view. When the section row scrolls sideways (phones),
 // keep the highlighted link visible without moving the page.
