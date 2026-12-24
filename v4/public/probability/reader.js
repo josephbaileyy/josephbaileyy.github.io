@@ -127,7 +127,8 @@ export function initReader({entries,sections,id,toast,buildEntry,buildNearby,bui
   if(!pdf){
    if(!pdfLibrary){pdfLibrary=import('./vendor/pdfjs/pdf.legacy.min.mjs').then(lib=>{lib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdfjs/pdf.worker.legacy.min.mjs',import.meta.url).href;return lib})}
    const lib=await pdfLibrary;
-   if(!pdf)pdf=lib.getDocument({url:new URL('./source/230anotes.pdf',import.meta.url).href,cMapUrl:new URL('./vendor/pdfjs/cmaps/',import.meta.url).href,cMapPacked:true,standardFontDataUrl:new URL('./vendor/pdfjs/standard_fonts/',import.meta.url).href,wasmUrl:new URL('./vendor/pdfjs/wasm/',import.meta.url).href}).promise;
+   // Fetch only the parts of the file that the open page needs, not all 5 MB of it.
+   if(!pdf)pdf=lib.getDocument({disableAutoFetch:true,disableStream:true,url:new URL('./source/230anotes.pdf',import.meta.url).href,cMapUrl:new URL('./vendor/pdfjs/cmaps/',import.meta.url).href,cMapPacked:true,standardFontDataUrl:new URL('./vendor/pdfjs/standard_fonts/',import.meta.url).href,wasmUrl:new URL('./vendor/pdfjs/wasm/',import.meta.url).href}).promise;
   }
   return await pdf;
  }

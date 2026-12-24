@@ -1,10 +1,10 @@
 {
-  "sourceCommit": "e3d6c124219605452296e16aafef7d3ebcae1bbd",
+  "sourceCommit": "847e9f6556e6a565101a3399eff1249d08e5fb94",
   "url": "https://josephrbailey.com/probability/",
   "files": [
     {
       "file": "app.js",
-      "sha256": "df69415d3c6398dc69a8e9179ef864117620f421bd86f7b5add5fc2b876adcb7"
+      "sha256": "159d999baf25c8d569a509e295c77dc865c0a5bd300ea7cbd6aa432c1b6fbecd"
     },
     {
       "file": "appearance.css",
@@ -152,7 +152,7 @@
     },
     {
       "file": "index.html",
-      "sha256": "23b03b9ba91b8ae2177f59d59c6f257664ecab3f726503d64b69b08685542add"
+      "sha256": "ba960df14acc94ef0802956abbd9b36e8416c06b77c4f7392f485808da1af759"
     },
     {
       "file": "intuition-models.js",
@@ -288,7 +288,7 @@
     },
     {
       "file": "reader.js",
-      "sha256": "e41592680b210daa120e022b18d14eb2d14df0bef99872433187cabb835c9556"
+      "sha256": "9faf5673815a274b7a7d0f2aad0a60aa04eab3b253cace8c236d63f40c016f93"
     },
     {
       "file": "reasoning.css",
