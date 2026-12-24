@@ -30,7 +30,8 @@ fringe photo) come from `scripts/research-schematics.py` (writes
 from `scripts/research-renders/pileup-detector.html` to `public/img/research/pileup-detector.webp`;
 the AM CVn card is the real light curve folded on its
 1050 s period, drawn by `scripts/amcvn-folded-svg.py` from the physics-100-project
-photometry CSV (writes `content/amcvn-figure.js`). Two figures move when JavaScript is on
+photometry CSV (writes `content/amcvn-figure.js`). The X17 schematic is a small simulation
+made for the figure, in the shape of the ones in Joseph's talk, and is labelled as simulated. Three figures move when JavaScript is on
 and motion is allowed, and stay still otherwise: in the unfolding schematic the physics drifts
 gently while the measurement holds still, and the unfolded panel follows the physics, each
 track sharp while the physics lines up with the measurement and softer as it drifts away, only while it is on screen
@@ -38,7 +39,7 @@ track sharp while the physics lines up with the measurement and softer as it dri
 when it first comes into view: a real image of the field is cleaned with the May 20 flat and closes in on the star,
 which crosses the night leaving a dot per image (`js/components/amcvn-frame.js`; pictures from `scripts/amcvn-frames.py`);
 then the night in time order slides smoothly into one cycle, then
-the means are drawn from left to right, with the second cycle's dots drawn as they reach it, then the fit line and its shading (`js/components/amcvn-fold.js`). A button in the figure's corner replays it. Native “Details and links”
+the means are drawn from left to right, with the second cycle's dots drawn as they reach it, then the fit line and its shading (`js/components/amcvn-fold.js`). The X17 card shows the search the same way, once: simulated dots are drawn from left to right, then the background learned from them, then the test signal rises from it (`js/components/x17-search.js`). A button in either figure's corner replays it (`js/components/replay-button.js`). Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
 Five projects have visual previews, including the AgentAbstain video and the probability notebook; the remaining six are under “More projects.” Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing

@@ -5,11 +5,13 @@ import mountNav from './components/nav.js';
 import { mountObservatory } from './components/observatory.js';
 import { mountConceptPreview } from './components/concept-preview.js';
 import { mountUnfoldingMotion } from './components/unfolding-motion.js';
+import { mountX17Search } from './components/x17-search.js';
 import { mountAmcvnFold } from './components/amcvn-fold.js';
 
 mountInstagramCarousel(document.querySelector('[data-instagram]'));
 mountObservatory(document.querySelector('[data-observatory]'));
 mountUnfoldingMotion(document.querySelector('.research-visual--lead'));
+mountX17Search(document.getElementById('x17-bump-hunting'));
 mountAmcvnFold(document.getElementById('am-cvn-photometry'));
 
 // Highlight the section in view. When the section row scrolls sideways (phones),

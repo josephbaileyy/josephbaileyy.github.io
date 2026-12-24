@@ -1,8 +1,13 @@
-"""Regenerate v4/content/research-figures.js (homepage research schematics).
+"""Regenerate v4/content/research-figures.js (homepage research schematics). Needs numpy.
 
-Both drawings are explanations, not data:
-- X17: a smooth falling background (illustrative shape) with a Gaussian bump at
-  17 MeV and a shaded band for the Gaussian-process uncertainty.
+The drawings are explanations, not data:
+- X17: a small simulation made for this figure, in the shape of the ones in Joseph's
+  APS Far West talk (public/papers/x17-bump-hunt-apsfws.pdf). Each dot is a count of
+  simulated events: the talk's falling background (slide 9) with random scatter, plus a
+  test signal added at 17 MeV as wide as the talk's mass resolution there (0.51 MeV) and
+  a quarter of the background's height (slide 14). The background line is a real
+  Gaussian-process fit to those dots, with the talk's kernel length of 5 MeV. The fit
+  leaves out 16 to 18 MeV, the window marked in slide 14, so the added signal can't pull it.
 - XCC pileup: a side view with the main collision's jets, pileup collisions
   along the beam line, and the |cos θ| > 0.8 forward regions shaded (the cut
   from the SLAC poster).
@@ -10,6 +15,8 @@ Both drawings are explanations, not data:
 import math
 import random
 from pathlib import Path
+
+import numpy as np
 
 INK, ACCENT, BROWN, RULE = "#1b1b1a", "#3d5744", "#98795a", "#dedbd3"
 
@@ -29,29 +36,50 @@ def depth_defs(pid, col):
 def x17():
     W, H = 480, 280
     x0, x1, y0, y1 = 48, 460, 232, 24
-    mx = lambda m: x0 + (m - 10) / 45 * (x1 - x0)
-    vy = lambda v: y0 - v / 70 * (y0 - y1)
-    b = lambda m: 52 / (1 + math.exp((m - 32) / 6))
-    ms = [10 + i * 0.05 for i in range(901)]
-    pts = lambda f: " ".join(f"{mx(m):.1f},{vy(f(m)):.1f}" for m in ms)
-    bump = lambda m: b(m) + 16 * math.exp(-0.5 * ((m - 17) / 0.9) ** 2)
-    up = [f"{mx(m):.1f},{vy(b(m) * 1.08 + 1.2):.1f}" for m in ms[::10]]
-    dn = [f"{mx(m):.1f},{vy(max(b(m) * 0.92 - 1.2, 0)):.1f}" for m in ms[::10]][::-1]
-    top = vy(bump(17))
+    lo, hi, top = 10, 40, 74
+    mx = lambda m: x0 + (m - lo) / (hi - lo) * (x1 - x0)
+    vy = lambda v: y0 - v / top * (y0 - y1)
+    truth = lambda m: 52 / (1 + np.exp((m - 32) / 6))
+    signal = lambda m: 0.25 * truth(17) * np.exp(-0.5 * ((m - 17) / 0.51) ** 2)
+    # The simulated counts, one dot per quarter MeV, with 3% scatter.
+    rng = np.random.default_rng(7)
+    m = np.arange(lo + 0.125, hi, 0.25)
+    noise = 0.03 * truth(m)
+    counts = truth(m) + signal(m) + noise * rng.standard_normal(len(m))
+    # The learned background: Gaussian-process regression on the dots outside the window.
+    out = (m < 16) | (m > 18)
+    kernel = lambda a, b: 40**2 * np.exp(-0.5 * ((a[:, None] - b[None, :]) / 5) ** 2)
+    mean = counts[out].mean()
+    weights = np.linalg.solve(
+        kernel(m[out], m[out]) + np.diag(noise[out] ** 2), counts[out] - mean
+    )
+    learned = lambda q: mean + kernel(np.atleast_1d(q), m[out]) @ weights
+    pts = lambda xs, ys: " ".join(f"{mx(q):.1f},{vy(v):.1f}" for q, v in zip(xs, ys))
+    line = np.arange(lo, hi + 0.01, 0.5)
+    near = np.arange(15, 19.01, 0.1)
+    peak = learned(near) + signal(near)
+    base = learned(near)
+    tip = vy(float((learned(17) + signal(17))[0]))
+    accent = "#aa5643"
+    # The groups let js/components/x17-search.js draw the dots, then the learned
+    # background, then raise the signal from it.
     return (
-        f'<svg viewBox="0 -14 {W} {H + 14}" role="img" aria-label="Schematic: a smooth falling background with an uncertainty band, and a small bump at 17 MeV that rises above it">'
-        f'<defs>{depth_defs("x17", "#c45a43")}</defs>'
+        f'<svg viewBox="0 -14 {W} {H + 14}" role="img" aria-label="Simulated data: dots follow a smooth falling background, drawn as a line learned from the dots, except near 17 MeV, where a test signal added to the simulation stands above the line as a small bump">'
+        f'<defs>{depth_defs("x17", accent)}</defs>'
         f'<path d="M{x0} {y1 - 6}V{y0}H{x1 + 6}" fill="none" stroke="{RULE}"/>'
-        f'<polygon points="{pts(bump)} {x1:.1f},{y0} {x0},{y0}" fill="url(#x17-fade)"/>'
-        f'<polygon points="{" ".join(up + dn)}" fill="{ACCENT}" style="fill: var(--accent, {ACCENT})" opacity="0.2"/>'
-        f'<polyline points="{pts(bump)}" fill="none" stroke="{INK}" stroke-width="2.2" filter="url(#x17-shadow)"/>'
-        f'<polyline points="{pts(b)}" fill="none" stroke="{ACCENT}" style="stroke: var(--accent, {ACCENT})" stroke-width="2" stroke-dasharray="5 4"/>'
-        f'<line x1="{mx(17):.1f}" x2="{mx(17):.1f}" y1="{top - 10:.1f}" y2="{top - 34:.1f}" stroke="{INK}" stroke-width="1.5"/>'
-        f'<text x="{mx(17) + 6:.1f}" y="{top - 30:.1f}" fill="{INK}">excess at 17 MeV?</text>'
-        f'<text x="{mx(33):.1f}" y="{vy(b(33)) - 26:.1f}" fill="{ACCENT}" style="fill: var(--accent-text, {ACCENT})">background learned by the</text>'
-        f'<text x="{mx(33):.1f}" y="{vy(b(33)) - 10:.1f}" fill="{ACCENT}" style="fill: var(--accent-text, {ACCENT})">Gaussian process</text>'
+        f'<polygon data-x17="fill" points="{pts(near, peak)} {pts(near[::-1], base[::-1])}" fill="{accent}" style="fill: var(--accent, {accent})" fill-opacity="0.3"/>'
+        '<g data-x17="dots" fill="#8f8c84">'
+        + "".join(f'<circle cx="{mx(q):.1f}" cy="{vy(v):.1f}" r="2"/>' for q, v in zip(m, counts))
+        + "</g>"
+        f'<g data-x17="background"><polyline points="{pts(line, learned(line))}" fill="none" stroke="{INK}" stroke-width="2.2" stroke-linejoin="round" filter="url(#x17-shadow)"/>'
+        f'<text x="{mx(28):.1f}" y="{vy(truth(27.5)) - 28:.1f}" fill="{INK}">background learned</text>'
+        f'<text x="{mx(28):.1f}" y="{vy(truth(27.5)) - 11:.1f}" fill="{INK}">from the data</text></g>'
+        f'<polyline data-x17="signal" points="{pts(near, peak)}" fill="none" stroke="{accent}" style="stroke: var(--accent, {accent})" stroke-width="2.4" stroke-linejoin="round"/>'
+        f'<g data-x17="label"><path d="M{mx(17) + 8:.1f} {tip - 5:.1f}l13 -11" fill="none" stroke="{accent}" style="stroke: var(--accent, {accent})" stroke-width="1.5"/>'
+        f'<text x="{mx(17) + 26:.1f}" y="{tip - 14:.1f}" fill="{accent}" style="fill: var(--accent-text, {accent})">test signal, added at 17 MeV</text></g>'
+        f'<circle cx="{x0 + 10}" cy="1.5" r="3" fill="#8f8c84"/><text x="{x0 + 18}" y="6">simulated data</text>'
         f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 14}" text-anchor="middle">Electron–positron pair mass (MeV) →</text>'
-        + "".join(f'<text x="{mx(m):.1f}" y="{y0 + 16}" text-anchor="middle" class="tick">{m}</text>' for m in (10, 17, 55))
+        + "".join(f'<text x="{mx(q):.1f}" y="{y0 + 16}" text-anchor="middle" class="tick">{q}</text>' for q in (10, 17, 25, 40))
         + f'<text x="{x0 - 10}" y="{(y0 + y1) / 2}" text-anchor="middle" transform="rotate(-90 {x0 - 10} {(y0 + y1) / 2})">Events →</text></svg>'
     )
 
@@ -132,7 +160,7 @@ def pileup():
 
 def ligo():
     """How the focal length comes out of one fringe photo (LIGO-T2300319): setup, rings, radial fit, result."""
-    TEAL = "#2f7f78"
+    TEAL = "#007d75"
     acc = lambda prop: f'{prop}="{TEAL}" style="{prop}: var(--accent, {TEAL})"'
     o = ['<svg viewBox="0 0 480 280" role="img" aria-label="How the focal length comes from the fringes: a Michelson interferometer with a flat and a curved mirror makes ring-shaped fringes on a camera; the brightness measured outward from the ring centre is fitted with a Gaussian-beam model; the fitted curvature of the curved beam, put through the Gaussian-beam lens equation, gives a focal length of 668 millimetres, against 670 from beam profiling.">']
     o.append(f'<defs><clipPath id="ligo-ring-clip"><circle cx="240" cy="104" r="62"/></clipPath>{depth_defs("ligo", TEAL)}</defs>')
