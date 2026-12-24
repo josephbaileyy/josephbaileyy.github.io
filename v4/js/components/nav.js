@@ -1,3 +1,5 @@
+// Marks the section in view. Above the first section nothing is marked, so the row never
+// names a section the reader hasn't reached yet or has already left.
 export default function mountNav(nav, sections, { onChange } = {}) {
   if (!nav) return { destroy() {} };
 
@@ -9,16 +11,15 @@ export default function mountNav(nav, sections, { onChange } = {}) {
   function setCurrent(id) {
     links.forEach((link) => link.removeAttribute('aria-current'));
     const active = linksById.get(id);
-    if (active) {
-      active.setAttribute('aria-current', 'location');
-      onChange?.(active);
-    }
+    active?.setAttribute('aria-current', 'location');
+    onChange?.(active ?? null);
   }
 
-  const firstLinkedSection = sectionList.find((section) => linksById.has(section.id));
-  if (firstLinkedSection) setCurrent(firstLinkedSection.id);
-
   if (!('IntersectionObserver' in window)) return { destroy() {} };
+
+  const first = sectionList.find((section) => linksById.has(section.id));
+  // The sections' reading band sits between 12% and 30% of the window's height.
+  const aboveFirst = () => first && first.getBoundingClientRect().top > innerHeight * 0.3;
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -30,6 +31,7 @@ export default function mountNav(nav, sections, { onChange } = {}) {
         .filter((entry) => linksById.has(entry.target.id))
         .sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top))[0];
       if (active) setCurrent(active.target.id);
+      else if (aboveFirst()) setCurrent(null);
     },
     {
       rootMargin: '-12% 0px -70% 0px',

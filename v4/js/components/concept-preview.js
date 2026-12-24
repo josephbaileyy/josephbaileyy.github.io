@@ -1,4 +1,5 @@
 import { graticule, rim, shade } from '../concept-space/globe.js';
+import { pauseButton } from './pause-button.js';
 
 // The Concept Space card in Education. Its points were placed at build time with the
 // reader's own layout; here they only turn slowly. The globe starts drawing once the
@@ -62,6 +63,7 @@ export function mountConceptPreview(card) {
   let last = 0;
   let frame = 0;
   let visible = false;
+  let paused = false;
 
   function draw() {
     const rotate = turner(yaw);
@@ -110,7 +112,7 @@ export function mountConceptPreview(card) {
   }
 
   function schedule() {
-    if (frame || !visible || reduce?.matches || document.hidden) return;
+    if (frame || paused || !visible || reduce?.matches || document.hidden) return;
     frame = requestAnimationFrame(tick);
   }
 
@@ -132,5 +134,16 @@ export function mountConceptPreview(card) {
     { rootMargin: '100px 0px' },
   ).observe(card);
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : schedule()));
-  reduce?.addEventListener?.('change', () => (reduce.matches ? stop() : schedule()));
+  const button = pauseButton('turning globe', (value) => {
+    paused = value;
+    if (paused) stop();
+    else schedule();
+  });
+  button.hidden = Boolean(reduce?.matches);
+  canvas.parentElement.after(button);
+  reduce?.addEventListener?.('change', () => {
+    button.hidden = reduce.matches;
+    if (reduce.matches) stop();
+    else schedule();
+  });
 }

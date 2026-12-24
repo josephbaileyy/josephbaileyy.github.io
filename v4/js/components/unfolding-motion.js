@@ -12,6 +12,8 @@
 // JavaScript or with reduced motion. Motion runs only while the figure is on
 // screen and the tab is visible, and eases in from the still picture.
 
+import { pauseButton } from './pause-button.js';
+
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const UNFOLDED_BLUR = 1.2; // the still picture's unfolded blur, in wide-layout units
@@ -111,6 +113,7 @@ export function mountUnfoldingMotion(root) {
   }));
 
   const onScreen = new Set();
+  let paused = false;
   let frame = 0;
   let clock = 0; // seconds of motion so far; pauses while hidden
   let last = 0;
@@ -125,7 +128,7 @@ export function mountUnfoldingMotion(root) {
     frame = requestAnimationFrame(tick);
   };
   const update = () => {
-    const run = onScreen.size > 0 && document.visibilityState === 'visible';
+    const run = !paused && onScreen.size > 0 && document.visibilityState === 'visible';
     if (run && !frame) {
       last = performance.now();
       frame = requestAnimationFrame(tick);
@@ -142,7 +145,15 @@ export function mountUnfoldingMotion(root) {
   svgs.forEach((svg) => observer.observe(svg));
   document.addEventListener('visibilitychange', update);
 
+  // Beside the figure's link, not inside it, so pressing it doesn't open the demo.
+  const button = pauseButton('particle tracks', (value) => {
+    paused = value;
+    update();
+  });
+  root.append(button);
+
   const destroy = () => {
+    button.remove();
     observer.disconnect();
     document.removeEventListener('visibilitychange', update);
     reduce?.removeEventListener?.('change', onReduce);

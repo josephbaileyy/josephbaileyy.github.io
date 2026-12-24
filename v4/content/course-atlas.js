@@ -54,6 +54,14 @@ const areaColors = {
   systems: '#7b2815',
   beyond: '#b48226',
 };
+// Darker shades of the same hues for words and numbers, 4.5:1 or more on the buttons.
+const areaTextColors = {
+  ai: '#006b64',
+  physics: '#685c9c',
+  math: '#054b7a',
+  systems: '#7b2815',
+  beyond: '#85591a',
+};
 
 function renderCourse(course) {
   const subject = courseSubjects.find(([id]) => id === course.subject);
@@ -103,7 +111,7 @@ export function renderCourseAtlas() {
     <div class="atlas-filters" role="group" aria-label="Highlight courses by area">${courseAreas
       .map((area) => {
         const count = courses.filter((course) => course.area === area.id).length;
-        return `<button type="button" class="atlas-filter" data-area="${area.id}" aria-pressed="false" style="--area-color:${areaColors[area.id]}"><span class="atlas-filter-count">${count}</span>${escape(area.label)}</button>`;
+        return `<button type="button" class="atlas-filter" data-area="${area.id}" aria-pressed="false" style="--area-color:${areaColors[area.id]};--area-text:${areaTextColors[area.id]}"><span class="atlas-filter-count">${count}</span>${escape(area.label)}</button>`;
       })
       .join('')}</div>
     <div class="atlas-body">
@@ -133,6 +141,6 @@ export function renderCourseAtlas() {
         })
         .join('')}</div>
     </div>
-    <p class="atlas-key"><span><span class="atlas-key-dot" aria-hidden="true"></span>Taken</span><span><span class="atlas-key-dot is-upcoming" aria-hidden="true"></span>${escape(courseQuarters.at(-1).label)}</span></p>
+    <p class="atlas-key"><span><span class="atlas-key-dot" aria-hidden="true"></span>Taken</span><span><span class="atlas-key-dot is-upcoming" aria-hidden="true"></span>${escape(courseQuarters.at(-1).label)}</span><span class="atlas-hint" aria-hidden="true">Arrow keys move between courses</span></p>
   </div>`;
 }

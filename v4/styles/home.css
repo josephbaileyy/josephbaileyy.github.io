@@ -795,7 +795,8 @@ h1 em {
 /* Added by js/components/amcvn-fold.js once the animation has played. The corner is
    clear of the axis title; while it plays the captions need the room, so the button
    steps aside unless the keyboard is on it. */
-.figure-replay {
+.figure-replay,
+.figure-pause {
   position: absolute;
   right: 5px;
   bottom: 5px;
@@ -810,12 +811,14 @@ h1 em {
   color: var(--home-secondary);
   cursor: pointer;
 }
-.figure-replay::after {
+.figure-replay::after,
+.figure-pause::after {
   content: '';
   position: absolute;
   inset: -6px;
 }
-.figure-replay:hover {
+.figure-replay:hover,
+.figure-pause:hover {
   color: var(--home-ink);
   border-color: currentColor;
 }
@@ -836,6 +839,33 @@ h1 em {
   padding: 22px 18px 12px;
   color: var(--home-ink);
   text-decoration: none;
+}
+/* Pause for the two figures that keep moving (js/components/pause-button.js). */
+.research-visual--lead {
+  position: relative;
+}
+.figure-pause {
+  z-index: 1;
+  inset: 8px 8px auto auto;
+}
+.figure-pause svg {
+  width: 14px;
+  height: 14px;
+}
+.concept-card .figure-pause {
+  inset: auto;
+  grid-area: globe;
+  place-self: end;
+  margin: 0 -4px 0 0;
+  border-color: #3a4656;
+  background: #0d141d;
+  color: var(--cs-text-2);
+}
+.concept-card .figure-pause:hover {
+  color: var(--cs-text);
+}
+.concept-card .figure-pause:focus-visible {
+  outline-color: var(--cs-accent);
 }
 /* The diagram opens the demo; its caption says so, as on the project cards. */
 .research-visual--lead .preview-caption {
@@ -889,9 +919,9 @@ h1 em {
     font-size: 12.5px;
   }
   /* The LIGO note's two lines grow wider than their 400-unit box; widen the
-     box about its centre (to 6–474) so the text stays inside it. */
+     box about its centre (to 2–478) so the text stays inside it. */
   .research-grid .research-frame .ligo-note {
-    transform: scaleX(1.17);
+    transform: scaleX(1.1);
     transform-box: fill-box;
     transform-origin: center;
   }
@@ -991,8 +1021,27 @@ a.research-frame:focus-visible {
 .project-preview:hover {
   box-shadow: inset 0 0 0 2px var(--home-link);
 }
+/* The cards clip whatever passes their edge, so the keyboard outline goes inside the
+   picture. On photos it is a green and a white line, so one of them always shows. */
+.project-preview:focus-visible {
+  outline-offset: -5px;
+}
+.preview-video:focus-visible,
+.life-photo:focus-visible {
+  outline-color: transparent;
+}
+.preview-video:focus-visible::after,
+.life-photo:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 3px var(--home-link),
+    inset 0 0 0 6px #fff;
+  pointer-events: none;
+}
 .preview-caption {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--home-secondary);
   align-self: flex-end;
 }
@@ -1477,6 +1526,12 @@ footer nav {
   margin: 24px 0 0;
   font-size: 12px;
 }
+.atlas-hint {
+  visibility: hidden;
+}
+.course-atlas.is-enhanced:has(.course-dot-mark:focus-visible) .atlas-hint {
+  visibility: visible;
+}
 .atlas-key > span {
   display: inline-flex;
   align-items: center;
@@ -1590,15 +1645,15 @@ footer nav {
 }
 .atlas-filter-count {
   font: 600 17px/1 var(--home-heading-font);
-  color: var(--area-color);
+  color: var(--area-text, var(--area-color));
   transition: color 0.2s ease;
 }
 .atlas-filter:hover {
   background: color-mix(in srgb, var(--area-color) 16%, var(--home-background));
 }
 .atlas-filter[aria-pressed='true'] {
-  background: var(--area-color);
-  border-color: var(--area-color);
+  background: var(--area-text, var(--area-color));
+  border-color: var(--area-text, var(--area-color));
   color: #fff;
 }
 .atlas-filter[aria-pressed='true'] .atlas-filter-count {
@@ -2270,6 +2325,7 @@ body {
 }
 #x17-bump-hunting {
   --accent: var(--c-coral);
+  --accent-text: #9a4a38;
   --tint: #f8e9e3;
 }
 #collider-ml-slac {
@@ -2282,6 +2338,7 @@ body {
 }
 #ligo-interferometry {
   --accent: var(--c-teal);
+  --accent-text: #00716a;
   --tint: #e2f0ed;
 }
 #research .research-frame {
@@ -2609,10 +2666,15 @@ footer nav {
   .page-index-bar .page-index {
     font-size: 12px;
     letter-spacing: -0.01em;
-    mask-image: linear-gradient(90deg, #000 90%, transparent);
   }
   .page-index a {
     padding: 6px 4px;
+  }
+}
+/* Only here does the row still scroll, so only here does its end fade. */
+@media (max-width: 352px) {
+  .page-index-bar .page-index {
+    mask-image: linear-gradient(90deg, #000 90%, transparent);
   }
 }
 @media (max-width: 520px) {
@@ -2639,9 +2701,21 @@ footer nav {
   color: var(--home-link);
   text-decoration: underline;
 }
+/* Taller tap areas on touch screens. On phones the sides stay narrow, so all five
+   section links still fit on one line. */
 @media (pointer: coarse) {
   .page-index a {
     padding: 11px 12px;
+  }
+}
+@media (pointer: coarse) and (max-width: 560px) {
+  .page-index a {
+    padding-inline: 5px;
+  }
+}
+@media (pointer: coarse) and (max-width: 370px) {
+  .page-index a {
+    padding-inline: 4px;
   }
 }
 
@@ -2650,7 +2724,7 @@ footer nav {
    spans the section, with the text on the left and the three numbers stacked on
    the right. Under it, a small card in the research observatory's dark look shows
    what its agents are doing. As on the observatory, colour there means status
-   only: green running, gray paused, amber when the next step is Joseph's. */
+   only: green running, gray paused. */
 .research-lead {
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   grid-template-areas:
@@ -2754,14 +2828,12 @@ footer nav {
   --ro-accent: #7db3e8;
   --ro-running: #3dd6a3;
   --ro-paused: #8a96a3;
-  --ro-waiting: #f2b84b;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     'head head'
-    'agents open'
-    'next open';
+    'agents open';
   gap: 6px 32px;
   padding: 20px 26px 22px;
   border: 1px solid #26303c;
@@ -2831,19 +2903,6 @@ footer nav {
   line-height: 1.45;
   color: var(--ro-text);
 }
-.observatory-next {
-  grid-area: next;
-  font-size: 14px;
-  line-height: 1.5;
-  color: var(--ro-text-2);
-}
-.observatory-label {
-  font-weight: 600;
-  color: var(--ro-text);
-}
-.observatory-next.is-joseph .observatory-label {
-  color: var(--ro-waiting);
-}
 .observatory-dot {
   display: inline-block;
   width: 9px;
@@ -2903,7 +2962,7 @@ footer nav {
 @media (max-width: 760px) {
   .observatory-card {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'head' 'agents' 'next' 'open';
+    grid-template-areas: 'head' 'agents' 'open';
     padding: 18px 18px 20px;
   }
   .observatory-agents {

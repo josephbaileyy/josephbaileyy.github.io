@@ -7,8 +7,7 @@ const STATUS_URL = '/status/status.json';
 
 function parseTime(value) {
   if (typeof value !== 'string' || !value) return null;
-  // Milestones may give a bare date ("2026-12-11"); read it as midnight UTC.
-  const time = Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00Z` : value);
+  const time = Date.parse(value);
   return Number.isFinite(time) ? time : null;
 }
 
@@ -21,16 +20,9 @@ export function ago(milliseconds) {
   return `${Math.round(hours / 24)} days ago`;
 }
 
-function day(time) {
-  return new Date(time).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
-}
-
 // Turns the public status file into the few facts the card shows, or null when
-// the file doesn't look like the status schema.
+// the file doesn't look like the status schema. Milestones stay on the status page:
+// their names are the agents' working words, which mean little without its context.
 export function summarize(status, now = Date.now()) {
   if (!status || typeof status !== 'object' || !Array.isArray(status.hierarchy)) return null;
   const agents = status.hierarchy.filter(
@@ -44,29 +36,11 @@ export function summarize(status, now = Date.now()) {
   // The observatory calls a check-in stale after two missed heartbeats.
   const stale = heartbeat === null || now - heartbeat > 2 * interval * 60000;
 
-  const open = (Array.isArray(status.milestones) ? status.milestones : [])
-    .filter((milestone) => milestone && typeof milestone.label === 'string' && !milestone.done_utc)
-    .map((milestone) => ({
-      // The status page's own plain wording when it has one, so both pages read the same.
-      label:
-        typeof milestone.plain === 'string' && milestone.plain.trim()
-          ? milestone.plain.trim()
-          : milestone.label,
-      joseph: milestone.joseph === true,
-      time: parseTime(milestone.estimate_utc) ?? parseTime(milestone.original_utc),
-    }))
-    .filter((milestone) => milestone.time !== null)
-    .sort((a, b) => a.time - b.time);
-  const next = open[0]
-    ? { ...open[0], day: day(open[0].time), late: open[0].time < now }
-    : null;
-
   return {
     running,
     paused,
     stale,
     checked: heartbeat === null ? null : ago(now - heartbeat),
-    next,
   };
 }
 
@@ -98,17 +72,6 @@ export function mountObservatory(card, fetchImpl = globalThis.fetch) {
       if (summary.checked) {
         checked.textContent = `Updated ${summary.checked}`;
         checked.hidden = false;
-      }
-
-      const next = card.querySelector('[data-observatory-next]');
-      if (summary.next) {
-        next.replaceChildren();
-        next.classList.toggle('is-joseph', summary.next.joseph);
-        const lead = document.createElement('span');
-        lead.className = 'observatory-label';
-        lead.textContent = summary.next.joseph ? 'Joseph’s call' : 'Next';
-        next.append(lead, ` ${summary.next.label} · ${summary.next.day}`);
-        next.hidden = false;
       }
       return true;
     })
