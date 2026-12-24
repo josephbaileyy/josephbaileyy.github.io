@@ -2797,8 +2797,8 @@ footer nav {
   .research-lead > .entry-heading h3 {
     font-size: 19px;
   }
+  /* One number per row: the cross section is too long for half a phone screen. */
   .research-lead > .research-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
     margin: 0 0 14px;
     padding-left: 0;
@@ -2806,13 +2806,6 @@ footer nav {
   }
   .research-lead > .research-stats dd {
     font-size: 26px;
-  }
-  /* The cross section is a long number, so it gets the first row to itself. */
-  .research-lead > .research-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .research-lead > .research-stats > div:first-child {
-    grid-column: 1 / -1;
   }
 }
 
