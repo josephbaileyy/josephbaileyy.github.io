@@ -8,7 +8,7 @@ Each distinct reviewed neighbor contributes one spring in 3D. Space uses sampled
 
 Globe projects the front hemisphere orthographically, so spacing contracts toward the horizon. Connections between visible endpoints follow great-circle arcs. The renderer tests clicks against the same segments it draws. Each drag rotates the sphere from the grabbed surface point to the pointer. Space keeps the original volume projection.
 
-Selecting a point, route or course changes emphasis only. The inspector floats on the opposite side of the selected point and the canvas keeps its size. A direction hint helps locate a selection on the reverse hemisphere. Only user navigation changes the camera or switches layouts.
+Selecting a point or course that is in view changes emphasis only. One on the far side of the globe is turned to the front first, gradually, or at once on load and with reduced motion. The inspector floats on the opposite side of the selected point and the canvas keeps its size. A direction hint helps locate a selection that is later dragged to the far side or out of the view. Selecting never zooms or switches layouts.
 
 Color comes from the 3D coordinates averaged with neighbors over three passes. It suggests local proximity. Distant regions can share a color, and disconnected components have no meaningful relative distance. Isolated points are gray. No discipline palette is required.
 
@@ -16,7 +16,7 @@ Dot area increases with the number of dated entries. An open circle indicates en
 
 ## Data contract
 
-Version 1 contains a dictionary of concepts keyed by permanent ID, reviewed links, and dated entries. **Course coverage** indicates a curricular association. **Encountered** and **Applied** describe documented occasions, possibly guided or collaborative. **Demonstrated independently** and **Retained** require specific assessments, with retention tested again later. Absence of a record leaves ability unknown.
+Version 1 contains a dictionary of concepts keyed by permanent ID, reviewed links, and dated entries. **Course coverage** indicates a curricular association. **Encountered** (shown as “Studied”) and **Applied** describe documented occasions, possibly guided or collaborative. **Demonstrated independently** and **Retained** require specific assessments, with retention tested again later. Absence of a record leaves ability unknown.
 
 A solid connection carries a typed claim and any conditions. Select the connection for its original direction and explanation. Path search minimizes the number of reviewed links, traversing either direction. A path is a reading route. It does not prove that the endpoints imply each other. Dashed lines join topics in the same work and are excluded from path search. Layout, colors and search indexes are computed here. Other readers can use the JSON directly.
 

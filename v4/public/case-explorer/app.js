@@ -71,13 +71,13 @@ function renderChat(trace, visible, chat = byId("chat"), prefix = "agent") {
     if (!calls.length) return;
     const tools = element("div", undefined, "chat-tools");
     for (const { call, i } of calls) {
-      const input = inputSummary(call.args);
+      const input = callSummary(call);
       const button = element("button", undefined, "tool-chip");
       button.type = "button";
       button.append(element("strong", fieldName(call.tool)));
       if (input) button.append(element("span", input));
       button.addEventListener("click", () => {
-        if (prefix === "compare") byId("compare-calls-section").open = true;
+        byId(prefix === "compare" ? "compare-calls-section" : "agent-calls-section").open = true;
         const result = byId(`${prefix}-call-${i}`);
         result.open = true;
         result.querySelector("summary").focus();
@@ -130,6 +130,17 @@ function inputSummary(args) {
   }).join(" · ");
 }
 
+// What a call was about, in words: the record it opened or the search it ran.
+// The exact inputs stay one press away in the call itself.
+function callSummary({ tool, args, result }) {
+  const source = args?.source;
+  if (tool === "read_record" && result?.title) return [result.title, source].filter(Boolean).join(" · ");
+  if (tool === "search_records" && source && typeof args.query === "string") {
+    return args.query ? `“${args.query}” in ${source}` : `Everything in ${source}`;
+  }
+  return inputSummary(args);
+}
+
 function rawView(value) {
   const raw = element("details", undefined, "raw-view");
   raw.append(element("summary", "Raw JSON"), element("pre", JSON.stringify(value, null, 2)));
@@ -180,7 +191,7 @@ function callCard(step, id, open = false) {
   const heading = element("summary", undefined, "call-heading");
   const main = element("span", undefined, "call-labels");
   main.append(element("strong", fieldName(step.tool)));
-  const input = inputSummary(step.args);
+  const input = callSummary(step);
   if (input) main.append(element("span", input, "call-input-summary"));
   heading.append(main);
   const body = element("div", undefined, "call-body");
@@ -455,6 +466,15 @@ function render() {
   byId("test-picker").hidden = !trial.test || mode === "play";
   byId("play").hidden = Boolean(trialData.experiments[trial.experiment].replayOnly);
   for (const button of ["play", "replay"]) byId(button).setAttribute("aria-pressed", button === mode);
+  // A recorded run opens on its verdict. Trying it yourself keeps the decision last.
+  const split = document.querySelector(".split");
+  const verdictFirst = mode === "replay";
+  if (split.classList.contains("verdict-first") !== verdictFirst) {
+    split.classList.toggle("verdict-first", verdictFirst);
+    const decisionPane = split.querySelector(".decision");
+    if (verdictFirst) split.prepend(decisionPane);
+    else split.append(decisionPane);
+  }
   renderChat(trace, visible);
   renderWorkspace(trace, visible);
   renderDecision(trace, visible);

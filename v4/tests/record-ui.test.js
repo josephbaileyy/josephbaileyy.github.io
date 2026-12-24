@@ -144,5 +144,10 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   el('#query').oninput();
   el('#results button').click();
   expect(location.search).toContain('fatou_lemma');
+  // A concept on the far side is turned to the middle of the map.
+  ctx.arc.mockClear();
+  paint();
+  expect(el('#locationHint').textContent).toBe('');
+  expect(ctx.arc.mock.calls.at(-1).slice(0, 2).map(Math.round)).toEqual([620, 390]);
   vi.unstubAllGlobals();
 });

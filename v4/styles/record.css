@@ -122,10 +122,11 @@ header {
   stroke: none;
 }
 .owner {
-  font-size: 0.95rem;
-  color: var(--muted);
-  border-left: 1px solid #37404b;
-  padding-left: 1.15rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--fg);
+  border-right: 1px solid #37404b;
+  padding-right: 1.15rem;
 }
 body {
   overflow: hidden;
@@ -412,6 +413,8 @@ article + article {
 }
 .row small {
   margin-left: auto;
+  /* Wrap between words only: "Applied" next to a long name used to break in two. */
+  overflow-wrap: break-word;
   max-width: 45%;
   text-align: right;
 }
@@ -616,9 +619,8 @@ select {
   .owner span {
     display: none;
   }
-  /* The way home shrinks to a back arrow at the start of the row. */
+  /* The way home shrinks to a back arrow. */
   .owner {
-    order: -1;
     display: grid;
     place-items: center;
     width: 2.75rem;
@@ -741,8 +743,9 @@ select {
     left: 0.75rem;
   }
   .modes button {
-    font-size: 0.78rem;
-    padding: 0.3rem 0.65rem;
+    font-size: 0.85rem;
+    min-height: 2.5rem;
+    padding: 0 0.85rem;
   }
   main:has(aside:not([hidden])) #totals {
     display: none;

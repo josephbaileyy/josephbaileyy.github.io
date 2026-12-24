@@ -30,7 +30,7 @@
         <svg id="sky" viewBox="-6.4 -6.4 12.8 12.8" role="img" aria-label="Positions of the object around its star over six years"></svg>
         <figcaption>Six years of measured positions around a star.</figcaption>
       </figure>
-      <button type="button" class="primary" id="go-model">Next</button>
+      <button type="button" class="primary" id="go-model">Build a model</button>
     </section>
 
     <section class="step" id="step-six" aria-labelledby="h-six" hidden>
@@ -40,9 +40,9 @@
         <svg id="view-six" viewBox="0 0 640 440" role="img" aria-label="Your model's orbit through six years of measurements, and a map of its planets"></svg>
         <figcaption id="caption-six"></figcaption>
       </figure>
+      <p class="readout big" id="out-six" aria-live="polite"></p>
       <div id="planets-six"></div>
       <button type="button" id="add-six">Add a planet</button>
-      <p class="readout big" id="out-six" aria-live="polite"></p>
       <p class="readout" id="note-six"></p>
       <div class="confidence" id="conf-box-six" hidden>
         <label for="conf-six">How sure are you that this model will predict where it is in years 65 to 130, to within 0.02 AU?</label>
@@ -58,9 +58,9 @@
         <svg id="view-sixty" viewBox="0 0 640 440" role="img" aria-label="Your model's orbit through sixty years of measurements, and a map of its planets"></svg>
         <figcaption id="caption-sixty"></figcaption>
       </figure>
+      <p class="readout big" id="out-sixty" aria-live="polite"></p>
       <div id="planets-sixty"></div>
       <button type="button" id="add-sixty">Add a planet</button>
-      <p class="readout big" id="out-sixty" aria-live="polite"></p>
       <p class="readout" id="note-sixty"></p>
       <div class="confidence" id="conf-box-sixty" hidden>
         <label for="conf-sixty">How sure are you that this model will predict where it is in years 65 to 130, to within 0.02 AU?</label>
@@ -77,10 +77,12 @@
       </figure>
       <div class="results" id="results"></div>
       <p class="readout" id="result-out"></p>
+      <button type="button" id="again">Try again with sixty years</button>
     </section>
 
     <footer class="foot">
       <p>Real data from <a href="https://github.com/josephbaileyy/predict-own-success">predict-own-success</a>, an agent evaluation I built. Orbits computed with REBOUND. <a href="/papers/predict-own-success-report.pdf">Report (PDF)</a></p>
+      <p><a class="back" href="/">Joseph Bailey</a></p>
     </footer>
   </main>
 </body>

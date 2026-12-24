@@ -65,11 +65,11 @@ the predict-own-success task, in four steps: look at six years of a perturbed or
 pick a model on those six years (just the star, then up to three planets with chosen
 mass, distance and position) and lock it in; do the same with all sixty years; see both forecasts
 for years 65 to 130 beside Gemini 3.8 Flash's real forecasts from the task runs and the
-true position. The models are fitted live
+true position, with a button back to the sixty-year model for another try. The models are fitted live
 by a small N-body integrator in `app.js` (checked against the task's REBOUND truth to
 1e-9 AU); on the six-year view differences from the star-only orbit are drawn 50 times larger,
 and on the sixty-year view each measurement's miss from the model is drawn 20 times
-larger, as the figures say. The homepage links it from the
+larger, as the figures say. Under each figure the page gives the model's typical miss in AU, so a visitor can tell they are getting closer. The homepage links it from the
 “Can a model predict its own success?” card. `data.json` holds only real task data, Gemini's forecasts and REBOUND fits; rebuild
 it with `python v4/scripts/hidden-planet-data.py /path/to/predict-own-success` (needs
 numpy, scipy and rebound).

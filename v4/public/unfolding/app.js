@@ -10,7 +10,7 @@ const C = {
   guess: '#8a867c', // starting guess (simulation)
   measured: '#98795a', // what the detector recorded
   unfolded: '#2b5d86', // unbinned result
-  binned: '#6b5fa0', // binned result
+  binned: '#9487cc', // binned result: a wide pale line, so it reads apart from the thin blue one
   warn: '#aa5643', // only for "more than 10% off"
   rule: '#dedbd3',
   grid: '#ece9e1',
@@ -98,7 +98,7 @@ function key(svg, box, items, x0 = 560) {
           y1: yy - 5,
           y2: yy - 5,
           stroke: color,
-          'stroke-width': 2.2,
+          'stroke-width': kind === 'wide' ? BINNED_WIDTH : 2.2,
           'stroke-dasharray': kind === 'dash' ? '5 4' : 'none',
         },
         g,
@@ -273,7 +273,7 @@ function reveal(pick) {
   }
   document.querySelector('.cards').classList.add('done');
   $('verdict').textContent =
-    `${pick === 'b' ? 'Right, it’s B.' : 'It’s B.'} A is step 0 from above. Its total is nearly perfect, and its lowest bin is off by ${pct(E.summarize(trapA).worst)}.`;
+    `${pick === 'b' ? 'Right, it’s B.' : 'It’s B.'} A is step 0 from above. Its total is nearly perfect, and its lowest point is off by ${pct(E.summarize(trapA).worst)}.`;
   $('reveal').hidden = false;
   drawTrap();
 }
@@ -283,6 +283,7 @@ function reveal(pick) {
 const binned = E.makeIBU(guessPrior)(data, 4).coarse;
 const unbinnedFine = results[MAX_STEPS].fine;
 
+const BINNED_WIDTH = 7;
 function steps(svg, x, y, edges, values, color, extra = {}) {
   const pts = [];
   values.forEach((v, i) => {
@@ -295,6 +296,7 @@ function steps(svg, x, y, edges, values, color, extra = {}) {
 function drawBins(n) {
   const svg = $('bins-plot');
   const { x, y, box } = axes(svg, YMAX, { yTicks, yLabel: 'Events' });
+  steps(svg, x, y, E.TRUTH_EDGES, binned, C.binned, { 'stroke-width': BINNED_WIDTH });
   el(
     'path',
     {
@@ -305,8 +307,7 @@ function drawBins(n) {
     },
     svg,
   );
-  steps(svg, x, y, E.TRUTH_EDGES, binned, C.binned);
-  if (n === 14) steps(svg, x, y, E.TRUTH_EDGES, results[MAX_STEPS].coarse, C.unfolded, { 'stroke-dasharray': '6 4' });
+  if (n === 14) steps(svg, x, y, E.TRUTH_EDGES, results[MAX_STEPS].coarse, C.unfolded);
   else {
     const per = E.NT / n;
     const edges = Array.from({ length: n + 1 }, (_, i) => (i * E.TRUE_MAX) / n);
@@ -319,7 +320,7 @@ function drawBins(n) {
   }
   key(svg, box, [
     ['line', C.ink, 'Truth'],
-    ['line', C.binned, 'Binned: fixed at 14 bins'],
+    ['wide', C.binned, 'Binned: fixed at 14 bins'],
     ['line', C.unfolded, `Unbinned: ${n} bins`],
   ]);
   for (const b of document.querySelectorAll('.bins button'))

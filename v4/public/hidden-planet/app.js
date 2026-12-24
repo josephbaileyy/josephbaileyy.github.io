@@ -10,7 +10,8 @@
   const STAR = 0.85; // solar masses
   const GM = G * STAR;
   const SIGMA = 0.001; // AU, measurement error per coordinate
-    const JUPITER = 9.546e-4; // solar masses
+  const CLOSE = 0.01; // AU, a typical miss that counts as close
+  const JUPITER = 9.546e-4; // solar masses
   const MAX_PLANETS = 3;
   // Planets are part of your model, so they share its teal.
   const PLANET_COLORS = ['#007d75', '#00564f', '#2e9e94'];
@@ -340,12 +341,16 @@
     const q = S.chi2 / dof;
     const n = S.planets.length;
     const what = n ? `The star and ${n === 1 ? 'one planet' : `${n} planets`}` : 'Just the star';
+    // How far off a measurement typically is. It shrinks with every step the right way,
+    // so a visitor can tell they are getting warmer long before the model fits.
+    const miss = SIGMA * Math.sqrt(S.chi2 / S.obs.length);
+    const typical = `<small>Typical miss: <b>${fmt(miss, 3)} AU</b>${q <= 1.2 ? ', no more than the measurements wobble.' : `. A model that fits gets down to ${fmt(SIGMA * Math.SQRT2, 3)}.`}</small>`;
     const out = $(`out-${S.key}`);
     out.classList.remove('fitting');
     out.classList.toggle('bad', q > 1.2);
-    if (q <= 1.2) out.innerHTML = `${what}: <strong>fits every measurement.</strong>`;
-    else if (q <= 3) out.innerHTML = `${what}: <strong>close, but not quite.</strong>`;
-    else out.innerHTML = `${what}: <strong>doesn't fit.</strong>`;
+    if (q <= 1.2) out.innerHTML = `${what}: <strong>fits every measurement.</strong>${typical}`;
+    else if (miss <= CLOSE) out.innerHTML = `${what}: <strong>close, but not quite.</strong>${typical}`;
+    else out.innerHTML = `${what}: <strong>doesn't fit.</strong>${typical}`;
   }
   // Run a fit after the page has painted "Fitting…".
   function busy(S, work) {
@@ -415,6 +420,17 @@
     $(`conf-${S.key}`).disabled = true;
   }
 
+  // Back to the sixty-year model, with the visitor's planets still in place.
+  function tryAgain() {
+    const S = stages.sixty;
+    S.locked = false;
+    rows(S);
+    $(`lock-${S.key}`).hidden = false;
+    $(`conf-${S.key}`).disabled = false;
+    $('step-result').hidden = true;
+    $('step-sixty').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  }
+
   async function openSix() {
     $('go-model').hidden = true;
     show('step-six');
@@ -436,7 +452,7 @@
     S.obj = f.v;
     S.chi2 = f.chi2;
     S.plain = f.v;
-    S.label.textContent = `Solid: years 0 to 6. Dashed: your model's next ten years. Differences from the plain orbit drawn ${S.ex}× larger.`;
+    S.label.textContent = `Solid: years 0 to 6. Dashed: your model's next ten years. Differences from the plain orbit drawn ${S.ex}× larger. 1 AU is the distance from Earth to the Sun.`;
     render(S);
     $('conf-box-six').hidden = false;
   }
@@ -462,7 +478,8 @@
   }
 
   // ---------- Step 4: where it really went ----------
-  const COLORS = { mine: 'var(--teal)', gemini: 'var(--violet)', truth: 'var(--ocean)' };
+  // The truth is a black cross, so it shows through a forecast that lands on it.
+  const COLORS = { mine: 'var(--teal)', gemini: 'var(--violet)' };
   function showResult() {
     lock(stages.sixty);
     show('step-result');
@@ -496,13 +513,15 @@
     const plain60 = stages.sixty.plain;
     svg('path', { d: ellipsePath(plain60, Z), fill: 'none', stroke: '#8a867c', 'stroke-width': 1, opacity: 0.5 }, root);
     const [tx, ty] = Z(...truth);
-    svg('circle', { cx: tx, cy: ty, r: Math.max(D.tolerance * k, 4), fill: 'var(--ocean)', opacity: 0.12, stroke: 'var(--ocean)' }, root);
+    svg('circle', { cx: tx, cy: ty, r: Math.max(D.tolerance * k, 4), fill: 'var(--ink)', opacity: 0.08 }, root);
     rowsData.forEach((r) => {
       const [x, y] = Z(...r.pos[iz]);
       svg('circle', { cx: x, cy: y, r: 6.5, fill: r.hollow ? '#fff' : r.color, stroke: r.color, 'stroke-width': 2.5 }, root);
     });
-    svg('circle', { cx: tx, cy: ty, r: 5, fill: 'var(--ocean)' }, root);
-    svg('text', { x: tx + 10, y: ty - 10, fill: 'var(--ocean)' }, root).textContent = 'where it really was';
+    const cross = `M${tx - 11} ${ty}H${tx + 11}M${tx} ${ty - 11}V${ty + 11}`;
+    svg('path', { d: cross, stroke: '#fff', 'stroke-width': 5 }, root);
+    svg('path', { d: cross, stroke: 'var(--ink)', 'stroke-width': 2.2 }, root);
+    svg('text', { x: tx + 14, y: ty - 12, class: 'truth-label' }, root).textContent = 'where it really was';
     const bar = Math.min(0.1, span / 2);
     svg('line', { x1: 20, x2: 20 + bar * k, y1: H - 20, y2: H - 20, stroke: 'var(--soft)', 'stroke-width': 2 }, root);
     svg('text', { x: 20, y: H - 28, class: 'tick' }, root).textContent = `${bar >= 0.1 ? '0.1' : fmt(bar, 2)} AU`;
@@ -573,6 +592,7 @@
     }
     $('lock-six').addEventListener('click', openSixty);
     $('lock-sixty').addEventListener('click', showResult);
+    $('again').addEventListener('click', tryAgain);
   }
 
   fetch('./data.json')

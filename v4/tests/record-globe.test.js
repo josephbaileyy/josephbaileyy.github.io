@@ -10,10 +10,11 @@ import {
   dragGlobe,
   arcPoints,
   face,
+  towards,
 } from '../js/concept-space/globe.js';
 
 const data = JSON.parse(readFileSync('v4/public/learning/data/record.public.json'));
-const { nodes } = indexRecord(data);
+const { nodes, offerings } = indexRecord(data);
 const base = embed(nodes);
 const globe = surface(nodes, base);
 const circle = disk(1220, 690, homeCamera());
@@ -40,6 +41,20 @@ it('hides the reverse hemisphere and lets every point rotate to the front', () =
     expect(Math.hypot(p.x - circle.x, p.y - circle.y)).toBeLessThanOrEqual(circle.r);
   }
   for (const id of globe.keys()) expect(face(globe, id).get(id).z).toBeCloseTo(1);
+});
+it('turns only for concepts out of view, and brings those to the front', () => {
+  const shown = (points, ids) => [...ids].filter((id) => points.get(id).z >= 0.25).length;
+  for (const [id, p] of globe) {
+    const angles = towards(globe, [id]);
+    if (p.z >= 0.25) expect(angles).toBeNull();
+    else expect(turn(globe, ...angles).get(id).z).toBeCloseTo(1);
+  }
+  for (const { members } of offerings.values()) {
+    const angles = towards(globe, members);
+    if (angles) expect(shown(turn(globe, ...angles), members)).toBeGreaterThan(shown(globe, members));
+    expect(shown(angles ? turn(globe, ...angles) : globe, members)).toBeGreaterThan(0);
+  }
+  expect(towards(globe, [])).toBeNull();
 });
 it('projects onto a solid sphere and keeps the grabbed point under the cursor', () => {
   const c = { x: 330, y: 290, r: 240 };
