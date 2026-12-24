@@ -77,7 +77,7 @@ parts.append(f'<g data-amcvn="time-axis" opacity="0">')
 for m in range(0, int(span // 60) + 1, 30):
     parts.append(f'<text x="{TX(m * 60):.1f}" y="{y0 + 17}" text-anchor="middle" class="tick">{m}</text>')
 parts.append(f'<text x="{x1}" y="{y0 + 17}" text-anchor="end" class="tick">{span / 60:.0f} min</text>')
-parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">Time through the night, in minutes →</text></g>')
+parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">AM CVn’s brightness in every image, through the night</text></g>')
 for k in (0, 1):
     parts.append(f'<g data-amcvn="{"dots" if k == 0 else "echo"}" data-span="{span:.0f}" data-period="{P}">')
     for ph, v, tt in zip(phase, y, t):

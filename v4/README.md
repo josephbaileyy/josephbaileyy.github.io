@@ -34,9 +34,11 @@ photometry CSV (writes `content/amcvn-figure.js`). Two figures move when JavaScr
 and motion is allowed, and stay still otherwise: in the unfolding schematic the physics drifts
 gently while the measurement holds still, and the unfolded panel follows the physics, each
 track sharp while the physics lines up with the measurement and softer as it drifts away, only while it is on screen
-(`js/components/unfolding-motion.js`); the AM CVn card shows the fold once, with no fades,
-when it first comes into view: the night in time order slides smoothly into one cycle, then
-the plot's right edge slides over to uncover the second (`js/components/amcvn-fold.js`). Native “Details and links”
+(`js/components/unfolding-motion.js`); the AM CVn card shows how the light curve was made, once, with no fades,
+when it first comes into view: a real image of the field is cleaned with the May 20 flat and closes in on the star,
+which crosses the night leaving a dot per image (`js/components/amcvn-frame.js`; pictures from `scripts/amcvn-frames.py`);
+then the night in time order slides smoothly into one cycle, then
+the plot's right edge slides over to uncover the second, the means slide in, the fit line is drawn and its shading runs down (`js/components/amcvn-fold.js`). A button in the figure's corner replays it. Native “Details and links”
 disclosures preserve the full contribution, evidence, and supplementary figures.
 Five projects have visual previews, including the AgentAbstain video and the probability notebook; the remaining six are under “More projects.” Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
 records and disclosures work without JavaScript. Hash links open any enclosing
