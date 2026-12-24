@@ -912,13 +912,6 @@ h1 em {
   .research-grid .research-frame .tick {
     font-size: 12.5px;
   }
-  /* The LIGO note's two lines grow wider than their 400-unit box; widen the
-     box about its centre (to 2–478) so the text stays inside it. */
-  .research-grid .research-frame .ligo-note {
-    transform: scaleX(1.1);
-    transform-box: fill-box;
-    transform-origin: center;
-  }
   .project-preview svg text {
     font-size: 15px;
   }
@@ -2339,9 +2332,6 @@ body {
   background: var(--tint);
   border-color: color-mix(in srgb, var(--accent) 22%, transparent);
 }
-#research .research-frame img {
-  mix-blend-mode: multiply;
-}
 #research .research-card .entry-heading h3::before,
 #research .research-lead .entry-heading h3::before {
   content: '';
@@ -2373,10 +2363,6 @@ footer {
       var(--c-sand)
     )
     top / 100% 3px no-repeat;
-}
-#research .research-frame--render > img {
-  mix-blend-mode: normal;
-  object-fit: cover;
 }
 .course-dot.is-dismissed .course-card {
   display: none;

@@ -13,6 +13,7 @@ import { personal } from './personal.js';
 import { projects } from './projects.js';
 import { research } from './research.js';
 import { amcvnFolded } from './amcvn-figure.js';
+import { higgsEvent } from './higgs-event.js';
 import { ligoDiagram, x17Schematic } from './research-figures.js';
 import { camerasFigure, cupcakeFigure, guessFigure, limitFigure } from './project-figures.js';
 
@@ -121,13 +122,9 @@ const researchVisuals = {
     result:
       'In 1.5 million simulated collisions at a proposed collider, ignoring particles near the beam worked best',
     figure: {
-      render: true,
-      src: './img/research/pileup-detector.webp',
-      width: 1600,
-      height: 933,
-      alt: 'Cutaway 3D illustration of a collider detector: blue Higgs jets leave energy in the calorimeters and are kept, while red pileup tracks from extra collisions along the beam point forward into shaded cones marking |cos θ| > 0.8, which the cut removes',
+      svg: higgsEvent,
       caption:
-        'Cutaway of the detector. Pileup comes from extra collisions along the beam and points forward, so cutting |cos θ| > 0.8 removes most of it and keeps the Higgs jets.',
+        'A drawing of one event. Pileup comes from extra collisions along the beam and mostly points forward, so cutting |cos θ| > 0.8 removes much of it and keeps the Higgs jets.',
     },
   },
   'am-cvn-photometry': {
@@ -144,7 +141,7 @@ const researchVisuals = {
     figure: {
       svg: ligoDiagram,
       caption:
-        'How one photo gives a focal length. Step 2 is the real ring photo from the LIGO note, and the numbers are the note’s results.',
+        'How one photo gives a focal length. Step 2 is a real ring photo from the LIGO note and step 3 is its measured brightness; the numbers are the note’s results, from another photo of the same rings.',
     },
   },
 };
@@ -262,17 +259,12 @@ function observatoryCard() {
       </aside>`;
 }
 
-function figureMedia(figure, title) {
-  if (figure.svg) return `<div class="research-frame">${figure.svg}</div>`;
-  return `<a class="research-frame" href="${escape(figure.src)}" target="_blank" rel="noopener noreferrer" aria-label="Open the full image: ${escape(title)}"><img src="${escape(figure.src)}" alt="${escape(figure.alt)}" width="${figure.width}" height="${figure.height}" loading="lazy"></a>`;
-}
-
 function researchCard(id) {
   const item = research.find((record) => record.id === id);
   const copy = sentences[id];
   const { result, figure } = researchVisuals[id];
   return `<li><article id="${id}" class="research-card">
-      <figure class="research-visual">${figureMedia(figure, copy.title)}<figcaption class="visually-hidden">${escape(figure.caption)}</figcaption></figure>
+      <figure class="research-visual"><div class="research-frame">${figure.svg}</div><figcaption class="visually-hidden">${escape(figure.caption)}</figcaption></figure>
       <header class="entry-heading"><h3>${titleLink(copy.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <p class="research-result">${escape(result)}</p>
       ${links(researchEvidence(id, item))}
