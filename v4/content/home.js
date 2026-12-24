@@ -65,7 +65,7 @@ const sentences = {
     ],
   },
   'collider-ml-slac': {
-    title: 'Pileup at a proposed Higgs factory',
+    title: 'Cutting the clutter at a Higgs factory',
     brief:
       'A Higgs factory would make Higgs bosons in large numbers. At SLAC, I studied how overlapping collisions (“pileup”) could hide the signal.',
     points: [
@@ -118,7 +118,8 @@ const researchVisuals = {
     },
   },
   'collider-ml-slac': {
-    result: '1.5 million simulated di-Higgs events · cutting |cos θ| > 0.8 worked best',
+    result:
+      'In 1.5 million simulated collisions at a proposed collider, ignoring particles near the beam worked best',
     figure: {
       render: true,
       src: './img/research/pileup-detector.webp',
