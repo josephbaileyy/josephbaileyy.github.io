@@ -108,7 +108,7 @@ rewrite this snapshot or add personal notes to it.
   when changing facts. Research dates come from the shared records; project dates
   are omitted where none have been supplied.
 - `public/papers/` and `public/resume.pdf` are the directly linked evidence.
-  The CV is the supplied two-page `Bailey-Physics-CV-v4.pdf` (Dec 16, 2026),
+  The CV is the supplied two-page `Bailey-Physics-CV-v4.pdf` (Dec 24, 2026),
   copied unchanged to the existing download URL.
 - `public/agentabstain/` is the standalone CS 329Z paper-video page (embedded
   video, slides PDF and the experiment code ZIP), served at `/agentabstain/`. It is
