@@ -23,6 +23,10 @@ const TILT = 0.55;
 const SLOW = 8;
 const EASE_IN = 24; // seconds from the still picture to the full drift
 const TURN = 5; // degrees the whole event rocks
+// Each picture blurs seven tracks anew, which is slow on a phone. The motion is so gentle that
+// about 20 a second look the same as 60, and that a pause while the page scrolls doesn't show.
+const FRAME = 45; // ms between pictures
+const SETTLE = 150; // ms after the last scroll before it goes on
 
 // Each track gets its own tilt, clock and phase, fixed so the motion looks the
 // same on every visit.
@@ -116,15 +120,21 @@ export function mountUnfoldingMotion(root) {
   let frame = 0;
   let clock = 0; // seconds of motion so far; pauses while hidden
   let last = 0;
+  let scrolled = -SETTLE;
 
   const tick = (now) => {
+    frame = requestAnimationFrame(tick);
+    if (now - last < FRAME) return;
+    if (now - scrolled < SETTLE) {
+      last = now;
+      return;
+    }
     clock += Math.min(0.1, (now - last) / 1000);
     last = now;
     // Only the layout on show is drawn; the other has no size.
     figures.forEach((figure) => {
       if (figure.svg.getBoundingClientRect().width) draw(figure, clock);
     });
-    frame = requestAnimationFrame(tick);
   };
   const update = () => {
     const run = onScreen.size > 0 && document.visibilityState === 'visible';
@@ -143,10 +153,15 @@ export function mountUnfoldingMotion(root) {
   });
   svgs.forEach((svg) => observer.observe(svg));
   document.addEventListener('visibilitychange', update);
+  const onScroll = () => {
+    scrolled = performance.now();
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
 
   const destroy = () => {
     observer.disconnect();
     document.removeEventListener('visibilitychange', update);
+    window.removeEventListener('scroll', onScroll);
     reduce?.removeEventListener?.('change', onReduce);
     cancelAnimationFrame(frame);
     frame = 0;

@@ -6,6 +6,12 @@ import { pauseButton } from './pause-button.js';
 // card is near the viewport, pauses off screen, and stays still for reduced motion.
 
 const SPIN = 0.00012; // radians per millisecond, about one turn a minute
+// Its edge moves about 8 px a second, so 30 pictures a second look the same as 60. A slow
+// phone draws fewer, down to 10, and keeps the rest of its time for scrolling.
+const FASTEST = 30; // ms between pictures
+const SLOWEST = 100;
+const SHARE = 6; // the wait is this many times what one picture took
+const STEPS = 48; // pieces per grid line, each at most 8 px long at this size
 
 export function readPoints(json) {
   const { p = [], e = [] } = JSON.parse(json);
@@ -58,19 +64,32 @@ export function mountConceptPreview(card) {
   canvas.width = canvas.height = Math.round(size * dpr);
   ctx.scale(dpr, dpr);
   const circle = { x: size / 2, y: size / 2, r: size * 0.44 };
+  // The light on the globe doesn't turn with it, so it is painted once and reused.
+  const still = (paint) => {
+    const layer = document.createElement('canvas');
+    layer.width = layer.height = canvas.width;
+    const brush = layer.getContext('2d');
+    brush.scale(dpr, dpr);
+    paint(brush, circle);
+    return layer;
+  };
+  const body = still(shade);
+  const edge = still(rim);
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let yaw = -0.5;
   let last = 0;
   let frame = 0;
   let visible = false;
   let paused = false;
+  let wait = FASTEST;
 
   function draw() {
     const rotate = turner(yaw);
     const view = globe.points.map(rotate);
     ctx.clearRect(0, 0, size, size);
-    shade(ctx, circle);
-    graticule(ctx, circle, rotate);
+    ctx.globalAlpha = 1;
+    ctx.drawImage(body, 0, 0, size, size);
+    graticule(ctx, circle, rotate, STEPS);
     ctx.lineWidth = 0.6;
     for (const [a, b] of globe.edges) {
       const p = view[a],
@@ -99,15 +118,20 @@ export function mountConceptPreview(card) {
       );
       ctx.fill();
     }
-    rim(ctx, circle);
     ctx.globalAlpha = 1;
+    ctx.drawImage(edge, 0, 0, size, size);
   }
 
   function tick(time) {
     frame = 0;
-    if (last) yaw += Math.min(50, time - last) * SPIN;
-    last = time;
-    draw();
+    if (!last || time - last >= wait) {
+      if (last) yaw += Math.min(150, time - last) * SPIN;
+      last = time;
+      const start = performance.now();
+      draw();
+      const took = performance.now() - start;
+      wait = Math.min(SLOWEST, Math.max(FASTEST, 0.8 * wait + 0.2 * SHARE * took));
+    }
     schedule();
   }
 

@@ -243,7 +243,8 @@ export function orientation(rest, view, [a, b]) {
 }
 
 // Faint latitude and longitude lines that turn with the globe.
-export function graticule(ctx, { x, y, r }, rotate) {
+// `steps` is how many short straight pieces make up each line; a small globe needs fewer.
+export function graticule(ctx, { x, y, r }, rotate, steps = 144) {
   ctx.lineWidth = 0.8;
   ctx.strokeStyle = 'rgb(140, 190, 255)';
   const lines = [];
@@ -251,8 +252,8 @@ export function graticule(ctx, { x, y, r }, rotate) {
   for (let lon = 0; lon < 180; lon += 30) lines.push((t) => [t * 360 - 180, lon]);
   for (const line of lines) {
     let prev = null;
-    for (let i = 0; i <= 144; i++) {
-      const [lat, lon] = line(i / 144).map((v) => (v * Math.PI) / 180);
+    for (let i = 0; i <= steps; i++) {
+      const [lat, lon] = line(i / steps).map((v) => (v * Math.PI) / 180);
       const p = rotate({
         x: Math.cos(lat) * Math.sin(lon),
         y: -Math.sin(lat),
