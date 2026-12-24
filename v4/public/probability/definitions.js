@@ -102,32 +102,30 @@ export function contextualDefinition(definition, before, entry, entries, after='
  return definition;
 }
 
-export function linkDefinitions(root, entries) {
- for(const article of root.querySelectorAll('.entry')){
-  const {pattern,lookup}=definitionMatcher(article.dataset.entry,entries);
-  if(!lookup.size)continue;
-  const walker=document.createTreeWalker(article,NodeFilter.SHOW_TEXT,{acceptNode(node){
-   return node.parentElement.closest('a,button,textarea,label,summary,h3,.entry-meta,.prereqs,.visual-body,.label,script,style')
-    ?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
-  }});
-  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-  for(const node of nodes){
-   // Protect TeX before KaTeX rendering; never put a link inside an expression.
-   const fragment=document.createDocumentFragment();let count=0,partOffset=0;
-   for(const part of node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$]*?\$)/g)){
-    if(part.startsWith('$')){fragment.append(part);partOffset+=part.length;continue}
-    let offset=0;pattern.lastIndex=0;
-    for(const match of part.matchAll(pattern)){
-     const definition=contextualDefinition(lookup.get(match[0].toLowerCase()),node.textContent.slice(0,partOffset+match.index),article.dataset.entry,entries,node.textContent.slice(partOffset+match.index+match[0].length));
-     if(!definition)continue;
-     fragment.append(part.slice(offset,match.index));
-     const link=document.createElement('a');link.className='definition-link';link.href='#entry-'+definition.entry.replaceAll('.','-');link.textContent=match[0];
-     link.title=`${definition.label} · ${definition.entry} · statement and visualization`;
-     fragment.append(link);offset=match.index+match[0].length;count++;
-    }
-    fragment.append(part.slice(offset));partOffset+=part.length;
+export function linkEntryDefinitions(article, entries) {
+ const {pattern,lookup}=definitionMatcher(article.dataset.entry,entries);
+ if(!lookup.size)return;
+ const walker=document.createTreeWalker(article,NodeFilter.SHOW_TEXT,{acceptNode(node){
+  return node.parentElement.closest('a,button,textarea,label,summary,h3,.entry-meta,.prereqs,.visual-body,.label,script,style')
+   ?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
+ }});
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){
+  // Protect TeX before KaTeX rendering; never put a link inside an expression.
+  const fragment=document.createDocumentFragment();let count=0,partOffset=0;
+  for(const part of node.textContent.split(/(\$\$[\s\S]*?\$\$|\$[^$]*?\$)/g)){
+   if(part.startsWith('$')){fragment.append(part);partOffset+=part.length;continue}
+   let offset=0;pattern.lastIndex=0;
+   for(const match of part.matchAll(pattern)){
+    const definition=contextualDefinition(lookup.get(match[0].toLowerCase()),node.textContent.slice(0,partOffset+match.index),article.dataset.entry,entries,node.textContent.slice(partOffset+match.index+match[0].length));
+    if(!definition)continue;
+    fragment.append(part.slice(offset,match.index));
+    const link=document.createElement('a');link.className='definition-link';link.href='#entry-'+definition.entry.replaceAll('.','-');link.textContent=match[0];
+    link.title=`${definition.label} · ${definition.entry} · statement and visualization`;
+    fragment.append(link);offset=match.index+match[0].length;count++;
    }
-   if(count)node.replaceWith(fragment);
+   fragment.append(part.slice(offset));partOffset+=part.length;
   }
+  if(count)node.replaceWith(fragment);
  }
 }

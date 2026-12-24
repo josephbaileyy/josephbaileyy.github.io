@@ -1,6 +1,8 @@
 import {lectureDiagramHTML} from './lecture-diagrams.js';
 import {initStudy} from './study.js?v=lectures1';
-import {escapeHTML as esc,paragraphsHTML,companionHref,pageLabel,createLectureCards,lectureSearch} from './lecture-model.js';
+import {hintOverflow} from './overflow-hint.js?v=review1';
+import {offerPlace,keepPlace} from './last-place.js?v=review1';
+import {escapeHTML as esc,paragraphsHTML,companionHref,pageLabel,createLectureCards,lectureSearch} from './lecture-model.js?v=review1';
 const main=document.getElementById('lecture-reading');
 function math(root){window.renderMathInElement(root,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false,strict:'warn'});}
 try{
@@ -8,10 +10,12 @@ try{
  const lectures=await Promise.all(manifest.map(l=>fetch(`lectures/lecture-${l.number}.json`).then(r=>{if(!r.ok)throw Error();return r.json()})));
  const all=new URLSearchParams(location.search).get('all')==='1';let current=1;
  const days=document.getElementById('lecture-days');
- days.innerHTML=lectures.map(l=>`<a href="#lecture-${l.number}" style="--lecture-color:${esc(l.color)}" title="Lecture ${l.number}: ${esc(l.title)}" aria-label="Lecture ${l.number}: ${esc(l.title)}"><b>${l.number}</b><strong class="day-title">${esc(l.title)}</strong><span>${esc(l.ink)} · handwritten ${pageLabel(l.pages)}</span></a>`).join('');
+ days.innerHTML=lectures.map(l=>`<a href="#lecture-${l.number}" style="--lecture-ink:${esc(l.color)}" title="Lecture ${l.number}: ${esc(l.title)}" aria-label="Lecture ${l.number}: ${esc(l.title)}"><b>${l.number}</b><strong class="day-title">${esc(l.title)}</strong><span>${esc(l.ink)} · handwritten ${pageLabel(l.pages)}</span></a>`).join('');
  function sectionHTML(l,s){return `<section class="lecture-section" id="${esc(s.id)}"><div class="lecture-source"><span>Handwritten ${pageLabel(s.pages)}</span>${s.entry?`<a href="${companionHref(s.entry)}">Dembo ${esc(s.entry)} · explanation & visuals ↗</a>`:''}</div><h3>${esc(s.title)}</h3>${paragraphsHTML(s.paragraphs)}${s.proof?.length?`<details class="lecture-proof" open><summary>Lecture proof</summary><div>${paragraphsHTML(s.proof)}</div></details>`:''}${s.diagram?lectureDiagramHTML(s.diagram):''}${s.editorial?.length?`<div class="lecture-editorial"><h4>Added explanation / correction</h4>${paragraphsHTML(s.editorial)}</div>`:''}${s.recall?`<details class="lecture-recall"><summary>Try recalling this</summary><div><p class="recall-question">${esc(s.recall.question)}</p><details class="recall-answer"><summary>Reveal answer & checks</summary><div>${paragraphsHTML(s.recall.answer)}<ul>${s.recall.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div></details><button type="button" data-open-study data-study-section="lecture.${l.number}" aria-haspopup="dialog" aria-controls="study-dialog">Practice this lecture</button></div></details>`:''}</section>`}
- main.innerHTML=lectures.map((l,i)=>`<article class="lecture" id="lecture-${l.number}" style="--lecture-color:${esc(l.color)}"><header class="lecture-heading"><div class="eyebrow">LECTURE ${l.number} · ${esc(l.ink.toUpperCase())}</div><h2>${esc(l.title)}</h2><p>Handwritten ${pageLabel(l.pages)} · edited lecture notes</p><details class="lecture-topics" open><summary>Topics in this lecture</summary><ul class="lecture-section-list">${l.sections.map(s=>`<li><a href="#${esc(s.id)}">${esc(s.title)}</a></li>`).join('')}</ul></details></header>${l.sections.map(s=>sectionHTML(l,s)).join('')}<nav class="lecture-pager" aria-label="Adjacent lectures">${i?`<a href="#lecture-${l.number-1}">← Lecture ${l.number-1}</a>`:'<span></span>'}${i<lectures.length-1?`<a href="#lecture-${l.number+1}">Lecture ${l.number+1} →</a>`:'<a href="./">Return to companion →</a>'}</nav></article>`).join('');
- math(main);main.setAttribute('aria-busy','false');
+ main.innerHTML=lectures.map((l,i)=>`<article class="lecture" id="lecture-${l.number}" style="--lecture-ink:${esc(l.color)}"><header class="lecture-heading"><div class="eyebrow">LECTURE ${l.number} · ${esc(l.ink.toUpperCase())}</div><h2>${esc(l.title)}</h2><p>Handwritten ${pageLabel(l.pages)} · edited lecture notes</p><details class="lecture-topics" open><summary>Topics in this lecture</summary><ul class="lecture-section-list">${l.sections.map(s=>`<li><a href="#${esc(s.id)}">${esc(s.title)}</a></li>`).join('')}</ul></details></header>${l.sections.map(s=>sectionHTML(l,s)).join('')}<nav class="lecture-pager" aria-label="Adjacent lectures">${i?`<a href="#lecture-${l.number-1}">← Lecture ${l.number-1}</a>`:'<span></span>'}${i<lectures.length-1?`<a href="#lecture-${l.number+1}">Lecture ${l.number+1} →</a>`:'<a href="./">Back to the notebook →</a>'}</nav></article>`).join('');
+ math(main);hintOverflow(main);main.setAttribute('aria-busy','false');
+ const placeKey='probability-notebook-lecture-last',passages=[...main.querySelectorAll('.lecture-section')];
+ offerPlace(placeKey,hash=>{for(const l of lectures){const s=l.sections.find(s=>s.id===hash);if(s&&s!==lectures[0].sections[0])return `Lecture ${l.number} · ${s.title}`}});
  if(window.matchMedia('(max-width:650px)').matches)document.querySelectorAll('.lecture-topics').forEach(d=>d.open=false);
  function navigate(){
   const hash=location.hash.slice(1);const l=lectures.find(l=>hash===`lecture-${l.number}`||l.sections.some(s=>s.id===hash));
@@ -22,6 +26,11 @@ try{
   if(hash){requestAnimationFrame(()=>document.getElementById(hash)?.scrollIntoView({block:'start'}))}
  }
  window.addEventListener('hashchange',navigate);navigate();
+ // The passage at the top of the window is where the reader is.
+ let placeTimer;window.addEventListener('scroll',()=>{clearTimeout(placeTimer);placeTimer=setTimeout(()=>{
+  if(scrollY<200)return;
+  const here=passages.filter(s=>s.offsetParent&&s.getBoundingClientRect().top<innerHeight/3).at(-1);if(here)keepPlace(placeKey,here.id);
+ },300)},{passive:true});
  document.getElementById('lecture-query').addEventListener('input',event=>{
   const matches=lectureSearch(lectures,event.target.value),results=document.getElementById('lecture-results');
   results.innerHTML=matches.map(({lecture:l,section:s})=>`<a href="#${esc(s.id)}">${esc(s.title)}<small>Lecture ${l.number} · handwritten ${pageLabel(s.pages)}${s.entry?` · ${esc(s.entry)}`:''}</small></a>`).join('')|| (event.target.value.trim()?'<p>No matching passages.</p>':'');

@@ -48,10 +48,11 @@
 #study-dialog [role=status]:empty{display:none}
 [data-study-mobile],[data-study-menu]{display:none}
 @media(max-width:600px){
+ .split-view .site-actions>[data-open-study]{display:none}
  #study-dialog{width:calc(100vw - 16px);max-height:96dvh;padding:18px 20px}
  #study-dialog h2{font-size:25px}#study-dialog h3{font-size:27px}
  .study-options{gap:10px}.study-definition{padding:14px}
- .reader-controls>[data-open-study]{display:none}
+
  .reading-layout [data-study-menu]{display:block}
  .companion-nav [data-study-mobile]{display:block}
 }

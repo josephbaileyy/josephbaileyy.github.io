@@ -1,6 +1,6 @@
 // Chapter 2 models: event limits, zero-one recurrence, extremes, renewal rewards and slow series.
 // Samples are fixed-seed and reused across control changes, so a control never reshuffles the data.
-import {normalCDF} from './visuals-distributions.js?v=intuition1';
+import {normalCDF} from './visuals-distributions.js?v=review1';
 import {plot,grid,legend,select} from './visuals-transforms.js?v=transforms1';
 const green='#315e4e',gold='#a36b25',faint='#dfe5dc';
 const fmt=(x,d=3)=>Number(x).toFixed(d);
