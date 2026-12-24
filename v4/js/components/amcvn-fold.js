@@ -12,14 +12,15 @@
 //   3. the means are drawn one by one from left to right. Past the first cycle, the
 //      second cycle's dots and time labels are drawn along with them;
 //   4. the fit line is drawn from left to right, and its shading runs down to the axis.
-// A button in the corner then plays it again. Nothing fades. The drop shadows on the fit and means are left off while the
+// A button in the corner then plays it again (figure-turns.js, which also keeps it from
+// playing at the same time as the X17 card). Nothing fades. The drop shadows on the fit and means are left off while the
 // figure moves, since redrawing them every frame makes phones stutter, and come
 // back at the end, when the figure is exactly the still one.
 //
 // Without JavaScript or with reduced motion, the still figure is all there is.
 
 import { INTRO, createIntro, glide, loadFrames } from './amcvn-frame.js';
-import { replayButton } from './replay-button.js';
+import { mountFigureTurn } from './figure-turns.js';
 
 const PATIENCE = 3000; // ms to wait for the opening's pictures once the card is in view
 const HOLD = 500; // ms showing the night in time order
@@ -204,16 +205,13 @@ function finish(figure) {
 
 export function mountAmcvnFold(root) {
   const svg = root?.querySelector('[data-amcvn="dots"]')?.ownerSVGElement;
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  if (!svg || !('IntersectionObserver' in window) || reduce?.matches) return { destroy() {} };
+  if (!svg) return { destroy() {} };
 
   const figure = prepare(svg);
-  const button = replayButton('AM CVn');
-  let raf = 0;
+  const saveData = Boolean(navigator.connection?.saveData);
   let opening = false; // true while the pictures are up
   let pictures = false; // true once they have loaded
-  // Start from the night in time order, so the fold is the first thing seen.
-  start(figure);
+  let used = false; // true once it has played
 
   const open = () => {
     opening = true;
@@ -223,47 +221,48 @@ export function mountAmcvnFold(root) {
     if (opening) figure.intro.finish();
     opening = false;
   };
-  const stop = () => {
-    cancelAnimationFrame(raf);
-    raf = 0;
-    closeOpening();
-    finish(figure);
-    button.classList.remove('is-playing');
-  };
-  const play = () => {
-    button.classList.add('is-playing');
-    let begin; // from the first frame's own clock, which can run behind performance.now()
-    const step = (now) => {
-      begin ??= now + (opening ? INTRO : 0);
-      const ms = now - begin;
-      if (ms >= END || reduce?.matches) {
-        stop();
-        svg.after(button);
-        return;
-      }
-      if (ms < 0) figure.intro.frame(ms + INTRO);
-      else {
-        closeOpening();
-        frame(figure, ms);
-      }
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-  };
-  button.addEventListener('click', () => {
-    if (raf) return;
-    start(figure);
-    if (pictures) open();
-    play();
-  });
 
-  // Fetch the opening's pictures when the card is a screen or so away. The card shows
-  // their dark frame until then, so someone who jumps straight to it sees the opening too.
-  let destroyed = false;
   let arrive;
   const loaded = new Promise((resolve) => {
     arrive = resolve;
   });
+  const turn = mountFigureTurn(svg, 'AM CVn', {
+    // The card shows the opening's dark frame until its pictures are in, so someone who
+    // jumps straight to it sees the opening too.
+    reset() {
+      start(figure);
+      if (used ? pictures : !saveData) open();
+    },
+    load() {
+      if (saveData) return undefined;
+      const late = new Promise((resolve) => {
+        setTimeout(resolve, PATIENCE);
+      });
+      return Promise.race([loaded, late]);
+    },
+    begin() {
+      used = true;
+      if (!pictures) closeOpening();
+      return opening ? -INTRO : 0;
+    },
+    frame(ms) {
+      if (ms < 0) {
+        figure.intro.frame(ms + INTRO);
+        return;
+      }
+      closeOpening();
+      frame(figure, ms);
+    },
+    finish() {
+      closeOpening();
+      finish(figure);
+    },
+    end: END,
+  });
+
+  // Fetch the opening's pictures when the card is a screen or so away.
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  if (saveData || still || !('IntersectionObserver' in window)) return turn;
   const loader = new IntersectionObserver(
     (entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -277,36 +276,12 @@ export function mountAmcvnFold(root) {
     },
     { rootMargin: '100% 0px' },
   );
-  if (navigator.connection?.saveData) arrive();
-  else {
-    open();
-    loader.observe(svg);
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      const late = new Promise((resolve) => {
-        setTimeout(resolve, PATIENCE);
-      });
-      Promise.race([loaded, late]).then(() => {
-        if (destroyed) return;
-        if (!pictures) closeOpening();
-        play();
-      });
-    },
-    { threshold: 0.5 },
-  );
-  observer.observe(svg);
+  loader.observe(svg);
 
   return {
     destroy() {
-      destroyed = true;
       loader.disconnect();
-      observer.disconnect();
-      stop();
-      button.remove();
+      turn.destroy();
     },
   };
 }

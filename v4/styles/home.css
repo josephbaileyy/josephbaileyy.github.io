@@ -792,7 +792,7 @@ h1 em {
   background: var(--home-background);
   box-sizing: border-box;
 }
-/* Added by js/components/amcvn-fold.js and x17-search.js once the animation has played. The corner is
+/* Added by js/components/figure-turns.js once the animation has played. The corner is
    clear of the axis title; while it plays the captions need the room, so the button
    steps aside unless the keyboard is on it. */
 .figure-replay,
