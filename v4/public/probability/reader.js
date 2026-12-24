@@ -1,22 +1,25 @@
 import {sourcePage,coversPage,sourceHeading,sourceReferences,bodyTextSize,matchedSplit} from './reader-state.js?v=reader-fixes1';
 import {readPageText} from './pdf-text.js';
+import {standardName} from './entry-search.js?v=review1';
 // Reader state lives separately from the mathematical content and annotations.
-export function initReader({entries,sections,id,toast}){
+export function initReader({entries,sections,id,toast,buildEntry,buildNearby,buildAll}){
  const $=s=>document.querySelector(s), body=document.body;
  const layout=$('.reader-layout'), source=$('.source-scroll'), companion=$('.companion-pane');
  const params=new URLSearchParams(location.search);
  let split=params.get('view')!=='continuous'&&!params.has('print');
  const pages=entries.flatMap(e=>String(e.page).match(/\d+/g)?.map(Number)||[]),coverage=[Math.min(...pages),Math.max(...pages)];
- let active=entries[0], pageNumber=sourcePage(active), pdf, pdfLibrary, renderTask, textLayer, revision=0, zoom=1, resizeTimer, zoomTimer, zoomAnchor, renderedZoom=1, initialNavigation=true;
+ let drawnHidden=false, active=entries[0], pageNumber=sourcePage(active), pdf, pdfLibrary, renderTask, textLayer, revision=0, zoom=1, resizeTimer, zoomTimer, zoomAnchor, renderedZoom=1, initialNavigation=true;
  const entryForHash=()=>entries.find(e=>'#'+id(e.n)===location.hash)||sections.find(s=>'#'+s.anchor===location.hash)?.entries[0];
  const stored=(key,fallback)=>{try{return localStorage.getItem(key)??fallback}catch{return fallback}};
  const persist=(key,value)=>{try{localStorage.setItem(key,String(value))}catch{}};
  let matchText=stored('probability-notebook-layout','matched')==='matched';
  const ratio=Number(stored('probability-notebook-split','54'));
  layout.style.setProperty('--split',`${Number.isFinite(ratio)?Math.max(30,Math.min(70,ratio)):54}%`);
- body.classList.toggle('nav-hidden',stored('probability-notebook-contents','hidden')==='hidden');
+ // Contents sits beside the panes only where both stay readable; below that it
+ // is a drawer over the page, which opens on request and closes on its own.
+ const drawer=matchMedia('(max-width:1400px)');
+ body.classList.toggle('nav-hidden',drawer.matches||stored('probability-notebook-contents','hidden')==='hidden');
  if(params.has('print'))body.classList.add('print-layout');
- new ResizeObserver(()=>body.style.setProperty('--toolbar-height',`${$('.toolbar').offsetHeight}px`)).observe($('.toolbar'));
 
  // Browser history carries the reading position, independent of personal notes.
  const historyKey='probabilityReader';
@@ -31,7 +34,7 @@ export function initReader({entries,sections,id,toast}){
  function position(){return {index:historyIndex,trail:historyTrail,entry:active?.n||null,page:pageNumber,split,zoom,fitRevision,
   pane:body.dataset.mobilePane||'companion',sourceTop:source.scrollTop,sourceLeft:source.scrollLeft,
   companionTop:companion.scrollTop,windowTop:window.scrollY,
-  sourceReady:$('.pdf-loading').hidden&&$('.pdf-error').hidden&&!!source.querySelector(`canvas[aria-label="Original course notes, page ${pageNumber}"]`)};}
+  sourceReady:!drawnHidden&&$('.pdf-loading').hidden&&$('.pdf-error').hidden&&!!source.querySelector(`canvas[aria-label="Original course notes, page ${pageNumber}"]`)};}
  function rememberPosition(){
   clearTimeout(positionTimer);if(restoring)return;
   history.replaceState({...history.state,[historyKey]:position()},'',location.href);
@@ -71,10 +74,19 @@ export function initReader({entries,sections,id,toast}){
  window.addEventListener('pagehide',rememberPosition);
  $('#history-back').onclick=()=>{rememberPosition();history.back()};
 
+ // The place to return to next time. Opening the notebook without a place set
+ // (no entry or page in the address) does not count as having read there.
+ const lastKey='probability-notebook-last',resume=$('#resume');
+ function rememberPlace(){
+  if(!active||(!entryForHash()&&!new URLSearchParams(location.search).has('page')))return;
+  persist(lastKey,active.n);resume.hidden=true;
+ }
  function updateSelection({scrollSource=false}={}){
+  if(active){buildEntry(active.n);buildNearby(active.n);rememberPlace()}
   document.querySelectorAll('.entry').forEach(a=>a.classList.toggle('is-selected',a.dataset.entry===active?.n));
   document.querySelectorAll('#toc a').forEach(a=>{const selected=a.hash==='#'+id(active?.n||'');a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
   document.querySelectorAll('.toc-group').forEach((group,i)=>{if(sections[i].n===active?.subsection)group.open=true});
+  if(!body.classList.contains('nav-hidden'))showPlaceInContents();
   const index=entries.indexOf(active);
   $('#entry-prev').disabled=index<=0;$('#entry-next').disabled=index<0||index===entries.length-1;
   $('.companion-empty').classList.toggle('is-visible',!active);
@@ -84,6 +96,19 @@ export function initReader({entries,sections,id,toast}){
   for(const e of choices){const b=document.createElement('button');b.className='entry-choice';b.textContent=e.n;b.title=`${e.type}: ${e.title}`;b.setAttribute('aria-label',`${e.type} ${e.n}: ${e.title}`);b.setAttribute('aria-pressed',String(e.n===active?.n));b.onclick=()=>select(e,{scrollSource:true});$('#page-entries').append(b)}
   highlightSource(scrollSource);
  }
+ function showPlaceInContents(){
+  const list=$('aside'),place=$('#toc a.active');if(!place||!place.getClientRects().length)return;
+  const box=list.getBoundingClientRect(),row=place.getBoundingClientRect();
+  if(row.top<box.top+40||row.bottom>box.bottom-40)list.scrollTop+=row.top-box.top-list.clientHeight/3;
+ }
+ function setContents(open,{save=!drawer.matches,returnFocus=false}={}){
+  body.classList.toggle('nav-hidden',!open);
+  if(save)persist('probability-notebook-contents',open?'shown':'hidden');
+  $('#toggle-nav').setAttribute('aria-expanded',String(open));
+  if(open)showPlaceInContents();else if(returnFocus)$('#toggle-nav').focus();
+  if(!drawer.matches)scheduleResize();
+ }
+ const drawerOpen=()=>split&&drawer.matches&&!body.classList.contains('nav-hidden');
  function highlightSource(scroll=false){
   document.querySelectorAll('.source-entry-link').forEach(span=>span.classList.toggle('selected',span.dataset.entry===active?.n));
   if(scroll){const target=document.querySelector('.source-entry-heading.selected');if(target)source.scrollTo({top:Math.max(0,target.getBoundingClientRect().top-source.getBoundingClientRect().top+source.scrollTop-80),behavior:'instant'})}
@@ -111,6 +136,9 @@ export function initReader({entries,sections,id,toast}){
   if(!preservePosition){clearTimeout(zoomTimer);zoomAnchor=null}
   if(!split)return;
   const current=++revision;renderTask?.cancel();textLayer?.cancel();
+  // On a phone the notes can be drawn while their tab is closed. That drawing has
+  // no width to center on, so its scroll position means nothing.
+  drawnHidden=!source.clientWidth;
   $('.pdf-loading').hidden=false;$('.pdf-error').hidden=true;
   try{
    const documentPDF=await loadPDF();if(current!==revision)return;
@@ -190,9 +218,12 @@ export function initReader({entries,sections,id,toast}){
   updateSelection();companion.scrollTop=0;drawPage();
   if(push)rememberPosition();
  }
- function applyView(){body.classList.toggle('split-view',split);body.classList.toggle('continuous-view',!split);$('#view-toggle').textContent=split?'Continuous':'Split reader';$('#toggle-nav').setAttribute('aria-expanded',String(!body.classList.contains('nav-hidden')));if(split)drawPage();else if(active)document.getElementById(id(active.n)).scrollIntoView()}
+ function applyView({place=true}={}){if(!split)buildAll();body.classList.toggle('split-view',split);body.classList.toggle('continuous-view',!split);$('#view-toggle').textContent=split?'Continuous':'Split reader';$('#toggle-nav').setAttribute('aria-expanded',String(!body.classList.contains('nav-hidden')));if(split)drawPage();else if(active&&place)document.getElementById(id(active.n)).scrollIntoView()}
  $('#view-toggle').onclick=()=>{const url=new URL(location);if(!split)url.searchParams.delete('view');else url.searchParams.set('view','continuous');pushURL(url);split=!split;applyView();rememberPosition()};
- $('#toggle-nav').onclick=()=>{body.classList.toggle('nav-hidden');persist('probability-notebook-contents',body.classList.contains('nav-hidden')?'hidden':'shown');$('#toggle-nav').setAttribute('aria-expanded',String(!body.classList.contains('nav-hidden')));scheduleResize()};
+ $('#toggle-nav').onclick=()=>setContents(body.classList.contains('nav-hidden'));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&drawerOpen()&&!document.querySelector('dialog[open]')){event.preventDefault();setContents(false,{returnFocus:true})}});
+ document.addEventListener('pointerdown',event=>{if(drawerOpen()&&!event.target.closest('aside,#toggle-nav'))setContents(false)});
+ drawer.addEventListener('change',()=>setContents(!drawer.matches&&stored('probability-notebook-contents','hidden')==='shown',{save:false}));
  $('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Use your browser’s full-screen command to expand the reader.')}};
  document.addEventListener('fullscreenchange',()=>{$('#fullscreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen';scheduleResize()});
  $('#entry-prev').onclick=()=>select(entries[entries.indexOf(active)-1],{scrollSource:true});$('#entry-next').onclick=()=>select(entries[entries.indexOf(active)+1],{scrollSource:true});
@@ -246,7 +277,10 @@ export function initReader({entries,sections,id,toast}){
  const endTouch=event=>{if(event.touches.length<2)touchPinch=null};
  source.addEventListener('touchend',endTouch);source.addEventListener('touchcancel',endTouch);
  document.querySelectorAll('[data-pane]').forEach(button=>button.onclick=()=>{setPane(button.dataset.pane);rememberPosition();if(button.dataset.pane==='source')scheduleResize()});
- document.addEventListener('click',event=>{const link=event.target.closest('a[href^="#"]');if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const hash=link.getAttribute('href');const e=entries.find(e=>'#'+id(e.n)===hash)||sections.find(s=>'#'+s.anchor===hash)?.entries[0];if(!e)return;event.preventDefault();select(e,{scrollSource:true});if(matchMedia('(max-width:850px)').matches){body.classList.add('nav-hidden');$('#toggle-nav').setAttribute('aria-expanded','false')}});
+ document.addEventListener('click',event=>{const link=event.target.closest('a[href^="#"]');if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const hash=link.getAttribute('href');const e=entries.find(e=>'#'+id(e.n)===hash)||sections.find(s=>'#'+s.anchor===hash)?.entries[0];if(!e)return;event.preventDefault();
+  // “p. 42” goes to the printed page. On a phone that is the other tab.
+  if(split&&link.closest('.entry-meta')){select(e,{push:false,scrollSource:true});if(matchMedia('(max-width:900px)').matches){setPane('source');scheduleResize()}rememberPosition();return}
+  select(e,{scrollSource:true});if(drawerOpen())setContents(false)});
  function fromURL(){
   if(lastURL===location.href&&historyIndex===history.state?.[historyKey]?.index)return;lastURL=location.href;clearTimeout(positionTimer);
   const p=history.state?.[historyKey];
@@ -269,11 +303,15 @@ export function initReader({entries,sections,id,toast}){
  divider.addEventListener('pointermove',event=>{if(!divider.hasPointerCapture(event.pointerId))return;const bounds=layout.getBoundingClientRect();setRatio((event.clientX-bounds.left)/bounds.width*100)});
  divider.addEventListener('pointerup',event=>{if(divider.hasPointerCapture(event.pointerId))divider.releasePointerCapture(event.pointerId);body.classList.remove('resizing');scheduleResize()});
  divider.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home'].includes(event.key)){event.preventDefault();if(event.key==='Home')$('#match-text').click();else setRatio(Number.parseFloat(layout.style.getPropertyValue('--split'))+(event.key==='ArrowLeft'?-3:3))}});
- function scheduleResize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(split&&$('.source-pane').clientWidth){if(!restoring&&$('.pdf-page canvas')){pendingRestore=position();restoring=true}drawPage()}},180)}
+ function scheduleResize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(split&&$('.source-pane').clientWidth){if(drawnHidden){drawPage({scrollSource:true});return}if(!restoring&&$('.pdf-page canvas')){pendingRestore=position();restoring=true}drawPage()}},180)}
  new ResizeObserver(scheduleResize).observe($('.source-pane'));
  setPane('companion');
  const initial=entryForHash();if(initial){active=initial;pageNumber=sourcePage(initial)}else if(params.has('page')){const n=Number(params.get('page'));if(Number.isInteger(n)&&n>=1&&n<=386){pageNumber=n;active=entries.find(e=>coversPage(e,n))||null}}
  const saved=history.state?.[historyKey];
+ const last=(!saved||saved.entry===entries[0].n)&&!initial&&!params.has('page')&&split&&entries.find(e=>e.n===stored(lastKey,''));
+ if(last&&last!==entries[0]){
+  const link=resume.querySelector('a');link.href='#'+id(last.n);link.textContent=`${last.type} ${last.n} · ${standardName(last)||last.title}`;resume.hidden=false;
+ }
  if(saved){restoring=true;pendingRestore={...saved,readingRestored:false};active=entries.find(e=>e.n===saved.entry)||null;pageNumber=saved.page;zoom=restoredZoom(saved);setPane(saved.pane);historyEnd=Math.max(historyEnd,saved.index)}
- updateSelection();applyView();restoreReadingPosition();if(!split)finishRestore();rememberPosition();historyButtons();
+ updateSelection();applyView({place:!!initial});restoreReadingPosition();if(!split)finishRestore();rememberPosition();historyButtons();
 }

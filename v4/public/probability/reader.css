@@ -1,15 +1,13 @@
 /* The original continuous notebook remains available through the view switch. */
 :root{--split:54%;--nav-width:250px}
 [hidden]{display:none!important}
-.reader-controls,.page-controls,.companion-nav{font:12px/1.4 system-ui}
-.reader-controls{display:flex;align-items:center;gap:7px}
-.toolbar .notebook-title{font:18px Georgia;letter-spacing:0;color:var(--ink);white-space:nowrap}
-.toolbar{padding:0 22px;gap:14px}
+.page-controls,.companion-nav{font:12px/1.4 system-ui}
+
 .source-pane,.pane-divider,.companion-nav,.companion-empty,.mobile-tabs{display:none}
 body.split-view{height:100dvh;overflow:hidden}
 .split-view aside{width:var(--nav-width);padding:25px 20px;z-index:12}
 .split-view .main-wrap{margin-left:var(--nav-width);height:100dvh;display:flex;flex-direction:column;min-width:0}
-.split-view .toolbar{flex-shrink:0;height:64px;position:relative}
+
 .split-view .reader-layout{display:grid;grid-template-columns:minmax(0,var(--split)) 10px minmax(0,1fr);min-height:0;flex:1}
 .split-view .source-pane{display:flex;flex-direction:column;min-width:0;min-height:0;background:#e9eae4}
 .page-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;background:#f4f4ee;flex-wrap:wrap;border-bottom:1px solid var(--line)}
@@ -39,6 +37,10 @@ body.split-view{height:100dvh;overflow:hidden}
 .split-view .visual{margin-top:24px}
 .split-view .visual-body{padding:18px}
 .split-view .companion-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:20px 30px 0;max-width:850px;margin:auto}
+.split-view .resume:not([hidden]){margin:20px 30px 0;max-width:790px}
+@media(max-width:1150px){.split-view .resume:not([hidden]){margin:16px 22px 0}}
+@media(max-width:600px){.split-view .resume:not([hidden]){margin:14px 14px 0}}
+.continuous-view .resume{display:none}
 .split-view .companion-empty.is-visible{display:block;padding:35px 30px;color:var(--muted);font:15px/1.8 Georgia}
 .companion-empty h2{font-size:26px;color:var(--ink)}
 .split-view.nav-hidden aside{display:none}
@@ -56,22 +58,28 @@ button:disabled{opacity:.4;cursor:default}
 .textLayer .source-entry-link{color:transparent;font:inherit;text-decoration:none;cursor:pointer;border-radius:2px;box-shadow:0 0 0 2px #b8955944;background:#b8955922}
 .textLayer .source-entry-link:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .textLayer .source-entry-heading.selected{background:#72947c44;box-shadow:0 0 0 2px #72947c55}
-@media(max-width:1150px){:root{--nav-width:215px}.toolbar .notebook-title{font-size:16px}.toolbar{padding:0 14px}.split-view main{padding:22px}.split-view .companion-nav{padding:17px 22px 0}.page-controls{padding:9px}.split-view .entry h3{font-size:26px}.split-view .visual-body{padding:14px}}
-@media(max-width:850px){.split-view aside{display:none}.split-view .main-wrap{margin-left:0}.split-view aside{position:fixed;inset:64px auto 0 0;width:260px;box-shadow:5px 0 30px #26382930}.split-view:not(.nav-hidden) aside{display:block}.split-view .skip{left:20px}.toolbar .notebook-title{display:none}}
-@media(max-width:600px){.split-view .toolbar{height:auto;min-height:64px;padding:10px 12px}.reader-controls{gap:4px}.reader-controls button{font-size:11px;padding:7px}.split-view .reader-layout{display:block;overflow:hidden}.split-view .source-pane,.split-view .companion-pane{height:100%}.split-view .pane-divider{display:none}.split-view .mobile-tabs{display:flex;flex-shrink:0;border-bottom:1px solid var(--line);background:var(--paper);padding:6px 12px;gap:6px}.mobile-tabs button{flex:1}.mobile-tabs button[aria-pressed=true]{background:var(--green);color:white}.split-view[data-mobile-pane=source] .companion-pane,.split-view[data-mobile-pane=companion] .source-pane{display:none}.source-scroll{padding:14px 10px 25px}.split-view main{padding:24px 18px}.split-view aside{top:110px}.split-view .companion-nav{padding:18px 18px 0}}
-@media print{body.split-view{height:auto;overflow:visible}.split-view .main-wrap{display:block;height:auto;margin:0}.split-view .reader-layout{display:block}.source-pane,.pane-divider,.companion-nav,.companion-empty,.mobile-tabs,.reader-controls{display:none!important}.split-view .companion-pane{overflow:visible}.split-view main{max-width:none;padding:0}.split-view main> :not(#entries),.split-view .entry,.split-view .batch-intro{display:block}.split-view .entry{padding-top:15pt;margin-top:15pt;border-top:1px solid #ddd}.split-view .entry h3{font-size:17pt}.split-view .plain{font-size:11pt}.split-view .statement{font-size:11pt}.split-view .visual-body{font-size:10pt}}
+@media(max-width:1150px){:root{--nav-width:215px}.split-view main{padding:22px}.split-view .companion-nav{padding:17px 22px 0}.page-controls{padding:9px}.split-view .entry h3{font-size:26px}.split-view .visual-body{padding:14px}}
+/* Contents takes its own column only where the notes and the entry both keep a
+   readable width. Below that it is a drawer; reader.js uses the same width. */
+@media(max-width:1400px){
+ .split-view aside{position:fixed;inset:var(--toolbar-height,64px) auto 0 0;width:min(330px,90vw);box-shadow:5px 0 30px #26382930}
+ .split-view .main-wrap{margin-left:0}
+ .split-view .skip{left:20px}
+ .split-view aside #toc{display:block;max-height:none;overflow:visible}
+ .split-view #toc .toc-group a{display:flex;width:auto;min-width:0;margin:0;border:0;border-left:2px solid transparent;font-size:13px}
+ .split-view #toc .toc-group a.active{border-left-color:var(--green)}
+ .split-view #toc .toc-group>summary{font-size:13px}
+}
+@media(max-width:600px){.split-view .reader-layout{display:block;overflow:hidden}.split-view .source-pane,.split-view .companion-pane{height:100%}.split-view .pane-divider{display:none}.split-view .mobile-tabs{display:flex;flex-shrink:0;border-bottom:1px solid var(--line);background:var(--paper);padding:6px 12px;gap:6px}.mobile-tabs button{flex:1}.mobile-tabs button[aria-pressed=true]{background:var(--green);color:white}.split-view[data-mobile-pane=source] .companion-pane,.split-view[data-mobile-pane=companion] .source-pane{display:none}.source-scroll{padding:14px 10px 25px}.split-view main{padding:24px 18px}.split-view .companion-nav{padding:18px 18px 0}}
+@media print{body.split-view{height:auto;overflow:visible}.split-view .main-wrap{display:block;height:auto;margin:0}.split-view .reader-layout{display:block}.source-pane,.pane-divider,.companion-nav,.companion-empty,.mobile-tabs{display:none!important}.split-view .companion-pane{overflow:visible}.split-view main{max-width:none;padding:0}.split-view main> :not(#entries),.split-view .entry,.split-view .batch-intro{display:block}.split-view .entry{padding-top:15pt;margin-top:15pt;border-top:1px solid #ddd}.split-view .entry h3{font-size:17pt}.split-view .plain{font-size:11pt}.split-view .statement{font-size:11pt}.split-view .visual-body{font-size:10pt}}
 body.print-layout{overflow:auto;height:auto}.print-layout .main-wrap,.print-layout .reader-layout{display:block;height:auto}.print-layout .main-wrap{margin:0}.print-layout .source-pane,.print-layout .pane-divider,.print-layout .companion-nav,.print-layout .companion-empty,.print-layout .mobile-tabs{display:none!important}.print-layout .companion-pane{overflow:visible}.print-layout main> :not(#entries),.print-layout .entry,.print-layout .batch-intro{display:block}.print-layout main{max-width:850px;padding:40px}
 
-/* Definition links remain recognizable without distracting from the mathematics. */
-.definition-link{text-decoration:none;text-decoration-thickness:1px}
-.definition-link:hover,.definition-link:focus-visible{text-decoration-line:underline;text-decoration-style:solid}
-.toolbar .reader-controls{flex-wrap:wrap}
-.toolbar{height:auto!important;min-height:64px;padding-top:8px;padding-bottom:8px}
+/* Definition links carry a quiet dotted line, so that color is not the only sign of a link. */
+.definition-link{text-decoration:underline dotted 1px;text-decoration-color:currentColor;text-underline-offset:4px}
+.definition-link:hover,.definition-link:focus-visible{text-decoration-style:solid}
+
 .companion-pane,.source-scroll{-webkit-overflow-scrolling:touch}
-@media(max-width:1100px){
- .toolbar .notebook-title{display:none}
- .toolbar .reader-controls button{min-height:44px}
-}
+
 @media(max-width:900px){
  .split-view .reader-layout{display:block;overflow:hidden}
  .split-view .source-pane,.split-view .companion-pane{height:100%}
@@ -82,24 +90,18 @@ body.print-layout{overflow:auto;height:auto}.print-layout .main-wrap,.print-layo
  .split-view[data-mobile-pane=source] .companion-pane,.split-view[data-mobile-pane=companion] .source-pane{display:none}
  .split-view main{max-width:760px;margin:auto}
  .split-view .companion-nav{max-width:760px}
- .split-view aside{position:fixed;top:var(--toolbar-height,64px);bottom:0;left:0;width:min(320px,90vw);box-shadow:5px 0 30px #26382930;z-index:12}
- .split-view:not(.nav-hidden) aside{display:block}
- .split-view .main-wrap{margin-left:0}
- .split-view aside #toc{display:block;max-height:none;overflow:visible}
- .split-view #toc .toc-group a{display:flex;width:100%;margin:0;min-height:44px;align-items:center}
+ .split-view #toc .toc-group a{min-height:44px;align-items:center}
  .page-controls button,.page-controls input,.entry-choice,.companion-nav button{min-height:44px}
  .page-entries{max-height:112px;overflow:auto}
  .visual-body button,.visual-body select{min-height:44px}
  .controls input[type=range]{min-height:32px}
  summary{min-height:44px;display:flex;align-items:center}
+ .entry-meta a{display:flex;align-items:center;min-height:44px;padding-left:16px;font-size:12px}
  .notes textarea,.page-controls input{font-size:16px}
  .split-view .main-wrap{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
- .split-view .toolbar{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+
 }
 @media(max-width:600px){
- .toolbar{gap:6px;align-items:center}
- .toolbar .reader-controls{gap:4px;flex:1}
- .reader-controls button{font-size:12px!important;padding:7px 9px!important}
  .split-view .entry h3{font-size:28px}
  .split-view .plain{font-size:18px}
  .split-view .statement{padding:16px}
@@ -109,25 +111,13 @@ body.print-layout{overflow:auto;height:auto}.print-layout .main-wrap,.print-layo
 }
 @media print{.definition-link{color:inherit;text-decoration:none}}
 .print-layout .definition-link{color:inherit;text-decoration:none}
-@media(max-width:900px){
- #toc .toc-group>summary::before{content:'▸';margin-right:8px}
- #toc .toc-group[open]>summary::before{content:'▾'}
-}
 html:has(body.split-view){scroll-behavior:auto}
 .split-view .source-scroll,.split-view .companion-pane{scroll-behavior:auto}
 /* On phone tabs the PDF fits its width; pinch/zoom handles the reading size. */
 @media(max-width:900px){#match-text{display:none}}
 
-/* Reserve the toolbar for finding and moving through lessons. */
-.toolbar .reader-controls{margin-left:auto}
-.toolbar .site-home{font:13px/1.4 system-ui;letter-spacing:0;white-space:nowrap;text-decoration:none}
 #history-back[hidden]{display:none}
 .sidebar-foot button{border:0;background:none;padding:0;font:12px system-ui;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:600px){
- .toolbar .reader-controls{flex:none;margin-left:0;flex-wrap:nowrap}
- .reader-controls button{font-size:11px!important;padding:7px!important}
- .toolbar .site-home{display:flex;align-items:center;min-height:44px;font-size:12px}
-}
 
 /* First-visit orientation; shown in the split reader until dismissed. */
 .welcome{display:none}

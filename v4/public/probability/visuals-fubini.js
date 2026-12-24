@@ -4,7 +4,7 @@ const text=(x,y,s,anchor='start')=>`<text x="${x}" y="${y}" text-anchor="${ancho
 const line=(x,y,u,v,color=INK)=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${color}" stroke-width="2"/>`;
 export const fubiniSteps=[
  {label:'Read a slice',title:'From two curves to one gap.',
-  body:'The blue lower curve is f(x) = x²; the purple upper curve is g(x) = 2x − x². Both rise, but their gap grows and then shrinks. Fix x: the left plot locates the two endpoints; the right plot records their difference, L(x) = g(x) − f(x).',
+  body:'The solid lower curve is f(x) = x²; the dashed upper curve is g(x) = 2x − x². Both rise, but their gap grows and then shrinks. Fix x: the left plot locates the two endpoints; the right plot records their difference, L(x) = g(x) − f(x).',
   question:'Move x. Watch the two endpoints on the left become one height on the right.',
   why:'At x = 0.4 the slice runs from y = 0.16 to y = 0.64. Its length is 0.48, so the right graph contains the point (0.4, 0.48). Integrating over y removes the y-coordinate and produces one number for each x: L(x) = ∫h(x,y)dy = g(x) − f(x) = 2x − 2x². The right graph moves every slice down to start at zero, preserving its length. For a general h this output is a weighted integral; it is a length here because h is an indicator.'},
  {label:'Add the slices',title:'Slide the slices down. Keep the same area.',
@@ -39,7 +39,7 @@ export function fubiniFrame({stage=0,t=.4,dir=0,view=0}){
  const polygon=(points,color,opacity=1)=>`<polygon points="${points.map(([x,y])=>`${X(x)},${Y(y)}`).join(' ')}" fill="${color}" opacity="${opacity}"/>`;
  let region=`<rect x="48" y="25" width="190" height="190" fill="#f0f2eb"/>`+polygon(m.polygon,PALE);
  if(stage>0)region+=polygon(m.sweptPolygon,GOLD,.35);
- region+=`<path d="M48 215 Q143 215 238 25" fill="none" stroke="${BLUE}" stroke-width="2.5"/><path d="M48 215 Q143 25 238 25" fill="none" stroke="${PURPLE}" stroke-width="2.5"/>`;
+ region+=`<path d="M48 215 Q143 215 238 25" fill="none" stroke="${BLUE}" stroke-width="2.5"/><path d="M48 215 Q143 25 238 25" fill="none" stroke="${PURPLE}" stroke-width="2.5" stroke-dasharray="8 4"/>`+text(205,150,'f')+text(84,72,'g');
  region+=line(48,215,238,215)+line(48,25,48,215);
  if(horizontal)region+=line(X(m.bottom),Y(t),X(m.top),Y(t),GOLD);
  else region+=line(X(t),Y(m.bottom),X(t),Y(m.top),GOLD);

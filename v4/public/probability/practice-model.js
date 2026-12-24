@@ -1,4 +1,4 @@
-import {escapeHTML,paragraphsHTML} from './lecture-model.js';
+import {escapeHTML,paragraphsHTML} from './lecture-model.js?v=review1';
 export {escapeHTML,paragraphsHTML};
 export const entryHref=n=>`./#entry-${n.replaceAll('.','-')}`;
 export const lectureHref=id=>`lectures.html#${id}`;

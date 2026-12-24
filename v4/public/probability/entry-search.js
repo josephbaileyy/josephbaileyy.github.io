@@ -1,4 +1,4 @@
-import {definitions} from './definitions.js?v=chapter3';
+import {definitions} from './definitions.js?v=review1';
 const normalize=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/['’]s\b/g,'').replace(/[^\p{L}\p{N}.]+/gu,' ').trim();
 const plain=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/&(?:lt|gt|amp|quot|#39);/g,' ');
 // Search-only names supplement the reviewed link index without changing in-text links.
@@ -46,6 +46,22 @@ const namesFor=e=>concepts.filter(d=>d.entry===e.n);
 export function entrySearchLabel(e){
  const names=namesFor(e).map(d=>d.label).join(' · ');
  return `${e.type} ${e.n}${names?` (${names})`:''}`;
+}
+// Every name and abbreviation a numbered result goes by.
+export const resultNames=n=>concepts.filter(d=>d.entry===n).flatMap(d=>[d.label,...d.aliases]).join(' ');
+// The name a textbook would use, for lists whose titles are in plain language.
+// Empty when the title already says it.
+export function standardName(e){
+ const title=normalize(e.title).split(' ');
+ const words=label=>normalize(label).replace(/\b(theorem|lemma|inequality|law|laws|definition)\b/g,'').split(' ').filter(w=>w&&w!=='of'&&w!=='the');
+ return namesFor(e).map(d=>d.label).filter(label=>!words(label).every(w=>title.includes(w))).join(' · ');
+}
+// Names, titles and numbers only: a list of figures should not match on every
+// statement that happens to mention a word.
+export function matchesHeading(e,query='',extra=''){
+ const names=namesFor(e).flatMap(d=>[d.label,...d.aliases]);
+ const text=normalize(`${e.type} ${e.n} ${e.title} ${names.join(' ')} ${plain(extra)}`);
+ return normalize(query).split(/\s+/).filter(Boolean).every(t=>text.includes(t));
 }
 export function searchEntries(entries,query='',type='') {
  const normalized=normalize(query),tokens=normalized.split(/\s+/).filter(Boolean);

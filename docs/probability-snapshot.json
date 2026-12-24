@@ -1,18 +1,18 @@
 {
-  "sourceCommit": "af0aa7b9f7e305b302c1ca025089335954d98ac1",
+  "sourceCommit": "e3d6c124219605452296e16aafef7d3ebcae1bbd",
   "url": "https://josephrbailey.com/probability/",
   "files": [
     {
       "file": "app.js",
-      "sha256": "97523adbc9a248ffafc4df461de1e3c681d644e14e76bcd75cea1556a9aa6822"
+      "sha256": "df69415d3c6398dc69a8e9179ef864117620f421bd86f7b5add5fc2b876adcb7"
     },
     {
       "file": "appearance.css",
-      "sha256": "8cec42eec8d4540785008ec3dbf37c8aa939a722d9d17c163600777d8afb7e44"
+      "sha256": "3917ffcab97cc385b6a4bfa4b27d3602ed54766b18065b628413e4f9355aa7c2"
     },
     {
       "file": "appearance.js",
-      "sha256": "79f2af922c7dec8f1472a6873cec52db4e610a72445032585a8ee8f93903746d"
+      "sha256": "26a032542a083e7e515d358752d7e342176a97545f690a6cce2a77772982319d"
     },
     {
       "file": "content/book.js",
@@ -112,11 +112,11 @@
     },
     {
       "file": "definitions.js",
-      "sha256": "f0572800c7301d12b60010083340b5e9b71bc62aeddd761e660352aedcee3b2e"
+      "sha256": "756be42b8053e302c7371d5184f2c02e3d606d5f4ede73aff0a9b1a610a6f667"
     },
     {
       "file": "design-prototypes.html",
-      "sha256": "6edbac526fe24306fe1f9a4fa5cdd2b774d77af7c2784995d56d6fa1b7fc5c02"
+      "sha256": "ec3e6b56e8c7c228093961f439227cee2db56b780c08eca0df14f11833e95960"
     },
     {
       "file": "downloads/homework-1-4-compact.pdf",
@@ -128,19 +128,19 @@
     },
     {
       "file": "entry-search.js",
-      "sha256": "2245112f2faaf060c462d2fd1c928189ca5e347ea40a61e4134a210d4a5e2e2b"
+      "sha256": "e957f36ac03ec63507982fe4261955c94920e88b54b70a20e51586638f37dfa9"
     },
     {
       "file": "explanations.html",
-      "sha256": "f8b543b95a1eff9376ea38d26f490cc30160679ab6e38188a0ffcd19f19d45d9"
-    },
-    {
-      "file": "explanations.js",
-      "sha256": "27ea573adf9ad64555ac75a78672a0d237132e29fc9701587ea3df61e5b9c564"
+      "sha256": "ec3e6b56e8c7c228093961f439227cee2db56b780c08eca0df14f11833e95960"
     },
     {
       "file": "fubini-prototypes.html",
       "sha256": "e8c30e7b01ec7a7073bc8be12969f12da630056c90218865b17d16ac99781863"
+    },
+    {
+      "file": "header.css",
+      "sha256": "545e3f5b4c91ad938ade182b17eb8452514928b890508e8a3fd8d78000a2e718"
     },
     {
       "file": "icon.svg",
@@ -152,15 +152,19 @@
     },
     {
       "file": "index.html",
-      "sha256": "10909bb90611e506dd75aa5626bb2b75fb300cfed2ce885e2493a757f023dd45"
+      "sha256": "23b03b9ba91b8ae2177f59d59c6f257664ecab3f726503d64b69b08685542add"
     },
     {
       "file": "intuition-models.js",
       "sha256": "c7e206f7de78b16c1b5e44eb12c46959784ce5f5155ec51894a98e1312f7a926"
     },
     {
+      "file": "last-place.js",
+      "sha256": "879663d9959f38347a24120433fd6d43d20fb767f262ab667bb067b9f3fc94ba"
+    },
+    {
       "file": "lecture-app.js",
-      "sha256": "dbf3630364a3975c803baa9451ca1a8b48586c4c48264fe811cc1fdbaaec0a15"
+      "sha256": "5a5648f2bef13b0b15c2f81ea960ea66b162612276c9ff3becf9c8f5af514729"
     },
     {
       "file": "lecture-diagrams.js",
@@ -172,7 +176,7 @@
     },
     {
       "file": "lecture-model.js",
-      "sha256": "914675def5fce5264310b9606359e69562847144a453c353036e2cd1260e6014"
+      "sha256": "1045f0828db862bf006ccd68ab7e1143f0f4db8a30398a5159936df417c75633"
     },
     {
       "file": "lectures/lecture-1.json",
@@ -216,11 +220,11 @@
     },
     {
       "file": "lectures.css",
-      "sha256": "0fabbc1229ed93d0223127c9087df7fd62871068882015019b0717558c21a21d"
+      "sha256": "ec995a2e69a4b058e704544ced5983e133a80c9f4c162eb2c42cfa3de0b3e407"
     },
     {
       "file": "lectures.html",
-      "sha256": "b9400df7ee9971dd5765adfe84c634c06daea090005e014cbfd7b468a5a0c632"
+      "sha256": "ee68dc663f2e40eb1569cfe9283f0bd5c4e84d4d49d890833b7cda996dda89cc"
     },
     {
       "file": "math.js",
@@ -229,6 +233,10 @@
     {
       "file": "og.png",
       "sha256": "6f0853c7156856dc7c33335e25806c6b7196608412efdbfdc7e1d5036b2be39a"
+    },
+    {
+      "file": "overflow-hint.js",
+      "sha256": "5b152f2d8affae7aed3ba7d29efcf1d17e857616a1ce77aa2b6421a68087fd45"
     },
     {
       "file": "pdf-text.js",
@@ -240,7 +248,7 @@
     },
     {
       "file": "practice-model.js",
-      "sha256": "57b9686cbfed74dd761546f7c8efecf39966c0664044aab214f981951a75a36c"
+      "sha256": "42e46f6f9f67b67888b773cad47cbf22aab1099838c6b7a571197627ac8ee9bb"
     },
     {
       "file": "practice-paths.js",
@@ -252,15 +260,15 @@
     },
     {
       "file": "practice.css",
-      "sha256": "bb5b888904421ba0f3b2bb10517260a6ce1675b42786376159ed022be5d6a3db"
+      "sha256": "9b2d94afef4b15ce40f1229c6ef1a1804f56598584ec5a4162731d8504d5050f"
     },
     {
       "file": "practice.html",
-      "sha256": "206181d98b2a87e53039ba8ada17e4a661b61e617484ea7b782ae97c6f7e491c"
+      "sha256": "6c9144b1e0a97fdf3ddfa34f48f6d606f20e44c4e3ed27336e1afa99b265a8b1"
     },
     {
       "file": "practice.js",
-      "sha256": "2b8ca464a71caee5098109072c0ab6f981bdc7b58349411d4cd278d2602abb1d"
+      "sha256": "c3e70ceaabcdc96a89b85258034b0502c3d45f4848d6486ea65cfdc505c743aa"
     },
     {
       "file": "print.css",
@@ -276,11 +284,11 @@
     },
     {
       "file": "reader.css",
-      "sha256": "d9f76d88bfe6d664732501974366d4685b14abc4ac38d9f816d06d390c625532"
+      "sha256": "63b50c06c8fb16eb7798cbe3d9798929fb2bbe79566ba3d611e50998e1695871"
     },
     {
       "file": "reader.js",
-      "sha256": "542f3db845f88d88e862f00b8a1c133c8ad9afb12f74c172a82d034d603fd9a8"
+      "sha256": "e41592680b210daa120e022b18d14eb2d14df0bef99872433187cabb835c9556"
     },
     {
       "file": "reasoning.css",
@@ -304,7 +312,7 @@
     },
     {
       "file": "study.css",
-      "sha256": "f8d863128af7566c66bb222ef4a8a61f061b2698bfa9cc646a5042c145ae9853"
+      "sha256": "dfd7b70cb6b7d7aaebe95730a12b1515e9fd0fcfa26f15d61e84271020948ffc"
     },
     {
       "file": "study.js",
@@ -312,7 +320,7 @@
     },
     {
       "file": "style.css",
-      "sha256": "057d5a88448fc5a685aaa98160a67d87cc10d594a0d488114df6feecb17c060e"
+      "sha256": "6c1d00128c5a1be24d59c468660d24b3208115caf317fb5ac4cbf10670096adf"
     },
     {
       "file": "vendor/KATEX-LICENSE",
@@ -1460,11 +1468,11 @@
     },
     {
       "file": "visuals-1-1-3.js",
-      "sha256": "24b4875d5bb2cfb19edaf4c1cab87448a6f61a5d69dc979d1e7d74c3bae926a0"
+      "sha256": "373314c23f3c06f42ee5669a943069f5a66bfb5b426566fa5b1a1afe736b5319"
     },
     {
       "file": "visuals-asymptotics.js",
-      "sha256": "1c9a117d93cb9887cb42dd23ae9ed2502a1ea60772e8360e02fc2835a20ca7be"
+      "sha256": "867430794ed7987edbab4d77b9e91fc50e1fc1ef89f0c92d8bc111ac021b6496"
     },
     {
       "file": "visuals-borel.js",
@@ -1472,11 +1480,11 @@
     },
     {
       "file": "visuals-convergence.js",
-      "sha256": "923a4f3aff7febb2531b3c0d79f70e4f4985d26b4a9707cb272190bc1a2cb76f"
+      "sha256": "cbb86d611f50740e9b7ff0857070ad0e16013d839aa12ed7bb75e59f24fd7c8f"
     },
     {
       "file": "visuals-distributions.js",
-      "sha256": "07797c824e0406f5981e49f268e8d9742e4da998d6b1a19419651fb63ca60b19"
+      "sha256": "fd80a323365e71e2bf855bb9863e271569c0de8013455ad1774defe76585b288"
     },
     {
       "file": "visuals-eventual-bound.js",
@@ -1488,7 +1496,7 @@
     },
     {
       "file": "visuals-fubini.js",
-      "sha256": "f55f262c3d7e50fa24e384fb18682f7d0aff2d4e4419c543d74b6857f04109b8"
+      "sha256": "3f93c59d803df686d36278e87a3eb9092f47be5bcd8c96324a577dae7fe7ba3a"
     },
     {
       "file": "visuals-generated.js",
@@ -1496,15 +1504,15 @@
     },
     {
       "file": "visuals-independence.js",
-      "sha256": "2aad63dab56e76b7c3a2fbde91621d233d4bab52164a1d9144a5d87e31b6f3cc"
+      "sha256": "a404b93ace16d63d0d1045ee30fe34558d787bfa7aaa2dacb7563d00ab5e5b9c"
     },
     {
       "file": "visuals-index.js",
-      "sha256": "4da871dcafe3adf17487372a8fec620e5b0f8a3935920cfb4957db279cceeea3"
+      "sha256": "5a2a36b376d4fefe4641bf166a16c98c2c94c66688edb4eef78b1c19310f8bcd"
     },
     {
       "file": "visuals-inequalities.js",
-      "sha256": "509c0e7b299c5d679fb6ff9cff4fb8383d188e1f1caadd0da8b67980822af6a4"
+      "sha256": "1fed7d8e163da0cdb4b33c5be8fc0afbca1b3828b3352534f89f77137b3ea1bb"
     },
     {
       "file": "visuals-integrability.js",
@@ -1520,7 +1528,7 @@
     },
     {
       "file": "visuals-lln.js",
-      "sha256": "3141825a3cd782b28af064a5fa1e4503f7c410ec27294032bdeb607eaf75f2f9"
+      "sha256": "465afaf6945f432a3493df889baba8bfb30afd67a644af54bfd617554ae10d88"
     },
     {
       "file": "visuals-pointwise.js",
@@ -1556,11 +1564,11 @@
     },
     {
       "file": "visuals.css",
-      "sha256": "73b5724ab215e1338b1bffdb2590a71a76567f4cdee9b8300431c7901214ded2"
+      "sha256": "1a0b73e0cd3ce332253b848a91d5d5a2d3231efdbcab57725bc1e22c3908737f"
     },
     {
       "file": "visuals.html",
-      "sha256": "848356e9a6fd6cab90481b13986090ff201b4f745f87d98d58c1e47c302c0df7"
+      "sha256": "a3bde4a11e2babc5ffa26fe10ce21e0ca805c2064564888f34736f5df11f0576"
     }
   ]
 }
