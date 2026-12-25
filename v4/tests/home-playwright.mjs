@@ -72,7 +72,8 @@ try {
   assert.equal(await topPost.count(), 1);
   const firstPost = await topPost.getAttribute('href');
   assert.match(firstPost, /\/p\/DhN2C5eIJBM\/$/);
-  assert.equal(await instagram.locator('.ig-profile').isVisible(), true);
+  // The handle comes in once the photos have landed again after the film.
+  await instagram.locator('.ig-profile').waitFor();
   await instagram.getByRole('button', { name: 'Next Instagram post' }).click();
   assert.match(await topPost.getAttribute('href'), /DdXkvjlj4eb/);
   await page.keyboard.press('ArrowLeft');

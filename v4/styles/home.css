@@ -3661,7 +3661,6 @@ footer nav {
   --deal-step: 230ms;
   --ask-start: 1500ms;
   --answer-start: 1850ms;
-  --foot-start: 2300ms;
 }
 .ig-card {
   --from: 58vw 30vh;
@@ -3681,7 +3680,6 @@ footer nav {
     --move-start: 2450ms;
     --deal-start: 3000ms;
     --deal-step: 170ms;
-    --foot-start: 3850ms;
   }
   .ig-card {
     --from: 130vw 24vh;
@@ -3726,8 +3724,13 @@ footer nav {
   [data-opening] .length button + button {
     animation-delay: calc(var(--answer-start) + 110ms);
   }
-  [data-opening] .ig-foot {
-    animation: rise-in 800ms var(--foot-start) ease-out both;
+  /* The handle and the buttons wait, out of reach, until the last photo has landed. */
+  [data-opening]:not([data-deal]) .ig-foot {
+    visibility: hidden;
+  }
+  [data-opening][data-deal] .ig-foot {
+    animation: appear 1000ms calc(var(--deal-start) + var(--last-turn) * var(--deal-step) + 900ms)
+      ease-in-out both;
   }
   [data-arriving] .intro-copy > :not(h1, .length),
   [data-arriving] main > :not(.introduction) {
@@ -3772,6 +3775,12 @@ footer nav {
 @keyframes letter-in {
   from {
     opacity: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    visibility: hidden;
   }
 }
 @keyframes rise-in {
@@ -3894,6 +3903,6 @@ footer nav {
     animation: rise-in 700ms 100ms ease-out backwards;
   }
   [data-returning] .ig-foot {
-    animation: rise-in 700ms 800ms ease-out backwards;
+    animation: appear 1000ms calc(120ms + var(--last-turn) * 130ms + 900ms) ease-in-out backwards;
   }
 }

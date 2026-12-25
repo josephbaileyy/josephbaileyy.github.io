@@ -462,7 +462,7 @@ function igSlides(cls, { lazyFrom = 1, extra = () => '' } = {}) {
 
 const igStatus = `<p class="visually-hidden" data-instagram-status role="status" aria-atomic="true"></p>`;
 const igOpen = (label) =>
-  `<aside class="ig ig-stack" data-instagram role="region" aria-roledescription="carousel" aria-label="${label}">`;
+  `<aside class="ig ig-stack" data-instagram role="region" aria-roledescription="carousel" aria-label="${label}" style="--last-turn:${igPosts.length - 1}">`;
 const igGlyph = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor" stroke="none"/></svg>`;
 const igProfile = `<a class="ig-profile" href="${instagram.profileUrl}" target="_blank" rel="noopener noreferrer" aria-label="View @${instagram.username} on Instagram (opens in a new tab)"><img src="${instagram.avatar}" alt="" width="28" height="28"><span>${instagram.username}</span>${igGlyph}</a>`;
 const chevron = (d) =>
