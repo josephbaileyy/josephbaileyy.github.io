@@ -125,6 +125,12 @@ describe('v4 production output', () => {
     const html = readFileSync(path.join(outputDir, 'index.html'), 'utf8');
     const about = readFileSync(path.join(outputDir, 'about.html'), 'utf8');
     expect(html).toContain('Coterm B.S. Physics');
+    // The greeting only says "Joseph", so the full name has to be in the page's own text.
+    expect(html.slice(html.indexOf('<body>'))).toMatch(/<p[^>]*>Joseph Bailey<\/p>/);
+    const [, json] = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const facts = JSON.parse(json);
+    const types = facts['@graph'].map((node) => node['@type']);
+    expect(types).toEqual(['WebSite', 'ProfilePage', 'Person']);
     expect(about).toContain('url=./#experience');
     expect(html).toContain('Measuring how neutrinos hit atoms');
     expect(html).toContain('WisdomTree Connect');

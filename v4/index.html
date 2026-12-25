@@ -6,7 +6,7 @@
     <title>Joseph Bailey | Stanford Physics and Machine Learning</title>
     <meta
       name="description"
-      content="Joseph Bailey is a Stanford physics and computer science student working on machine learning for fundamental physics. Research, contributions, reports, and code."
+      content="Joseph Bailey studies physics and computer science at Stanford, uses AI agents to measure how neutrinos hit atoms, and runs the 400-meter hurdles."
     />
     <link rel="canonical" href="https://josephrbailey.com/" />
     <meta property="og:type" content="profile" />
@@ -31,22 +31,53 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Joseph Bailey",
-        "alternateName": ["Joseph R. Bailey", "Jo Bailey"],
-        "url": "https://josephrbailey.com/",
-        "image": "https://josephrbailey.com/img/home/with-camera.jpg",
-        "jobTitle": "Physics and Computer Science Student",
-        "affiliation": { "@type": "CollegeOrUniversity", "name": "Stanford University" },
-        "sameAs": [
-          "https://github.com/josephbaileyy",
-          "https://www.linkedin.com/in/baileyjosephr",
-          "https://gostanford.com/sports/track-field/roster/player/joseph-bailey"
-        ],
-        "knowsAbout": [
-          "Machine learning for fundamental physics",
-          "Neutrino unfolding",
-          "Statistical inference"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://josephrbailey.com/#website",
+            "name": "Joseph Bailey",
+            "alternateName": ["Joseph R. Bailey", "josephrbailey.com"],
+            "url": "https://josephrbailey.com/"
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://josephrbailey.com/#page",
+            "url": "https://josephrbailey.com/",
+            "isPartOf": { "@id": "https://josephrbailey.com/#website" },
+            "mainEntity": { "@id": "https://josephrbailey.com/#joseph" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://josephrbailey.com/#joseph",
+            "name": "Joseph Bailey",
+            "givenName": "Joseph",
+            "familyName": "Bailey",
+            "alternateName": ["Joseph R. Bailey", "Joseph Rabara Bailey", "Jo Bailey"],
+            "url": "https://josephrbailey.com/",
+            "image": "https://josephrbailey.com/img/home/with-camera.jpg",
+            "description": "Physics and computer science student at Stanford, and a 400-meter hurdler for Stanford Track & Field.",
+            "jobTitle": "Physics and Computer Science Student",
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "Stanford University",
+              "url": "https://www.stanford.edu/"
+            },
+            "sameAs": [
+              "https://profiles.stanford.edu/joseph-bailey",
+              "https://physics.stanford.edu/people/joseph-bailey",
+              "https://nachmangroup.stanford.edu/people/joseph-bailey",
+              "https://gostanford.com/sports/track-field/roster/player/joseph-bailey",
+              "https://www.tfrrs.org/athletes/8731395/Stanford/Joseph_Bailey.html",
+              "https://github.com/josephbaileyy",
+              "https://www.linkedin.com/in/baileyjosephr",
+              "https://www.instagram.com/josphbailey/"
+            ],
+            "knowsAbout": [
+              "Machine learning for fundamental physics",
+              "Neutrino unfolding",
+              "Statistical inference"
+            ]
+          }
         ]
       }
     </script>

@@ -29,7 +29,7 @@ export const instagram = {
       id: 'DQpyhiIkhyK',
       date: '2025-11-04',
       label: 'November 4, 2025',
-      alt: 'Joseph in a red Stanford track uniform in front of a Stanford backdrop',
+      alt: 'Joseph Bailey in a red Stanford track uniform in front of a Stanford backdrop',
       pinned: true,
     },
     {
