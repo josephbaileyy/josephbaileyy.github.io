@@ -2359,15 +2359,26 @@ time,
   /* Darker shades of the same hues, for small text on the cream page (4.7:1 or more). */
   --c-teal-text: var(--c-teal);
   --c-coral-text: var(--c-coral);
+  --page-top: #e4eeef;
+  --page-top-blend: 0;
 }
 body {
   background:
+    linear-gradient(var(--page-top), rgb(228 238 239 / 0)) 0 0 / 100% var(--page-top-blend),
     radial-gradient(1100px 520px at 82% -120px, #dcebf5 0%, rgb(220 235 245 / 0) 70%),
     radial-gradient(900px 480px at -10% 40px, #eaf1e1 0%, rgb(234 241 225 / 0) 70%),
     /* Cool and clear at the top, where the research is; warmer toward Hobbies at the bottom. */
     radial-gradient(1600px 1100px at 50% 100%, #f3e3c8 0%, rgb(243 227 200 / 0) 72%),
     var(--home-background);
   background-repeat: no-repeat;
+}
+@media (max-width: 640px) {
+  /* A phone's browser fills the strip above the page with this one color, so the page's
+     colors start from it too and no edge shows. index.html has it as the theme-color. */
+  :root {
+    --page-top-blend: 110px;
+    background: var(--page-top);
+  }
 }
 .introduction h1 em {
   /* Deep brick: warm so the name comes forward against the cool top, and unlike any link color. */
@@ -3553,6 +3564,18 @@ footer nav {
 [data-opening] body {
   min-height: 100svh;
   overflow: hidden;
+}
+@media (max-width: 640px), (min-height: 640px) {
+  /* One still screen. A short, wide window can scroll to the rest of the photos. */
+  [data-opening] {
+    overflow: hidden;
+  }
+}
+@media (max-width: 640px) {
+  /* On past the screen, so its colors also lie behind the browser's bottom bar. */
+  [data-opening] body {
+    min-height: calc(100lvh + 160px);
+  }
 }
 [data-opening] main > :not(.introduction),
 [data-opening] .intro-copy > :not(h1, .length) {
