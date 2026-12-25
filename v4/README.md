@@ -18,8 +18,10 @@ npm run test:e2e:coursework # coursework filters, colors, and no-JavaScript fall
 
 The homepage is rendered at build time by `content/home.js`. The first visit in a tab opens
 on the greeting, the photos and "How long do you have?" (`content/opening.js`,
-`js/components/opening.js`): 30 seconds swaps the introduction for a short list, "All of
-it" or scrolling shows the page, and its minutes are counted at build. Links to a section,
+`js/components/opening.js`): "30 sec" plays a short
+film over the page and then leaves the whole page (see "The 30-second film"), "All of it" or
+scrolling shows the page, and its minutes are counted at build. With reduced motion, "30 sec"
+shows a short list instead. Links to a section,
 reduced motion and no JavaScript skip the opening; `/#hello` replays it. The section links
 sit under the introduction and stay pinned to the top once you scroll past it,
 with the section in view marked, and none marked above the first section (`js/components/nav.js`). The home page has no top row
@@ -67,6 +69,33 @@ which highlights that course in Concept Space. Cards work without JavaScript thr
 
 The "What I'm Currently Doing" checklist is hidden by `showNow` in `content/home.js`;
 set it to `true` to restore the section and its page-index link.
+
+## The 30-second film
+
+"30 sec" on the homepage plays a 33-second animated introduction. It is drawn live in the
+browser, so there is no video file and nothing to render: edit, push to `main`, done.
+
+- **Words and times:** `content/intro-film.js`. Each line is `[appears, leaves, words]`, in
+  seconds. The same file has the highlight colors and the code the agents type.
+- **Scenes:** `js/film/film.js`, one block per scene, with that scene's times at its top.
+  Colors are at the top of the file. Scenes are drawn in a wide (1920 x 1080) or tall
+  (1080 x 1350) frame, and backgrounds reach the edges of any screen.
+- **Joseph, the runner and the saxophone:** `js/film/drawing.js`.
+- **Playing it:** `js/components/intro-film.js` (pause, sound, skip, and handing the greeting
+  over from the page and back).
+- **Music:** `public/audio/intro-film.m4a`, the first 33 seconds of Joseph's own fugue
+  recording. The scenes are cut to it, and the falling notes come from
+  `public/audio/fugue-notes.json`.
+
+To look at one moment, run `npm run dev`, press "30 sec" and pause.
+
+To add a voice, read the lines while the film plays with its sound off, then mix the reading
+over the music, starting both at zero, into the same `intro-film.m4a`:
+
+```sh
+ffmpeg -i v4/public/audio/intro-film.m4a -i voice.wav -filter_complex \
+  "[0]volume=0.35[m];[m][1]amix=inputs=2:duration=first:normalize=0" -b:a 112k mixed.m4a
+```
 
 ## Hidden-planet experiment
 

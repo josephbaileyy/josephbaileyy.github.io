@@ -1,7 +1,8 @@
 // The top of the homepage asks "How long do you have?" The first visit opens on the
 // greeting, the photos and that question alone. js/components/opening.js runs the choice.
 
-// The 30-second version, in place of the introduction's paragraphs.
+// "30 sec" plays the film (content/intro-film.js). Visitors who ask for less motion get this
+// list instead, in place of the introduction's paragraphs.
 const glance = [
   ['Now', 'Finishing a B.S. in physics and an M.S. in computer science at Stanford, June 2027.'],
   [
@@ -40,7 +41,7 @@ export function readingMinutes(html) {
 }
 
 export function lengthPicker(html) {
-  return `<div class="length" role="group" aria-labelledby="length-title"><p id="length-title">How long do you have?</p><div><button type="button" data-length="30">30 sec</button><button type="button" data-length="all">All of it, ${readingMinutes(html)} min</button></div></div>`;
+  return `<div class="length" role="group" aria-labelledby="length-title"><p id="length-title">How long do you have?</p><div><button type="button" data-length="30"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0v12l10-6z" fill="currentColor"/></svg>30 sec</button><button type="button" data-length="all">All of it, ${readingMinutes(html)} min</button></div></div>`;
 }
 
 // The heading, one span per letter, so it can type itself in. Screen readers get it whole.

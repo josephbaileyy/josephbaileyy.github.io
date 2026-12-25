@@ -3672,3 +3672,118 @@ footer nav {
     translate: 0 10px;
   }
 }
+
+/* The 30-second film, over the whole window. The photos and the question fade while it
+   fades in; the greeting is drawn in the same place in both. js/components/intro-film.js
+   runs it. */
+.length button svg {
+  width: 10px;
+  height: 12px;
+  margin-right: 9px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .length button svg {
+    display: none;
+  }
+}
+.film {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 450ms 150ms ease-in-out;
+  touch-action: none;
+}
+.film.is-on {
+  opacity: 1;
+}
+.film.is-leaving {
+  opacity: 0;
+  transition-delay: 0ms;
+  pointer-events: none;
+}
+.film canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.film-controls {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  transition: opacity 400ms;
+}
+@media (max-width: 640px) {
+  /* Clear of the greeting, which fills the top of a phone. */
+  .film-controls {
+    top: auto;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+}
+.film.is-idle .film-controls:not(:has(:focus-visible)) {
+  opacity: 0.35;
+}
+.film-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(20 18 24 / 62%);
+  color: #fffefa;
+  font-size: 15px;
+  cursor: pointer;
+}
+.film-controls button:last-child {
+  padding: 0 14px 0 17px;
+}
+.film-controls button:hover {
+  background: rgb(20 18 24 / 85%);
+}
+.film-controls button:focus-visible {
+  outline: 2px solid #fffefa;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgb(20 18 24 / 60%);
+}
+.film-controls svg {
+  width: 21px;
+  height: 21px;
+}
+.film-controls button:last-child svg {
+  width: 17px;
+  height: 17px;
+}
+[data-film] body {
+  overflow: hidden;
+}
+[data-film] .introduction > .ig,
+[data-film] .length {
+  opacity: 0;
+  transition: opacity 450ms;
+}
+[data-film='on'] .intro-copy > :not(h1),
+[data-film='on'] .introduction > .ig,
+[data-film='on'] main > :not(.introduction) {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Back from the film: the photos are dealt again as the page comes in. */
+  [data-returning] body {
+    overflow-x: clip;
+  }
+  [data-returning] .ig-card {
+    animation: deal 900ms calc(120ms + var(--turn) * 130ms) cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+  [data-returning] .length {
+    animation: rise-in 700ms 100ms ease-out backwards;
+  }
+  [data-returning] .ig-foot {
+    animation: rise-in 700ms 800ms ease-out backwards;
+  }
+}

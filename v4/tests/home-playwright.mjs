@@ -23,9 +23,12 @@ try {
   // The first visit opens on the greeting, the photos and the question alone.
   assert.equal(await page.getByRole('heading', { name: 'Hi, I’m Joseph.' }).count(), 1);
   assert.equal(await page.locator('#research').isVisible(), false);
+  // "30 sec" plays the film over the page; skipping it leaves the whole page.
   await page.getByRole('button', { name: '30 sec' }).click();
-  await page.locator('.glance').waitFor();
-  assert.equal(await page.locator('#research').isVisible(), false);
+  await page.getByRole('dialog', { name: 'Joseph’s 30-second introduction' }).waitFor();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.locator('#research').waitFor();
+  await page.locator('.film').waitFor({ state: 'detached' });
   await page.getByRole('button', { name: /^All of it, \d+ min$/ }).click();
   await page.locator('#research').waitFor();
   assert.equal(await page.locator('.glance').isVisible(), false);
