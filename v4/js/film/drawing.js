@@ -80,7 +80,7 @@ export function jo(c, o) {
     tilt = o.tilt || 0;
   // An arm is { u, f, h } (upper arm, forearm and hand, in degrees from hanging straight
   // down, positive away from the body) or { elbow, hand, h }. curl closes the fingers.
-  const arm = (side, A) => {
+  const arm = (side, A, part) => {
     const sx = side * 138,
       sy = 62;
     const [ex, ey] = A.elbow || [
@@ -91,10 +91,14 @@ export function jo(c, o) {
       ex + side * Math.sin(A.f * RAD) * 146,
       ey + Math.cos(A.f * RAD) * 146,
     ];
-    limb(c, ex, ey, 29, hx, hy, 20, SKIN);
-    limb(c, sx, sy, 42, ex, ey, 30, SKIN);
-    limb(c, sx, sy, 50, lerp(sx, ex, 0.6), lerp(sy, ey, 0.6), 45, side < 0 ? shade : shirt); // sleeve
-    if (A.over) limb(c, ex, ey, 29, hx, hy, 20, SKIN); // the forearm comes toward us
+    if (part !== 'hand') {
+      limb(c, ex, ey, 29, hx, hy, 20, SKIN);
+      limb(c, sx, sy, 42, ex, ey, 30, SKIN);
+      limb(c, sx, sy, 50, lerp(sx, ex, 0.6), lerp(sy, ey, 0.6), 45, side < 0 ? shade : shirt); // sleeve
+      // A bent arm comes toward us: elbow and forearm are in front of the sleeve.
+      if (A.elbow || A.f - A.u > 45) limb(c, ex, ey, 29, hx, hy, 20, SKIN);
+    }
+    if (part === 'arm') return;
     const h = A.h ?? A.f,
       curl = A.curl ?? 0,
       spread = A.spread ?? 1,
@@ -273,9 +277,16 @@ export function jo(c, o) {
     'M8 -222 C24 -232 40 -226 48 -212',
   ].forEach((d) => c.stroke(new Path2D(d)));
   c.restore();
-  if (o.sax) o.sax(c);
-  if (o.left) arm(-1, o.left);
-  if (o.right) arm(1, o.right);
+  // The saxophone hangs in front of the arms, and the hands close over its keys.
+  const arms = (part) => {
+    if (o.left) arm(-1, o.left, part);
+    if (o.right) arm(1, o.right, part);
+  };
+  if (o.sax) {
+    arms('arm');
+    o.sax(c);
+    arms('hand');
+  } else arms();
 }
 
 // A smooth line through points [x, y, half-width], as closely spaced steps.

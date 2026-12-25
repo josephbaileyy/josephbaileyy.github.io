@@ -1608,7 +1608,6 @@ function sceneMusic(t) {
         spread: 1.15,
         tap: t,
         noThumb: true,
-        over: true,
       },
       right: {
         elbow: [172, 212],
@@ -1618,7 +1617,6 @@ function sceneMusic(t) {
         spread: 1.15,
         tap: t + 1.3,
         noThumb: true,
-        over: true,
       },
     });
     c.restore();
