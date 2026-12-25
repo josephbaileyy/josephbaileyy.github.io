@@ -70,18 +70,18 @@ export const openingScript = `<script>(() => {
   }, 5000);
 })();</script>`;
 
-// Runs once the heading is laid out: how far it is from the middle of the screen, where it
-// starts. In one column the question starts there too, so the two are centered together.
+// Phones only, once the heading is laid out: how far the greeting and the choice are from
+// the middle of the screen, where they start. Wider screens center the whole opening in CSS.
 export const middleScript = `<script>(() => {
   const root = document.documentElement;
-  if (root.dataset.opening === undefined) return;
+  if (root.dataset.opening === undefined || innerWidth > 640) return;
   const top = document.getElementById('top');
   const heading = top.querySelector('h1');
-  const question = top.querySelector('.length p');
+  const choice = top.querySelector('.length');
   const place = () => {
     top.style.removeProperty('--middle');
     const first = heading.getBoundingClientRect();
-    const last = innerWidth > 640 ? first : question.getBoundingClientRect();
+    const last = choice.getBoundingClientRect();
     const x = root.clientWidth / 2 - (first.left + first.right) / 2;
     const y = innerHeight * 0.46 - (first.top + last.bottom) / 2;
     top.style.setProperty('--middle', Math.round(x) + 'px ' + Math.round(y) + 'px');

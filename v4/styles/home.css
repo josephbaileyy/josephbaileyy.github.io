@@ -3549,24 +3549,32 @@ footer nav {
 }
 
 /* The opening: the greeting types itself in, the photos are dealt onto their pile, and the
-   question comes last. The rest of the introduction keeps its room. */
+   question comes last, all centered top to bottom. A choice moves them up to make room. */
 [data-opening] body {
   min-height: 100svh;
   overflow: hidden;
 }
-[data-opening] main > :not(.introduction) {
+[data-opening] main > :not(.introduction),
+[data-opening] .intro-copy > :not(h1, .length) {
   display: none;
 }
-[data-opening] .intro-copy > :not(h1, .length) {
-  visibility: hidden;
+@media (min-width: 641px) {
+  [data-opening] main > .introduction:first-child {
+    align-items: center;
+    /* The screen without the page's top padding, twice, so the middle is the middle. */
+    min-height: calc(100svh - 52px);
+  }
+  [data-opening] .length {
+    margin-bottom: 0;
+  }
 }
 .introduction {
-  --type-step: 60ms;
-  --deal-start: 1950ms;
-  --deal-step: 190ms;
-  --move-start: 1650ms;
-  --ask-start: 2250ms;
-  --answer-start: 2600ms;
+  --type-step: 70ms;
+  --deal-start: 500ms;
+  --deal-step: 230ms;
+  --ask-start: 1500ms;
+  --answer-start: 1850ms;
+  --foot-start: 2300ms;
 }
 .ig-card {
   --from: 58vw 30vh;
@@ -3577,14 +3585,16 @@ footer nav {
   --spin: 38deg;
 }
 @media (max-width: 640px) {
-  /* One column: the question fades in under the greeting before they move up. The pile lands
-     under them and slides down to make room for the introduction. */
+  /* One column: the question and its answers fade in under the greeting before they move up.
+     The pile lands under them and slides down to make room for the introduction. */
   .introduction {
-    --ask-start: 1350ms;
-    --move-start: 2200ms;
-    --deal-start: 2450ms;
+    --type-step: 60ms;
+    --ask-start: 1250ms;
+    --answer-start: 1500ms;
+    --move-start: 2450ms;
+    --deal-start: 3000ms;
     --deal-step: 170ms;
-    --answer-start: 2850ms;
+    --foot-start: 3850ms;
   }
   .ig-card {
     --from: 130vw 24vh;
@@ -3592,11 +3602,13 @@ footer nav {
   .ig-card:nth-child(even) {
     --from: -130vw 30vh;
   }
-  [data-opening] .intro-copy > :not(h1, .length) {
-    display: none;
-  }
   [data-opening] main > .introduction:first-child {
     align-content: start;
+  }
+  /* In the middle of the screen it lies over the pile's place, and has to take the tap. */
+  [data-opening] .length {
+    position: relative;
+    z-index: 10;
   }
   .glance dl > div {
     grid-template-columns: minmax(0, 1fr);
@@ -3607,9 +3619,6 @@ footer nav {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-opening] h1 {
-    animation: take-place 900ms var(--move-start) cubic-bezier(0.5, 0, 0.15, 1) both;
-  }
   [data-opening] h1 [style] {
     animation: letter-in 520ms calc(250ms + var(--i) * var(--type-step)) ease-out both;
   }
@@ -3631,17 +3640,24 @@ footer nav {
     animation-delay: calc(var(--answer-start) + 110ms);
   }
   [data-opening] .ig-foot {
-    animation: rise-in 800ms calc(var(--answer-start) + 450ms) ease-out both;
+    animation: rise-in 800ms var(--foot-start) ease-out both;
   }
   [data-arriving] .intro-copy > :not(h1, .length),
   [data-arriving] main > :not(.introduction) {
-    animation: rise-in 700ms 100ms ease-out backwards;
+    animation: rise-in 700ms 700ms ease-out backwards;
   }
   ::view-transition-group(greeting),
   ::view-transition-group(length),
   ::view-transition-group(photos) {
-    animation-duration: 700ms;
-    animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+    animation-duration: 1100ms;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  /* The choice shrinks as it moves, with no ghost of its larger self. */
+  ::view-transition-old(length) {
+    display: none;
+  }
+  ::view-transition-new(length) {
+    animation: none;
   }
   ::view-transition-old(root),
   ::view-transition-new(root) {
@@ -3649,11 +3665,9 @@ footer nav {
   }
 }
 @media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
-  /* The question joins the greeting in the middle, and the two move up as one. */
-  [data-opening] .length p {
-    animation:
-      letter-in 700ms var(--ask-start) ease-out both,
-      take-place 900ms var(--move-start) cubic-bezier(0.5, 0, 0.15, 1) both;
+  /* The question and its answers join the greeting in the middle, then all move up as one. */
+  [data-opening] :is(h1, .length) {
+    animation: take-place 1300ms var(--move-start) cubic-bezier(0.45, 0, 0.2, 1) both;
   }
 }
 @keyframes take-place {
