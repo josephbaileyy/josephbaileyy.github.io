@@ -278,6 +278,12 @@ function projectList(items, featured = false) {
         'A 10-minute video on AgentAbstain, a benchmark for whether AI agents know when not to act, and what its pass/fail grade misses.',
       points: [],
     },
+    'knowing-when-to-stop': {
+      brief: 'When should a supervisor let a coding agent keep working, start it over or stop it?',
+      points: [
+        'Knowing whether the code already works helped with when to stop, but not with how to rescue a failing run · in a team of three',
+      ],
+    },
     splora: {
       brief: 'Fine-tuning GPT-2 with LoRA while training only about 1% of its parameters.',
       points: [
@@ -560,7 +566,7 @@ export function renderHome() {
   )}<details class="explanation more-projects" id="more-projects"><summary>${more.length} more projects</summary><div class="explanation-body">${projectList(more)}</div></details></section>
   ${showNow ? renderNow(escape) : ''}
   <section id="experience" aria-labelledby="experience-heading"><div class="section-heading"><div><h2 id="experience-heading">Experience</h2></div></div>${experienceList()}</section>
-  <section id="education" aria-labelledby="education-heading"><div class="section-heading"><div><h2 id="education-heading">Education</h2></div></div><p>${escape(education.degree)}, ${escape(education.school)}. Expected June 2027.</p>${renderCourseAtlas()}${conceptPreviewCard()}<div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div></section>
+  <section id="education" aria-labelledby="education-heading"><div class="section-heading"><div><h2 id="education-heading">Education</h2></div></div><p>${escape(education.degree)}, ${escape(education.school)}. ${escape(education.secondary)}. ${escape(education.period)}.</p>${renderCourseAtlas()}${conceptPreviewCard()}<div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div></section>
   <section id="instruments" aria-labelledby="instruments-heading"><div class="section-heading"><div><h2 id="instruments-heading">Hobbies</h2></div></div>${personalList()}</section>`;
   return `<header class="introduction" id="top">${openingScript}
     <div class="intro-copy">${typedHeading()}${lengthPicker(body)}${glancePanel}

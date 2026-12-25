@@ -1,6 +1,8 @@
 export const education = Object.freeze({
   school: 'Stanford University',
   degree: 'Coterm B.S. Physics + M.S. Computer Science (AI track)',
+  // Not declared yet. Drop "Planned" once Axess shows it.
+  secondary: 'Planned secondary major in Mathematics',
   period: 'Expected June 2027',
   coursework: Object.freeze([
     'Quantum Mechanics I–II',
@@ -21,6 +23,7 @@ export const education = Object.freeze({
     'National Merit Finalist',
     'ACS U.S. National Chemistry Olympiad National Finalist',
     'Stanford Track & Field Heart and Hustle Award 2025',
+    'All-ACC Academic Team, outdoor 2025 and indoor 2026',
   ]),
   athletics: Object.freeze({
     team: 'Stanford Track & Field',

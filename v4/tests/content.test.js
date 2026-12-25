@@ -39,10 +39,10 @@ describe('v4 content integrity', () => {
 
   it('contains complete, unique content records', () => {
     expect(research).toHaveLength(5);
-    expect(projects).toHaveLength(11);
+    expect(projects).toHaveLength(12);
     expect(experience).toHaveLength(2);
     expect(education.coursework.length).toBeGreaterThanOrEqual(10);
-    expect(education.honors).toHaveLength(5);
+    expect(education.honors).toHaveLength(6);
 
     const ids = [...research, ...projects, ...experience].map((item) => item.id);
     expect(new Set(ids).size).toBe(ids.length);

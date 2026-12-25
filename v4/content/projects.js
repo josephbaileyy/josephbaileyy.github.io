@@ -101,6 +101,26 @@ export const projects = Object.freeze([
     ]),
   }),
   Object.freeze({
+    id: 'knowing-when-to-stop',
+    title: 'Knowing When to Stop',
+    summary:
+      'Supervising a coding agent as a partially observable Markov decision process (POMDP).',
+    work: 'In a three-person team, proposed the project, built the harness and baselines, and ran the value-of-information, oracle and cost analyses. Every action was run and graded from the same saved checkpoints.',
+    evidence:
+      'Knowing the true progress of the code helped with stopping once compute had a cost, but did not measurably help with recovering a failing run.',
+    stack: Object.freeze(['Python', 'POMDP', 'SWE-bench', 'LLM agents', 'evaluation']),
+    links: Object.freeze([
+      Object.freeze({
+        label: 'Report (PDF)',
+        href: 'https://github.com/josephbaileyy/cs-238-project/blob/main/docs/final_report/final_report.pdf',
+      }),
+      Object.freeze({
+        label: 'GitHub',
+        href: 'https://github.com/josephbaileyy/cs-238-project',
+      }),
+    ]),
+  }),
+  Object.freeze({
     id: 'splora',
     title: 'SPLoRA',
     summary:

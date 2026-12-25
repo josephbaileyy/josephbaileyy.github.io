@@ -12,7 +12,7 @@ export const experience = Object.freeze([
     id: 'polytec',
     role: 'Engineering Intern',
     org: 'Polytec',
-    location: 'Pasadena, CA',
+    location: 'Irvine, CA',
     period: 'Jun — Sep 2023',
     summary:
       'Developed Python, MATLAB, and Octave statistical tools for customers analyzing vibration data; modeled and 3D-printed laboratory tools.',
