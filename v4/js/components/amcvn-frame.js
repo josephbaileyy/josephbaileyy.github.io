@@ -1,7 +1,7 @@
 // The opening of the AM CVn animation: where the light curve's dots come from.
 //
 //   1. one of the night's images before flat-fielding, dust rings and all. It is rebuilt
-//      by multiplying the calibrated image back by the flat, and the card's Details say so;
+//      by multiplying the calibrated image back by the flat, and the caption says so;
 //   2. a window onto the May 20 flat crosses it. The flat has the same rings in the
 //      same places, and behind the window the image has been divided by it and the sky's
 //      glow subtracted, which leaves the stars on black;
@@ -43,7 +43,7 @@ export const INTRO = LAND_START + LAND;
 // From CIRCLE_START on, the time axis's own title is the caption, and it stays until the
 // fold, so nothing flashes past in between.
 const CAPTIONS = [
-  [0, 'One image before cleaning. The rings are dust on the camera.'],
+  [0, 'One image before cleaning, rebuilt. The rings are dust on the camera.'],
   [LOOK, 'Subtract out the atmosphere and divide out the dust.'],
 ];
 

@@ -14,7 +14,6 @@ import { projects } from './projects.js';
 import { research } from './research.js';
 import { amcvnFolded } from './amcvn-figure.js';
 import { higgsEvent } from './higgs-event.js';
-import { contributions } from './contributions.js';
 import { glancePanel, lengthPicker, openingScript, typedHeading } from './opening.js';
 import { ligoDiagram, x17Schematic } from './research-figures.js';
 import { camerasFigure, cupcakeFigure, guessFigure, limitFigure } from './project-figures.js';
@@ -44,67 +43,19 @@ function points(items = []) {
     : '';
 }
 
-// One line on what Joseph did, and who else worked on it.
-function myPart(id) {
-  const { part, people } = contributions[id] ?? {};
-  if (!part && !people) return '';
-  const mine = part ? `<strong>My part:</strong> ${escape(part)}` : '';
-  return `<p class="my-part">${mine}${people ? ` <span>${escape(people)}</span>` : ''}</p>`;
-}
-
 function links(items) {
   return `<ul class="evidence-links">${items.map((item) => `<li>${link(item)}</li>`).join('')}</ul>`;
 }
 
-const sentences = {
-  'minerva-omnifold': {
-    title: 'Measuring how neutrinos hit atoms',
-    brief:
-      'Neutrinos slip through almost everything, so big experiments like DUNE need to know what happens when one does hit an atom. I measure that with machine learning (OmniFold), using data from Fermilab’s MINERvA detector.',
-    points: [
-      'Reproduced MINERvA’s published double-differential cross section, then extended it to five observables',
-      'Presented to the MINERvA collaboration · analysis note in preparation',
-    ],
-  },
-  'x17-bump-hunting': {
-    title: 'Searching for the hypothetical X17 particle',
-    brief:
-      'An unexplained excess in nuclear decays might be a new particle, the X17, carrying a fifth force. Jefferson Lab is building an experiment to check.',
-    points: [
-      'The Gaussian-process fit finds a small excess without assuming the background’s shape',
-      'For Jefferson Lab’s X17 experiment · APS Far West Section talk with Emrys Peets',
-    ],
-  },
-  'collider-ml-slac': {
-    title: 'Cutting the clutter at a Higgs factory',
-    brief:
-      'A Higgs factory would make Higgs bosons in large numbers. At SLAC, I studied how overlapping collisions (“pileup”) could hide the signal.',
-    points: [
-      'Pileup subtraction plus ignoring particles near the beam line (|cos θ| > 0.8) worked best',
-      'Simulated with Delphes and ROOT',
-    ],
-  },
-  'am-cvn-photometry': {
-    title: 'Measuring AM CVn, an ultra-compact binary star system',
-    brief:
-      'AM CVn is two stars so close that one pulls helium off the other, and its brightness rises and falls every 17.5 minutes.',
-    points: [
-      'In only one night, we took 140 V-band CCD images, and recovered the known 1051-second superhump',
-      'In the animation, the “before” image is rebuilt from the cleaned one, and the brighter stars’ colors come from star catalogs (AAVSO, AT-HYG), made stronger',
-    ],
-  },
-  'ligo-interferometry': {
-    title: 'Measuring a mirror from one photo at Caltech LIGO',
-    brief:
-      'At Caltech’s LIGO Laboratory, I modeled how two laser beams interfere, so a single photo of the fringes can reveal an optic’s focal length.',
-    points: [
-      'Validated the beam model on a known 100.0 mm lens: it recovered 98.3 mm',
-      'From one fringe photo, measured a curved mirror’s focal length at 668 mm, matching 670 mm from direct beam profiling · LIGO technical note',
-    ],
-  },
+const lead = {
+  title: 'Measuring how neutrinos hit atoms',
+  brief:
+    'Neutrinos slip through almost everything, so big experiments like DUNE need to know what happens when one does hit an atom. I measure that with machine learning (OmniFold), using data from Fermilab’s MINERvA detector.',
+  meta: 'Advised by Prof. Benjamin Nachman · presented to the MINERvA collaboration · analysis note in preparation',
 };
 
-// One real figure and one headline result per project; the fuller text sits in a disclosure.
+// One real figure per project. The cards for earlier research are a title, a figure and a
+// description in Joseph's own words.
 const researchVisuals = {
   'minerva-omnifold': {
     stats: [
@@ -122,7 +73,8 @@ const researchVisuals = {
     ],
   },
   'x17-bump-hunting': {
-    result: 'A bump hunt that learns the background instead of assuming its shape',
+    title: 'Searching for the hypothetical X17 particle',
+    description: 'Used Gaussian process regression to find an injected signal at 17 MeV.',
     figure: {
       svg: x17Schematic,
       caption:
@@ -130,8 +82,9 @@ const researchVisuals = {
     },
   },
   'collider-ml-slac': {
-    result:
-      'In 1.5 million simulated collisions at a proposed collider, ignoring particles near the beam worked best',
+    title: 'Cutting the clutter at a Higgs factory',
+    description:
+      'Simulated 1.5 million collisions at a proposed collider, and investigated methods for removing background collisions. With Tim Barklow and Prof. Ariel Schwartzman.',
     figure: {
       svg: higgsEvent,
       caption:
@@ -139,16 +92,19 @@ const researchVisuals = {
     },
   },
   'am-cvn-photometry': {
-    result: 'Picked up its known 17.5-minute brightness cycle with 140 images from a single night',
+    title: 'Measuring AM CVn, an ultra-compact binary star system',
+    description:
+      'In a single night of observation, we took 140 images and recovered AM CVn’s known ultra-short 17.5-minute brightness cycle. AM CVn is the prototype for a class of cataclysmic variable stars where a dense white dwarf pulls gas off a companion star, forming an accretion disc.',
     figure: {
       svg: amcvnFolded,
       caption:
-        'All 138 usable images folded onto one 17.5-minute (1050 s) cycle: the star brightens twice per cycle, a double wave.',
+        'All 138 usable images folded onto one 17.5-minute (1050 s) cycle: the star brightens twice per cycle, a double wave. In the animation, the image before cleaning is rebuilt from the cleaned one, and the brighter stars’ colors come from star catalogs (AAVSO, AT-HYG), made stronger.',
     },
   },
   'ligo-interferometry': {
-    result:
-      'A photo of light rings gave the curved mirror’s focal length as 668 mm. Measuring the laser beam directly gave 670 mm.',
+    title: 'Measuring a mirror from one photo at Caltech LIGO',
+    description:
+      'Inferred a curved mirror’s focal length of 668 mm by modeling interference fringes in a single photograph.',
     figure: {
       svg: ligoDiagram,
       caption:
@@ -237,21 +193,15 @@ function unfoldingSchematic(layout = 'wide') {
   return `<svg class="unfold-${layout}" data-unfolding-motion data-origin="${x} ${y}" data-scale="${scale}" viewBox="${wide ? '0 0 760 200' : '0 0 340 324'}" role="img" aria-label="Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding"><defs>${filters}</defs>${panels}${arrows}</svg>`;
 }
 
-function researchDetails(copy) {
-  return `<details class="research-more"><summary>Details</summary><div><p>${escape(copy.brief)}</p>${points(copy.points)}</div></details>`;
-}
-
 function researchLead(id) {
   const item = research.find((record) => record.id === id);
-  const copy = sentences[id];
   const { stats } = researchVisuals[id];
   return `<article id="${id}" class="research-lead">
       <figure class="research-visual research-visual--lead"><a class="research-frame unfolding-link" id="unfolding-explanation" href="./unfolding/">${unfoldingSchematic('wide')}${unfoldingSchematic('tall')}<span class="preview-caption">What is unfolding? Try the interactive demo →</span></a><figcaption class="visually-hidden">The detector blurs what happened; unfolding estimates it back.</figcaption></figure>
-      <header class="entry-heading"><h3>${titleLink(copy.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
+      <header class="entry-heading"><h3>${titleLink(lead.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <div class="research-summary">
-        <p>${escape(copy.brief)}</p>
-        ${myPart(id)}
-        <p class="research-meta">${escape(copy.points[1])}</p>
+        <p>${escape(lead.brief)}</p>
+        <p class="research-meta">${escape(lead.meta)}</p>
       </div>
       <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd>${stat.value}</dd></div>`).join('')}</dl>
       ${links(researchEvidence(id, item))}
@@ -273,15 +223,12 @@ function observatoryCard() {
 
 function researchCard(id) {
   const item = research.find((record) => record.id === id);
-  const copy = sentences[id];
-  const { result, figure } = researchVisuals[id];
+  const { title, description, figure } = researchVisuals[id];
   return `<li><article id="${id}" class="research-card">
       <figure class="research-visual"><div class="research-frame">${figure.svg}</div><figcaption class="visually-hidden">${escape(figure.caption)}</figcaption></figure>
-      <header class="entry-heading"><h3>${titleLink(copy.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
-      <p class="research-result">${escape(result)}</p>
-      ${myPart(id)}
+      <header class="entry-heading"><h3>${titleLink(title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
+      <p class="research-result">${escape(description)}</p>
       ${links(researchEvidence(id, item))}
-      ${researchDetails(copy)}
     </article></li>`;
 }
 
@@ -308,20 +255,20 @@ function projectList(items, featured = false) {
     },
     'predict-own-success': {
       brief:
-        'An eval that asks Gemini how often it solves two orbit-forecasting tasks, one of which its data cannot answer.',
+        'An eval that asks Gemini how often it solves two orbit-forecasting tasks, one of which is unsolvable.',
       points: [
         'Gemini rated itself 0–10% on a task it solves 4 times in 5, and 60–80% on the unsolvable one when shown it alone',
       ],
     },
     'probability-notebook': {
       brief:
-        'A visual companion to Amir Dembo’s course notes on measure-theoretic probability, from σ-algebras to the central limit theorem.',
-      points: ['416 entries beside the original pages · 244 with an interactive model or figure'],
+        'An interactive visual companion to Amir Dembo’s course notes on measure-theoretic probability, from σ-algebras to the central limit theorem.',
+      points: [],
     },
     'neutrino-video': {
       brief:
         'A five-minute animated film about how MINERvA measures the proton’s weak-force response inside a plastic detector.',
-      points: [],
+      points: ['Narrated and animated in Manim, with AI help on the script and storyboard'],
     },
     'agentabstain-video': {
       brief:
@@ -344,19 +291,15 @@ function projectList(items, featured = false) {
     },
     'soccer-gnn': {
       brief: 'Predicting the next action in a soccer match by treating each possession as a graph.',
-      points: ['Compared GraphSAGE with a Relational Graph Transformer'],
-    },
-    'minerva-omnifold-pipeline': {
-      brief: 'The code behind my neutrino-unfolding research: OmniFold on MINERvA data.',
       points: [
-        'Closure tests, generator stress tests, bootstrap resampling and bias–variance checks',
+        'Compared GraphSAGE with a Relational Graph Transformer · wrote a blog post about it',
       ],
     },
     'lol-match-prediction': {
       brief:
         'Predicting professional League of Legends matches before they start, from each team’s draft and its players’ win rates on the champions they picked.',
       points: [
-        'Compared logistic regression, gradient boosting, random forests and a neural network',
+        'With Joshua Hsieh · compared logistic regression, gradient boosting, random forests and a neural network',
       ],
     },
     'systems-security': {
@@ -375,7 +318,7 @@ function projectList(items, featured = false) {
       ) => `<li><article id="${item.id}"${featured ? ` class="project-card${['neutrino-video', 'agentabstain-video'].includes(item.id) ? ' video-project' : ''}"` : ''}>
     ${featured ? projectPreview(item) : ''}
     <div class="project-copy"><header class="entry-heading"><h3>${titleLink(item.title, item.links[0])}</h3></header>
-    <p>${escape(descriptions[item.id].brief)}</p>${myPart(item.id)}${points(descriptions[item.id].points)}
+    <p>${escape(descriptions[item.id].brief)}</p>${points(descriptions[item.id].points)}
     ${links(item.links)}</div>
   </article></li>`,
     )
@@ -600,6 +543,10 @@ export function renderHome() {
     'agentabstain-video',
     'probability-notebook',
   ];
+  // The neutrino code is linked from the lead research entry, so it isn't repeated here.
+  const more = projects.filter(
+    (item) => !featured.includes(item.id) && item.id !== 'minerva-omnifold-pipeline',
+  );
   const sections = showNow
     ? [...homeSections.slice(0, 2), ['now', 'Now'], ...homeSections.slice(2)]
     : homeSections;
@@ -607,7 +554,7 @@ export function renderHome() {
   <section id="projects" aria-labelledby="projects-heading"><div class="section-heading"><div><h2 id="projects-heading">Projects</h2></div></div>${projectList(
     featured.map((id) => projects.find((item) => item.id === id)),
     true,
-  )}<details class="explanation more-projects" id="more-projects"><summary>${projects.length - featured.length} more projects</summary><div class="explanation-body">${projectList(projects.filter((item) => !featured.includes(item.id)))}</div></details></section>
+  )}<details class="explanation more-projects" id="more-projects"><summary>${more.length} more projects</summary><div class="explanation-body">${projectList(more)}</div></details></section>
   ${showNow ? renderNow(escape) : ''}
   <section id="experience" aria-labelledby="experience-heading"><div class="section-heading"><div><h2 id="experience-heading">Experience</h2></div></div>${experienceList()}</section>
   <section id="education" aria-labelledby="education-heading"><div class="section-heading"><div><h2 id="education-heading">Education</h2></div></div><p>${escape(education.degree)}, ${escape(education.school)}. Expected June 2027.</p>${renderCourseAtlas()}${conceptPreviewCard()}<div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div></section>

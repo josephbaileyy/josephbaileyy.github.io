@@ -28,7 +28,7 @@ with the section in view marked, and none marked above the first section (`js/co
 and opens on the introduction (Notes pages keep a row with a link home); Probability, Concept Space and the CV are linked
 from the footer (the CV also from the introduction, and Probability from its project card). Research leads with
 the neutrino work (a full-width unfolding schematic, three headline numbers and the observatory card), then “Earlier research”, a disclosure that
-starts open on laptops and folded on phones: a grid of four cards, each with one result line, labeled evidence links and a “Details” disclosure.
+starts open on laptops and folded on phones: a grid of four cards, each with a short description and labeled evidence links.
 All research figures share the site palette and carry no visible caption or kind tag (each is labelled well enough to stand alone, and the full description stays for screen readers):
 the X17 schematic and the LIGO focal-length diagram (which holds a real ring photo, its measured brightness and a
 beam model fitted to it) come from `scripts/research-schematics.py` (writes
@@ -140,8 +140,6 @@ rewrite this snapshot or add personal notes to it.
   the homepage layout and educational explanation. `content/personal.js` holds editable first-person introduction and music copy. Keep both in sync
   when changing facts. Research dates come from the shared records; project dates
   are omitted where none have been supplied.
-- `content/contributions.js` holds the "My part" line on each entry and who else worked on
-  it. Each line follows that project's report, README or the CV.
 - `public/papers/` and `public/resume.pdf` are the directly linked evidence.
   The CV is the supplied two-page `Bailey-Physics-CV-v4.pdf` (Dec 24, 2026),
   copied unchanged to the existing download URL.

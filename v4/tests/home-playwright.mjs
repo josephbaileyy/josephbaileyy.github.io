@@ -32,7 +32,6 @@ try {
   await page.getByRole('button', { name: /^All of it, \d+ min$/ }).click();
   await page.locator('#research').waitFor();
   assert.equal(await page.locator('.glance').isVisible(), false);
-  assert.equal(await page.locator('#knowing-when-to-push-back .my-part').isVisible(), true);
   const instagram = page.locator('[data-instagram]');
   assert.equal(await page.locator('.introduction [data-instagram]').count(), 1);
   assert.equal(
@@ -111,7 +110,7 @@ try {
   const statusLink = page.getByRole('link', { name: 'Open mission control' });
   assert.equal(await statusLink.getAttribute('href'), '/status/');
   assert.equal(await statusLink.getAttribute('target'), null);
-  assert.equal(await page.locator('#projects article').count(), 11);
+  assert.equal(await page.locator('#projects article').count(), 10);
   assert.equal(await page.locator('#unfolding-machine').count(), 0);
   assert.equal(
     requests.some((url) => /(?:three-|rapier-|\/unfolding-|\/img\/unfolding\/)/.test(url)),
@@ -123,7 +122,7 @@ try {
     .all();
   assert.equal(researchLinks.length, 5);
   for (const anchor of researchLinks) assert.equal(await anchor.isVisible(), true);
-  assert.equal(await page.locator('#projects > .work-list article').count(), 4);
+  assert.equal(await page.locator('#projects > .work-list article').count(), 5);
   assert.equal(await page.locator('#more-projects').evaluate((element) => element.open), false);
   assert.equal(await page.locator('.record-details').count(), 0);
 
@@ -185,7 +184,7 @@ try {
   assert.equal(await plain.locator('.length').isVisible(), false);
   assert.equal(await plain.locator('.intro-lead').isVisible(), true);
   assert.equal(await plain.locator('#research article').count(), 5);
-  assert.equal(await plain.locator('#projects article').count(), 11);
+  assert.equal(await plain.locator('#projects article').count(), 10);
   assert.equal(await plain.locator('#experience article').count(), 2);
   assert.match(
     await plain.locator('[data-instagram] [data-instagram-slide]').first().getAttribute('href'),

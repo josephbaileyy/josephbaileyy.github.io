@@ -951,16 +951,6 @@ a.research-frame:focus-visible {
   font-size: 15px;
   line-height: 1.5;
 }
-.research-more {
-  margin-top: 6px;
-  font-size: 15px;
-}
-.research-more > div {
-  padding-top: 8px;
-}
-.research-more p {
-  margin: 0 0 8px;
-}
 @media (max-width: 760px) {
   .research-lead {
     grid-template-columns: minmax(0, 1fr);
@@ -2667,7 +2657,6 @@ main > .introduction:first-child {
 }
 
 /* Disclosures read as controls: a chevron that turns when open. */
-.research-more > summary,
 .more-projects > summary {
   display: inline-flex;
   align-items: center;
@@ -2681,11 +2670,9 @@ main > .introduction:first-child {
   font-size: 14px;
   text-decoration: none;
 }
-.research-more > summary::-webkit-details-marker,
 .more-projects > summary::-webkit-details-marker {
   display: none;
 }
-.research-more > summary::before,
 .more-projects > summary::before {
   content: '';
   width: 6px;
@@ -2698,7 +2685,6 @@ main > .introduction:first-child {
 details[open] > summary::before {
   transform: rotate(45deg) translate(-1px, -1px);
 }
-.research-more > summary:hover,
 .more-projects > summary:hover {
   border-color: var(--home-link);
   text-decoration: none;
@@ -3439,29 +3425,6 @@ footer nav {
     width: 44px;
     height: 44px;
   }
-}
-
-/* What Joseph did, on every entry: one line, the label in ink so it can be found by eye. */
-.my-part {
-  margin: 0 0 10px;
-  font-size: 15px;
-  line-height: 1.5;
-}
-.my-part strong {
-  color: var(--section, var(--home-ink));
-  font-weight: 650;
-}
-.my-part span {
-  color: var(--home-secondary);
-}
-#research .research-lead .my-part {
-  margin: 14px 0 0;
-  font-size: 16px;
-  line-height: 1.6;
-}
-.project-copy .my-part {
-  margin: 8px 0 0;
-  font-size: 14px;
 }
 
 /* How long do you have? It sits between the greeting and the introduction. */

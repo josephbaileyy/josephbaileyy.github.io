@@ -7,11 +7,7 @@ const glance = [
   ['Now', 'Finishing a B.S. in physics and an M.S. in computer science at Stanford, June 2027.'],
   [
     'Research',
-    'Measuring how neutrinos hit atoms, for my honors thesis with Prof. Benjamin Nachman. Our total comes within 1% of the published one.',
-  ],
-  [
-    'My part',
-    'AI agents write and run much of the code. I check their work and decide what the results support.',
+    'Using AI agents to measure how neutrinos hit atoms, for my honors thesis with Prof. Benjamin Nachman. Our total comes within 1% of the published one.',
   ],
   [
     'Also made',
