@@ -20,6 +20,16 @@ try {
   });
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
+  // The first visit opens on the greeting, the photos and the question alone.
+  assert.equal(await page.getByRole('heading', { name: 'Hi, I’m Joseph.' }).count(), 1);
+  assert.equal(await page.locator('#research').isVisible(), false);
+  await page.getByRole('button', { name: '30 sec' }).click();
+  await page.locator('.glance').waitFor();
+  assert.equal(await page.locator('#research').isVisible(), false);
+  await page.getByRole('button', { name: /^All of it, \d+ min$/ }).click();
+  await page.locator('#research').waitFor();
+  assert.equal(await page.locator('.glance').isVisible(), false);
+  assert.equal(await page.locator('#knowing-when-to-push-back .my-part').isVisible(), true);
   const instagram = page.locator('[data-instagram]');
   assert.equal(await page.locator('.introduction [data-instagram]').count(), 1);
   assert.equal(
@@ -169,6 +179,8 @@ try {
   });
   const plain = await noJs.newPage();
   await plain.goto(baseUrl, { waitUntil: 'networkidle' });
+  assert.equal(await plain.locator('.length').isVisible(), false);
+  assert.equal(await plain.locator('.intro-lead').isVisible(), true);
   assert.equal(await plain.locator('#research article').count(), 5);
   assert.equal(await plain.locator('#projects article').count(), 11);
   assert.equal(await plain.locator('#experience article').count(), 2);

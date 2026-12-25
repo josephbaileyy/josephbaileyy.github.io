@@ -14,6 +14,8 @@ import { projects } from './projects.js';
 import { research } from './research.js';
 import { amcvnFolded } from './amcvn-figure.js';
 import { higgsEvent } from './higgs-event.js';
+import { contributions } from './contributions.js';
+import { glancePanel, lengthPicker, openingScript, typedHeading } from './opening.js';
 import { ligoDiagram, x17Schematic } from './research-figures.js';
 import { camerasFigure, cupcakeFigure, guessFigure, limitFigure } from './project-figures.js';
 
@@ -42,6 +44,14 @@ function points(items = []) {
     : '';
 }
 
+// One line on what Joseph did, and who else worked on it.
+function myPart(id) {
+  const { part, people } = contributions[id] ?? {};
+  if (!part && !people) return '';
+  const mine = part ? `<strong>My part:</strong> ${escape(part)}` : '';
+  return `<p class="my-part">${mine}${people ? ` <span>${escape(people)}</span>` : ''}</p>`;
+}
+
 function links(items) {
   return `<ul class="evidence-links">${items.map((item) => `<li>${link(item)}</li>`).join('')}</ul>`;
 }
@@ -53,7 +63,7 @@ const sentences = {
       'Neutrinos slip through almost everything, so big experiments like DUNE need to know what happens when one does hit an atom. I measure that with machine learning (OmniFold), using data from Fermilab’s MINERvA detector.',
     points: [
       'Reproduced MINERvA’s published double-differential cross section, then extended it to five observables',
-      'With Prof. Benjamin Nachman · presented to the MINERvA collaboration · analysis note in preparation',
+      'Presented to the MINERvA collaboration · analysis note in preparation',
     ],
   },
   'x17-bump-hunting': {
@@ -61,8 +71,8 @@ const sentences = {
     brief:
       'An unexplained excess in nuclear decays might be a new particle, the X17, carrying a fifth force. Jefferson Lab is building an experiment to check.',
     points: [
-      'Built a Gaussian-process bump hunt, extending an existing implementation, that finds a small excess without assuming the background’s shape',
-      'In collaboration with Jefferson Lab’s X17 experiment · APS Far West Section talk',
+      'The Gaussian-process fit finds a small excess without assuming the background’s shape',
+      'For Jefferson Lab’s X17 experiment · APS Far West Section talk with Emrys Peets',
     ],
   },
   'collider-ml-slac': {
@@ -71,7 +81,7 @@ const sentences = {
       'A Higgs factory would make Higgs bosons in large numbers. At SLAC, I studied how overlapping collisions (“pileup”) could hide the signal.',
     points: [
       'Pileup subtraction plus ignoring particles near the beam line (|cos θ| > 0.8) worked best',
-      'Did most of the pileup study on the four-person XCC team · Delphes fast simulation',
+      'Simulated with Delphes and ROOT',
     ],
   },
   'am-cvn-photometry': {
@@ -240,6 +250,7 @@ function researchLead(id) {
       <header class="entry-heading"><h3>${titleLink(copy.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <div class="research-summary">
         <p>${escape(copy.brief)}</p>
+        ${myPart(id)}
         <p class="research-meta">${escape(copy.points[1])}</p>
       </div>
       <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd>${stat.value}</dd></div>`).join('')}</dl>
@@ -268,6 +279,7 @@ function researchCard(id) {
       <figure class="research-visual"><div class="research-frame">${figure.svg}</div><figcaption class="visually-hidden">${escape(figure.caption)}</figcaption></figure>
       <header class="entry-heading"><h3>${titleLink(copy.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <p class="research-result">${escape(result)}</p>
+      ${myPart(id)}
       ${links(researchEvidence(id, item))}
       ${researchDetails(copy)}
     </article></li>`;
@@ -292,13 +304,13 @@ function projectList(items, featured = false) {
     'knowing-when-to-push-back': {
       brief:
         'When should an AI agent follow a request, and when should it check the workspace first?',
-      points: ['48 interactive scenarios · recorded model decisions and tool calls'],
+      points: [],
     },
     'predict-own-success': {
       brief:
         'An eval that asks Gemini how often it solves two orbit-forecasting tasks, one of which its data cannot answer.',
       points: [
-        'For CS 329Z · Gemini rated itself 0–10% on a task it solves 4 times in 5, and 60–80% on the unsolvable one when shown it alone',
+        'Gemini rated itself 0–10% on a task it solves 4 times in 5, and 60–80% on the unsolvable one when shown it alone',
       ],
     },
     'probability-notebook': {
@@ -309,14 +321,12 @@ function projectList(items, featured = false) {
     'neutrino-video': {
       brief:
         'A five-minute animated film about how MINERvA measures the proton’s weak-force response inside a plastic detector.',
-      points: ['Narrated and animated in Manim, with AI help on the script and storyboard'],
+      points: [],
     },
     'agentabstain-video': {
       brief:
         'A 10-minute video on AgentAbstain, a benchmark for whether AI agents know when not to act, and what its pass/fail grade misses.',
-      points: [
-        'Six scripted runs through the benchmark’s own grading code · my script and narration, with AI help on the slides and code',
-      ],
+      points: [],
     },
     splora: {
       brief: 'Fine-tuning GPT-2 with LoRA while training only about 1% of its parameters.',
@@ -334,9 +344,7 @@ function projectList(items, featured = false) {
     },
     'soccer-gnn': {
       brief: 'Predicting the next action in a soccer match by treating each possession as a graph.',
-      points: [
-        'Compared GraphSAGE with a Relational Graph Transformer · wrote a blog post about it',
-      ],
+      points: ['Compared GraphSAGE with a Relational Graph Transformer'],
     },
     'minerva-omnifold-pipeline': {
       brief: 'The code behind my neutrino-unfolding research: OmniFold on MINERvA data.',
@@ -348,7 +356,7 @@ function projectList(items, featured = false) {
       brief:
         'Predicting professional League of Legends matches before they start, from each team’s draft and its players’ win rates on the champions they picked.',
       points: [
-        'With Joshua Hsieh · compared logistic regression, gradient boosting, random forests and a neural network',
+        'Compared logistic regression, gradient boosting, random forests and a neural network',
       ],
     },
     'systems-security': {
@@ -356,7 +364,7 @@ function projectList(items, featured = false) {
       points: [
         'A 2-of-3 multisig Ethereum wallet in Solidity',
         'An end-to-end encrypted chat client using the Double Ratchet',
-        'Pintos operating-system work on scheduling, system calls and virtual memory',
+        'Pintos operating-system work on scheduling, system calls and virtual memory, in a team of three',
       ],
     },
   };
@@ -367,7 +375,7 @@ function projectList(items, featured = false) {
       ) => `<li><article id="${item.id}"${featured ? ` class="project-card${['neutrino-video', 'agentabstain-video'].includes(item.id) ? ' video-project' : ''}"` : ''}>
     ${featured ? projectPreview(item) : ''}
     <div class="project-copy"><header class="entry-heading"><h3>${titleLink(item.title, item.links[0])}</h3></header>
-    <p>${escape(descriptions[item.id].brief)}</p>${points(descriptions[item.id].points)}
+    <p>${escape(descriptions[item.id].brief)}</p>${myPart(item.id)}${points(descriptions[item.id].points)}
     ${links(item.links)}</div>
   </article></li>`,
     )
@@ -516,7 +524,7 @@ const chevron = (d) =>
 
 function instagramCarousel() {
   return `${igOpen(`Instagram posts by ${instagram.username}`)}
-    <div class="ig-deck">${igSlides('ig-card', { extra: (i) => ` data-depth="${Math.min(i, 2)}" style="${igPoses[i]};z-index:${igPosts.length - i}"` })}</div>
+    <div class="ig-deck">${igSlides('ig-card', { extra: (i) => ` data-depth="${Math.min(i, 2)}" style="${igPoses[i]};z-index:${igPosts.length - i};--turn:${igPosts.length - 1 - i}"` })}</div>
     ${handwritingDefs()}
     <div class="ig-foot">${igProfile}
       <span class="ig-buttons" data-instagram-controls hidden>
@@ -595,8 +603,17 @@ export function renderHome() {
   const sections = showNow
     ? [...homeSections.slice(0, 2), ['now', 'Now'], ...homeSections.slice(2)]
     : homeSections;
-  return `<header class="introduction" id="top">
-    <div class="intro-copy"><h1>Hi, I’m <em>Joseph.</em></h1>
+  const body = `<section id="research" aria-labelledby="research-heading"><div class="section-heading"><div><h2 id="research-heading">Research</h2></div></div>${researchList()}</section>
+  <section id="projects" aria-labelledby="projects-heading"><div class="section-heading"><div><h2 id="projects-heading">Projects</h2></div></div>${projectList(
+    featured.map((id) => projects.find((item) => item.id === id)),
+    true,
+  )}<details class="explanation more-projects" id="more-projects"><summary>${projects.length - featured.length} more projects</summary><div class="explanation-body">${projectList(projects.filter((item) => !featured.includes(item.id)))}</div></details></section>
+  ${showNow ? renderNow(escape) : ''}
+  <section id="experience" aria-labelledby="experience-heading"><div class="section-heading"><div><h2 id="experience-heading">Experience</h2></div></div>${experienceList()}</section>
+  <section id="education" aria-labelledby="education-heading"><div class="section-heading"><div><h2 id="education-heading">Education</h2></div></div><p>${escape(education.degree)}, ${escape(education.school)}. Expected June 2027.</p>${renderCourseAtlas()}${conceptPreviewCard()}<div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div></section>
+  <section id="instruments" aria-labelledby="instruments-heading"><div class="section-heading"><div><h2 id="instruments-heading">Hobbies</h2></div></div>${personalList()}</section>`;
+  return `<header class="introduction" id="top">${openingScript}
+    <div class="intro-copy">${typedHeading()}${lengthPicker(body)}${glancePanel}
       <p class="intro-lead">${escape(personal.introduction).replace(
         '{agents}',
         `<a class="personal-link agents-link" href="${personal.agentsUrl}">AI agents</a>`,
@@ -614,14 +631,6 @@ export function renderHome() {
     ${instagramCarousel()}
   </header>
   ${pageIndex(sections)}
-  <section id="research" aria-labelledby="research-heading"><div class="section-heading"><div><h2 id="research-heading">Research</h2></div></div>${researchList()}</section>
-  <section id="projects" aria-labelledby="projects-heading"><div class="section-heading"><div><h2 id="projects-heading">Projects</h2></div></div>${projectList(
-    featured.map((id) => projects.find((item) => item.id === id)),
-    true,
-  )}<details class="explanation more-projects" id="more-projects"><summary>${projects.length - featured.length} more projects</summary><div class="explanation-body">${projectList(projects.filter((item) => !featured.includes(item.id)))}</div></details></section>
-  ${showNow ? renderNow(escape) : ''}
-  <section id="experience" aria-labelledby="experience-heading"><div class="section-heading"><div><h2 id="experience-heading">Experience</h2></div></div>${experienceList()}</section>
-  <section id="education" aria-labelledby="education-heading"><div class="section-heading"><div><h2 id="education-heading">Education</h2></div></div><p>${escape(education.degree)}, ${escape(education.school)}. Expected June 2027.</p>${renderCourseAtlas()}${conceptPreviewCard()}<div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div></section>
-  <section id="instruments" aria-labelledby="instruments-heading"><div class="section-heading"><div><h2 id="instruments-heading">Hobbies</h2></div></div>${personalList()}</section>
+  ${body}
   ${siteFooter()}`;
 }

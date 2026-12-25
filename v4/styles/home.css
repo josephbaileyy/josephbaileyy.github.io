@@ -3440,3 +3440,235 @@ footer nav {
     height: 44px;
   }
 }
+
+/* What Joseph did, on every entry: one line, the label in ink so it can be found by eye. */
+.my-part {
+  margin: 0 0 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.my-part strong {
+  color: var(--section, var(--home-ink));
+  font-weight: 650;
+}
+.my-part span {
+  color: var(--home-secondary);
+}
+#research .research-lead .my-part {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.project-copy .my-part {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+/* How long do you have? It sits between the greeting and the introduction. */
+.length {
+  view-transition-name: length;
+  width: fit-content;
+  margin: 0 0 26px;
+}
+.length p {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.length > div {
+  display: flex;
+  gap: 8px;
+}
+.length button {
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 1px solid #cfcabd;
+  border-radius: 999px;
+  background: #fffefa;
+  color: var(--home-ink);
+  font-size: 16px;
+  cursor: pointer;
+  transition:
+    background 150ms,
+    border-color 150ms;
+}
+.length button:hover {
+  border-color: var(--home-ink);
+}
+.length button[aria-pressed='true'] {
+  background: var(--c-ocean);
+  border-color: var(--c-ocean);
+  color: #fffefa;
+}
+.introduction:has(.length) h1 {
+  view-transition-name: greeting;
+  width: fit-content;
+  white-space: nowrap;
+  margin-bottom: 20px;
+}
+@media (max-width: 380px) {
+  /* The greeting stays on one line on the narrowest phones. */
+  .introduction:has(.length) h1 {
+    font-size: calc((100vw - 40px) / 6.2);
+  }
+}
+.introduction:has(.length) > .ig {
+  view-transition-name: photos;
+}
+
+/* The 30-second version: a short list in place of the paragraphs, and nothing below. */
+.glance {
+  margin: 0 0 24px;
+}
+.glance dl {
+  margin: 0;
+}
+.glance dl > div {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 4px 28px;
+  padding: 9px 0;
+  border-top: 1px solid var(--home-rule);
+}
+.glance dt {
+  color: var(--home-secondary);
+  font-size: 15px;
+  line-height: 1.75;
+}
+.glance dd {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+:root:not([data-length='30']) .glance,
+[data-length='30'] .intro-copy > :is(.intro-lead, .intro-personal),
+[data-length='30'] main > :is(section, .page-index-bar) {
+  display: none;
+}
+/* Without JavaScript the choices can't work, so the page is simply whole. */
+:root:not([data-js]) .length {
+  display: none;
+}
+
+/* The opening: the greeting types itself in, the photos are dealt onto their pile, and the
+   question comes last. The rest of the introduction keeps its room. */
+[data-opening] body {
+  min-height: 100svh;
+  overflow: hidden;
+}
+[data-opening] main > :not(.introduction) {
+  display: none;
+}
+[data-opening] .intro-copy > :not(h1, .length) {
+  visibility: hidden;
+}
+.introduction {
+  --type-step: 70ms;
+  --deal-start: 500ms;
+  --deal-step: 230ms;
+  --ask-start: 1500ms;
+}
+.ig-card {
+  --from: 58vw 30vh;
+  --spin: -32deg;
+}
+.ig-card:nth-child(even) {
+  --from: 62vw -22vh;
+  --spin: 38deg;
+}
+@media (max-width: 640px) {
+  /* One column: the greeting types in the middle of the screen, then moves up. The pile
+     lands under the question and slides down to make room for the introduction. */
+  .introduction {
+    --type-step: 60ms;
+    --deal-start: 1950ms;
+    --deal-step: 170ms;
+    --ask-start: 2250ms;
+  }
+  .ig-card {
+    --from: 130vw 24vh;
+  }
+  .ig-card:nth-child(even) {
+    --from: -130vw 30vh;
+  }
+  [data-opening] .intro-copy > :not(h1, .length) {
+    display: none;
+  }
+  [data-opening] main > .introduction:first-child {
+    align-content: start;
+  }
+  .glance dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .glance dt {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-opening] h1 [style] {
+    animation: letter-in 520ms calc(250ms + var(--i) * var(--type-step)) ease-out both;
+  }
+  [data-opening] .ig-card {
+    opacity: 0;
+  }
+  [data-opening][data-deal] .ig-card {
+    opacity: 1;
+    animation: deal 900ms calc(var(--deal-start) + var(--turn) * var(--deal-step))
+      cubic-bezier(0.2, 0.75, 0.25, 1) both;
+  }
+  [data-opening] .length p {
+    animation: rise-in 800ms var(--ask-start) ease-out both;
+  }
+  [data-opening] .length button {
+    animation: rise-in 700ms calc(var(--ask-start) + 350ms) ease-out both;
+  }
+  [data-opening] .length button + button {
+    animation-delay: calc(var(--ask-start) + 460ms);
+  }
+  [data-opening] .ig-foot {
+    animation: rise-in 800ms calc(var(--ask-start) + 800ms) ease-out both;
+  }
+  [data-arriving] .intro-copy > :not(h1, .length),
+  [data-arriving] main > :not(.introduction) {
+    animation: rise-in 700ms 100ms ease-out backwards;
+  }
+  ::view-transition-group(greeting),
+  ::view-transition-group(length),
+  ::view-transition-group(photos) {
+    animation-duration: 700ms;
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 500ms;
+  }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  [data-opening] h1 {
+    animation: move-up 850ms 1650ms cubic-bezier(0.5, 0, 0.15, 1) both;
+  }
+}
+@keyframes move-up {
+  /* The middle of the screen, from the heading's place in the page's top left corner. */
+  from {
+    translate: calc(50vw - 50% - 20px) calc(46svh - 50% - 22px);
+  }
+}
+@keyframes deal {
+  from {
+    translate: var(--from);
+    rotate: var(--spin);
+  }
+}
+@keyframes letter-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}

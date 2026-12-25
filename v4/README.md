@@ -16,7 +16,11 @@ npm run test:e2e  # run with the preview server already running
 npm run test:e2e:coursework # coursework filters, colors, and no-JavaScript fallback
 ```
 
-The homepage is rendered at build time by `content/home.js`. The section links
+The homepage is rendered at build time by `content/home.js`. The first visit in a tab opens
+on the greeting, the photos and "How long do you have?" (`content/opening.js`,
+`js/components/opening.js`): 30 seconds swaps the introduction for a short list, "All of
+it" or scrolling shows the page, and its minutes are counted at build. Links to a section,
+reduced motion and no JavaScript skip the opening; `/#hello` replays it. The section links
 sit under the introduction and stay pinned to the top once you scroll past it,
 with the section in view marked, and none marked above the first section (`js/components/nav.js`). The home page has no top row
 and opens on the introduction (Notes pages keep a row with a link home); Probability, Concept Space and the CV are linked
@@ -107,6 +111,8 @@ rewrite this snapshot or add personal notes to it.
   the homepage layout and educational explanation. `content/personal.js` holds editable first-person introduction and music copy. Keep both in sync
   when changing facts. Research dates come from the shared records; project dates
   are omitted where none have been supplied.
+- `content/contributions.js` holds the "My part" line on each entry and who else worked on
+  it. Each line follows that project's report, README or the CV.
 - `public/papers/` and `public/resume.pdf` are the directly linked evidence.
   The CV is the supplied two-page `Bailey-Physics-CV-v4.pdf` (Dec 24, 2026),
   copied unchanged to the existing download URL.
