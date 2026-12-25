@@ -73,14 +73,20 @@ export async function playFilm({ audio, onCovered, onLeave }) {
     context.font = `${style.fontWeight} ${size}px "Outfit Variable"`;
     const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = context.measureText('Hi');
     const baseline = box.top + (box.height - up - down) / 2 + up;
-    return { x: box.left, y: baseline, size, width: box.width, weight: style.fontWeight };
+    // where each letter starts, from its own span
+    const letters = [...heading.querySelectorAll('span[style]')].map(
+      (letter) => letter.getBoundingClientRect().left,
+    );
+    return { x: box.left, y: baseline, size, width: box.width, weight: style.fontWeight, letters };
   }
-  const inPixels = ({ x, y, size, width, weight }) => ({
+  const inPixels = ({ x, y, size, width, weight, letters }) => ({
     x: x * ratio,
-    y: y * ratio,
+    // text on a page sits on whole pixels
+    y: (Math.round(y * devicePixelRatio) / devicePixelRatio) * ratio,
     size: size * ratio,
     width: width * ratio,
     weight,
+    letters: letters.map((left) => left * ratio),
   });
   function fit() {
     const [width, height] = [innerWidth, innerHeight];
@@ -119,6 +125,7 @@ export async function playFilm({ audio, onCovered, onLeave }) {
   let silent = false;
   let frame = 0;
   let over = false;
+  let edged;
   const slow = [];
   function clock(now) {
     const step = Math.min((now - last) / 1000, 0.1);
@@ -135,6 +142,9 @@ export async function playFilm({ audio, onCovered, onLeave }) {
     const gap = now - last;
     clock(now);
     film.render(Math.min(time, film.duration - 0.01));
+    // An iPhone colors its bars from what is behind the canvas.
+    const edge = film.edge(time);
+    if (edge !== edged) stage.style.backgroundColor = edged = edge;
     // A device that can't keep up gets fewer pixels rather than fewer frames.
     if (!paused && gap < 250) slow.push(gap);
     if (slow.length === 45) {

@@ -45,8 +45,8 @@ let c, W, H, wide, L, T, RIGHT, B, K, notes, grain, A, look;
 
 // options: { width, height } of the canvas in its own pixels; notes, the rows of
 // fugue-notes.json; typed, to type the greeting (the homepage has already typed it); title
-// and lastTitle, { x, y, size, width, weight } of the page's heading in canvas pixels; person, the
-// middle of the page's photos; card, to end on Joseph's name and address.
+// and lastTitle, { x, y, size, width, weight, letters } of the page's heading in canvas
+// pixels, letters being where each one starts; person, the middle of the page's photos; card, to end on Joseph's name and address.
 export function createFilm(context, options) {
   c = context;
   notes = options.notes.map(([s, d, p]) => ({ s: s / 1000, e: (s + d) / 1000, p }));
@@ -77,7 +77,7 @@ export function createFilm(context, options) {
   }
   look = null;
   resize({});
-  return { render, resize, duration: DURATION };
+  return { render, resize, edge, duration: DURATION };
 }
 const cover = (fill) => {
   c.fillStyle = fill;
@@ -136,6 +136,13 @@ function dot(x, y, r = 13, a = 1, halo = 0, warm = 1) {
   circle(c, x, y, r, warm < 1 ? mix(BRICK, DOT, warm) : DOT);
   c.globalAlpha = 1;
 }
+// From 0 to 1 at an even speed, picking up over the first part a and slowing over the last b.
+const run = (k, a = 0.2, b = 0.2) => {
+  const v = 1 / (1 - a / 2 - b / 2);
+  if (k < a) return (v * k * k) / (2 * a);
+  if (k > 1 - b) return 1 - (v * (1 - k) ** 2) / (2 * b);
+  return v * (k - a / 2);
+};
 // Opens the next world out of the dot.
 function iris(t, a, b, at, draw) {
   const k = seg(t, a, b);
@@ -159,6 +166,7 @@ const HI = (last) => {
         size: page.size / K,
         width: page.width / K,
         weight: page.weight,
+        letters: page.letters?.map((x) => L + x / K),
       }
     : wide
       ? { x: 130, y: 400, size: 158 }
@@ -188,14 +196,46 @@ function setTitle(at, last) {
     c.letterSpacing = `${(at.width - c.measureText(whole).width) / whole.length}px`;
   }
 }
-function titleDot(last) {
-  const at = HI(last);
+// Writes the first n letters of it, each where the page has it.
+function writeTitle(at, last, n = 99, drop = 0) {
+  const all = text(last).slice(0, n),
+    first = last && look.card ? 0 : 8; // from here on it is the name, in brick
   setTitle(at, last);
-  const w = c.measureText(text(last)).width;
+  const put = (part, x, color) => {
+    c.fillStyle = color;
+    c.fillText(part, x, at.y + drop);
+  };
+  if (at.letters?.length > all.length) {
+    c.letterSpacing = '0px';
+    [...all].forEach((letter, i) => put(letter, at.letters[i], i < first ? INK : BRICK));
+  } else {
+    if (first) put(all.slice(0, first), at.x, INK);
+    put(all.slice(first), at.x + (first ? c.measureText('Hi, I’m ').width : 0), BRICK);
+  }
+}
+// The dot at rest is the period itself, so it sits exactly where the font puts it.
+function titleDot(last) {
+  const at = HI(last),
+    before = text(last);
+  setTitle(at, last);
+  const x = at.letters?.[before.length] ?? at.x + c.measureText(before).width,
+    m = c.measureText('.');
   c.letterSpacing = '0px';
-  return at.weight
-    ? [at.x + w + at.size * 0.121, at.y - at.size * 0.077, at.size * 0.085]
-    : [at.x + w + at.size * 0.1, at.y - at.size * 0.062, at.size * 0.074];
+  const { size } = at,
+    {
+      actualBoundingBoxLeft: left = -0.03 * size,
+      actualBoundingBoxRight: right = 0.21 * size,
+      actualBoundingBoxAscent: up = 0.16 * size,
+      actualBoundingBoxDescent: down = 0.01 * size,
+    } = m;
+  return [x + (right - left) / 2, at.y - (up - down) / 2, (up + down) / 2, x, at];
+}
+function period(last, warm) {
+  const [, , , x, at] = titleDot(last);
+  setTitle(at, last);
+  c.letterSpacing = '0px';
+  c.fillStyle = mix(BRICK, DOT, warm);
+  c.fillText('.', x, at.y);
 }
 // Sandstone arches and a palm, very quiet. k brings them up from below.
 function quad(x, y, s, k) {
@@ -316,7 +356,7 @@ function hiDot(t) {
     return [x, y - 40 * Math.sin(Math.PI * k) * (1 - k), r * back(seg(t, 2.28, 2.5))];
   }
   if (t < CATCH) {
-    const k = seg(t, DROP, CATCH);
+    const k = run(seg(t, DROP, CATCH), 0.3, 0);
     return [
       lerp(x, land[0], k),
       lerp(y, land[1], k) - 4 * k * (1 - k) * (wide ? 170 : 90),
@@ -327,7 +367,8 @@ function hiDot(t) {
     const k = seg(t, CATCH, TOSS);
     return [land[0], land[1] + 16 * Math.sin(Math.PI * k), 15];
   }
-  const k = (t - TOSS) / 0.62;
+  // up to the top of the throw, where it hangs and the next world takes over
+  const k = seg(t, TOSS, TOSS + 0.62);
   return [land[0] - 20 * k, land[1] - 4 * k * (1 - k * 0.5) * 95, 15];
 }
 const facing = (d, [x, y, s]) => [
@@ -372,15 +413,15 @@ function sceneHi(t) {
   // The greeting: typed on the opening notes, or already there
   const full = text(),
     n = look.typed ? KEYS_AT.filter((k) => k <= t).length : full.length;
-  setTitle(at);
-  const typed = full.slice(0, n);
-  c.fillStyle = INK;
-  c.fillText(typed.slice(0, 8), at.x, at.y);
-  c.fillStyle = BRICK;
-  c.fillText(typed.slice(8), at.x + c.measureText('Hi, I’m ').width, at.y);
+  writeTitle(at, false, n);
   if (n < full.length) {
     c.fillStyle = DOT;
-    c.fillRect(at.x + c.measureText(typed).width + 10, at.y - at.size * 0.7, 6, at.size * 0.78);
+    c.fillRect(
+      at.x + c.measureText(full.slice(0, n)).width + 10,
+      at.y - at.size * 0.7,
+      6,
+      at.size * 0.78,
+    );
   }
   c.letterSpacing = '0px';
   words(t, [lines.study[0], 9, lines.study[2]], {
@@ -390,7 +431,8 @@ function sceneHi(t) {
     anchor: 'top',
     maxW: wide ? Math.min(at.sub * 14.6, x - 420 * s - at.x) : RIGHT - at.x - 60,
   });
-  if (!look.typed || t > 2.28) dot(d[0], d[1], d[2], 1, 0, look.typed ? 1 : seg(t, 0.3, 0.8));
+  if (!look.typed && t < DROP) period(false, seg(t, 0.3, 0.8));
+  else if (t > 2.28 && t < OPEN) dot(d[0], d[1], d[2]);
 }
 
 // ---- 2. The neutrino ----
@@ -580,14 +622,14 @@ function chartAxis(k, h) {
 function muon(t) {
   const [hx, hy] = hitAt(),
     P = TRACKS()[0],
-    d = Math.min(P.l, Math.max(0, t - HIT - 0.1) * P.v * 0.85);
+    d = P.l * run(seg(t, HIT + 0.08, HIT + 0.08 + (1.45 * P.l) / P.v), 0.12, 0.5);
   const p = [hx + Math.cos(P.a * RAD) * d, hy + Math.sin(P.a * RAD) * d];
   const h = HX(),
     k = io(seg(t, 10.7, 11.9));
   const to = [A.x, h.y0 - (Math.max(...cells().bins) + 1.3) * h.g]; // over the top of the chart
   return [lerp(p[0], to[0], k), lerp(p[1], to[1], k) - Math.sin(Math.PI * k) * 150];
 }
-function sceneNeutrino(t, from) {
+function sceneNeutrino(t) {
   night();
   const [hx, hy] = hitAt(),
     stop = seg(t, HIT, HIT + 0.35),
@@ -595,7 +637,9 @@ function sceneNeutrino(t, from) {
   const tt = Math.min(t, HIT) + 0.12 * out(seg(t, HIT, HIT + 0.8)) + Math.max(0, t - HIT) * 0.05;
   stream(tt, lerp(1, 0.3, stop) * (1 - 0.8 * seg(t, 10.4, 11.2)));
   const settle = io(seg(t, 6.2, 7.0)),
-    dx = lerp(from[0], hx - (wide ? 42 : 34), settle),
+    from = hiDot(t),
+    short = wide ? 42 : 34, // the last stretch, as the nucleus arrives
+    dx = lerp(from[0], hx - short, settle) + short * seg(t, HIT - 0.15, HIT) ** 2,
     dy = lerp(from[1], hy, settle);
   if (t < 8.5) {
     const k = seg(t, 6.35, 8.25);
@@ -894,7 +938,7 @@ const agentDot = (t) => {
     k = io(seg(t, D0, D0 + 0.7)),
     a = muon(D0),
     to = [Q.C[0], Q.C[1] + (wide ? 150 : 190) - (Math.max(...cells().bins) + 1.3) * G() * Q.s];
-  return [lerp(a[0], to[0], k), lerp(a[1], to[1], k) + Math.sin(t * 3) * 4];
+  return [lerp(a[0], to[0], k), lerp(a[1], to[1], k) + Math.sin((t - D0) * 3) * 4 * k];
 };
 
 // ---- 4. The check ----
@@ -905,9 +949,10 @@ const BAR = 66,
   LINE = -72; // how tall a bar is, and where the true value runs
 const VALUES = [0.3, -0.5, 1.5, 0.2, -1.35, -0.1, 0.6, 1.42, -0.3, -1.5, 0.45, 0.1];
 const missed = VALUES.map((v, i) => (Math.abs(v) > 1 ? i : -1)).filter((i) => i >= 0);
-const MARK = [17.7, 18.0, 18.3, 18.6],
-  WRITE = 19.15,
-  WROTE = 20.45;
+const MARK = [17.3, 17.66, 18.02, 18.38],
+  RING = 0.23,
+  WRITE = 18.96,
+  WROTE = 20.5;
 const barX = (s, i) => -s.w / 2 + 100 + ((s.w - 200) * i) / 11;
 const ring = (s, n, k) => {
   const i = missed[n],
@@ -992,44 +1037,114 @@ const PEN = [
     [358, -4],
     [358, -3],
   ],
-].map((stroke) => smooth(stroke, 8));
-const PEN_LENGTH = PEN.reduce((n, stroke) => n + stroke.length + 5, 0);
+].map((stroke) => evenly(smooth(stroke, 8), 2));
+// how many steps the lifted pen takes from each stroke to the next
+const HOPS = PEN.map((stroke, i) => {
+  const [a, b] = [stroke.at(-1), PEN[i + 1]?.[0]];
+  return b ? 3 + Math.hypot(b[0] - a[0], b[1] - a[1]) / 3 : 0;
+});
+const PEN_LENGTH = PEN.reduce((n, stroke, i) => n + stroke.length + HOPS[i], 0);
+// The same line with a point every so many units, so the pen moves at one speed.
+function evenly(points, step) {
+  const line = [points[0]];
+  let need = step;
+  for (let i = 1; i < points.length; i++) {
+    let [a, b] = [points[i - 1], points[i]],
+      d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    while (d >= need) {
+      a = [lerp(a[0], b[0], need / d), lerp(a[1], b[1], need / d)];
+      line.push(a);
+      d -= need;
+      need = step;
+    }
+    need -= d;
+  }
+  return [...line, points.at(-1)];
+}
 const penSpot = (s, [x, y]) => [s.w / 2 - 490 + x * 1.18, s.h / 2 - 66 + y * 1.18];
-function checkDot(t, from) {
+// A smooth way from a to b that leaves in direction u and arrives in direction v.
+const swing = (a, u, b, v, k) => {
+  const far = Math.hypot(b[0] - a[0], b[1] - a[1]),
+    m = ([x, y]) => (far * 1.1) / (Math.hypot(x, y) || 1),
+    [p, q] = [m(u), m(v)];
+  return [0, 1].map(
+    (i) =>
+      (2 * k ** 3 - 3 * k * k + 1) * a[i] +
+      (k ** 3 - 2 * k * k + k) * p * u[i] +
+      (3 * k * k - 2 * k ** 3) * b[i] +
+      (k ** 3 - k * k) * q * v[i],
+  );
+};
+// Where the pen is after so many steps of "not yet".
+function penAt(steps) {
+  let left = clamp(steps, 0, PEN_LENGTH);
+  for (let n = 0; n < PEN.length; n++) {
+    const stroke = PEN[n],
+      last = stroke.length - 1,
+      next = PEN[n + 1];
+    const between = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+    if (left < last)
+      return between(stroke[Math.floor(left)], stroke[Math.floor(left) + 1], left % 1);
+    if (!next) return stroke[last];
+    if (left < stroke.length + HOPS[n])
+      return between(stroke[last], next[0], run((left - last) / (HOPS[n] + 1)));
+    left -= stroke.length + HOPS[n];
+  }
+}
+const penSteps = (t) => run(seg(t, WRITE, WROTE), 0.06, 0.08) * PEN_LENGTH;
+function checkDot(t) {
   const s = SHEET(),
     on = ([x, y]) => [s.x + x, s.y + y],
-    glide = (a, b, k, hop) => [
-      lerp(a[0], b[0], k),
-      lerp(a[1], b[1], k) - hop * Math.sin(Math.PI * k),
-    ];
-  if (t < MARK[0]) return glide(from, on(ring(s, 0, 0)), io(seg(t, E0 + 0.2, MARK[0])), 80);
+    // which way a ring is being drawn where it starts and ends
+    way = (n, k) => {
+      const [a, b] = [ring(s, n, k - 0.01), ring(s, n, k + 0.01)];
+      return [b[0] - a[0], b[1] - a[1]];
+    };
+  if (t < MARK[0]) {
+    const from = agentDot(t),
+      to = on(ring(s, 0, 0));
+    return swing(
+      from,
+      [to[0] - from[0], -300],
+      to,
+      way(0, 0),
+      run(seg(t, E0 + 0.15, MARK[0]), 0.4, 0),
+    );
+  }
   for (let n = 0; n < 4; n++) {
-    if (t < MARK[n] + 0.26) return on(ring(s, n, seg(t, MARK[n], MARK[n] + 0.26)));
+    const done = MARK[n] + RING;
+    if (t < done) return on(ring(s, n, seg(t, MARK[n], done)));
     if (n < 3 && t < MARK[n + 1])
-      return glide(
+      return swing(
         on(ring(s, n, 1)),
+        way(n, 1),
         on(ring(s, n + 1, 0)),
-        seg(t, MARK[n] + 0.26, MARK[n + 1]),
-        0,
+        way(n + 1, 0),
+        seg(t, done, MARK[n + 1]),
       );
   }
   if (t < WRITE)
-    return glide(
+    return swing(
       on(ring(s, 3, 1)),
+      way(3, 1),
       on(penSpot(s, PEN[0][0])),
-      io(seg(t, MARK[3] + 0.26, WRITE)),
-      -30,
+      [0, 1],
+      run(seg(t, MARK[3] + RING, WRITE), 0, 0.6),
     );
-  let left = seg(t, WRITE, WROTE) * PEN_LENGTH;
-  for (let n = 0; n < PEN.length; n++) {
-    if (left < PEN[n].length) return on(penSpot(s, PEN[n][Math.floor(left)]));
-    left -= PEN[n].length;
-    const next = PEN[n + 1];
-    if (left < 5 && next)
-      return glide(on(penSpot(s, PEN[n].at(-1))), on(penSpot(s, next[0])), left / 5, 0);
-    left -= 5;
+  return on(penSpot(s, penAt(penSteps(t))));
+}
+// The middle of where the dot has just been and is about to be. Joseph's eyes and hand
+// follow this, not every stroke of the pen.
+function checkGaze(t) {
+  let [x, y, all] = [0, 0, 0];
+  for (let i = -8; i <= 8; i++) {
+    const d = checkDot(t + i * 0.05),
+      w = Math.cos((i / 9) * (Math.PI / 2)) ** 2;
+    x += d[0] * w;
+    y += d[1] * w;
+    all += w;
   }
-  return on(penSpot(s, PEN.at(-1).at(-1)));
+  return [x / all, y / all];
 }
 function sheet(t) {
   const s = SHEET();
@@ -1076,35 +1191,38 @@ function sheet(t) {
   c.strokeStyle = DOT;
   c.lineWidth = 7;
   MARK.forEach((m, n) => {
-    const k = seg(t, m, m + 0.26);
+    const k = seg(t, m, m + RING);
     if (k <= 0) return;
     c.beginPath();
-    for (let u = 0; u <= k * 1.06; u += 0.02) c.lineTo(...ring(s, n, u));
+    for (let u = 0; u < k; u += 0.02) c.lineTo(...ring(s, n, u));
+    c.lineTo(...ring(s, n, k));
     c.stroke();
   });
-  let left = seg(t, WRITE, WROTE) * PEN_LENGTH;
+  let left = penSteps(t);
+  const tip = penAt(left);
   c.lineWidth = 11;
-  if (left > 0)
-    PEN.forEach((stroke) => {
-      if (left > 0) {
-        c.beginPath();
-        stroke.slice(0, Math.ceil(left)).forEach((p) => c.lineTo(...penSpot(s, p)));
-        c.stroke();
-      }
-      left -= stroke.length + 5;
-    });
+  PEN.forEach((stroke, n) => {
+    if (left > 0) {
+      c.beginPath();
+      stroke.slice(0, Math.floor(left) + 1).forEach((p) => c.lineTo(...penSpot(s, p)));
+      if (left < stroke.length - 1) c.lineTo(...penSpot(s, tip));
+      c.stroke();
+    }
+    left -= stroke.length + HOPS[n];
+  });
   c.restore();
 }
-function sceneCheck(t, from) {
+function sceneCheck(t) {
   paper('#f6f1e4');
-  const d = checkDot(t, from);
+  const d = checkDot(t),
+    gaze = checkGaze(t);
   sheet(t);
   // Joseph behind the desk, watching the dot
   const at = wide ? [1580, 640, 1.12] : [770, 865, 0.92],
     [x, y, z] = at,
     desk = wide ? 830 : 995,
-    dir = facing(d, at);
-  const no = Math.sin(seg(t, 18.7, 19.4) * TAU * 1.5) * Math.sin(Math.PI * seg(t, 18.7, 19.4)),
+    dir = facing(gaze, at);
+  const no = Math.sin(seg(t, 18.5, 19.3) * TAU * 1.5) * Math.sin(Math.PI * seg(t, 18.5, 19.3)),
     sure = seg(t, 20.2, 20.5),
     point = io(seg(t, E0 + 0.4, 17.5)) * (1 - io(seg(t, 20.45, 20.9)));
   c.save();
@@ -1335,8 +1453,8 @@ function trackDot(t) {
     me = runAt(t),
     cam = camera(t, me),
     x = me.x + lerp(170, 250, seg(t, GO, GO + 1)) * s,
-    near = (x - hurdleX()) / 420;
-  const up = 16 + (Math.abs(near) < 1 ? (1 - near * near) * 270 * s : 0),
+    near = clamp((x - hurdleX()) / 620, -1, 1);
+  const up = 16 + Math.cos((near * Math.PI) / 2) ** 2 * 285 * s,
     fly = inn(seg(t, LAND + 0.15, F1 + 0.1));
   return [x - cam - fly * 60, y - up - fly * (wide ? 330 : 420)];
 }
@@ -1553,6 +1671,7 @@ const lastKey = () => {
 // ---- 7. Back to the greeting ----
 const END = 30.2,
   SET = 31.12,
+  REST = SET + (2 * Math.PI) / 11, // after two small bounces
   LEAVE = 32.15;
 function sceneEnd(t) {
   const at = HI(true),
@@ -1579,19 +1698,8 @@ function sceneEnd(t) {
   });
   c.restore();
   const k = out(seg(t, END + 0.12, END + 0.55));
-  setTitle(at, true);
   c.globalAlpha = k;
-  const full = text(true),
-    drop = (1 - k) * at.size * 0.2;
-  if (look.card) {
-    c.fillStyle = BRICK;
-    c.fillText(full, at.x, at.y + drop);
-  } else {
-    c.fillStyle = INK;
-    c.fillText(full.slice(0, 8), at.x, at.y + drop);
-    c.fillStyle = BRICK;
-    c.fillText(full.slice(8), at.x + c.measureText('Hi, I’m ').width, at.y + drop);
-  }
+  writeTitle(at, true, 99, (1 - k) * at.size * 0.2);
   c.globalAlpha = 1;
   c.letterSpacing = '0px';
   if (look.card)
@@ -1606,57 +1714,79 @@ function endDot(t) {
   const a = lastKey(),
     [x, y] = titleDot(true),
     k = seg(t, LAST, SET);
-  if (t < SET) return [lerp(a[0], x, k), lerp(a[1], y, k) - 4 * k * (1 - k) * (wide ? 330 : 200)];
+  if (t < SET)
+    return [
+      lerp(a[0], x, run(k, 0.1, 0.4)),
+      lerp(a[1], y, k) - 4 * k * (1 - k) * (wide ? 330 : 200),
+    ];
   const q = t - SET;
-  return [x, y - Math.abs(Math.sin(q * 11)) * 44 * Math.exp(-q * 7)];
+  return [x, y - Math.abs(Math.sin(q * 11)) * 40 * Math.exp(-q * 7)];
 }
 
 // ---- the whole film ----
+// The color at the screen's edge, for the bars a phone puts above and below the page.
+function edge(t) {
+  const [, color] = [
+    [OPEN + 0.4, '#eef2ec'],
+    [E0 + 0.4, '#081320'],
+    [F0 + 0.4, '#f0ead9'],
+    [G0 + 0.4, '#3a0509'],
+    [END + 0.4, '#171029'],
+    [Infinity, '#eef2ec'],
+  ].find(([until]) => t < until);
+  return color;
+}
 function render(t) {
   c.setTransform(K, 0, 0, K, -L * K, -T * K);
   c.globalAlpha = 1;
   if (t < OPEN + 0.7) sceneHi(t);
   if (t >= OPEN && t < D0) {
-    const from = hiDot(OPEN);
-    iris(t, OPEN, OPEN + 0.62, from, () => sceneNeutrino(t, from));
+    iris(t, OPEN, OPEN + 0.62, hiDot(t), () => sceneNeutrino(t));
   }
   if (t >= D0 && t < E0 + 0.7) agents(t);
   if (t >= D0 && t < E0 + 0.2) dot(...agentDot(t), 15, 1, 0.5);
   if (t >= E0 && t < F0 + 0.7) {
-    const from = agentDot(E0);
-    iris(t, E0, E0 + 0.6, from, () => sceneCheck(t, from));
+    iris(t, E0, E0 + 0.6, agentDot(E0), () => sceneCheck(t));
   }
   if (t >= F0 && t < G0 + 0.7) {
     const from = checkDot(F0),
       r = trackDot(t),
-      k = io(seg(t, F0, F0 + 0.6));
+      k = io(seg(t, F0, F0 + 0.6)),
+      at = [lerp(from[0], r[0], k), lerp(from[1], r[1], k)];
     iris(t, F0, F0 + 0.6, from, () => sceneTrack(t));
-    circle(c, lerp(from[0], r[0], k), lerp(from[1], r[1], k), 15 + 6 * k, '#ffe9dc');
-    dot(lerp(from[0], r[0], k), lerp(from[1], r[1], k), 15);
+    if (t < G0) {
+      circle(c, ...at, 15 + 6 * k, '#ffe9dc');
+      dot(...at, 15);
+    }
   }
   if (t >= G0 && t < END + 0.7) {
-    const from = trackDot(G0),
+    // On from its flight and into the bell of the saxophone
+    const from = trackDot(t),
       [x, y, z] = saxAt(),
       bell = [x + 110 * z, y + 250 * z],
-      k = io(seg(t, G0, G0 + 0.5));
-    iris(t, G0, G0 + 0.6, from, () => sceneMusic(t));
-    if (t < G0 + 0.55)
-      dot(
-        lerp(from[0], bell[0], k),
-        lerp(from[1], bell[1], k),
-        15 * (1 - inn(k) * 0.6),
-        1 - seg(t, G0 + 0.45, G0 + 0.55),
-      );
+      k = io(seg(t, G0, G0 + 0.6)),
+      at = [lerp(from[0], bell[0], k), lerp(from[1], bell[1], k)],
+      size = 1 - inn(seg(t, G0 + 0.1, G0 + 0.6));
+    iris(t, G0, G0 + 0.6, at, () => sceneMusic(t));
+    if (size > 0) {
+      circle(c, ...at, (15 + 6 * (1 - seg(t, G0, G0 + 0.3))) * size, '#ffe9dc');
+      dot(...at, 15 * size);
+    }
   }
-  if (t >= END) iris(t, END, END + 0.6, endDot(END), () => sceneEnd(t));
-  if (t >= LAST)
+  if (t >= END) iris(t, END, END + 0.6, endDot(t), () => sceneEnd(t));
+  // It pops out of the last key, lands after the name and is the period again.
+  const cool = look.card ? 1 : 1 - seg(t, 31.7, 32.3);
+  if (t >= REST) period(true, cool);
+  else if (t >= LAST - 0.16) {
+    const size = back(seg(t, LAST - 0.16, LAST + 0.02));
     dot(
-      ...endDot(t),
-      lerp(16, titleDot(true)[2], seg(t, LAST, SET)),
+      ...endDot(t).slice(0, 2),
+      lerp(16, titleDot(true)[2], seg(t, LAST, SET)) * size,
       1,
       0,
-      look.card ? 1 : 1 - seg(t, 31.7, 32.3),
+      cool,
     );
+  }
 
   const LIGHT = '#eef6fb';
   words(t, lines.neutrinos, { color: LIGHT });

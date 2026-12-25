@@ -3844,6 +3844,10 @@ footer nav {
 [data-film] {
   overflow: hidden;
 }
+/* On a phone someone can press while the greeting is still on its way up; it waits there. */
+[data-film='in'] .introduction :is(h1, .length) {
+  animation-play-state: paused;
+}
 [data-film] .introduction > .ig,
 [data-film] .length {
   opacity: 0;
