@@ -114,6 +114,10 @@ export function mountOpening(picker) {
     return;
   }
 
+  // The greeting carries its own letters (home.css), so the full heading font is fetched here,
+  // ready for the section titles a choice brings in.
+  document.fonts?.load('700 36px "Outfit Variable"').catch(() => {});
+
   // The prints are dealt once their pictures are here, so none lands blank.
   const pictures = [...document.querySelectorAll('.ig-card img')].map((image) => {
     image.loading = 'eager';

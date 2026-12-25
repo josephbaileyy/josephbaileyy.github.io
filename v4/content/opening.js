@@ -87,5 +87,7 @@ export const middleScript = `<script>(() => {
     top.style.setProperty('--middle', Math.round(x) + 'px ' + Math.round(y) + 'px');
   };
   place();
-  document.fonts.ready.then(() => root.dataset.opening !== undefined && place());
+  document.fonts
+    .load('700 1em "Outfit Greeting"', 'Hi')
+    .then(() => root.dataset.opening !== undefined && place());
 })();</script>`;

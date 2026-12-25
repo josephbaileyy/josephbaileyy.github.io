@@ -62,6 +62,18 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* The greeting's own letters, "Hi, I’m Joseph.", cut from Outfit at weight 700 and carried in
+   this file, so the first letter is already in the right font and the line never shifts while
+   the full font loads. Other letters fall through to Outfit. New words need a new cut:
+   pyftsubset outfit-latin-variable.woff2 --text="…" --layout-features='*' --flavor=woff2,
+   then fonttools varLib.instancer wght=700. */
+@font-face {
+  font-family: 'Outfit Greeting';
+  src: url('data:font/woff2;base64,d09GMgABAAAAAAWYABAAAAAACsQAAAU8AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGiQbgiocKgZgP1NUQVQqAHwRCAqICIYtATYCJAM8CyAABCAFhCQHIAwHG7MIUZRRTjvFFwc2nX6BFSGGjK8ZsREsYywLIkURMbhjy5ri9Ti5aLji4XONfD/J7l2JSQHaagQP6FCe7FSiRDCmjhxa4lytDbXEEC+Bv4Incb8/bB+x1AiREplODKCFl95InoB2/HfmREVecubqJGxyAjatN5+VfMZeIX63/7+xGs//MdP9VX8c1rcRDDE6LJrXdFF4b3p6dHi0sIsITK3is6wjdy8EXwCWpQcm0BMQkm4CtLVAdxNxZGvWxaaC6fCOphowKfCFFBza01ADGnyOInGT7pavry8FsuEQO6ks66G3kCvnwrfS+tboXsckuylw3FurA6hf0cBbggH1R/HwqC8Ejvo2Be/VFkboJisaHTp101OvSdn0LPQFmwITAGwEvbf3zhoUWQFJ0gp0N5lzu0i2imDiEm/SbQ3p4kZic2oksRUXJhANql/rN4QvjL1h+eP/vziOEFa8auJ96sNYWiF0CgwkxUiyI/vKmniBJCA601OQkDGQXGAghf0kBrOQa43lRSlYIw5El9OvKAQ5IODhqbja/y9eee6GffbYaYdt/YMQtAtRQR8EhYxuNxggVgFEF0BAL3xZcJB0WcIAE5pC3BqEpm0kEWpqqqmpL1ezliRjSISEUhot4UnBPwY0y/nLT4wi5a1zPAHiMwsL+SzH8RRLS0i5uAjMdr08XmHq3os3xezEeWAuTCLluA19e0EqUNwVs9dPQ3SNufF7ipAQCRA/h+3jKe4h5R1g7oPdIKzymbJDNXrPWliQKccvUfPFMYsd0Y5WGmTC28dHlSdCsIXmZ1YGdNhafmKRFR3jKW4OjY31de3xSz3pbPUwMDcGRycfALNAs3M8xTxSzgIzQ8s9Nh8Xs3ezh9htm5opxwjt29On17e37y+xQbkBoIsLnDikwNGmrEhvpanJ9b2W83vHEgIaGwMAFyd0BIY1RkWFNjQHRUdW+/lXR0htnQ9CeT4E2axs+WqBBY7b2HxlSGx7WkqKV7EVtGoT3zH9VJn+aS8Hmrb39KLt7ZM9PB5zOzhwf7/jfQyFvbTEfmDYC8xyxix3rxE+Yq7rHKR/wtspmbZ1d0m0c0jy8sjdDTkydk/LcPTylNk7y/zswFQc0xYc1hgZGVbfGhwb2xoU1gBgGncshjU3OmxhcVFibmZ0ycL8shHErXRKwl2CvSe9XcKSSKewiiDf+qiomDg1y6y+Szu69Zp1mqOLYs2ll8wtLknMzCRNd+aQMbxHNsna4RQrk7cHGZGG0yoaFjkXcvVsHRxC5aSPf5n1yuK9rVhraLBXRVU9+1KSnn1ERQpsEZNuBOVKUhhF4ODWGrl+osZZavwfIyNIvIRSu6GeuAmsj0RuGK92URAnwzmkfGqP1Y4cznyBGHbp6tDNT7l9Vn7rzPkjvH7y7j98SHWroq0u2S9xaCUQvBvqA1XIBtQhFexGn3TFrr20pklSG8iUJrLOVzCRua9ccIEgSGk/ppvnxEyxDCs9ghmk6GM6OQhksh4uyqJ0ww0AFAb7oKS35yib6dexVESN5f6oNThn1NviIgX9aOK0UISecfaAolNndFkNiF7OCExwhXAYHBbSIlhDqm6uNghtV3MGttaWoC7utBOAswvE2dl4V6KLKBoNI9XufrNAWQIHdNf1CIDv7pMBjq4uXMXyyf1X4qhhDbvZmztjUVgMRszG2RwWa07ygU7i7IIM1Bm5XwO2cQXA3sUQgxJB4YSMO629bN/FcmN14iJ01HC+PWqjdHi5oYxSF6Gu9SHoEoPf04ocqJfNF+Q/zNqbwgMAAA==')
+    format('woff2');
+  font-weight: 700;
+}
+
 :root {
   color-scheme: light;
   --home-font:
@@ -3548,6 +3560,7 @@ footer nav {
 }
 .introduction:has(.length) h1 {
   view-transition-name: greeting;
+  font-family: 'Outfit Greeting', var(--home-heading-font);
   width: fit-content;
   white-space: nowrap;
   margin-bottom: 20px;

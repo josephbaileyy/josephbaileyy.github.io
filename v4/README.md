@@ -178,7 +178,8 @@ rewrite this snapshot or add personal notes to it.
 - The main pages use local Outfit for headings and a native system sans-serif stack
   with Google Sans Flex as a fallback for text, navigation, and plots. Dates and code
   use Google Sans Code. These match the font families on tania.dev (checked October 10, 2026). No remote font service is requested. Licenses
-  remain in `public/fonts/`.
+  remain in `public/fonts/`. The greeting's own letters are also inlined in `styles/home.css`
+  (`Outfit Greeting`), so it never changes font while the page loads; new greeting words need a new cut.
 - Instagram photos appear only inside the header widget. The track card uses
   `public/img/home/track-start.png`, copied unchanged from the supplied image. Project previews
   `public/img/projects/splora-chart.webp` and `lord-model.webp` are complete,
