@@ -147,7 +147,8 @@ rewrite this snapshot or add personal notes to it.
   are omitted where none have been supplied.
 - `public/papers/` and `public/resume.pdf` are the directly linked evidence.
   The CV is the supplied two-page `Bailey-Physics-CV-v4.pdf` (Dec 24, 2026),
-  copied unchanged to the existing download URL.
+  with three small edits made on Dec 25: the Mission control link, "Can a Model
+  Predict Its Own Success?", and "four recovery strategies".
 - `public/agentabstain/` is the standalone CS 329Z paper-video page (embedded
   video, slides PDF and the experiment code ZIP), served at `/agentabstain/`. It is
   a copied snapshot of the reviewed submission materials: replace the files from
