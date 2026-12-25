@@ -1453,7 +1453,7 @@ function sceneMusic(t) {
     const sway = Math.sin((t - G0) * 2.9),
       bell = [x + 120 * z, y + 190 * z];
     c.save();
-    c.translate(0, -lift * (B - T));
+    c.translate(0, -lift * (B - T) * 0.4);
     const g = c.createRadialGradient(x, y, 30, x, y, 620);
     g.addColorStop(0, 'rgba(255,214,150,.42)');
     g.addColorStop(1, 'rgba(255,214,150,0)');
@@ -1519,6 +1519,10 @@ function sceneMusic(t) {
       );
     });
     c.restore();
+    // He dissolves into the stage as the keys come up in front of him.
+    c.globalAlpha = seg(t, KEYS - 0.15, KEYS + 0.3);
+    if (c.globalAlpha > 0) stage();
+    c.globalAlpha = 1;
   }
   if (lift > 0) piano(t, lift);
 }

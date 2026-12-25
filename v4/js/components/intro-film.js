@@ -87,6 +87,9 @@ export async function playFilm({ audio, onCovered, onLeave }) {
     ratio = quality * Math.min(devicePixelRatio || 1, Math.sqrt(MOST_PIXELS / (width * height)), 2);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
+    // Its size is fixed, so the page's scrollbar can't squeeze it on the way out.
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
     const box = photos?.getBoundingClientRect();
     const beside = box && box.left > width / 2;
     return {

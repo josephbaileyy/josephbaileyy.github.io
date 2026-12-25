@@ -3704,8 +3704,6 @@ footer nav {
 }
 .film canvas {
   display: block;
-  width: 100%;
-  height: 100%;
 }
 .film-controls {
   position: absolute;
@@ -3759,7 +3757,7 @@ footer nav {
   width: 17px;
   height: 17px;
 }
-[data-film] body {
+[data-film] {
   overflow: hidden;
 }
 [data-film] .introduction > .ig,
