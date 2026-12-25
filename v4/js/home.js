@@ -73,7 +73,7 @@ mountConceptPreview(document.querySelector('[data-concept-preview]'));
 // so the page never smooth-scrolls on its own; reduced motion jumps instead.
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 document.addEventListener('click', (event) => {
-  const link = event.target.closest?.('.page-index a[href^="#"], footer a[href="#top"]');
+  const link = event.target.closest?.('.page-index a[href^="#"], .page-index-name, footer a[href="#top"]');
   if (!link || event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));

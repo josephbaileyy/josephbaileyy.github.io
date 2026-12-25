@@ -11,6 +11,10 @@ export const projects = Object.freeze([
         label: 'Open the Case Explorer',
         href: './case-explorer/',
       }),
+      Object.freeze({
+        label: 'Paper (PDF)',
+        href: 'https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/output/pdf/do-agents-do-due-diligence-yet.pdf',
+      }),
     ]),
   }),
   Object.freeze({

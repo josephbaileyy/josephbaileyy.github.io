@@ -16,6 +16,7 @@ export const education = Object.freeze({
     'Theory of Computation',
   ]),
   honors: Object.freeze([
+    'Rhodes Scholarship finalist, 2027',
     '2026 Stanford Major Grant',
     'National Merit Finalist',
     'ACS U.S. National Chemistry Olympiad National Finalist',

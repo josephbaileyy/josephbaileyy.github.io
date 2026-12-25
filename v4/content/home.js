@@ -122,7 +122,8 @@ function researchEvidence(id, item) {
     });
   }
   if (id === 'minerva-omnifold') {
-    evidence.push({
+    // First, because the lead title opens it: the measurement is there, not in the review.
+    evidence.unshift({
       ...projects.find((project) => project.id === 'minerva-omnifold-pipeline').links[0],
       label: 'Analysis code (GitHub)',
     });
@@ -251,7 +252,9 @@ function projectList(items, featured = false) {
     'knowing-when-to-push-back': {
       brief:
         'When should an AI agent follow a request, and when should it check the workspace first?',
-      points: [],
+      points: [
+        'Agents went ahead when they shouldn’t have in 101 of 144 runs. A reminder to check cut that to 40',
+      ],
     },
     'predict-own-success': {
       brief:
@@ -524,7 +527,7 @@ const homeSections = [
 function pageIndex(sections) {
   return `<div class="page-index-bar"><nav class="page-index" aria-label="On this page">${sections
     .map(([id, label]) => `<a href="#${id}">${label}</a>`)
-    .join('')}</nav></div>`;
+    .join('')}</nav><a class="page-index-name" href="#top" aria-label="Joseph Bailey, back to top">Joseph Bailey</a></div>`;
 }
 
 export function siteNavigation(active = 'home', prefix = './') {

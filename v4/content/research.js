@@ -22,7 +22,7 @@ export const research = Object.freeze([
     ]),
     links: Object.freeze([
       Object.freeze({
-        label: 'Physics 191 review (PDF, March 2026)',
+        label: 'My review of unfolding methods (PDF)',
         href: './papers/neutrino-unfolding.pdf',
       }),
     ]),

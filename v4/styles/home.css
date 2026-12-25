@@ -2577,6 +2577,26 @@ html {
   border: 0;
   font-size: 14px;
 }
+/* The full name, at the end of the pinned row. Phones have no room for it there. */
+.page-index-name {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--home-heading-font);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--home-ink);
+  text-decoration: none;
+}
+.page-index-name:hover {
+  color: var(--home-link);
+}
+@media (max-width: 760px) {
+  .page-index-name {
+    display: none;
+  }
+}
 .page-index a {
   padding: 6px 9px;
   border-radius: 999px;
