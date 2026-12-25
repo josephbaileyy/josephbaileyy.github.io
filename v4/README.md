@@ -83,18 +83,23 @@ browser, so there is no video file and nothing to render: edit, push to `main`, 
 - **Joseph, the runner and the saxophone:** `js/film/drawing.js`.
 - **Playing it:** `js/components/intro-film.js` (pause, sound, skip, and handing the greeting
   over from the page and back).
-- **Music:** `public/audio/intro-film.m4a`, the first 33 seconds of Joseph's own fugue
-  recording. The scenes are cut to it, and the falling notes come from
-  `public/audio/fugue-notes.json`.
+- **Sound:** `public/audio/intro-film-voice.m4a`, Joseph's voice over the first 33 seconds of
+  the same fugue recording as the Hobbies section. The piano alone is `public/audio/intro-film.m4a`. The scenes
+  are cut to it, and the falling notes come from `public/audio/fugue-notes.json`.
 
 To look at one moment, run `npm run dev`, press "30 sec" and pause.
 
-To add a voice, read the lines while the film plays with its sound off, then mix the reading
-over the music, starting both at zero, into the same `intro-film.m4a`:
+If a line's words or time change, the voice has to change with them. Read the lines again while
+the film plays with its sound off, then lay the reading over the piano, both starting at zero.
+The piano steps back while the voice speaks:
 
 ```sh
 ffmpeg -i v4/public/audio/intro-film.m4a -i voice.wav -filter_complex \
-  "[0]volume=0.35[m];[m][1]amix=inputs=2:duration=first:normalize=0" -b:a 112k mixed.m4a
+  "[1]loudnorm=I=-18,aresample=48000,pan=stereo|c0=c0|c1=c0,asplit[v][key]; \
+   [0]aresample=48000[p]; \
+   [p][key]sidechaincompress=threshold=0.01:ratio=6:attack=80:release=600[m]; \
+   [m][v]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9" \
+  -b:a 128k v4/public/audio/intro-film-voice.m4a
 ```
 
 ## Hidden-planet experiment

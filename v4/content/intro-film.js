@@ -65,6 +65,7 @@ export const code = [
   ],
 ];
 
-// The music: the start of Joseph's own recording of Bach's Fugue in C minor.
-export const music = './audio/intro-film.m4a';
+// The sound: Joseph's voice over the start of his own recording of Bach's Fugue in C minor.
+// The piano alone is in ./audio/intro-film.m4a; the README says how to change the voice.
+export const music = './audio/intro-film-voice.m4a';
 export const notes = './audio/fugue-notes.json';
