@@ -3561,10 +3561,10 @@ footer nav {
   visibility: hidden;
 }
 .introduction {
-  --type-step: 70ms;
-  --deal-start: 500ms;
-  --deal-step: 230ms;
-  --ask-start: 1500ms;
+  --type-step: 60ms;
+  --deal-start: 1950ms;
+  --deal-step: 190ms;
+  --ask-start: 2250ms;
 }
 .ig-card {
   --from: 58vw 30vh;
@@ -3575,14 +3575,8 @@ footer nav {
   --spin: 38deg;
 }
 @media (max-width: 640px) {
-  /* One column: the greeting types in the middle of the screen, then moves up. The pile
-     lands under the question and slides down to make room for the introduction. */
-  .introduction {
-    --type-step: 60ms;
-    --deal-start: 1950ms;
-    --deal-step: 170ms;
-    --ask-start: 2250ms;
-  }
+  /* One column: the pile lands under the question and slides down to make room for the
+     introduction. */
   .ig-card {
     --from: 130vw 24vh;
   }
@@ -3604,6 +3598,9 @@ footer nav {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  [data-opening] h1 {
+    animation: take-place 900ms 1650ms cubic-bezier(0.5, 0, 0.15, 1) both;
+  }
   [data-opening] h1 [style] {
     animation: letter-in 520ms calc(250ms + var(--i) * var(--type-step)) ease-out both;
   }
@@ -3642,15 +3639,10 @@ footer nav {
     animation-duration: 500ms;
   }
 }
-@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
-  [data-opening] h1 {
-    animation: move-up 850ms 1650ms cubic-bezier(0.5, 0, 0.15, 1) both;
-  }
-}
-@keyframes move-up {
-  /* The middle of the screen, from the heading's place in the page's top left corner. */
+@keyframes take-place {
+  /* The middle of the screen, measured in content/opening.js. */
   from {
-    translate: calc(50vw - 50% - 20px) calc(46svh - 50% - 22px);
+    translate: var(--middle, none);
   }
 }
 @keyframes deal {

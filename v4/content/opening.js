@@ -69,3 +69,15 @@ export const openingScript = `<script>(() => {
     }
   }, 5000);
 })();</script>`;
+
+// Runs once the heading is laid out: how far it is from the middle of the screen, where it
+// starts. The 50% is of the heading itself, so a font that arrives later still centers.
+export const middleScript = `<script>(() => {
+  const root = document.documentElement;
+  if (root.dataset.opening === undefined) return;
+  const heading = document.querySelector('#top h1');
+  const { left, top } = heading.getBoundingClientRect();
+  const x = Math.round(root.clientWidth / 2 - left);
+  const y = Math.round(innerHeight * 0.46 - top);
+  heading.style.setProperty('--middle', 'calc(' + x + 'px - 50%) calc(' + y + 'px - 50%)');
+})();</script>`;

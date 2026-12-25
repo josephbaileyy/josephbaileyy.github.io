@@ -14,7 +14,7 @@ import { projects } from './projects.js';
 import { research } from './research.js';
 import { amcvnFolded } from './amcvn-figure.js';
 import { higgsEvent } from './higgs-event.js';
-import { glancePanel, lengthPicker, openingScript, typedHeading } from './opening.js';
+import { glancePanel, lengthPicker, middleScript, openingScript, typedHeading } from './opening.js';
 import { ligoDiagram, x17Schematic } from './research-figures.js';
 import { camerasFigure, cupcakeFigure, guessFigure, limitFigure } from './project-figures.js';
 
@@ -576,6 +576,7 @@ export function renderHome() {
       <nav class="intro-actions" aria-label="Contact and profile links">${links([{ ...profile.links.find((item) => item.id === 'resume-link'), label: 'CV (PDF)' }, profile.links.find((item) => item.id === 'contact-link'), profile.links.find((item) => item.id === 'github-link'), profile.links.find((item) => item.id === 'linkedin-link')])}</nav>
     </div>
     ${instagramCarousel()}
+    ${middleScript}
   </header>
   ${pageIndex(sections)}
   ${body}
