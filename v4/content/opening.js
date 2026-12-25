@@ -71,13 +71,21 @@ export const openingScript = `<script>(() => {
 })();</script>`;
 
 // Runs once the heading is laid out: how far it is from the middle of the screen, where it
-// starts. The 50% is of the heading itself, so a font that arrives later still centers.
+// starts. In one column the question starts there too, so the two are centered together.
 export const middleScript = `<script>(() => {
   const root = document.documentElement;
   if (root.dataset.opening === undefined) return;
-  const heading = document.querySelector('#top h1');
-  const { left, top } = heading.getBoundingClientRect();
-  const x = Math.round(root.clientWidth / 2 - left);
-  const y = Math.round(innerHeight * 0.46 - top);
-  heading.style.setProperty('--middle', 'calc(' + x + 'px - 50%) calc(' + y + 'px - 50%)');
+  const top = document.getElementById('top');
+  const heading = top.querySelector('h1');
+  const question = top.querySelector('.length p');
+  const place = () => {
+    top.style.removeProperty('--middle');
+    const first = heading.getBoundingClientRect();
+    const last = innerWidth > 640 ? first : question.getBoundingClientRect();
+    const x = root.clientWidth / 2 - (first.left + first.right) / 2;
+    const y = innerHeight * 0.46 - (first.top + last.bottom) / 2;
+    top.style.setProperty('--middle', Math.round(x) + 'px ' + Math.round(y) + 'px');
+  };
+  place();
+  document.fonts.ready.then(() => root.dataset.opening !== undefined && place());
 })();</script>`;
