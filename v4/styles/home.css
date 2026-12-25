@@ -3442,6 +3442,9 @@ footer nav {
   display: flex;
   gap: 8px;
 }
+.length :is(p, button) {
+  white-space: nowrap;
+}
 .length button {
   min-height: 44px;
   padding: 8px 20px;
@@ -3462,6 +3465,38 @@ footer nav {
   background: var(--c-ocean);
   border-color: var(--c-ocean);
   color: #fffefa;
+}
+/* Once a time is picked the choice has done its work, so it steps back from the
+   introduction. The area that takes a tap stays 44px high. */
+:root:not([data-opening]) .length p {
+  font-size: 15px;
+}
+:root:not([data-opening]) .length button {
+  position: relative;
+  min-height: 34px;
+  padding: 4px 14px;
+  font-size: 14px;
+}
+:root:not([data-opening]) .length button::after {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+:root:not([data-opening]) .length button[aria-pressed='true'] {
+  background: #e6eef5;
+  color: var(--c-ocean);
+}
+@media (min-width: 860px) {
+  /* Room for the answers beside the question. The row keeps its height, so nothing moves. */
+  .length {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 44px;
+  }
+  .length p {
+    margin: 0;
+  }
 }
 .introduction:has(.length) h1 {
   view-transition-name: greeting;
