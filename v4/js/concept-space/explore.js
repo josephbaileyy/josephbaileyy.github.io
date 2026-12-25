@@ -517,7 +517,9 @@ function render() {
   renderDetail();
   $('#key').classList.toggle('reading', Boolean(id));
   highlightMap(id, route);
-  document.title = (id ? nodes.get(id).name + ' · ' : '') + 'Concept Space · Joseph Bailey';
+  document.title = id
+    ? nodes.get(id).name + ' · Concept Space · Joseph Bailey'
+    : 'Concept Space: a map of what I’ve studied | Joseph Bailey';
   if (params.has('c') && !id)
     open('Concept unavailable', '<p>This concept is absent from the current record.</p>');
   else if (params.has('to') && !route.length)
