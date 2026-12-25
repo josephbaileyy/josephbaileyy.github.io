@@ -85,6 +85,8 @@
 }
 body {
   margin: 0;
+  /* Clear of the notch when a phone is on its side. */
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 a {
   color: var(--home-link);
@@ -2361,23 +2363,34 @@ time,
   --c-coral-text: var(--c-coral);
   --page-top: #e4eeef;
   --page-top-blend: 0;
+  --page-end: none;
 }
 body {
   background:
     linear-gradient(var(--page-top), rgb(228 238 239 / 0)) 0 0 / 100% var(--page-top-blend),
+    var(--page-end),
     radial-gradient(1100px 520px at 82% -120px, #dcebf5 0%, rgb(220 235 245 / 0) 70%),
     radial-gradient(900px 480px at -10% 40px, #eaf1e1 0%, rgb(234 241 225 / 0) 70%),
     /* Cool and clear at the top, where the research is; warmer toward Hobbies at the bottom. */
     radial-gradient(1600px 1100px at 50% 100%, #f3e3c8 0%, rgb(243 227 200 / 0) 72%),
-    var(--home-background);
+    linear-gradient(var(--home-background), var(--home-background)) var(--home-background);
   background-repeat: no-repeat;
 }
 @media (max-width: 640px) {
-  /* A phone's browser fills the strip above the page with this one color, so the page's
-     colors start from it too and no edge shows. index.html has it as the theme-color. */
+  /* Safari on an iPhone fills the strip above the page with the body's plain color, so the
+     page's own top starts from that color and no edge shows. The page's usual color is
+     drawn over it as a picture. */
   :root {
     --page-top-blend: 110px;
     background: var(--page-top);
+  }
+  body {
+    background-color: var(--page-top);
+  }
+  /* Once it sticks to the top, that strip takes its color instead. */
+  .page-index-bar,
+  .page-index-bar.page-index-bar::before {
+    background: var(--home-background);
   }
 }
 .introduction h1 em {
@@ -3571,10 +3584,37 @@ footer nav {
     overflow: hidden;
   }
 }
+/* Safari on an iPhone colors its top and bottom bars from a solid box fixed at that edge of
+   the screen. The opening fades into these two colors, so the boxes themselves don't show. */
+.screen-edge {
+  display: none;
+}
 @media (max-width: 640px) {
-  /* On past the screen, so its colors also lie behind the browser's bottom bar. */
+  [data-opening] {
+    --bottom-bar: #f4e6ce;
+    --page-end: linear-gradient(
+      rgb(244 230 206 / 0) calc(100svh - 190px),
+      var(--bottom-bar) calc(100svh - 12px)
+    );
+  }
   [data-opening] body {
     min-height: calc(100lvh + 160px);
+  }
+  [data-opening] .screen-edge {
+    display: block;
+    position: fixed;
+    z-index: 5;
+    left: 0;
+    width: 100%;
+    height: 12px;
+  }
+  .screen-edge.is-top {
+    top: 0;
+    background-color: var(--page-top);
+  }
+  .screen-edge.is-bottom {
+    bottom: 0;
+    background-color: var(--bottom-bar);
   }
 }
 [data-opening] main > :not(.introduction),
