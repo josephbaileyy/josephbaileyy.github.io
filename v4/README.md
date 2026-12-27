@@ -61,8 +61,8 @@ October 10, 2026 transcript plus six Winter 2027 enrollments). `content/coursewo
 holds full titles, quarters, units, subject groupings, and related work; it contains no
 grades or student identifiers. Quarter status (`completed`, `in-progress`, `upcoming`) is a
 dated snapshot, so update it each term. Dots stack by quarter, sorted by area.
-Color always means the area (`areaColors` in `content/course-colors.js`): the same circle marks it on the chart, its
-button and its subjects. Subjects have names, not colors; pointing at one or pressing it lights its dots. Upcoming courses are hollow rings. Hovering,
+Dots wear their area's color, the same circle as on the area's button (`areaColors` in `content/course-colors.js`).
+Pressing an area fades the others and shows its subject colors, which only have to differ within that area; pointing at a subject or pressing it lights its dots. Upcoming courses are hollow rings. Hovering,
 focusing, or tapping a dot opens a card with the full title, quarters, related work, and,
 when the public record has concepts for it, a link to `learning/space/?course=<when>-<CODE>`,
 which highlights that course in Concept Space. Cards work without JavaScript through

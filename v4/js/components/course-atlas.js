@@ -95,8 +95,8 @@ export function mountCourseAtlas(root) {
     event.target.closest('.course-dot')?.classList.remove('is-dismissed'),
   );
 
-  // Area buttons light up one area's dots and show that area's subject labels. A subject
-  // label narrows it to one subject: while the mouse is on it, or for good once pressed.
+  // Area buttons light up one area's dots in their subject colors and show that area's subject
+  // labels. A label narrows it to one subject: while the mouse is on it, or for good once pressed.
   const filters = [...root.querySelectorAll('.atlas-filter')];
   const subjectButtons = [...root.querySelectorAll('.atlas-subject')];
   const legends = [...root.querySelectorAll('.atlas-legend')];

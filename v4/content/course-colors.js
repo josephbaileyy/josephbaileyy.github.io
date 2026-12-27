@@ -1,8 +1,8 @@
 import { courseQuarters } from './coursework.js';
 
-// Color always means the area, on the chart, its buttons and its subject labels.
-// Subjects have names, not colors, so a new subject needs no new color. Status is a
-// shape (filled or hollow) and the year is a position.
+// The whole chart is colored by area. Once a visitor picks an area and the others fade,
+// its dots and its subject labels take the subject colors below. Status is a shape
+// (filled or hollow) and the year is a position.
 //
 // The hues are the site's own (--c-teal, --c-violet, --c-ocean, --c-coral, --c-sand),
 // made lighter or darker so all five stay apart for red-green and blue-yellow color
@@ -15,27 +15,30 @@ export const areaColors = Object.freeze({
   beyond: '#b17f38',
 });
 
+// Subject colors only have to differ within their area, because they show only while the
+// other areas are faded. Each set starts from the area's own color, on its largest or
+// first subject, and stays near it.
 export const courseSubjects = [
-  ['mechanics', 'Mechanics'],
-  ['em', 'E&M'],
-  ['quantum', 'Quantum'],
-  ['astro', 'Astrophysics & relativity'],
-  ['thermal', 'Thermal & statistical physics'],
-  ['lab', 'Laboratory & data'],
-  ['research', 'Research & communication'],
-  ['learning', 'Machine learning'],
-  ['agents', 'Agents & decisions'],
-  ['algebra', 'Algebra'],
-  ['analysis', 'Calculus & analysis'],
-  ['geometry', 'Topology & geometry'],
-  ['probability', 'Probability & information'],
-  ['systems', 'Programming & systems'],
-  ['security', 'Security & blockchain'],
-  ['theory', 'Computation theory'],
-  ['music', 'Music'],
-  ['language', 'Language'],
-  ['humanities', 'Humanities & society'],
-  ['athletics', 'Athletics'],
+  ['mechanics', 'Mechanics', '#583540'],
+  ['em', 'E&M', '#457994'],
+  ['quantum', 'Quantum', '#8a7fc0'],
+  ['astro', 'Astrophysics & relativity', '#3a3c5b'],
+  ['thermal', 'Thermal & statistical physics', '#9d476c'],
+  ['lab', 'Laboratory & data', '#565ba7'],
+  ['research', 'Research & communication', '#a37e8c'],
+  ['learning', 'Machine learning', '#007d75'],
+  ['agents', 'Agents & decisions', '#3f6b1f'],
+  ['algebra', 'Algebra', '#4f96cd'],
+  ['analysis', 'Calculus & analysis', '#1c4a73'],
+  ['geometry', 'Topology & geometry', '#3b757e'],
+  ['probability', 'Probability & information', '#676caf'],
+  ['systems', 'Programming & systems', '#87382a'],
+  ['security', 'Security & blockchain', '#cf6a80'],
+  ['theory', 'Computation theory', '#966d42'],
+  ['music', 'Music', '#7a5150'],
+  ['language', 'Language', '#34561c'],
+  ['humanities', 'Humanities & society', '#b17f38'],
+  ['athletics', 'Athletics', '#819070'],
 ];
 
 export const courseYears = [...new Set(courseQuarters.map(({ year }) => year))];

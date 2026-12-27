@@ -78,7 +78,7 @@ describe('v4 content integrity', () => {
     }
   });
 
-  it('gives every course area one color, visible on the page, and every course a named subject', () => {
+  it('gives every area a color, and every subject one of its own within its area, all visible on the page', () => {
     const light = (hex) => {
       const [r, g, b] = [1, 3, 5].map((at) => {
         const value = parseInt(hex.slice(at, at + 2), 16) / 255;
@@ -89,10 +89,15 @@ describe('v4 content integrity', () => {
     const page = light('#f9f8f3');
     expect(Object.keys(areaColors)).toEqual(courseAreas.map(({ id }) => id));
     expect(new Set(Object.values(areaColors)).size).toBe(courseAreas.length);
-    for (const color of Object.values(areaColors))
+    const subjectColors = new Map(courseSubjects.map(([id, , color]) => [id, color]));
+    for (const color of [...Object.values(areaColors), ...subjectColors.values()])
       expect((page + 0.05) / (light(color) + 0.05)).toBeGreaterThanOrEqual(3);
-    const subjects = new Set(courseSubjects.map(([id]) => id));
-    for (const { code, subject } of courses) expect(subjects.has(subject), code).toBe(true);
+    for (const { code, subject } of courses) expect(subjectColors.has(subject), code).toBe(true);
+    for (const { id } of courseAreas) {
+      const subjects = new Set(courses.filter(({ area }) => area === id).map((c) => c.subject));
+      const colors = [...subjects].map((subject) => subjectColors.get(subject));
+      expect(new Set(colors).size, id).toBe(colors.length);
+    }
   });
 
   it('resolves every local paper and resume link inside v4/public', () => {

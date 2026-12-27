@@ -1660,7 +1660,7 @@ footer nav {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--area-color);
+  background: var(--dot-color, var(--area-color));
 }
 .atlas-key-dot {
   width: 9px;
@@ -1853,6 +1853,9 @@ footer nav {
   border-left: 1px solid var(--home-rule);
   padding-left: 6px;
   white-space: nowrap;
+}
+.course-dot.is-lit {
+  --dot-color: var(--subject-color);
 }
 .course-dot.is-lit .course-dot-mark span {
   transform: scale(1.15);

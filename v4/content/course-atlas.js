@@ -44,7 +44,7 @@ function conceptLink(course) {
   return latest ? { key: latest, count: recordOfferings.get(latest) } : null;
 }
 
-// The same circle marks an area everywhere: on the chart, its button and its subjects.
+// The circle on a button or a label is the same color as the dots it stands for.
 const swatch = '<span class="atlas-swatch" aria-hidden="true"></span>';
 const courseCount = (count) =>
   `<span class="atlas-count">${count}<span class="visually-hidden"> ${count === 1 ? 'course' : 'courses'}</span></span>`;
@@ -61,7 +61,7 @@ function renderCourse(course) {
         : quarters.join(' and ');
   const link = conceptLink(course);
   const id = `course-${course.code.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-  return `<li class="course-dot" data-course-code="${escape(course.code)}" data-status="${status.id}" data-area="${course.area}" data-subject="${course.subject}" style="--area-color:${areaColors[course.area]}">
+  return `<li class="course-dot" data-course-code="${escape(course.code)}" data-status="${status.id}" data-area="${course.area}" data-subject="${course.subject}" style="--area-color:${areaColors[course.area]};--subject-color:${subject[2]}">
     <button type="button" class="course-dot-mark" aria-describedby="${id}" aria-label="${escape(course.code)}: ${escape(course.title)}"><span aria-hidden="true"></span></button>
     <div class="course-card" id="${id}" role="tooltip">
       <p class="course-card-meta"><span class="course-card-code">${escape(course.code)}</span><span class="course-card-subject">${swatch}${escape(subject[1])}</span></p>
@@ -118,10 +118,10 @@ export function renderCourseAtlas() {
           const subjects = courseSubjects.filter(([id]) =>
             group.some((course) => course.subject === id),
           );
-          return `<ul class="atlas-legend" data-area="${area.id}" style="--area-color:${areaColors[area.id]}" aria-label="${escape(area.label)} subjects">${subjects
+          return `<ul class="atlas-legend" data-area="${area.id}" aria-label="${escape(area.label)} subjects">${subjects
             .map(
-              ([id, label]) =>
-                `<li><button type="button" class="atlas-subject" data-subject="${id}" aria-pressed="false">${swatch}${escape(label)}${courseCount(group.filter((course) => course.subject === id).length)}</button></li>`,
+              ([id, label, color]) =>
+                `<li><button type="button" class="atlas-subject" data-subject="${id}" aria-pressed="false" style="--dot-color:${color}">${swatch}${escape(label)}${courseCount(group.filter((course) => course.subject === id).length)}</button></li>`,
             )
             .join('')}</ul>`;
         })
