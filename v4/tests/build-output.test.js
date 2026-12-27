@@ -151,7 +151,7 @@ describe('v4 production output', () => {
     expect(html).toContain('what we can’t see');
     expect(html).not.toMatch(/\]\(https?:/);
     expect(html).toContain('href="./case-explorer/"');
-    expect(html).toContain('Open the Case Explorer');
+    expect(html).toContain('Open the Agent Case Explorer');
     expect(html).not.toContain('Details and links');
     const conceptSpace = readFileSync(path.join(outputDir, 'learning/space/index.html'), 'utf8');
     for (const page of [html, about, redirect, conceptSpace]) {

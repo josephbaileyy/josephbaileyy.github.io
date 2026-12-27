@@ -83,6 +83,22 @@ describe('v4 content integrity', () => {
     expect(row).toMatch(/<\/nav><a class="page-index-cv" href="\.\/resume\.pdf"/);
   });
 
+  it('offers each featured project once: the picture and title share a link the row leaves out', () => {
+    const cards = [
+      ...renderHome().matchAll(/<article id="[^"]+" class="project-card[\s\S]*?<\/article>/g),
+    ];
+    expect(cards.length).toBe(5);
+    for (const [card] of cards) {
+      const [, picture] = card.match(/class="project-preview[^"]*" href="([^"]+)"/);
+      const [, title] = card.match(/class="title-link" href="([^"]+)"/);
+      const [, row] = card.match(/<ul class="evidence-links">([\s\S]*?)<\/ul>/);
+      expect(title).toBe(picture);
+      expect(row).toMatch(/<a href=/);
+      expect(row).not.toContain(`"${picture}"`);
+      expect(card).toMatch(/preview-caption">[^<]+ [→↗]</);
+    }
+  });
+
   it('ends each demo on another one, in a loop', () => {
     const demos = ['unfolding', 'hidden-planet', 'case-explorer'];
     demos.forEach((demo, i) => {
