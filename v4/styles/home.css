@@ -2556,8 +2556,11 @@ footer {
 /* Wayfinding layer.
    The section links sit under the introduction and stay pinned to the top once
    you scroll past it, with the section in view marked in its colour. */
+/* iPhones enlarge some text when turned sideways unless told not to. */
 html {
   overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 :root {
   --header-h: 54px;

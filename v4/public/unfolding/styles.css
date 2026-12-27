@@ -44,6 +44,9 @@
   font: 400 17px/1.6 var(--font);
   background: var(--bg);
   color: var(--ink);
+  /* iPhones enlarge some text when turned sideways unless told not to. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 * {
   box-sizing: border-box;

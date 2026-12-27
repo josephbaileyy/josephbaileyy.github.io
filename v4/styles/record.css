@@ -29,6 +29,9 @@
     sans-serif;
   color: var(--fg);
   background: var(--bg);
+  /* iPhones enlarge some text when turned sideways unless told not to. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 * {
   box-sizing: border-box;

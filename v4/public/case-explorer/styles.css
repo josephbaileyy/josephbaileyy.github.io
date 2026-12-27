@@ -18,6 +18,9 @@
   --miss-bg: #f8e9e3;
   background: var(--page);
   color: var(--ink);
+  /* iPhones enlarge some text when turned sideways unless told not to. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -99,6 +102,8 @@ select, input {
   padding: .5rem .65rem;
 }
 select { appearance: auto; }
+/* iPhones zoom the page in on a field whose text is under 16px. */
+@media (pointer: coarse) { select, input { font-size: 16px; } }
 input::placeholder { color: var(--muted); opacity: 1; }
 .run-settings { margin-top: .65rem; }
 .run-settings > summary { font-size: .9rem; color: var(--accent); }
