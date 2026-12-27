@@ -36,7 +36,13 @@
 }
 .try-next strong {
   display: block;
-  font-family: 'Outfit Variable', -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+  font-family:
+    'Outfit Variable',
+    -apple-system,
+    BlinkMacSystemFont,
+    Helvetica,
+    Arial,
+    sans-serif;
   font-size: 1.2rem;
   font-weight: 600;
   line-height: 1.25;

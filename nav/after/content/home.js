@@ -288,6 +288,12 @@ function researchList() {
   return `${researchLead('minerva-omnifold')}<details class="earlier-research" id="earlier-research" open><summary class="group-label">Earlier research <span>${cards.length} projects</span></summary><ul class="research-grid">${cards.map(researchCard).join('')}</ul></details>${foldOnPhones}`;
 }
 
+// A featured card's picture and title both open its first link, and the picture says where it
+// goes, so the row under the text holds only the other links: one main choice per card.
+function otherLinks({ links: [main, ...others] }) {
+  return others.filter(({ href }) => href !== main.href);
+}
+
 function projectList(items, featured = false) {
   const descriptions = {
     'knowing-when-to-push-back': {
@@ -370,7 +376,7 @@ function projectList(items, featured = false) {
     ${featured ? projectPreview(item) : ''}
     <div class="project-copy"><header class="entry-heading"><h3>${titleLink(item.title, item.links[0])}</h3></header>
     <p>${escape(descriptions[item.id].brief)}</p>${points(descriptions[item.id].points)}
-    ${links(item.links)}</div>
+    ${links(featured ? otherLinks(item) : item.links)}</div>
   </article></li>`,
     )
     .join('')}</ul>`;
