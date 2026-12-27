@@ -135,7 +135,7 @@ const yTicks = [0, 25000, 50000, 75000, 100000];
 const PER = 0.1;
 const Y_AXIS = {
   yTicks,
-  yFormat: (v) => Math.round(v * PER).toLocaleString('en-US'),
+  yFormat: (v) => (v ? `${(v * PER) / 1000}k` : '0'),
   yLabel: `Events per ${PER} GeV/c`,
 };
 
