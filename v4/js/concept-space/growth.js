@@ -343,18 +343,28 @@ export function partial(path, share) {
 // A soft light around a point.
 export function glow(ctx, x, y, r, color, alpha) {
   if (alpha <= 0.01 || r <= 0) return;
+  // The same color at falling opacity. Fading to plain transparent would pass through gray.
+  const at = (k) =>
+    color.startsWith('#')
+      ? color +
+        Math.round(255 * k)
+          .toString(16)
+          .padStart(2, '0')
+      : color.replace(')', ' / ' + k + ')');
+  // It falls off faster than a straight line, which reads as light instead of a disk.
   const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, color);
-  // The same color at zero opacity. Fading to plain transparent would pass through gray.
-  g.addColorStop(1, color.startsWith('#') ? color + '00' : color.replace(')', ' / 0)'));
-  // Two passes fall off faster than one, which reads as light instead of a disk.
+  for (const [stop, k] of [
+    [0, 1],
+    [0.2, 0.56],
+    [0.4, 0.26],
+    [0.6, 0.09],
+    [0.8, 0.02],
+    [1, 0],
+  ])
+    g.addColorStop(stop, at(k));
   ctx.fillStyle = g;
-  ctx.globalAlpha = alpha * 0.45;
+  ctx.globalAlpha = alpha;
   ctx.beginPath();
   ctx.arc(x, y, r, 0, 2 * Math.PI);
-  ctx.fill();
-  ctx.globalAlpha = alpha * 0.55;
-  ctx.beginPath();
-  ctx.arc(x, y, r * 0.5, 0, 2 * Math.PI);
   ctx.fill();
 }
