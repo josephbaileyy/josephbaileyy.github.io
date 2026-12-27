@@ -77,21 +77,23 @@ const researchVisuals = {
   'minerva-omnifold': {
     stats: [
       {
-        // 3.069e-38 in the analysis note, against 3.039e-38 published: the ratio is 1.010.
+        // The five-variable result, added up over the other three variables: 3.066e-38 in the
+        // analysis note of December 27, 2026, against 3.039e-38 published. The ratio is 1.009.
         value: '3.07 × 10<sup>−38</sup> cm²',
         figure: crossSectionFigure,
         label:
           'cross section: the area that stands for a neutrino’s chance of a hit, 1% above MINERvA’s published total',
       },
       {
-        value: '95.1%',
+        // 182 of the 205 muon momentum bins, for the same result (vp-bins10 in the note).
+        value: '88.8%',
         label: 'of 205 results are within 10% of MINERvA’s',
       },
       {
         // Two muon momentum components, available energy, three-momentum transfer and
         // hadronic invariant mass. The published result has the first two.
         value: '5 variables',
-        label: 'measured together, in progress. MINERvA published 2',
+        label: 'measured together, in progress. MINERvA’s result has 2',
       },
     ],
   },
