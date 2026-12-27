@@ -1,0 +1,79 @@
+// The research observatory card under the neutrino project. The observatory is
+// published by a separate Pages project on this domain, so its status file is read
+// here in the browser. The card's built-in sentence and link stay when the file
+// can't be read (local preview, offline, an unexpected format).
+
+const STATUS_URL = '/status/status.json';
+
+function parseTime(value) {
+  if (typeof value !== 'string' || !value) return null;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? time : null;
+}
+
+export function ago(milliseconds) {
+  const minutes = Math.max(0, Math.round(milliseconds / 60000));
+  if (minutes < 2) return 'just now';
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${hours} h ago`;
+  return `${Math.round(hours / 24)} days ago`;
+}
+
+// Turns the public status file into the few facts the card shows, or null when
+// the file doesn't look like the status schema. Milestones stay on the status page:
+// their names are the agents' working words, which mean little without its context.
+export function summarize(status, now = Date.now()) {
+  if (!status || typeof status !== 'object' || !Array.isArray(status.hierarchy)) return null;
+  const agents = status.hierarchy.filter(
+    (entry) => entry && typeof entry === 'object' && entry.role !== 'human',
+  );
+  const running = agents.filter((entry) => entry.state === 'running').length;
+  const paused = agents.filter((entry) => entry.state === 'paused').length;
+
+  const heartbeat = parseTime(status.heartbeat_utc);
+  const interval = Number(status.heartbeat_interval_min) > 0 ? status.heartbeat_interval_min : 60;
+  // The observatory calls a check-in stale after two missed heartbeats.
+  const stale = heartbeat === null || now - heartbeat > 2 * interval * 60000;
+
+  return {
+    running,
+    paused,
+    stale,
+    checked: heartbeat === null ? null : ago(now - heartbeat),
+  };
+}
+
+// Short and countable: "12/14 agents active". Active means running; the total adds the paused ones.
+function agentsSentence({ running, paused, stale }) {
+  const total = running + paused;
+  const line = `${running}/${total} agent${total === 1 ? '' : 's'} active`;
+  return stale ? `${line} at the last check-in` : line;
+}
+
+export function mountObservatory(card, fetchImpl = globalThis.fetch) {
+  if (!card || typeof fetchImpl !== 'function') return Promise.resolve(false);
+  return fetchImpl(STATUS_URL, { cache: 'no-cache' })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((status) => {
+      const summary = summarize(status);
+      if (!summary) return false;
+      card.classList.add('is-live');
+      card.classList.toggle('is-stale', summary.stale);
+
+      const agents = card.querySelector('[data-observatory-agents]');
+      agents.replaceChildren();
+      const dot = document.createElement('span');
+      dot.className = 'observatory-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      agents.append(dot, agentsSentence(summary));
+
+      const checked = card.querySelector('[data-observatory-checked]');
+      if (summary.checked) {
+        checked.textContent = `Updated ${summary.checked}`;
+        checked.hidden = false;
+      }
+      return true;
+    })
+    .catch(() => false);
+}
