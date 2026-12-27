@@ -1069,6 +1069,20 @@ a.research-frame:focus-visible {
   object-fit: contain;
   mix-blend-mode: multiply;
 }
+/* The picture is a link, so its replay button sits beside it, over the corner across from
+   the caption. */
+.project-card:has(> .preview-lord) {
+  position: relative;
+}
+.preview-lord + .figure-replay {
+  inset: 217px auto auto 7px;
+  border-color: transparent;
+  background: none;
+}
+.preview-lord + .figure-replay svg {
+  width: 17px;
+  height: 17px;
+}
 .preview-splora,
 .preview-lord,
 .preview-eval {

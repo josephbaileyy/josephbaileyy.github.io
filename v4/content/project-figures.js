@@ -48,14 +48,18 @@ export function guessFigure() {
   return `<svg viewBox="0 0 480 206" role="img" aria-label="With 60 years of data Gemini guessed 0 to 10 percent and succeeded 80 percent of the time; with 6 years it guessed 60 to 80 percent and never succeeded"><defs>${shadow('guess-shadow')}${fade('guess-fade', '#aa5643')}<linearGradient id="guess-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5953"/><stop offset="1" stop-color="#1b1b1a"/></linearGradient></defs>${grid}<path d="M150 30V148H460" fill="none" stroke="#dedbd3"/>${marks}${ticks}<rect x="138" y="186" width="20" height="10" rx="5" fill="url(#guess-fade)"/>${label(164, 196, 'Gemini’s guesses')}<g class="eval-key-measured"><path d="M298 184l7 7-7 7-7-7z" fill="url(#guess-metal)"/>${label(312, 196, 'real success rate')}</g></svg>`;
 }
 
-// LoRD: the same person picked out in footage from three different cameras.
+// LoRD: the same person picked out in footage from three different cameras. The parts named
+// in data-* are what js/components/camera-walk.js moves; people are listed from back to front.
 export function camerasFigure() {
+  // Opaque, because people pass in front of each other.
+  const solid = (id, top, foot) =>
+    `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${foot}"/></linearGradient>`;
   const person = (cx, base, s, fill) =>
-    `<g fill="${fill}"><circle cx="${cx}" cy="${base - 30 * s}" r="${6 * s}"/><path d="M${cx - 8 * s} ${base}v-${14 * s}a${8 * s} ${8 * s} 0 0 1 ${16 * s} 0v${14 * s}z"/><rect x="${cx - 6 * s}" y="${base}" width="${4.5 * s}" height="${12 * s}" rx="${2 * s}"/><rect x="${cx + 1.5 * s}" y="${base}" width="${4.5 * s}" height="${12 * s}" rx="${2 * s}"/></g>`;
+    `<g data-person="${cx} ${base} ${s}" fill="${fill}"><circle cx="${cx}" cy="${base - 30 * s}" r="${6 * s}"/><path d="M${cx - 8 * s} ${base}v-${14 * s}a${8 * s} ${8 * s} 0 0 1 ${16 * s} 0v${14 * s}z"/><rect x="${cx - 6 * s}" y="${base}" width="${4.5 * s}" height="${12 * s}" rx="${2 * s}"/><rect x="${cx + 1.5 * s}" y="${base}" width="${4.5 * s}" height="${12 * s}" rx="${2 * s}"/></g>`;
   const frames = [
-    [20, [[52, 142, 1.15, 'm'], [95, 134, 0.9], [118, 148, 1.25]]],
-    [175, [[45, 138, 1], [80, 148, 1.3, 'm'], [120, 132, 0.85]]],
-    [330, [[40, 144, 1.2], [70, 132, 0.85], [108, 140, 1.05, 'm']]],
+    [20, [[95, 134, 0.9], [52, 142, 1.15, 'm'], [118, 148, 1.25]]],
+    [175, [[120, 132, 0.85], [45, 138, 1], [80, 148, 1.3, 'm']]],
+    [330, [[70, 132, 0.85], [108, 140, 1.05, 'm'], [40, 144, 1.2]]],
   ];
   const target = [];
   const body = frames
@@ -64,20 +68,20 @@ export function camerasFigure() {
         .map(([px, base, s, m]) => {
           if (!m) return person(fx + px, base, s, 'url(#cam-grey)');
           target.push([fx + px, base - 40 * s]);
-          return `<circle cx="${fx + px}" cy="${base - 14 * s}" r="${30 * s}" fill="url(#cam-glow)"/>${person(fx + px, base, s, 'url(#cam-mark)')}`;
+          return `<g data-target><circle cx="${fx + px}" cy="${base - 14 * s}" r="${30 * s}" fill="url(#cam-glow)"/>${person(fx + px, base, s, 'url(#cam-mark)')}</g>`;
         })
         .join('');
-      return `<rect x="${fx}" y="58" width="130" height="118" rx="7" fill="url(#cam-frame)" stroke="#d8d5e6"/><g transform="translate(${fx + 10} 66)" fill="#8a879a"><rect width="15" height="10" rx="2"/><path d="M15 3l5.5-2.8v9.6L15 7z"/></g><g filter="url(#cam-shadow)">${drawn}</g>`;
+      return `<rect x="${fx}" y="58" width="130" height="118" rx="7" fill="url(#cam-frame)" stroke="#d8d5e6"/><g transform="translate(${fx + 10} 66)" fill="#8a879a"><rect width="15" height="10" rx="2"/><path d="M15 3l5.5-2.8v9.6L15 7z"/></g><g data-view="${fx}" filter="url(#cam-shadow)">${drawn}</g>`;
     })
     .join('');
   const links = target
     .slice(1)
     .map(
       ([x2, y2], i) =>
-        `<path d="M${target[i][0]} ${target[i][1]}C${target[i][0] + 40} 26 ${x2 - 40} 26 ${x2} ${y2}" fill="none" stroke="#6b5fa0" stroke-width="1.8" stroke-dasharray="5 4"/>`,
+        `<path data-link d="M${target[i][0]} ${target[i][1]}C${target[i][0] + 40} 26 ${x2 - 40} 26 ${x2} ${y2}" fill="none" stroke="#6b5fa0" stroke-width="1.8" stroke-dasharray="5 4"/>`,
     )
     .join('');
-  return `<svg viewBox="0 0 480 206" role="img" aria-label="Three camera views of a crowd, with the same person highlighted and linked across all three"><defs>${shadow('cam-shadow')}${fade('cam-mark', '#6b5fa0')}${fade('cam-grey', '#a9a6b4', 0.6)}${glow('cam-glow', '#6b5fa0')}<linearGradient id="cam-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf7"/><stop offset="1" stop-color="#f1f0f7"/></linearGradient></defs>${body}${links}</svg>`;
+  return `<svg viewBox="0 0 480 206" role="img" aria-label="Three camera views of a crowd, with the same person highlighted and linked across all three"><defs>${shadow('cam-shadow')}${solid('cam-mark', '#8a7fb1', '#6b5fa0')}${solid('cam-grey', '#c4c2cc', '#a9a6b4')}${glow('cam-glow', '#6b5fa0')}<linearGradient id="cam-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf7"/><stop offset="1" stop-color="#f1f0f7"/></linearGradient></defs>${body}${links}</svg>`;
 }
 
 // Probability notebook: the chance of each number of heads in 20 fair flips, under the bell

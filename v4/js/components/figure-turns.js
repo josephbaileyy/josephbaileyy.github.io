@@ -81,7 +81,7 @@ function advance(act, step) {
     return;
   }
   settle(act);
-  act.node.after(button);
+  (figure.beside ?? act.node).after(button);
   breath = setTimeout(() => {
     breath = 0;
     choose();
@@ -123,6 +123,7 @@ function watch(act) {
 //   end       the clock at which it is over
 //   load()    optional; a promise to wait for before its first turn
 //   wait()    optional; what to show if it comes into view on another figure's turn
+//   beside    optional; what the replay button goes after, for a figure inside a link
 export function mountFigureTurn(node, name, figure) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   if (!node || !('IntersectionObserver' in window) || reduce?.matches) return { destroy() {} };

@@ -9,6 +9,7 @@ import { mountX17Search } from './components/x17-search.js';
 import { mountPileupCut } from './components/pileup-cut.js';
 import { mountAmcvnFold } from './components/amcvn-fold.js';
 import { mountLigoRings } from './components/ligo-rings.js';
+import { mountCameraWalk } from './components/camera-walk.js';
 import { mountHurdlesPov } from './components/hurdles-pov.js';
 import { mountOpening } from './components/opening.js';
 
@@ -19,6 +20,7 @@ mountX17Search(document.getElementById('x17-bump-hunting'));
 mountPileupCut(document.getElementById('collider-ml-slac'));
 mountAmcvnFold(document.getElementById('am-cvn-photometry'));
 mountLigoRings(document.getElementById('ligo-interferometry'));
+mountCameraWalk(document.querySelector('.preview-lord'));
 mountHurdlesPov(document.getElementById('athletics'));
 mountOpening(document.querySelector('.length'));
 
