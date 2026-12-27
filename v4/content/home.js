@@ -66,39 +66,10 @@ const lead = {
 };
 
 // What the cross section means: an area that stands for the chance of a hit. Neutrinos that
-// meet it scatter, each at its own angle, and the rest pass straight through. It is a stand-in,
-// not the proton's real size. The drawing shows the idea, not the number, so it stays right
-// when the result changes. The label under it says the same in words, and screen readers get
-// the name written in the picture from `name`.
-const crossSectionFigure = (() => {
-  const [x, y] = [128, 62];
-  const n = (value) => +value.toFixed(1);
-  const heads = [];
-  // An arrow's line, with its head kept apart so that a dashed line still has a whole one.
-  const arrow = (x0, y0, length, degrees = 0) => {
-    const at = (r, turn) => {
-      const angle = ((degrees + turn) * Math.PI) / 180;
-      return [n(r * Math.cos(angle)), n(r * Math.sin(angle))];
-    };
-    const [dx, dy] = at(length, 0);
-    const [end, a, b] = [[n(x0 + dx), n(y0 + dy)], at(6.4, 141), at(6.4, -141)];
-    heads.push(
-      `M${n(end[0] + a[0])} ${n(end[1] + a[1])}L${end.join(' ')}L${n(end[0] + b[0])} ${n(end[1] + b[1])}`,
-    );
-    return `M${x0} ${y0}l${dx} ${dy}`;
-  };
-  const passing = [-34, -23, 23, 34].map((row) => arrow(0, y + row, 300)).join('');
-  // Where each one meets the area, and the angle it leaves at.
-  const hits = [
-    [-9, -27],
-    [0, -7],
-    [9, 19],
-  ];
-  const arriving = hits.map(([row]) => `M0 ${y + row}H${x}`).join('');
-  const passingHeads = heads.splice(0).join('');
-  const leaving = hits.map(([row, angle]) => arrow(x, y + row, 100, angle)).join('');
-  return `<svg class="cross-section" viewBox="0 0 304 122" aria-hidden="true"><circle cx="${x}" cy="${y}" r="42" class="nucleon"/><path d="${passing}" class="neutrinos unseen passing"/><path d="${passingHeads}" class="neutrinos passing"/><path d="${arriving}" class="neutrinos unseen"/><ellipse cx="${x}" cy="${y}" rx="6.5" ry="16" class="target"/><path d="${leaving}${heads.join('')}" class="scattered"/><path d="M${x} ${y - 16}V13" class="target-line"/><text x="${x}" y="9" text-anchor="middle" class="target-label">cross section</text><text x="0" y="119">neutrinos</text><text x="${x}" y="119" text-anchor="middle">proton or neutron</text><text x="304" y="119" text-anchor="end">not to scale</text></svg>`;
-})();
+// meet it scatter, each at its own angle. Small enough to sit beside the number, it shows the
+// idea and not the value, so it stays right when the result changes. The label says the same
+// in words, so screen readers skip the drawing.
+const crossSectionFigure = `<svg class="cross-section" viewBox="0 0 116 48" aria-hidden="true"><path d="M0 15H56M0 24H56M0 33H56" class="arriving"/><path d="M56 15 95 3M56 24l44-3M56 33l39 11" class="scattered"/><path d="m88 1 7 2-5 6M94 17l6 4-6 4M91 38l4 6-7 2" class="scattered"/><ellipse cx="56" cy="24" rx="6" ry="15" class="target"/></svg>`;
 
 // One real figure per project. The cards for earlier research are a title, a figure and a
 // description in Joseph's own words.
@@ -108,22 +79,19 @@ const researchVisuals = {
       {
         // 3.069e-38 in the analysis note, against 3.039e-38 published: the ratio is 1.010.
         value: '3.07 × 10<sup>−38</sup> cm²',
-        name: 'Cross section of a proton or neutron',
         figure: crossSectionFigure,
-        // The muon's angle is under 20 degrees in this measurement, hence "we measure".
         label:
-          'the area that stands for the chance of a hit, at any angle we measure. 1% above MINERvA’s published total',
+          'cross section: the area that stands for a neutrino’s chance of a hit, 1% above MINERvA’s published total',
       },
       {
         value: '95.1%',
-        label: 'of 205 results land within 10% of MINERvA’s published ones',
+        label: 'of 205 results are within 10% of MINERvA’s',
       },
       {
         // Two muon momentum components, available energy, three-momentum transfer and
         // hadronic invariant mass. The published result has the first two.
         value: '5 variables',
-        label:
-          'measured together for each collision, up from 2 in MINERvA’s published result (in progress)',
+        label: 'measured together, in progress. MINERvA published 2',
       },
     ],
   },
@@ -273,7 +241,7 @@ function researchLead(id) {
         <p>${prose(lead.brief)}</p>
         <p class="research-meta">${escape(lead.meta)}</p>
       </div>
-      <dl class="research-stats">${stats.map((stat) => `<div><dt>${stat.name ? `<span class="visually-hidden">${escape(stat.name)}: </span>` : ''}${stat.figure ?? ''}${escape(stat.label)}</dt><dd>${stat.value}</dd></div>`).join('')}</dl>
+      <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd><span>${stat.value}</span>${stat.figure ?? ''}</dd></div>`).join('')}</dl>
       ${links(researchEvidence(id, item))}
       ${observatoryCard()}
     </article>`;

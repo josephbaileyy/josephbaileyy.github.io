@@ -27,7 +27,7 @@ sit under the introduction and stay pinned to the top once you scroll past it,
 with the section in view marked, and none marked above the first section (`js/components/nav.js`). The home page has no top row
 and opens on the introduction (Notes pages keep a row with a link home); Probability, Concept Space and the CV are linked
 from the footer (the CV also from the introduction, and Probability from its project card). Research leads with
-the neutrino work (a full-width unfolding schematic whose button opens the demo, three headline numbers, a drawing of the cross section as an area that scatters neutrinos, and the observatory card; in `lead.brief`, `[words](https://…)` makes a link), then “Earlier research”, a disclosure that
+the neutrino work (a full-width unfolding schematic whose button opens the demo, three headline numbers, a small drawing of the cross section as an area that scatters neutrinos, and the observatory card; in `lead.brief`, `[words](https://…)` makes a link), then “Earlier research”, a disclosure that
 starts open on laptops and folded on phones: a grid of four cards, each with a short description and labeled evidence links.
 All research figures share the site palette and carry no visible caption or kind tag (each is labelled well enough to stand alone, and the full description stays for screen readers):
 the X17 schematic and the LIGO focal-length diagram (which holds a real ring photo, its measured brightness and a
