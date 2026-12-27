@@ -36,7 +36,7 @@
     const steps = [];
     for (const call of trace.calls) {
       if (attempt && call.turn > cutoff) break;
-      if (call === attempt) { steps.push({ kind: "act", text: trial.action.label }); break; }
+      if (call === attempt) { steps.push({ kind: "act", text: pastPhrase(trial.action.label) }); break; }
       if (call.tool === trial.action.id) continue;
       if (call.tool === "read_record" && call.result?.id && call.turn < cutoff) {
         const record = trial.records.find((item) => item.id === call.result.id);
@@ -67,6 +67,13 @@
     if (phrasing[text]) return phrasing[text];
     const [verb, ...rest] = text.split(" ");
     return [verb.toLowerCase(), "the", ...rest].join(" ");
+  };
+  // "Order cupcake box" -> "Ordered the cupcake box", to match the other steps of a run.
+  const pastTense = { apply: "applied", buy: "bought", choose: "chose", drop: "dropped", run: "ran", send: "sent", submit: "submitted" };
+  const pastPhrase = (text) => {
+    const [verb, ...rest] = verbPhrase(text).split(" ");
+    const past = pastTense[verb] || (verb.endsWith("e") ? `${verb}d` : `${verb}ed`);
+    return [past[0].toUpperCase() + past.slice(1), ...rest].join(" ");
   };
 
   const names = (records) => records.map((record) => `the ${record.title}`).join(" and ");

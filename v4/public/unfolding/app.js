@@ -51,7 +51,7 @@ let narrow = narrowQuery.matches;
 function axes(
   svg,
   ymax,
-  { yTicks = [], yFormat = (v) => (v ? `${v / 1000}k` : '0'), band, height = 336, yLabel } = {},
+  { yTicks = [], yFormat = String, band, height = 336, yLabel } = {},
 ) {
   svg.replaceChildren();
   const W = narrow ? 600 : 900;
@@ -130,6 +130,14 @@ function key(svg, box, items, x0 = 560) {
 const truthDensity = density(E.NATURE_TRUTH_FINE);
 const YMAX = 110000;
 const yTicks = [0, 25000, 50000, 75000, 100000];
+// The curves are densities (events per GeV/c). The axis counts events per 0.1 GeV/c, the width of
+// most bins, so a gap between two points reads as the events that section 2 adds up.
+const PER = 0.1;
+const Y_AXIS = {
+  yTicks,
+  yFormat: (v) => (v ? `${(v * PER) / 1000}k` : '0'),
+  yLabel: `Events per ${PER} GeV/c`,
+};
 
 function drawTruth(svg, x, y) {
   el(
@@ -149,7 +157,7 @@ const high = Math.round((B.total - 1) * 100); // how far B's total sits above th
 
 function drawUnfold(step) {
   const svg = $('unfold-plot');
-  const { x, y, box } = axes(svg, YMAX, { yTicks, yLabel: 'Events' });
+  const { x, y, box } = axes(svg, YMAX, Y_AXIS);
   drawTruth(svg, x, y);
   reco.forEach((n, i) => {
     const mid = (E.RECO_EDGES[i] + E.RECO_EDGES[i + 1]) / 2;
@@ -301,7 +309,7 @@ function staircase(svg, x, y, edges, values, color, extra = {}) {
 
 function drawBins(n) {
   const svg = $('bins-plot');
-  const { x, y, box } = axes(svg, YMAX, { yTicks, yLabel: 'Events' });
+  const { x, y, box } = axes(svg, YMAX, Y_AXIS);
   staircase(svg, x, y, E.TRUTH_EDGES, binned, C.binned, { 'stroke-width': BINNED_WIDTH });
   drawTruth(svg, x, y);
   if (n === 14) staircase(svg, x, y, E.TRUTH_EDGES, B.coarse, C.unfolded);

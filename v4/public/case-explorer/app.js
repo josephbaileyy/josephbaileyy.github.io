@@ -614,6 +614,8 @@ function openTab(option) {
   interactiveMode = option;
   if (option === "replay") variantPicker.value = trial.world;
   if (option === "play" && trial.experiment === "paper") {
+    // "Start here" gives away the cupcake task, so trying it yourself opens on the next one.
+    if (trial.caseId === tasks[0]) taskPicker.value = tasks[1];
     resetTest("baseline");
     startTrial();
     return;
