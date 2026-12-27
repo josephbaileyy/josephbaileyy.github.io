@@ -2956,6 +2956,25 @@ footer nav {
 .research-lead > .evidence-links {
   align-self: start;
 }
+/* In both pictures a dashed line is something nobody sees. */
+.research-visual--lead .unseen {
+  stroke-dasharray: 7 6;
+}
+.research-visual--lead .neutrino {
+  stroke-width: 1.6;
+}
+.research-visual--lead .unseen.neutrino,
+.cross-section .unseen {
+  stroke-dasharray: 4 5;
+}
+.research-visual--lead .wedges {
+  fill: #2b5d86;
+  fill-opacity: 0.16;
+  stroke: none;
+}
+.research-visual--lead svg text {
+  stroke: none;
+}
 /* The cross section as a target: the dot shares the number's blue. */
 .cross-section {
   display: block;
@@ -2973,7 +2992,7 @@ footer nav {
 }
 .cross-section .neutrinos {
   fill: none;
-  stroke: #98795a;
+  stroke: #373833;
   stroke-width: 1.3;
 }
 .cross-section .target {

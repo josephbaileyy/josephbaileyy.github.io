@@ -39,9 +39,9 @@ the AM CVn card is the real light curve folded on its
 behind the final report (writes `content/amcvn-figure.js`; that CSV is not public, and the one in
 physics-100-project is an earlier run with different dots). The X17 schematic is a small simulation
 made for the figure, in the shape of the ones in Joseph's talk, and is labelled as simulated. All five research figures move when JavaScript is on
-and motion is allowed, and stay still otherwise: in the unfolding schematic the physics drifts
-gently while the measurement holds still, and the unfolded panel follows the physics, each
-track sharp while the physics lines up with the measurement and softer as it drifts away, only while it is on screen
+and motion is allowed, and stay still otherwise: in the unfolding schematic what happened (dashed,
+because nobody sees it) and what was measured hold still, and each estimated track sways inside a
+pale wedge, the range the blurred measurement leaves possible, only while it is on screen
 (`js/components/unfolding-motion.js`), slowly enough to need no pause button (the turning Concept Space globe has one, `js/components/pause-button.js`); the AM CVn card shows how the light curve was made, once, with no fades,
 when it first comes into view: a real image of the field, with measured star colors, is cleaned with the May 20 flat, its sky glow subtracted, and closes in on the star,
 which crosses the night leaving a dot per image (`js/components/amcvn-frame.js`; pictures from `scripts/amcvn-frames.py`);

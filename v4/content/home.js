@@ -61,7 +61,7 @@ function links(items) {
 const lead = {
   title: 'Measuring how neutrinos hit atoms',
   brief:
-    'Neutrinos slip through almost everything, so big experiments like [DUNE](https://lbnf-dune.fnal.gov/) (Deep Underground Neutrino Experiment) need to know what happens when one does hit an atom. I measure that with data from Fermilab’s [MINERvA](https://minerva.fnal.gov/) detector. The detector blurs what it sees, so I use OmniFold, a machine-learning unfolding method, to estimate what really happened.',
+    'Neutrinos slip through almost everything, so big experiments like [DUNE](https://lbnf-dune.fnal.gov/) (Deep Underground Neutrino Experiment) need to know what happens when one does hit an atom. I measure that with data from Fermilab’s [MINERvA](https://minerva.fnal.gov/) detector. The detector blurs each collision, so I use OmniFold, a machine-learning unfolding method, to estimate what really happened across 4.1 million of them.',
   meta: 'Advised by Prof. Benjamin Nachman · presented to the MINERvA collaboration · analysis note in preparation',
 };
 
@@ -71,11 +71,10 @@ const lead = {
 // readers get the name written in the picture from `name`.
 const crossSectionFigure = (() => {
   const [x, y, gap] = [140, 38, 13];
-  const rows = [-2, -1, 0, 1, 2].map((row) => {
-    const end = row ? 300 : x - 7;
-    return `M0 ${y + row * gap}H${end}m-5-4 5 4-5 4`;
-  });
-  return `<svg class="cross-section" viewBox="0 0 304 98" aria-hidden="true"><circle cx="${x}" cy="${y}" r="36" class="nucleon"/><path d="${rows.join('')}" class="neutrinos"/><path d="M${x} ${y}h62" class="target-line"/><circle cx="${x}" cy="${y}" r="5" class="target"/><text x="${x + 68}" y="${y + 4.5}" class="target-label">cross section</text><text x="0" y="92">neutrinos</text><text x="${x}" y="92" text-anchor="middle">proton or neutron</text><text x="304" y="92" text-anchor="end">not to scale</text></svg>`;
+  const rows = [-2, -1, 0, 1, 2].map((row) => [row ? 300 : x - 7, y + row * gap]);
+  const lines = rows.map(([end, at]) => `M0 ${at}H${end}`).join('');
+  const heads = rows.map(([end, at]) => `M${end - 5} ${at - 4}l5 4-5 4`).join('');
+  return `<svg class="cross-section" viewBox="0 0 304 98" aria-hidden="true"><circle cx="${x}" cy="${y}" r="36" class="nucleon"/><path d="${lines}" class="neutrinos unseen"/><path d="${heads}" class="neutrinos"/><path d="M${x} ${y}h62" class="target-line"/><circle cx="${x}" cy="${y}" r="5" class="target"/><text x="${x + 68}" y="${y + 4.5}" class="target-label">cross section</text><text x="0" y="92">neutrinos</text><text x="${x}" y="92" text-anchor="middle">proton or neutron</text><text x="304" y="92" text-anchor="end">not to scale</text></svg>`;
 })();
 
 // One real figure per project. The cards for earlier research are a title, a figure and a
@@ -163,58 +162,64 @@ function researchEvidence(id, item) {
   return evidence;
 }
 
-// Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding.
-// With JavaScript and motion allowed, js/components/unfolding-motion.js lets the
-// physics drift while the measurement holds still, and varies the unfolded
-// estimate's sharpness track by track.
-// The unfolding diagram comes in two layouts: three panels side by side for wide
-// screens, and three rows (label left, tracks right) for phones, where the wide one
-// would be too short to read. CSS shows one of them.
+// One collision, three times. A neutrino hits an atom and particles fly out, mostly forward.
+// Nobody sees that, so the first picture is dashed. The detector records a blurred version,
+// without the neutrino, which leaves no track. Unfolding works back to an estimate: close,
+// never exact, so its tracks sit a little off the true ones, each inside a pale wedge of
+// what the blur leaves possible.
+// With JavaScript and motion allowed, js/components/unfolding-motion.js sways each estimated
+// track inside its wedge, while what happened and what was measured hold still.
+// It comes in two layouts: three panels side by side for wide screens, and three rows
+// (label left, tracks right) for phones, where the wide one would be too short to read.
+// CSS shows one of them.
 const unfoldingTracks = [
-  [-80, -43],
-  [-60, 28],
-  [75, -48],
-  [90, 19],
-  [30, 52],
-  [-20, -57],
-  [50, -14],
+  // End point from the collision, then the estimate's miss and its wedge's half-width in
+  // degrees. The miss is always the smaller, so the wedge always holds the true track.
+  [112, -14, 3, 6],
+  [84, -48, -4, 7],
+  [40, -56, 3, 7],
+  [90, 31, -3, 6],
+  [48, 54, 4, 7],
+  [-34, 36, -5, 9],
 ];
 const unfoldingStages = [
-  // Title, colour, blur (Gaussian standard deviation) in the wide layout, plain meaning.
-  ['Underlying physics', '#373833', 0, 'what really happened'],
-  ['Detector measurement', '#98795a', 6, 'what we measured'],
-  ['Unfolded estimate', '#2b5d86', 1.2, 'what we think happened'],
+  // Title, colour, plain meaning.
+  ['Underlying physics', '#373833', 'what we can’t see'],
+  ['Detector measurement', '#98795a', 'what we measured'],
+  ['Unfolded estimate', '#2b5d86', 'what we think happened'],
 ];
 
 function unfoldingSchematic(layout = 'wide') {
   const wide = layout === 'wide';
-  // The phone layout draws tracks at 0.75 scale instead of 1.2, so blur scales too.
   const scale = wide ? 1.2 : 0.75;
-  const [x, y] = wide ? [120, 86] : [252, 50];
-  const blurOf = (blur) => +((blur * scale) / 1.2).toFixed(2);
-  const filter = (id, blur) =>
-    `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${blurOf(blur)}"/></filter>`;
-  const filterId = (k, i) => `unfold-${layout}-blur-${k}${i === undefined ? '' : `-${i}`}`;
-  // The detector panel shares one blur. The unfolded panel gives each track its own,
-  // so js/components/unfolding-motion.js can sharpen and soften tracks one by one.
-  const filters = unfoldingStages
-    .map(([, , blur], k) => {
-      if (!blur) return '';
-      if (k < 2) return filter(filterId(k), blur);
-      return unfoldingTracks.map((_, i) => filter(filterId(k, i), blur)).join('');
-    })
-    .join('');
+  // Where the neutrino hits, and where it comes from.
+  const [x, y] = wide ? [92, 82] : [238, 50];
+  const from = wide ? 4 : 176;
+  const blurId = `unfold-${layout}-blur`;
+  const n = (value) => +value.toFixed(1);
+  const end = ([dx, dy], turn = 0) => {
+    const angle = Math.atan2(dy, dx) + (turn * Math.PI) / 180;
+    const length = Math.hypot(dx, dy) * scale;
+    return [n(length * Math.cos(angle)), n(length * Math.sin(angle))];
+  };
+  const line = (to) => `M${x} ${y}l${to.join(' ')}`;
+  const wedge = (track) => {
+    const [, , miss, half] = track;
+    const [a, b] = [end(track, miss - half), end(track, miss + half)];
+    const radius = n(Math.hypot(...a));
+    return `${line(a)}a${radius} ${radius} 0 0 1 ${n(b[0] - a[0])} ${n(b[1] - a[1])}z`;
+  };
+  const drawn = [
+    `<path class="unseen" d="${unfoldingTracks.map((track) => line(end(track))).join('')}"/><path class="unseen neutrino" d="M${from} ${y}H${x - 9}"/><path class="neutrino" d="M${x - 14} ${y - 4}l5 4-5 4"/><text x="${from}" y="${y - 9}">neutrino</text>`,
+    `<path d="${unfoldingTracks.map((track) => line(end(track))).join('')}"/>`,
+    `<path class="wedges" d="${unfoldingTracks.map(wedge).join('')}"/>${unfoldingTracks
+      .map((track) => `<path data-track data-sway="${track[3]}" d="${line(end(track, track[2]))}"/>`)
+      .join('')}`,
+  ];
   const panels = unfoldingStages
-    .map(([title, color, blur, meaning], k) => {
-      const path = ([dx, dy], i) =>
-        `<path data-track="${i}" d="M${x} ${y}l${dx * scale} ${dy * scale}"/>`;
-      const lines =
-        k === 2
-          ? unfoldingTracks
-              .map((track, i) => `<g filter="url(#${filterId(k, i)})">${path(track, i)}</g>`)
-              .join('')
-          : unfoldingTracks.map(path).join('');
-      const tracks = `<g data-stage="${k}"${blur && k < 2 ? ` filter="url(#${filterId(k)})"` : ''} stroke="${color}" stroke-width="${wide ? 3 : 2.6}" stroke-linecap="round" fill="none">${lines}<circle cx="${x}" cy="${y}" r="4.5" fill="${color}" stroke="none"/></g>`;
+    .map(([title, color, meaning], k) => {
+      const dot = `<circle cx="${x}" cy="${y}" r="4.5" fill="${color}" stroke="none"/>`;
+      const tracks = `<g${k === 1 ? ` filter="url(#${blurId})"` : ''} stroke="${color}" stroke-width="${wide ? 3 : 2.6}" stroke-linecap="round" fill="none">${drawn[k]}${dot}</g>`;
       const words = (at, first, anchor = '') =>
         `<text x="${at}" y="${first}"${anchor} class="stage-title">${title}</text><text x="${at}" y="${first + 18}"${anchor}>${meaning}</text>`;
       return wide
@@ -223,16 +228,16 @@ function unfoldingSchematic(layout = 'wide') {
     })
     .join('');
   const arrows = wide
-    ? '<path d="M238 86h14m-5-5 5 5-5 5M493 86h14m-5-5 5 5-5 5" fill="none" stroke="#98795a" stroke-width="2"/>'
+    ? '<path d="M238 82h14m-5-5 5 5-5 5M493 82h14m-5-5 5 5-5 5" fill="none" stroke="#98795a" stroke-width="2"/>'
     : '<path d="M252 97v12m-5-5 5 5 5-5M252 209v12m-5-5 5 5 5-5" fill="none" stroke="#98795a" stroke-width="2"/>';
-  return `<svg class="unfold-${layout}" data-unfolding-motion data-origin="${x} ${y}" data-scale="${scale}" viewBox="${wide ? '0 0 760 210' : '0 0 340 324'}" aria-hidden="true"><defs>${filters}</defs>${panels}${arrows}</svg>`;
+  return `<svg class="unfold-${layout}" data-unfolding-motion data-origin="${x} ${y}" viewBox="${wide ? '0 0 760 210' : '0 0 340 324'}" aria-hidden="true"><defs><filter id="${blurId}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${wide ? 5 : 3.2}"/></filter></defs>${panels}${arrows}</svg>`;
 }
 
 // For screen readers, in the figure's own words. The pictures sit inside the demo link, so
 // they are hidden there and the link is read as its caption alone.
-const unfoldingCaption = `The same particle tracks three times. ${unfoldingStages
-  .map(([title, , , meaning]) => `${title}: ${meaning}`)
-  .join('. ')}. The detector blurs the tracks, and unfolding makes them nearly sharp again.`;
+const unfoldingCaption = `One collision, three times: a neutrino hits an atom and particles fly out. ${unfoldingStages
+  .map(([title, , meaning]) => `${title}: ${meaning}`)
+  .join('. ')}. The estimate comes close to what happened, but never matches it exactly.`;
 
 function researchLead(id) {
   const item = research.find((record) => record.id === id);

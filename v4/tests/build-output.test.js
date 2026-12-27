@@ -148,6 +148,7 @@ describe('v4 production output', () => {
     expect(html).toContain('a machine-learning unfolding method');
     expect(html).toContain('My class paper on OmniFold (Physics 191, PDF)');
     expect(html).toContain('class="cross-section"');
+    expect(html).toContain('what we can’t see');
     expect(html).not.toMatch(/\]\(https?:/);
     expect(html).toContain('href="./case-explorer/"');
     expect(html).toContain('Open the Case Explorer');
