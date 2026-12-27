@@ -1,6 +1,6 @@
 import '../../styles/record.css';
 import { indexRecord, matches, pathBetween } from './record.js';
-import { createMap, embed } from './constellation.js';
+import { createMap, embed, evidence } from './constellation.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) =>
@@ -41,6 +41,18 @@ const kind = (k) =>
   ({ demonstrated: 'Demonstrated independently', encountered: 'Studied' })[k] ||
   k[0].toUpperCase() + k.slice(1);
 const pretty = (s) => s.replaceAll('_', ' ');
+// What a linked concept is to the open one. Most links run one way, so each type has a
+// label for either end: [the linked concept is the target, it is the source].
+const relations = {
+  prerequisite: ['builds on this', 'comes first'],
+  application: ['uses this', 'used here'],
+  used_in_proof: ['proved with this', 'helps prove this'],
+  generalizes: ['special case', 'more general'],
+  implies: ['follows from this', 'implies this'],
+  equivalent_formulation: ['equivalent', 'equivalent'],
+  shares_structure: ['similar', 'similar'],
+};
+const relation = (e, from) => relations[e.type]?.[e.source === from ? 0 : 1] ?? pretty(e.type);
 
 let nodes,
   offerings,
@@ -297,7 +309,7 @@ function renderDetail() {
   }
   const n = nodes.get(id);
   const links = [...n.edges]
-    .map(([k, es]) => row(nodes.get(k), pretty(es[0].type), 'link'))
+    .map(([k, es]) => row(nodes.get(k), relation(es[0], id), 'link'))
     .join('');
   const shared = [...n.together].map(([k, e]) => row(nodes.get(k), date(e.when), 'link')).join('');
   const trail = route.length
@@ -336,13 +348,14 @@ function renderDetail() {
     '<h1 tabindex="-1">' +
     esc(n.name) +
     '</h1>' +
+    (n.summary ? '<p class="definition">' + esc(n.summary) + '</p>' : '') +
     (trail ||
       (n.edges.size
         ? '<button class="action" id="route">' + icon('path') + 'Find a path</button>'
         : '')) +
     (n.entries.length
       ? '<section><h2>Recorded work</h2>' + n.entries.map((e) => entry(e)).join('') + '</section>'
-      : '<p class="empty">No personal evidence shared.</p>') +
+      : '') +
     (links ? '<section><h2>Connections · ' + n.edges.size + '</h2>' + links + '</section>' : '') +
     (shared ? '<section><h2>In the same work</h2>' + shared + '</section>' : '') +
     (n.offerings.length
@@ -362,18 +375,11 @@ function renderDetail() {
           )
           .join('') +
         '</section>'
-      : '') +
-    (n.summary
-      ? '<details><summary>About this concept</summary><p>' +
-        esc(n.summary) +
-        '</p>' +
-        (!n.offerings.length && n.courses
-          ? '<p>Covered in ' +
-            n.courses.map((c) => esc(c.toUpperCase().replace(/^(\D+)(\d)/, '$1 $2'))).join(' · ') +
-            '</p>'
-          : '') +
-        '</details>'
-      : '');
+      : n.courses
+        ? '<section><h2>Course history</h2><p>' +
+          n.courses.map((c) => esc(c.toUpperCase().replace(/^(\D+)(\d)/, '$1 $2'))).join(' · ') +
+          '</p></section>'
+        : '');
   $('#dismiss').onclick = () => go(null);
   if ($('#route')) $('#route').onclick = () => search(true);
   if (snapshot) $('#copy').hidden = true;
@@ -397,9 +403,12 @@ function renderDetail() {
 function guide() {
   open(
     'Reading the map',
-    '<p>Each dot is a concept. Larger dots have more dated entries in my record.</p>' +
+    '<p>Each dot is a concept. The more of my work it comes up in, the bigger the dot.</p>' +
       '<p>Color follows position: concepts close together on the map share similar colors.</p>' +
-      '<p>Open circles mark concepts I studied. Filled, enlarged dots show use in a project or exercise. An extra ring marks independent evidence.</p>' +
+      '<p>A ring is a concept I studied but haven’t used in a project or exercise. A bigger filled dot is one I have used. The smallest dots are topics from my courses.' +
+      (sorted.some((n) => evidence(n).independent)
+        ? ' An extra ring means I showed it on my own.</p>'
+        : '</p>') +
       '<p>Drag to rotate. Scroll or pinch to zoom. Select a line to see why two ideas connect.</p>' +
       '<a href="' +
       download +
@@ -599,7 +608,9 @@ async function start() {
     ' links';
   $('#key').innerHTML =
     '<span class="overviewKey"><span class="spectrum"></span>Similar color, closely linked' +
-    (documented ? '<span class="sizes">•••</span>Bigger, more work' : '') +
+    (documented
+      ? '<span class="sizes">•••</span>Bigger, more work<span class="ring"></span>Ring, studied but not used'
+      : '') +
     '</span><span class="focusKey"><i></i>Direct link' +
     (documented ? '<i></i>Same work' : '') +
     '</span>';

@@ -258,6 +258,13 @@ canvas:active {
     radial-gradient(circle at 13px 50%, #bdccdf 3.5px, transparent 4px),
     radial-gradient(circle at 27px 50%, #bdccdf 5.5px, transparent 6px);
 }
+.ring {
+  width: 11px;
+  height: 11px;
+  margin-left: 0.75rem;
+  border: 2.5px solid #bdccdf;
+  border-radius: 50%;
+}
 .zoom {
   display: flex;
   align-items: center;
@@ -369,6 +376,10 @@ p {
 }
 .empty {
   margin-top: 1rem;
+}
+/* What the concept is, in a sentence or two, before anything about my work with it. */
+.definition {
+  margin: 0 0 0.9rem;
 }
 .action {
   font-size: 0.94rem;
@@ -585,7 +596,8 @@ select {
     justify-items: start;
     font-size: 0.82rem;
   }
-  .sizes {
+  .sizes,
+  .ring {
     margin: 0;
   }
   .spectrum {

@@ -91,7 +91,13 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   canvas.onpointerup(event);
   expect(el('aside h1').textContent).toBe('Fourier transform');
   expect(el('aside article').textContent).toContain('A synthetic project');
-  expect(el('aside details').open).toBe(false);
+  // What the concept is comes before the work done with it.
+  const about = el('aside .definition');
+  expect(about.textContent).toBe(data.concepts['concept:fourier_transform'].summary);
+  expect(about.compareDocumentPosition(el('aside article'))).toBe(4);
+  // A one-way link is labeled from the open concept's side.
+  const tie = (id) => el(`aside [data-link="concept:${id}"] small`).textContent;
+  expect(tie('mode_expansion')).toBe('builds on this');
   paint();
   expect(ctx.arc.mock.calls[0]).toEqual(disk);
   // The focus ring is the final arc and should surround a point already in view.

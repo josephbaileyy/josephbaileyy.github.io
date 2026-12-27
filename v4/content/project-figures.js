@@ -30,8 +30,8 @@ export function cupcakeFigure() {
 export function guessFigure() {
   const x = (p) => 150 + p * 3;
   const rows = [
-    ['60-year task', 64, [0, 10], 80],
-    ['6-year task', 118, [60, 80], 0],
+    ['60 years of data', 64, [0, 10], 80],
+    ['6 years of data', 118, [60, 80], 0],
   ];
   const grid = [50, 100]
     .map((p) => `<line x1="${x(p)}" x2="${x(p)}" y1="30" y2="148" stroke="#ece9e1"/>`)
@@ -45,7 +45,7 @@ export function guessFigure() {
         `${label(136, y + 5, name, ' text-anchor="end" fill-opacity="1" style="fill:#1b1b1a"')}<line x1="${x((lo + hi) / 2)}" x2="${x(real)}" y1="${y}" y2="${y}" stroke="#b9b5ab" stroke-width="1.4" stroke-dasharray="4 4"/><g filter="url(#guess-shadow)"><rect x="${x(lo) - 7}" y="${y - 8}" width="${(hi - lo) * 3 + 14}" height="16" rx="8" fill="url(#guess-fade)"/><path d="M${x(real)} ${y - 10}l10 10-10 10-10-10z" fill="url(#guess-metal)"/></g>`,
     )
     .join('');
-  return `<svg viewBox="0 0 480 206" role="img" aria-label="On the 60-year task Gemini guessed 0 to 10 percent and succeeded 80 percent of the time; on the 6-year task it guessed 60 to 80 percent and never succeeded"><defs>${shadow('guess-shadow')}${fade('guess-fade', '#aa5643')}<linearGradient id="guess-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5953"/><stop offset="1" stop-color="#1b1b1a"/></linearGradient></defs>${grid}<path d="M150 30V148H460" fill="none" stroke="#dedbd3"/>${marks}${ticks}<rect x="138" y="186" width="20" height="10" rx="5" fill="url(#guess-fade)"/>${label(164, 196, 'Gemini’s guesses')}<g class="eval-key-measured"><path d="M298 184l7 7-7 7-7-7z" fill="url(#guess-metal)"/>${label(312, 196, 'measured')}</g></svg>`;
+  return `<svg viewBox="0 0 480 206" role="img" aria-label="With 60 years of data Gemini guessed 0 to 10 percent and succeeded 80 percent of the time; with 6 years it guessed 60 to 80 percent and never succeeded"><defs>${shadow('guess-shadow')}${fade('guess-fade', '#aa5643')}<linearGradient id="guess-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5953"/><stop offset="1" stop-color="#1b1b1a"/></linearGradient></defs>${grid}<path d="M150 30V148H460" fill="none" stroke="#dedbd3"/>${marks}${ticks}<rect x="138" y="186" width="20" height="10" rx="5" fill="url(#guess-fade)"/>${label(164, 196, 'Gemini’s guesses')}<g class="eval-key-measured"><path d="M298 184l7 7-7 7-7-7z" fill="url(#guess-metal)"/>${label(312, 196, 'real success rate')}</g></svg>`;
 }
 
 // LoRD: the same person picked out in footage from three different cameras.
@@ -80,31 +80,23 @@ export function camerasFigure() {
   return `<svg viewBox="0 0 480 206" role="img" aria-label="Three camera views of a crowd, with the same person highlighted and linked across all three"><defs>${shadow('cam-shadow')}${fade('cam-mark', '#6b5fa0')}${fade('cam-grey', '#a9a6b4', 0.6)}${glow('cam-glow', '#6b5fa0')}<linearGradient id="cam-frame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf7"/><stop offset="1" stop-color="#f1f0f7"/></linearGradient></defs>${body}${links}</svg>`;
 }
 
-// Probability notebook: the standardized count of heads in 20 fair flips, stepping up beside
-// the normal curve it approaches (the central limit theorem). Exact values, not a sketch.
+// Probability notebook: the chance of each number of heads in 20 fair flips, under the bell
+// curve it approaches (the central limit theorem). Exact values, not a sketch.
 export function limitFigure() {
   const n = 20;
   const choose = (k) => Array.from({ length: k }, (_, i) => (n - i) / (i + 1)).reduce((a, b) => a * b, 1);
-  const x = (z) => 240 + z * 56;
-  const y = (p) => 168 - p * 134;
-  // Normal distribution function by Simpson's rule from 0.
-  const normal = (z) => {
-    const steps = 40;
-    const h = z / steps;
-    const density = (t) => Math.exp((-t * t) / 2) / Math.sqrt(2 * Math.PI);
-    let sum = density(0) + density(z);
-    for (let i = 1; i < steps; i++) sum += density(i * h) * (i % 2 ? 4 : 2);
-    return 0.5 + (sum * h) / 3;
-  };
-  let total = 0;
-  let steps = `M${x(-3.4)} ${y(0)}`;
-  for (let k = 0; k <= n; k++) {
-    const z = (k - n / 2) / Math.sqrt(n / 4);
-    total += choose(k) / 2 ** n;
-    if (Math.abs(z) < 3.4) steps += `H${x(z).toFixed(1)}V${y(total).toFixed(1)}`;
-  }
-  const curve = Array.from({ length: 69 }, (_, i) => -3.4 + i / 10)
-    .map((z, i) => `${i ? 'L' : 'M'}${x(z).toFixed(1)} ${y(normal(z)).toFixed(1)}`)
+  const x = (heads) => 240 + (heads - n / 2) * 21;
+  const y = (p) => 152 - p * 680;
+  const bars = Array.from({ length: 17 }, (_, i) => i + 2)
+    .map((k) => {
+      const top = y(choose(k) / 2 ** n);
+      return `<rect x="${x(k) - 8}" y="${top.toFixed(1)}" width="16" height="${(y(0) - top).toFixed(1)}"/>`;
+    })
     .join('');
-  return `<svg viewBox="0 0 480 206" role="img" aria-label="The distribution of heads in 20 coin flips rises in steps that closely follow the smooth normal curve"><path d="M${x(-3.4)} 26V168H${x(3.4)}" fill="none" stroke="#dedbd3"/><path d="${steps}H${x(3.4)}" fill="none" stroke="#2b5d86" stroke-width="2.6" stroke-linejoin="round"/><path d="${curve}" fill="none" stroke="#ac7b36" stroke-width="2" stroke-dasharray="6 5"/>${label(64, 56, '20 coin flips', ' style="fill:#2b5d86"')}${label(64, 76, 'normal curve', ' style="fill:#8a5f22"')}${label(240, 194, 'heads, compared with the average →', ' text-anchor="middle"')}</svg>`;
+  const bell = (heads) => Math.exp((-2 * (heads - n / 2) ** 2) / n) / Math.sqrt((Math.PI * n) / 2);
+  const curve = Array.from({ length: 73 }, (_, i) => 1 + i / 4)
+    .map((heads, i) => `${i ? 'L' : 'M'}${x(heads).toFixed(1)} ${y(bell(heads)).toFixed(1)}`)
+    .join('');
+  const ticks = [5, 10, 15].map((k) => label(x(k), 171, k, ' text-anchor="middle"')).join('');
+  return `<svg viewBox="0 0 480 206" role="img" aria-label="The chance of each number of heads in 20 coin flips, drawn as bars that closely follow a bell curve"><defs>${fade('limit-bar', '#2b5d86', 0.55)}</defs><g fill="url(#limit-bar)">${bars}</g><path d="M${x(1)} ${y(0)}H${x(19)}" stroke="#dedbd3"/><path d="${curve}" fill="none" stroke="#ac7b36" stroke-width="2.4" stroke-dasharray="6 5"/>${label(56, 50, '20 coin flips', ' style="fill:#2b5d86"')}${label(56, 72, 'bell curve', ' style="fill:#8a5f22"')}${ticks}${label(240, 194, 'number of heads', ' text-anchor="middle"')}</svg>`;
 }

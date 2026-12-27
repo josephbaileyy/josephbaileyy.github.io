@@ -97,7 +97,9 @@ const researchVisuals = {
   },
   'x17-bump-hunting': {
     title: 'Searching for the hypothetical X17 particle',
-    description: 'Used Gaussian process regression to find an injected signal at 17 MeV.',
+    // The mass is 17 MeV against the electron's 0.511 MeV.
+    description:
+      'Some experiments see hints of a new particle about 33 times as heavy as an electron. Used Gaussian process regression to find a fake signal for it, hidden in simulated data at 17 MeV.',
     figure: {
       svg: x17Schematic,
       caption:
@@ -295,19 +297,19 @@ function projectList(items, featured = false) {
     },
     'predict-own-success': {
       brief:
-        'An eval that asks Gemini how often it solves two orbit-forecasting tasks, one of which is unsolvable.',
+        'A test that asks Gemini, Google’s AI model, how often it can forecast an orbit from 60 years of data, and from only 6, which is too few.',
       points: [
-        'Gemini rated itself 0–10% on a task it solves 4 times in 5, and 60–80% on the unsolvable one when shown it alone',
+        'Gemini rated itself 0–10% with 60 years of data, where it succeeds 4 times in 5, and 60–80% with 6 years when shown that one alone',
       ],
     },
     'probability-notebook': {
       brief:
-        'An interactive visual companion to Amir Dembo’s course notes on measure-theoretic probability, from σ-algebras to the central limit theorem.',
+        'An interactive companion to Prof. Amir Dembo’s notes for Stanford’s graduate probability course, from what counts as an event (σ-algebras) to why averages follow a bell curve (the central limit theorem).',
       points: [],
     },
     'neutrino-video': {
       brief:
-        'A five-minute animated film about how MINERvA measures the proton’s weak-force response inside a plastic detector.',
+        'A five-minute animated film about how MINERvA, a neutrino detector made of plastic, measures how a proton responds to the weak force.',
       points: ['Narrated and animated in Manim, with AI help on the script and storyboard'],
     },
     'agentabstain-video': {
@@ -331,19 +333,20 @@ function projectList(items, featured = false) {
       brief:
         'LoRD teaches a general-purpose vision model (DINOv2) to recognize people in video by training a small add-on (LoRA).',
       points: [
-        'In our tests, no: simply averaging the video frames beat a model that learned which frames to focus on',
-        'The add-on itself raised the matching score from 1.8% to 76.7% (mAP on the MARS benchmark)',
+        'Time information didn’t help: simply averaging the video frames beat a model that learned which frames to focus on',
+        'The add-on did help: it raised the matching score (mAP) from 1.8% to 76.7% on MARS, a standard test filmed by 6 cameras',
       ],
     },
     'soccer-gnn': {
-      brief: 'Predicting the next action in a soccer match by treating each possession as a graph.',
+      brief:
+        'Predicting the next action in a soccer match by treating each possession as a graph, a network of players and actions.',
       points: [
-        'Compared GraphSAGE with a Relational Graph Transformer · wrote a blog post about it',
+        'Compared two graph neural networks, GraphSAGE and a Relational Graph Transformer · wrote a blog post about it',
       ],
     },
     'lol-match-prediction': {
       brief:
-        'Predicting professional League of Legends matches before they start, from each team’s draft and its players’ win rates on the champions they picked.',
+        'Predicting professional League of Legends matches before they start, from the characters each team picks and how often its players win with them.',
       points: [
         'With Joshua Hsieh · compared logistic regression, gradient boosting, random forests and a neural network',
       ],
@@ -351,9 +354,9 @@ function projectList(items, featured = false) {
     'systems-security': {
       brief: 'Three systems and security builds:',
       points: [
-        'A 2-of-3 multisig Ethereum wallet in Solidity',
-        'An end-to-end encrypted chat client using the Double Ratchet',
-        'Pintos operating-system work on scheduling, system calls and virtual memory, in a team of three',
+        'An Ethereum wallet that needs 2 of 3 signatures to spend, in Solidity',
+        'An end-to-end encrypted chat client using the Double Ratchet, the method behind Signal',
+        'Scheduling, system calls and virtual memory for Pintos, a teaching operating system, in a team of three',
       ],
     },
   };
