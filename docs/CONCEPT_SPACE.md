@@ -1,16 +1,16 @@
 # Concept Space
 
-The default reader at [/learning/space/](https://josephrbailey.com/learning/space/) uses one static resource, `learning/data/record.public.json`. A concept ID is shared across the map, index and timeline. Links such as `?c=fatou_lemma` still work. Globe opens on the most frequently documented concept, using node degree to break ties. Space shows the full volume. Drag to rotate, zoom to resolve crowded regions, or shift-drag to pan. Selecting a point brings up its dated work and every direct connection. The index orders concepts by how often they appear in the record.
+The default reader at [/learning/space/](https://josephrbailey.com/learning/space/) uses one static resource, `learning/data/record.public.json`. A concept ID is shared across the map, index and timeline. Links such as `?c=fatou_lemma` still work. Globe opens on the most frequently documented concept with at least three connections, using node degree to break ties. Space shows the full volume. Drag to rotate, zoom to resolve crowded regions, or shift-drag to pan. Selecting a point brings up its dated work and every direct connection. The index orders concepts by how often they appear in the record.
 
 ## Reading the graph
 
-Each distinct reviewed neighbor contributes one spring in 3D. Space uses sampled repulsion to keep each iteration linear in nodes plus edges. Globe starts with the same embedding, moves the points onto a sphere and relaxes the springs with short-range repulsion. A sweep skips distant pairs. Both layouts are deterministic for the same graph. Edits can move existing points.
+Each distinct reviewed neighbor contributes one spring in 3D. Space uses sampled repulsion to keep each iteration linear in nodes plus edges. Globe has its own layout. Every pair of linked-up points moves toward an angle set by the number of links between them, so a direct connection never spans the globe. Separate pieces only keep clear of each other, and short-range repulsion then evens out crowded spots. Most points have two or three connections but about six neighbors, so some close points are still unlinked. Both layouts are deterministic for the same graph. Edits can move existing points.
 
 Globe projects the front hemisphere orthographically, so spacing contracts toward the horizon. Connections between visible endpoints follow great-circle arcs. The renderer tests clicks against the same segments it draws. Each drag rotates the sphere from the grabbed surface point to the pointer. Space keeps the original volume projection.
 
 Selecting a point or course that is in view changes emphasis only. One on the far side of the globe is turned to the front first, gradually, or at once on load and with reduced motion. The inspector floats on the opposite side of the selected point and the canvas keeps its size. A direction hint helps locate a selection that is later dragged to the far side or out of the view. Selecting never zooms or switches layouts.
 
-Color comes from the 3D coordinates averaged with neighbors over three passes. It suggests local proximity. Distant regions can share a color, and disconnected components have no meaningful relative distance. Isolated points are gray. No discipline palette is required.
+Color comes from the globe position averaged with neighbors over three passes. It suggests local proximity. Distant regions can share a color, and disconnected components have no meaningful relative distance. Isolated points are gray. No discipline palette is required.
 
 Dot area increases with the number of dated entries. An open circle indicates encounters, a larger solid point indicates use, and an extra ring indicates independent evidence. The detail view distinguishes delayed retention checks. These marks describe the available record. Frequency alone cannot establish proficiency.
 
@@ -33,6 +33,19 @@ Run `python3 scripts/sync-record.py /path/to/private-checkout` from this reposit
 ### Descriptions
 
 Each concept opens with a short description. Where the ledger has none, `v4/content/concept-descriptions.json` supplies one, and the sync command writes it into the released file. The ledger's own summary always wins. After editing a description, run `python3 scripts/sync-record.py` with no path to refill the current file. The command lists any concept that still has none. Keep them to about 150 characters of plain words, so a phone shows the whole description.
+
+## Path game
+
+`?play=1`, or the Path game button, asks about five pairs of concepts. Every pair opens with the same question: is the connection real? Code: `v4/js/concept-space/pairs.js` picks the pairs and `game.js` draws them. The globe stays unmarked until the answer, because close points and similar colors would give a link away.
+
+- **Linked:** two directly linked concepts. The player recalls why, then checks the link's own explanation.
+- **Path:** two concepts from different subjects, two to four links apart, where a shortest path runs one way throughout, so one leads to the other. The player finds a way across, choosing from at most five next steps, and then sees the shortest path.
+- **New:** a real connection the record lacks. Saying yes keeps it in a list to copy.
+- **Lookalike:** two concepts that only sound related.
+
+The last two come from `v4/content/concept-game.js`. They were written for the game, aren't reviewed links and never enter the record. A pair stops being offered once the record joins it within four links.
+
+Concepts last seen longer ago come up more often. A forgotten pair returns the next day. A remembered one rests for 6 days, then 18, then 54. Opening a description before answering counts as needing a refresh. Answers and kept links stay in the browser's local storage and are never sent anywhere.
 
 ## Retired study atlas
 

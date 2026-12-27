@@ -1,8 +1,11 @@
 import {
+  arrange,
   surface,
   face,
   hemisphere,
   towards,
+  centered,
+  closeUp,
   disk,
   dragGlobe,
   arcPoints,
@@ -65,9 +68,10 @@ export function embed(nodes) {
       pos[i] += Math.max(-0.3, Math.min(0.3, velocity[i]));
     }
   }
-  // Smooth the embedding through the links. Similar neighborhoods get
-  // similar colors. Use these fixed coordinates even when the camera turns.
-  let signal = pos;
+  // Color comes from the place on the globe, smoothed through the links, so similar
+  // neighborhoods get similar colors. It stays put when the camera turns.
+  const globe = arrange(nodes);
+  let signal = Float64Array.from(ids.flatMap((id) => Object.values(globe.get(id))));
   for (let pass = 0; pass < 3; pass++) {
     const prev = signal;
     signal = prev.map((x, i) => {
@@ -82,7 +86,7 @@ export function embed(nodes) {
   for (let i = 0; i < n; i++) max = Math.max(max, Math.hypot(...pos.subarray(i * 3, i * 3 + 3)));
   for (let i = 0; i < n; i++) {
     const [x, y, z] = pos.subarray(i * 3, i * 3 + 3).map((v) => v / (max || 1));
-    const [a, b, c] = signal.subarray(i * 3, i * 3 + 3).map((v) => v / (max || 1));
+    const [a, b, c] = signal.subarray(i * 3, i * 3 + 3);
     const hue = 210 + (Math.atan2(b, a) * 180) / Math.PI;
     const chroma = Math.min(0.15, 0.03 + 0.26 * Math.hypot(a, b));
     const color = adjacent[i].length
@@ -142,7 +146,7 @@ export function resolveDetail(projected) {
 
 // Pick labels by projected screen space, so detailed neighborhoods resolve
 // continuously as they grow. Never hide a selected point for its depth.
-export function placeLabels(points, width, height, measure, zoom, avoid = null) {
+export function placeLabels(points, width, height, measure, zoom, avoid = null, bare = false) {
   const boxes = [],
     labels = [];
   const ordered = points
@@ -173,10 +177,12 @@ export function placeLabels(points, width, height, measure, zoom, avoid = null) 
     }
     for (const [l, t] of ways) {
       if (l < 5 || l + w > width - 5 || t < 4 || t + h > height - 5) continue;
+      // The page's own controls sit in the corners, except during the game.
       if (
-        (t < 90 && l < 180) ||
-        (t < 45 && l < 390) ||
-        (t + h > height - 70 && (l < 320 || l + w > width - 160))
+        !bare &&
+        ((t < 90 && l < 180) ||
+          (t < 45 && l < 390) ||
+          (t + h > height - 70 && (l < 320 || l + w > width - 160)))
       )
         continue;
       // Leave out names that would run under an open panel.
@@ -186,6 +192,7 @@ export function placeLabels(points, width, height, measure, zoom, avoid = null) 
       if (
         !p.focus &&
         !p.lead &&
+        !p.end &&
         obstacles.some(
           (q) =>
             q !== p &&
@@ -247,7 +254,9 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     for (const key of n.edges.keys()) if (id < key) edges.push([id, key]);
   }
   const showWork = [...metrics.values()].some((m) => m.count);
-  const anchor = [...nodes.keys()].sort(
+  // The globe opens on the most recorded concept that has a neighborhood around it.
+  const settled = [...nodes.keys()].filter((id) => nodes.get(id).edges.size > 2);
+  const anchor = (settled.length ? settled : [...nodes.keys()]).sort(
     (a, b) =>
       metrics.get(b).count - metrics.get(a).count ||
       nodes.get(b).edges.size - nodes.get(a).edges.size,
@@ -271,6 +280,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     focus = null,
     route = [],
     group = null,
+    game = null,
     projected = [],
     labels = [],
     frame = 0,
@@ -282,11 +292,11 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   }
   // Bring picked concepts round from the far side. The turn is gradual, so it reads
   // as the same globe, but instant on load and with reduced motion.
-  function bring(ids) {
-    const angles = globeMode && towards(view, ids);
+  function bring(ids, find = towards, close = camera.zoom) {
+    const angles = globeMode && find(view, ids);
     if (!angles) return false;
     const start = view,
-      { panX, panY } = camera,
+      { panX, panY, zoom } = camera,
       began = globalThis.performance.now(),
       still =
         !painted ||
@@ -297,6 +307,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       view = turn(start, angles[0] * k, angles[1] * k);
       camera.panX = panX * (1 - k);
       camera.panY = panY * (1 - k);
+      camera.zoom = zoom + (close - zoom) * k;
       turning = t < 1 ? requestAnimationFrame(step) : 0;
       schedule();
     };
@@ -323,13 +334,14 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const reading = focus || group;
+    const asking = game && !game.ends.length;
+    const reading = focus || group || (game && !asking);
     const active = reading ? focus : hover || focus;
     lines = [];
     const highlightGroup = group && !active;
-    const path = new Set(route);
-    const nearby = new Set(nodes.get(active)?.edges.keys());
-    const shared = nodes.get(active)?.together;
+    const path = new Set(game ? [...route, ...game.ends, ...game.trail] : route);
+    const nearby = new Set(game?.ways ?? nodes.get(active)?.edges.keys());
+    const shared = game ? new Map() : nodes.get(active)?.together;
 
     const circle = disk(width, height, camera);
     stars(ctx, width, height);
@@ -389,6 +401,8 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
           p.focus ? 5 : p.important ? 3 : 0.8,
           p.radius * Math.min(1, Math.max(0.48, circle.r / 360)) * (0.42 + 0.58 * p.z),
         );
+      p.end = game?.ends.includes(p.id);
+      if (p.end) p.radius = Math.max(7, p.radius);
       const detail = Math.log2(zoom) + p.z;
       if (highlightGroup && !group.has(p.id)) {
         p.priority = 0;
@@ -399,7 +413,9 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       p.priority = p.focus
         ? 1e6
         : p.important
-          ? 1e5
+          ? p.end
+            ? 5e5
+            : 1e5
           : p.count
             ? (p.lead ? 1000 : 100 * (1 + Number(p.applied || p.independent))) +
               Math.log1p(p.count)
@@ -432,6 +448,8 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       }
       if (reading && p.important && !p.focus && center && !route.length)
         p.outward = [p.x - center.x, p.y - center.y];
+      // Before an answer the globe names nothing: where two ideas sit gives them away.
+      if (asking) p.priority = 0;
       if (hover === p.id && reading) {
         p.priority = 3e6;
         p.alpha = 1;
@@ -494,6 +512,9 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     };
     for (const [a, b] of edges)
       stroke(byId.get(a), byId.get(b), highlightGroup && group.has(a) && group.has(b));
+    if (game)
+      for (let i = 1; i < game.trail.length; i++)
+        stroke(byId.get(game.trail[i - 1]), byId.get(game.trail[i]), true, route.length > 0);
     if (route.length) {
       for (let i = 1; i < route.length; i++)
         stroke(byId.get(route[i - 1]), byId.get(route[i]), true);
@@ -560,7 +581,13 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
         ctx.strokeStyle = p.color;
         ctx.stroke();
       }
-      if (p.focus) {
+      if (p.end) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r + 5, 0, 2 * Math.PI);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+      } else if (p.focus) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, r + 7, 0, 2 * Math.PI);
         ctx.lineWidth = 1.5;
@@ -615,13 +642,39 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
+    // In the game, an end on the far side is named at the edge nearest to it.
+    const beyond = [];
+    for (const id of game?.ends || []) {
+      const { x, y, color } = view.get(id);
+      if (!globeMode || byId.has(id)) continue;
+      const d = Math.hypot(x, y) || 1;
+      const p = { id, name: nodes.get(id).name, x: circle.x + (x / d) * circle.r, z: 0, color };
+      Object.assign(p, { y: circle.y + (y / d) * circle.r, radius: 5, important: true });
+      beyond.push({ ...p, end: true, priority: 9e5 });
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const turnTo = Math.atan2(y, x);
+      for (const [side, out] of [
+        [-1, 0],
+        [0, 7],
+        [1, 0],
+      ])
+        ctx.lineTo(
+          p.x + Math.cos(turnTo) * out - Math.sin(turnTo) * side * 7,
+          p.y + Math.sin(turnTo) * out + Math.cos(turnTo) * side * 7,
+        );
+      ctx.stroke();
+    }
     labels = placeLabels(
-      projected,
+      [...projected, ...beyond],
       width,
       height,
       (s) => ctx.measureText(s).width,
       zoom,
       panel?.(),
+      Boolean(game),
     );
     for (const { p, l, t, w, h } of labels) {
       ctx.globalAlpha = p.important ? 1 : active ? 0.59 : 0.96;
@@ -639,7 +692,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       min = Infinity;
     for (const p of projected) {
       if (group && !group.has(p.id)) continue;
-      if (focus && !p.important) continue;
+      if ((focus || game) && !p.important) continue;
       const d = Math.hypot(x - p.x, y - p.y);
       if (d < Math.max(10, p.radius + 4) && d < min) {
         min = d;
@@ -776,6 +829,20 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       if (globeMode === useGlobe) return;
       globeMode = useGlobe;
       home();
+    },
+    // The path game's view: the two ends ringed, the trail so far, the idea you're on
+    // with its links, and at the finish the shortest path. Null hands the globe back.
+    play(state) {
+      game = state && { trail: [], ...state };
+      focus = state?.at ?? null;
+      route = state?.best ?? [];
+      group = null;
+      highlight(null);
+      stopTurning();
+      // Close neighbors would overlap at full size, so the view leans in to spread them.
+      if (state?.look) bring(state.look, centered, closeUp(view, state.look));
+      else camera = homeCamera();
+      schedule();
     },
     // Selection is a highlight when the concept is in view. One on the far side
     // is turned to the front first. Dock details away from where the point ends up.

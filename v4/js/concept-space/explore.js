@@ -62,6 +62,7 @@ let nodes,
   map,
   sorted,
   id,
+  game,
   route = [];
 const context = (n) =>
   n.entries.length
@@ -513,8 +514,28 @@ function browse(view) {
   $('.filters').oninput = update;
   update();
 }
+// The game loads the first time it's opened, and keeps its place if you leave it.
+let loading;
+function play(on) {
+  document.body.classList.toggle('playing', on);
+  if (!on) return game?.stop();
+  id = selection = null;
+  route = [];
+  detail.hidden = true;
+  $('#globe').click();
+  document.title = 'Path game · Concept Space · Joseph Bailey';
+  loading ??= import('./game.js').then(({ createGame }) => 
+    createGame({ nodes, map, dot, icon, relation, open, leave: () => go(null) }),
+  );
+  loading.then((g) => {
+    game = g;
+    if (document.body.classList.contains('playing')) game.start();
+  });
+}
 function render() {
   const params = new URLSearchParams(snapshot ? location.hash.slice(1) : location.search);
+  play(params.has('play'));
+  if (params.has('play')) return;
   const parse = (k) => 'concept:' + (params.get(k) || '').replace(/^concept:/, '');
   const key = parse('c'),
     to = parse('to');
@@ -535,19 +556,20 @@ function render() {
     open('No reviewed path', '<p>This path is unavailable.</p>');
   else if (['index', 'timeline'].includes(params.get('view'))) browse(params.get('view'));
 }
-function go(key, to = null, course = null) {
+function go(key, to = null, course = null, playing = false) {
   dialog.close();
   const params = new URLSearchParams();
   if (course) params.set('course', course);
   if (key) params.set('c', key.slice(8));
   if (to) params.set('to', to.slice(8));
+  if (playing) params.set('play', '1');
   // Standalone files can have opaque origins, which restrict pushState.
   if (snapshot) {
     if (location.hash.slice(1) !== params.toString()) {
       location.hash = params.toString();
       return;
     }
-  } else history.pushState(null, '', location.pathname + (key || course ? '?' + params : ''));
+  } else history.pushState(null, '', location.pathname + (String(params) && '?' + params));
   restoreView();
 }
 document.addEventListener('click', (e) => {
@@ -564,7 +586,8 @@ function restoreView() {
   if (!nodes) return;
   dialog.close();
   render();
-  (id || selection ? $('h1') : host).focus({ preventScroll: true });
+  if (!document.body.classList.contains('playing'))
+    (id || selection ? $('#detail h1') : host).focus({ preventScroll: true });
 }
 window.addEventListener(snapshot ? 'hashchange' : 'popstate', restoreView);
 $('#help').onclick = $('#key').onclick = guide;
@@ -580,6 +603,7 @@ dialog.onpointerdown = (e) => (pressedOutside = outside(e));
 dialog.onclick = (e) => {
   if (pressedOutside && outside(e)) dialog.close();
 };
+$('#play').onclick = () => nodes && go(null, null, null, true);
 $('#find').onclick = () => nodes && search();
 document.onkeydown = (e) => {
   if (dialog.open || !nodes) return;
@@ -587,7 +611,8 @@ document.onkeydown = (e) => {
     e.preventDefault();
     search();
   }
-  if (e.key === 'Escape' && (id || selection)) go(null);
+  if (e.key === 'Escape' && (id || selection || document.body.classList.contains('playing')))
+    go(null);
 };
 async function start() {
   const data = snapshot
@@ -619,6 +644,7 @@ async function start() {
     nodes,
     points,
     (k) => {
+      if (document.body.classList.contains('playing')) return game?.pick(k);
       if (k || id || selection) go(k);
     },
     (k) => {
@@ -628,7 +654,11 @@ async function start() {
           ? status(nodes.get(k))
           : '';
     },
-    (a, b) => (a === id ? showLink(b, a) : showLink(a, b)),
+    (a, b) => {
+      if (document.body.classList.contains('playing')) return game?.pick(a, b);
+      if (a === id) showLink(b, a);
+      else showLink(a, b);
+    },
     (text) => {
       const hint = $('#locationHint');
       if (hint && hint.textContent !== text) hint.textContent = text;

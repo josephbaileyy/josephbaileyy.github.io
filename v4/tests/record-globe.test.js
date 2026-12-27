@@ -32,6 +32,14 @@ it('separates graph positions on a stable sphere, independent of input order', (
     mean(points.map((p, i) => dist(p, points[(i + 65) % points.length]))),
   );
 });
+it('never strands a link across the globe', () => {
+  const angle = (a, b) => Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
+  const spans = data.links
+    .map((l) => angle(globe.get(l.source), globe.get(l.target)))
+    .sort((a, b) => a - b);
+  expect(spans[Math.floor(spans.length * 0.9)]).toBeLessThan(0.4);
+  expect(spans.at(-1)).toBeLessThan(0.9);
+});
 it('hides the reverse hemisphere and lets every point rotate to the front', () => {
   const front = hemisphere(globe, circle);
   const back = hemisphere(turn(globe, Math.PI, 0), circle);

@@ -1,20 +1,89 @@
-// Use the same graph and colors as the volume. Relax on the unit sphere
-// so depth never stacks unrelated neighborhoods on top of each other.
 function unit({ x, y, z, color }) {
   const d = Math.hypot(x, y, z);
   return d ? { x: x / d, y: y / d, z: z / d, color } : { x: 0, y: 0, z: 1, color };
 }
 
-export function surface(nodes, points) {
-  const ids = [...points.keys()].sort();
-  const items = ids.map((id) => unit(points.get(id)));
+// Where each concept sits on the globe. The aim is that distance means something: linked
+// ideas side by side, and ideas a few links apart a short trip away. Every pair pulls or
+// pushes toward the distance its links call for, in ever smaller moves, so a link can't
+// get stranded across the globe. Pieces with no link between them only keep clear of each
+// other. A flat surface can't fit it all, so some close neighbors still aren't linked.
+const STEP = 0.2; // the angle one link should span, in radians
+const APART = 0.25; // how much room separate pieces give each other
+const LOCAL = 4; // past the halfway point, only pairs this many links apart are held together
+const ROUNDS = 12;
+const arranged = new WeakMap();
+export function arrange(nodes) {
+  if (arranged.has(nodes)) return arranged.get(nodes);
+  const ids = [...nodes.keys()].sort();
+  const n = ids.length;
   const index = new Map(ids.map((id, i) => [id, i]));
-  const pairs = ids.flatMap((id, i) =>
-    [...nodes.get(id).edges.keys()]
-      .sort()
-      .filter((k) => k > id)
-      .map((k) => [i, index.get(k)]),
+  const next = ids.map((id) =>
+    [...nodes.get(id).edges.keys()].map((k) => index.get(k)).sort((a, b) => a - b),
   );
+  let seed = 73;
+  const random = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  const steps = new Uint8Array(n * n);
+  let far = 1;
+  for (let i = 0; i < n; i++) {
+    const seen = [i];
+    for (const a of seen)
+      for (const b of next[a])
+        if (b !== i && !steps[i * n + b]) {
+          steps[i * n + b] = Math.min(255, steps[i * n + a] + 1);
+          far = Math.max(far, steps[i * n + b]);
+          seen.push(b);
+        }
+  }
+  const at = new Float64Array(3 * n);
+  for (let i = 0; i < n; i++) {
+    const z = 2 * random() - 1,
+      turn = 2 * Math.PI * random(),
+      r = Math.sqrt(1 - z * z);
+    at.set([r * Math.cos(turn), r * Math.sin(turn), z], 3 * i);
+  }
+  const pairs = new Uint32Array((n * (n - 1)) / 2);
+  for (let i = 0, k = 0; i < n; i++) for (let j = i + 1; j < n; j++) pairs[k++] = i * n + j;
+  for (let i = pairs.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+  }
+  const [first, last] = [(STEP * far) ** 2, 0.05 * STEP ** 2];
+  for (let t = 0; t < ROUNDS; t++) {
+    const rate = first * (last / first) ** (t / (ROUNDS - 1));
+    for (const pair of pairs) {
+      const i = 3 * Math.floor(pair / n),
+        j = 3 * (pair % n),
+        links = steps[pair];
+      const x = at[i] - at[j],
+        y = at[i + 1] - at[j + 1],
+        z = at[i + 2] - at[j + 2];
+      const chord = Math.sqrt(x * x + y * y + z * z) || 1e-6;
+      const target = links ? STEP * links : APART;
+      if (chord >= target && (!links || (links > LOCAL && t > ROUNDS / 2))) continue;
+      const angle = 2 * Math.asin(Math.min(1, chord / 2));
+      const move = (Math.min(1, rate / target ** 2) * (angle - target)) / (2 * angle);
+      place(at, i, at[i] - x * move, at[i + 1] - y * move, at[i + 2] - z * move);
+      place(at, j, at[j] + x * move, at[j + 1] + y * move, at[j + 2] + z * move);
+    }
+  }
+  const result = new Map(
+    ids.map((id, i) => [id, { x: at[3 * i], y: at[3 * i + 1], z: at[3 * i + 2] }]),
+  );
+  spread(ids, next, result);
+  arranged.set(nodes, result);
+  return result;
+}
+function place(at, i, x, y, z) {
+  const d = Math.sqrt(x * x + y * y + z * z) || 1;
+  at[i] = x / d;
+  at[i + 1] = y / d;
+  at[i + 2] = z / d;
+}
+
+// Even out crowded spots while the links hold.
+function spread(ids, next, places) {
+  const items = ids.map((id) => places.get(id));
   const gap = Math.min(1, Math.sqrt((4 * Math.PI) / Math.max(1, items.length)));
   const order = ids.map((_, i) => i);
   const forces = items.map(() => ({}));
@@ -34,9 +103,9 @@ export function surface(nodes, points) {
     forces[j].y -= f * y;
     forces[j].z -= f * z;
   }
-  // Sweep along x to skip distant pairs. Cool the springs first so
-  // even hubs keep a small amount of space between adjacent marks.
-  for (let t = 0; t < 96; t++) {
+  // Sweep along x to skip distant pairs.
+  const rounds = 96;
+  for (let t = 0; t < rounds; t++) {
     for (const f of forces) f.x = f.y = f.z = 0;
     order.sort((a, b) => items[a].x - items[b].x);
     for (const [k, i] of order.entries()) {
@@ -46,13 +115,20 @@ export function surface(nodes, points) {
         if (Math.abs(items[i].y - items[j].y) < gap) push(i, j, 0);
       }
     }
-    for (const [i, j] of pairs) push(i, j, 0.024 * (1 - t / 96));
+    for (const [i, near] of next.entries())
+      for (const j of near) if (j > i) push(i, j, 0.15 * (1 - t / rounds / 2));
     for (const [i, p] of items.entries()) {
       const f = forces[i];
-      items[i] = unit({ x: p.x + f.x, y: p.y + f.y, z: p.z + f.z, color: p.color });
+      const { x, y, z } = unit({ x: p.x + f.x, y: p.y + f.y, z: p.z + f.z });
+      Object.assign(p, { x, y, z });
     }
   }
-  return new Map(ids.map((id, i) => [id, items[i]]));
+}
+
+export function surface(nodes, points) {
+  return new Map(
+    [...arrange(nodes)].map(([id, p]) => [id, { ...p, color: points.get(id).color }]),
+  );
 }
 
 // Rotate in screen coordinates. A horizontal drag always moves the
@@ -100,6 +176,23 @@ export function towards(points, ids) {
   }
   if (best.z === 1) return null;
   return [Math.atan2(-best.x, best.z), Math.atan2(best.y, Math.hypot(best.x, best.z))];
+}
+
+// How far to turn so a set of points sits around the middle, nearest the first ones
+// listed twice. Any two points end up in view unless they are exactly opposite.
+export function centered(points, ids) {
+  const group = ids.map((id) => points.get(id));
+  const mid = (k) => group.reduce((s, p) => s + p[k], 0);
+  const { x, y, z } = unit({ x: mid('x'), y: mid('y'), z: mid('z') });
+  return [Math.atan2(-x, z), Math.atan2(y, Math.hypot(x, z))];
+}
+
+// The zoom that spreads those points over about half the globe's usual width.
+export function closeUp(points, ids) {
+  const group = new Map(ids.map((id) => [id, points.get(id)]));
+  const faced = turn(group, ...centered(points, ids)).values();
+  const reach = Math.max(...[...faced].map((p) => (p.z > 0 ? Math.hypot(p.x, p.y) : 1)));
+  return Math.min(2.6, Math.max(1, 0.5 / (reach || 1)));
 }
 
 // Unproject a pointer onto the front of the sphere. Rotate the grabbed
