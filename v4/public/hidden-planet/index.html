@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="/try-next.css">
+  <script defer src="ending.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -74,7 +75,11 @@
       <h2 id="h-result"><span>4</span>Where it really went</h2>
       <p class="lede" id="result-lede"></p>
       <figure class="plot">
-        <svg id="result-view" viewBox="0 0 640 400" role="img" aria-label="Close-up of where each forecast put the object, and where it really was"></svg>
+        <div class="ending">
+          <canvas id="result-view" role="img" aria-label="The real star, planet and object seen from the side, moving for 36 years, then a close-up of where each forecast put the object and where it really was"></canvas>
+          <button type="button" id="result-play"></button>
+        </div>
+        <figcaption>It stops where your six-year forecast missed by most. The orbits all lie flat, seen at an angle. Sizes aren’t to scale.</figcaption>
       </figure>
       <div class="results" id="results"></div>
       <p class="readout" id="result-out"></p>

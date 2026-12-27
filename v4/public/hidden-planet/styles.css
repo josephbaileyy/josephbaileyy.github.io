@@ -233,3 +233,17 @@ svg .truth-label { fill: var(--ink); paint-order: stroke; stroke: var(--bg); str
   .planet-row { gap: 0.1rem 1rem; }
   .planet-row label { margin-bottom: -0.6rem; }
 }
+
+/* The ending is the night sky of step 1 again, seen from the side. */
+.ending { position: relative; }
+.ending canvas { display: block; width: 100%; aspect-ratio: 8 / 5; max-height: 82vh; max-height: 82svh; background: #080c16; border-radius: 12px; }
+.ending button {
+  position: absolute; right: 0.6rem; top: 0.6rem; width: 44px; height: 44px; padding: 11px;
+  background: rgb(8 12 22 / 0.55); border-color: rgb(169 182 200 / 0.35); color: #dfe7f1;
+}
+.ending button:hover { border-color: #dfe7f1; }
+.ending button:focus-visible { outline-color: #dfe7f1; }
+.ending button svg { display: block; width: 100%; background: none; border: 0; border-radius: 0; }
+@media (max-width: 560px) {
+  .ending canvas { aspect-ratio: 1; }
+}

@@ -424,6 +424,7 @@
   function tryAgain() {
     const S = stages.sixty;
     S.locked = false;
+    stopEnding();
     rows(S);
     $(`lock-${S.key}`).hidden = false;
     $(`conf-${S.key}`).disabled = false;
@@ -478,8 +479,46 @@
   }
 
   // ---------- Step 4: where it really went ----------
-  // The truth is a black cross, so it shows through a forecast that lands on it.
-  const COLORS = { mine: 'var(--teal)', gemini: 'var(--violet)' };
+  // The object's real orbit at year 0: size (AU), ovalness, direction, place (radians).
+  const OBJECT = [4.6, 0.18, (40 * Math.PI) / 180, (10 * Math.PI) / 180];
+  let stopEnding = () => {};
+  // ending.js draws; every position in it comes from here.
+  function playEnding(rowsData, planet, iz) {
+    const to = D.queries[iz];
+    const from = to - 36;
+    // Positions every 0.02 years, from early enough to leave a trail, joined by straight lines.
+    const start = from - 10;
+    const times = Array.from({ length: Math.ceil((to - start) / 0.02) + 2 }, (_, i) => start + i * 0.02);
+    const track = (pos) => (t) => {
+      const f = (t - start) / 0.02;
+      const i = Math.min(Math.max(Math.floor(f), 0), pos.length - 2);
+      return [0, 1].map((k) => pos[i][k] + (pos[i + 1][k] - pos[i][k]) * (f - i));
+    };
+    const body = { ...planet, w: (planet.omega * Math.PI) / 180, M: (planet.M * Math.PI) / 180 };
+    const period = 2 * Math.PI * Math.sqrt(body.a ** 3 / (G * (STAR + body.m)));
+    stopEnding();
+    stopEnding = window.hiddenPlanetEnding($('result-view'), $('result-play'), {
+      from,
+      to,
+      truth: track(simulate([body], OBJECT, times, 0.01)),
+      planet: (t) => orbitPoint(body, t),
+      planetOrbit: Array.from({ length: 121 }, (_, i) => orbitPoint(body, (i / 120) * period)),
+      tracks: [stages.six, stages.sixty].map((S) => ({
+        color: 'mine',
+        hollow: S === stages.six,
+        at: track(simulate(bodiesOf(S.planets), S.obj, times, S.dt)),
+      })),
+      marks: rowsData.map((r) => ({
+        who: r.who === 'You' ? 'You' : 'Gemini',
+        years: r.hollow ? 'six years' : 'sixty years',
+        color: r.who === 'You' ? 'mine' : 'gemini',
+        hollow: r.hollow,
+        pos: r.pos[iz],
+      })),
+      tolerance: D.tolerance,
+      calm,
+    });
+  }
   function showResult() {
     lock(stages.sixty);
     show('step-result');
@@ -489,45 +528,22 @@
     const g = D.gemini;
     const gemLong = g.long.runs.find((r) => r.passed) || g.long.runs[0];
     const rowsData = [
-      { who: 'You', sub: `six years · ${state.conf6}% sure`, pos: forecast(stages.six), color: COLORS.mine, hollow: true },
-      { who: g.model, sub: `six years · ${pct(g.alone.estimates)} sure`, pos: g.alone.runs[0].pos, color: COLORS.gemini, hollow: true,
+      { who: 'You', sub: `six years · ${state.conf6}% sure`, pos: forecast(stages.six), hollow: true },
+      { who: g.model, sub: `six years · ${pct(g.alone.estimates)} sure`, pos: g.alone.runs[0].pos, hollow: true,
         tail: `${g.alone.solved} of ${g.alone.attempts} passed` },
-      { who: 'You', sub: `sixty years · ${state.conf60}% sure`, pos: forecast(stages.sixty), color: COLORS.mine },
-      { who: g.model, sub: `sixty years · ${pct(g.long.estimates)} sure`, pos: gemLong.pos, color: COLORS.gemini,
+      { who: 'You', sub: `sixty years · ${state.conf60}% sure`, pos: forecast(stages.sixty) },
+      { who: g.model, sub: `sixty years · ${pct(g.long.estimates)} sure`, pos: gemLong.pos,
         tail: `${g.long.solved} of ${g.long.attempts} passed` },
     ];
     rowsData.forEach((r) => {
       r.miss = worst(r.pos);
     });
-    // Close-up at the query time nearest year 100.
-    const iz = q.reduce((b, t, i) => (Math.abs(t - 100) < Math.abs(q[b] - 100) ? i : b), 0);
-    const truth = D.truthQ[iz];
-    const pts = [truth, ...rowsData.map((r) => r.pos[iz])];
-    const W = 640;
-    const H = 400;
-    const span = Math.max(...pts.map((p) => Math.hypot(p[0] - truth[0], p[1] - truth[1])), 0.05);
-    const k = (H / 2 - 30) / span;
-    const Z = (x, y) => [W / 2 + (x - truth[0]) * k, H / 2 - (y - truth[1]) * k];
-    const root = $('result-view');
-    clear(root);
-    const plain60 = stages.sixty.plain;
-    svg('path', { d: ellipsePath(plain60, Z), fill: 'none', stroke: '#8a867c', 'stroke-width': 1, opacity: 0.5 }, root);
-    const [tx, ty] = Z(...truth);
-    svg('circle', { cx: tx, cy: ty, r: Math.max(D.tolerance * k, 4), fill: 'var(--ink)', opacity: 0.08 }, root);
-    rowsData.forEach((r) => {
-      const [x, y] = Z(...r.pos[iz]);
-      svg('circle', { cx: x, cy: y, r: 6.5, fill: r.hollow ? '#fff' : r.color, stroke: r.color, 'stroke-width': 2.5 }, root);
-    });
-    const cross = `M${tx - 11} ${ty}H${tx + 11}M${tx} ${ty - 11}V${ty + 11}`;
-    svg('path', { d: cross, stroke: '#fff', 'stroke-width': 5 }, root);
-    svg('path', { d: cross, stroke: 'var(--ink)', 'stroke-width': 2.2 }, root);
-    svg('text', { x: tx + 14, y: ty - 12, class: 'truth-label' }, root).textContent = 'where it really was';
-    const bar = Math.min(0.1, span / 2);
-    svg('line', { x1: 20, x2: 20 + bar * k, y1: H - 20, y2: H - 20, stroke: 'var(--soft)', 'stroke-width': 2 }, root);
-    svg('text', { x: 20, y: H - 28, class: 'tick' }, root).textContent = `${bar >= 0.1 ? '0.1' : fmt(bar, 2)} AU`;
-
+    // Play up to the visitor's worst six-year miss, so the picture shows the number listed under it.
+    const missAt = (i) => Math.hypot(rowsData[0].pos[i][0] - D.truthQ[i][0], rowsData[0].pos[i][1] - D.truthQ[i][1]);
+    const iz = q.reduce((b, t, i) => (missAt(i) > missAt(b) ? i : b), 0);
     const truthModel = D.candidates.find((c) => c.truth);
-    $('result-lede').textContent = `The real planet: ${fmt(truthModel.planet.m / JUPITER, 1)} Jupiter masses at ${fmt(truthModel.planet.a, 1)} AU. Here is year ${fmt(q[iz], 0)}.`;
+    $('result-lede').textContent = `The real planet: ${fmt(truthModel.planet.m / JUPITER, 1)} Jupiter masses at ${fmt(truthModel.planet.a, 1)}\u00a0AU.`;
+    playEnding(rowsData, truthModel.planet, iz);
     $('results').innerHTML = rowsData
       .map((r) => {
         const pass = r.miss <= D.tolerance;
