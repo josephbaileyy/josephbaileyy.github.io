@@ -120,7 +120,7 @@ function watch(act) {
 //   begin()   optional; called as it starts, and returns the clock to start from
 //   frame(ms) draws one moment
 //   finish()  puts back the still picture
-//   end       the clock at which it is over
+//   end       the clock at which it is over; may change while it plays
 //   load()    optional; a promise to wait for before its first turn
 //   wait()    optional; what to show if it comes into view on another figure's turn
 //   beside    optional; what the replay button goes after, for a figure inside a link

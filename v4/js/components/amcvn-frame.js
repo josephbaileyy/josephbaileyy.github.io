@@ -11,7 +11,7 @@
 // The dots come from the final run, which divided by the April 16 flat instead. It has the
 // same rings in the same places (the two flats differ by about 0.3%), so the pictures and
 // captions hold for it too.
-// amcvn-fold.js takes over from there. Every picture is real. The camera saw one filter, so
+// amcvn-fold.js takes over from there. Every picture here is real. The camera saw one filter, so
 // the stars' colors are ones measured elsewhere, made stronger; scripts/amcvn-frames.py
 // says where each picture and color comes from. Nothing fades: edges move.
 
@@ -27,7 +27,7 @@ const STAMP = 13; // radius of the star's cut-out as it crosses the night
 const ZOOM = 1.9;
 
 const LOOK = 1900; // ms on the image as taken
-const SWEEP = 3200; // ms for the flat to cross it
+const SWEEP = 2800; // ms for the flat to cross it
 const REST = 350; // ms on the clean image
 const CIRCLE = 500; // ms to circle AM CVn
 const POINT = 650; // ms with it circled

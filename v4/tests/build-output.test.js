@@ -92,6 +92,7 @@ describe('v4 production output', () => {
       'img/research/amcvn-clean.webp',
       'img/research/amcvn-dusty.webp',
       'img/research/amcvn-flat.webp',
+      'img/research/amcvn.mp4',
       'img/research/ligo-rings.webp',
       'img/unfolding/face2024.png',
       'img/unfolding/face2025.png',

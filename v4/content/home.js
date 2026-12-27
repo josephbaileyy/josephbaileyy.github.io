@@ -125,7 +125,7 @@ const researchVisuals = {
     figure: {
       svg: amcvnFolded,
       caption:
-        'All 138 usable images folded onto one 17.5-minute (1050 s) cycle: the star brightens twice per cycle, a double wave. In the animation, the image before cleaning is rebuilt from the cleaned one, and the brighter stars’ colors come from star catalogs (AAVSO, AT-HYG), made stronger.',
+        'All 138 usable images folded onto one 17.5-minute (1050 s) cycle: the star brightens twice per cycle, a double wave. In the animation, the image before cleaning is rebuilt from the cleaned one, and the brighter stars’ colors come from star catalogs (AAVSO, AT-HYG), made stronger. It ends on a 3D drawing of the two stars, with their sizes, spacing and tilt from published measurements: a companion star feeds a hot disc of gas around a white dwarf. The disc’s changing shape is a computer simulation, and it is much more oval than the real disc. The changes in its light follow the measured double wave, not the simulation, and are drawn much stronger than they are.',
     },
   },
   'ligo-interferometry': {
