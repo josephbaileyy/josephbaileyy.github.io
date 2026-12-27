@@ -407,6 +407,12 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   }
   // The globe itself. Its ground is worked out once, and again as a replay adds to it.
   function body(circle, { width, height, ratio, now, still }) {
+    // Ease toward the quieter globe that sits behind an open concept.
+    const target = still ? 1 : 0;
+    const instant = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+    quiet = instant || Math.abs(target - quiet) < 0.02 ? target : quiet + (target - quiet) * 0.16;
+    if (now) quiet = now.dim;
+    else if (quiet !== target) schedule();
     if (!planet) {
       shade(ctx, circle);
       graticule(ctx, circle, orientation(globe, view, reference));
@@ -419,12 +425,6 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       const come = (id) => (now ? smooth((now.t - born.get(id).at) / 1.2) : 1);
       planet.ground(raise(({ id }) => soil.get(id) * come(id)).pixels);
     }
-    // Ease toward the quieter globe that sits behind an open concept.
-    const target = still ? 1 : 0;
-    const instant = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
-    quiet = instant || Math.abs(target - quiet) < 0.02 ? target : quiet + (target - quiet) * 0.16;
-    if (now) quiet = now.dim;
-    else if (quiet !== target) schedule();
     const axes = [
       { x: 1, y: 0, z: 0 },
       { x: 0, y: 1, z: 0 },

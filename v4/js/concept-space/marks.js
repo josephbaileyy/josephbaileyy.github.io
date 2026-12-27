@@ -119,6 +119,38 @@ export function places({ pixels, owner, wide, tall }, globe, nodes) {
   return out;
 }
 
+// Letters drawn as text at a new slant in every frame are slow, about 35 ms on a laptop.
+// So each name's letters are drawn once, side by side, and then only placed.
+const UNIT = 64; // the letters' size on the sheet
+function sheetFor(place) {
+  const font = `640 ${UNIT}px Outfit, sans-serif`;
+  const ready = document.fonts?.check?.(font) ?? true;
+  if (place.sheet?.ready === ready) return place.sheet;
+  const image = document.createElement('canvas');
+  let c = image.getContext('2d');
+  if (!c) return null;
+  c.font = font;
+  const cells = new Map();
+  let wide = 0;
+  for (const letter of new Set(place.name.toUpperCase().replace('\n', ''))) {
+    const w = c.measureText(letter).width;
+    cells.set(letter, { w, at: wide, across: Math.ceil(w) + 16 });
+    wide += Math.ceil(w) + 16;
+  }
+  image.width = wide;
+  image.height = 1.5 * UNIT;
+  c = image.getContext('2d');
+  Object.assign(c, { font, textAlign: 'center', textBaseline: 'middle', lineJoin: 'round' });
+  c.lineWidth = 9;
+  c.strokeStyle = 'rgba(3,8,15,.5)';
+  c.fillStyle = `color-mix(in oklab, ${SUBJECTS[place.group].color} 55%, white)`;
+  for (const [letter, { at, across }] of cells) {
+    c.strokeText(letter, at + across / 2, image.height / 2);
+    c.fillText(letter, at + across / 2, image.height / 2);
+  }
+  return (place.sheet = { ready, image, cells });
+}
+
 // Write a name on the ground, letter by letter, so it bends with the globe. It stays
 // level however the globe is turned. Sets the box that other names keep clear of.
 export function writePlace(ctx, place, rotate, circle, { ratio, alpha }) {
@@ -126,18 +158,17 @@ export function writePlace(ctx, place, rotate, circle, { ratio, alpha }) {
   place.box = null;
   const seen = smooth((facing(circle, p.z) - 0.14) / 0.3) * alpha;
   if (seen < 0.02) return;
+  const sheet = sheetFor(place);
+  if (!sheet) return;
   const { x, y, r, eye } = circle;
   const size = Math.min(34, Math.max(11.5, 0.062 * r));
+  const part = size / UNIT;
   ctx.save();
-  ctx.font = `640 ${size}px Outfit, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
   const box = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
-  const { color } = SUBJECTS[place.group];
   const lines = place.name.toUpperCase().split('\n');
   const spots = lines.flatMap((line, row) => {
     const letters = [...line];
-    const wide = letters.map((l) => ctx.measureText(l).width + size * 0.2);
+    const wide = letters.map((l) => (sheet.cells.get(l).w + UNIT * 0.2) * part);
     const y = Math.max(-1, Math.min(1, p.y + ((row - (lines.length - 1) / 2) * size * 1.15) / r));
     const round = Math.max(0.35, Math.sqrt(1 - y * y));
     let turn = Math.atan2(p.x, p.z) - wide.reduce((a, b) => a + b, 0) / (2 * r * round);
@@ -162,12 +193,9 @@ export function writePlace(ctx, place, rotate, circle, { ratio, alpha }) {
       py = y + q.y * r * k;
     ctx.setTransform(ratio * a, ratio * b, ratio * c, ratio * d, ratio * px, ratio * py);
     ctx.globalAlpha = seen * smooth(facing(circle, q.z) / 0.25) * 0.9;
-    ctx.lineWidth = 4;
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = 'rgba(3,8,15,.5)';
-    ctx.strokeText(letter, 0, 0);
-    ctx.fillStyle = `color-mix(in oklab, ${color} 55%, white)`;
-    ctx.fillText(letter, 0, 0);
+    const { at, across } = sheet.cells.get(letter);
+    const [w, tall] = [across * part, sheet.image.height * part];
+    ctx.drawImage(sheet.image, at, 0, across, sheet.image.height, -w / 2, -tall / 2, w, tall);
     const h = size * k * 0.6;
     box.l = Math.min(box.l, px - h);
     box.r = Math.max(box.r, px + h);
