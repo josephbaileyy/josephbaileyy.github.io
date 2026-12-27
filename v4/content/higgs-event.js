@@ -1,7 +1,7 @@
 import { LABELS, STILL, VIEW, attributes, draw, leader } from '../js/components/higgs-scene.js';
 
 const alt =
-  'Two beams of light meet in the middle. Four blue sprays of particles from a pair of Higgs bosons fly out of the collision and are kept, while red particles from seven extra collisions along the beam mostly travel close to it, inside two shaded cones marking |cos θ| greater than 0.8, where the cut removes them';
+  'Two beams of light meet in the middle. Four blue sprays of particles from a pair of Higgs bosons fly out of the collision and are kept, while red particles from seven background collisions along the beam mostly travel close to it, inside two shaded cones marking |cos θ| greater than 0.8, where the cut removes them';
 
 const element = (name, values, inner = '') =>
   `<${name}${Object.entries(values)

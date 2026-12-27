@@ -107,17 +107,17 @@ const researchVisuals = {
   'collider-ml-slac': {
     title: 'Cutting the clutter at a Higgs factory',
     description:
-      'Simulated 1.5 million collisions at a proposed collider, and investigated methods for removing background collisions. With Tim Barklow and Prof. Ariel Schwartzman.',
+      'Simulated 1.5 million collisions at a proposed collider, and investigated methods for removing background collisions to make a cleaner measurement of the Higgs boson. With Tim Barklow and Prof. Ariel Schwartzman.',
     figure: {
       svg: higgsEvent,
       caption:
-        'A drawing of one event. Pileup comes from extra collisions along the beam and mostly points forward, so cutting |cos θ| > 0.8 removes much of it and keeps the Higgs jets.',
+        'A drawing of one event. The background collisions (pileup) happen along the beam and mostly send particles forward, so cutting |cos θ| > 0.8 removes many of those particles and keeps the Higgs jets.',
     },
   },
   'am-cvn-photometry': {
     title: 'Measuring AM CVn, an ultra-compact binary star system',
     description:
-      'In a single night of observation, we took 140 images and recovered AM CVn’s known ultra-short 17.5-minute brightness cycle. AM CVn is the prototype for a class of cataclysmic variable stars where a dense white dwarf pulls gas off a companion star, forming an accretion disc.',
+      'In a single night of observation, we took 140 images and verified AM CVn’s known ultra-short 17.5-minute brightness cycle. AM CVn is the prototype for a class of cataclysmic variable stars where a dense white dwarf pulls gas off a companion star, forming an accretion disc.',
     figure: {
       svg: amcvnFolded,
       caption:
@@ -131,7 +131,7 @@ const researchVisuals = {
     figure: {
       svg: ligoDiagram,
       caption:
-        'How one photo gives a focal length. Step 2 is a real ring photo from the LIGO note and step 3 is its measured brightness; the numbers are the note’s results, from another photo of the same rings.',
+        'How one photo gives a focal length. Step 2 is a real photo of the ring-shaped interference fringes, from the LIGO note, and step 3 is its measured brightness; the numbers are the note’s results, from another photo of the same fringes.',
     },
   },
 };
@@ -559,17 +559,27 @@ function projectPreview(item) {
 
 // Sections of the home page. Their links sit under the introduction and stay
 // pinned to the top once the visitor scrolls past it; the one in view is marked.
+// Each heading and its link take their words from here, so they always match. A third
+// entry is the part of a long name that the row leaves out on phones, where it has no room.
 const homeSections = [
   ['research', 'Research'],
   ['projects', 'Projects'],
-  ['experience', 'Experience'],
+  ['experience', 'Work', ' experience'],
   ['education', 'Education'],
   ['instruments', 'Hobbies'],
 ];
 
+function sectionHeading(id) {
+  const [, label, rest = ''] = homeSections.find((section) => section[0] === id);
+  return `<div class="section-heading"><div><h2 id="${id}-heading">${label}${rest}</h2></div></div>`;
+}
+
 function pageIndex(sections) {
   return `<div class="page-index-bar"><nav class="page-index" aria-label="On this page">${sections
-    .map(([id, label]) => `<a href="#${id}">${label}</a>`)
+    .map(
+      ([id, label, rest]) =>
+        `<a href="#${id}">${rest ? `<span>${label}<span class="page-index-rest">${rest}</span></span>` : label}</a>`,
+    )
     .join('')}</nav><a class="page-index-name" href="#top" aria-label="Joseph Bailey, back to top">Joseph Bailey</a></div>`;
 }
 
@@ -596,15 +606,15 @@ export function renderHome() {
   const sections = showNow
     ? [...homeSections.slice(0, 2), ['now', 'Now'], ...homeSections.slice(2)]
     : homeSections;
-  const body = `<section id="research" aria-labelledby="research-heading"><div class="section-heading"><div><h2 id="research-heading">Research</h2></div></div>${researchList()}</section>
-  <section id="projects" aria-labelledby="projects-heading"><div class="section-heading"><div><h2 id="projects-heading">Projects</h2></div></div>${projectList(
+  const body = `<section id="research" aria-labelledby="research-heading">${sectionHeading('research')}${researchList()}</section>
+  <section id="projects" aria-labelledby="projects-heading">${sectionHeading('projects')}${projectList(
     featured.map((id) => projects.find((item) => item.id === id)),
     true,
   )}<details class="explanation more-projects" id="more-projects"><summary>${more.length} more projects</summary><div class="explanation-body">${projectList(more)}</div></details></section>
   ${showNow ? renderNow(escape) : ''}
-  <section id="experience" aria-labelledby="experience-heading"><div class="section-heading"><div><h2 id="experience-heading">Experience</h2></div></div>${experienceList()}</section>
-  <section id="education" aria-labelledby="education-heading"><div class="section-heading"><div><h2 id="education-heading">Education</h2></div></div><p>${escape(education.degree)}, ${escape(education.school)}. ${escape(education.secondary)}. ${escape(education.period)}.</p>${renderCourseAtlas()}${conceptPreviewCard()}<div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div></section>
-  <section id="instruments" aria-labelledby="instruments-heading"><div class="section-heading"><div><h2 id="instruments-heading">Hobbies</h2></div></div>${personalList()}</section>`;
+  <section id="experience" aria-labelledby="experience-heading">${sectionHeading('experience')}${experienceList()}</section>
+  <section id="education" aria-labelledby="education-heading">${sectionHeading('education')}<p>${escape(education.degree)}, ${escape(education.school)}. ${escape(education.secondary)}. ${escape(education.period)}.</p>${renderCourseAtlas()}${conceptPreviewCard()}<div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div></section>
+  <section id="instruments" aria-labelledby="instruments-heading">${sectionHeading('instruments')}${personalList()}</section>`;
   return `<header class="introduction" id="top">${openingScript}
     <div class="intro-copy">${typedHeading()}${lengthPicker(body)}${glancePanel}
       <p class="intro-lead">${escape(personal.introduction).replace(

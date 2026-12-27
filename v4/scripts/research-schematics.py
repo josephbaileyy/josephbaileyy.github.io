@@ -130,7 +130,7 @@ def ligo():
     """How the focal length comes out of one fringe photo (LIGO-T2300319): setup, rings, radial fit, result."""
     TEAL = "#007d75"
     acc = lambda prop: f'{prop}="{TEAL}" style="{prop}: var(--accent, {TEAL})"'
-    o = ['<svg viewBox="0 0 480 280" role="img" aria-label="How the focal length comes from the fringes: a Michelson interferometer with a flat and a curved mirror makes ring-shaped fringes on a camera; the brightness measured outward from the ring center is fitted with a Gaussian-beam model; the fitted curvature of the curved beam, put through the Gaussian-beam lens equation, gives a focal length of 668 millimetres, against 670 from beam profiling.">']
+    o = ['<svg viewBox="0 0 480 280" role="img" aria-label="How the focal length comes from the fringes: a Michelson interferometer with a flat and a curved mirror makes ring-shaped interference fringes, photographed by a camera; the brightness in that photo, measured outward from the ring center, is fitted with a Gaussian-beam model; the fitted curvature of the curved beam, put through the Gaussian-beam lens equation, gives a focal length of 668 millimetres, against 670 from beam profiling.">']
     o.append(f'<defs><clipPath id="ligo-ring-clip"><circle cx="240" cy="104" r="62"/></clipPath>{depth_defs("ligo", TEAL)}</defs>')
     # 1. Michelson interferometer
     bs = (78, 104)
@@ -176,10 +176,11 @@ def ligo():
     # arrows and step labels
     for xa in (150, 310):
         o.append(f'<path d="M{xa} 104h12m-5 -4 5 4 -5 4" fill="none" stroke="#b9b5ab" stroke-width="1.4"/>')
-    for x, t in ((78, "1. Two beams interfere"), (240, "2. Ring photo"), (398, "3. Fit a beam model")):
+    for x, t in ((78, "1. Two beams interfere"), (240, "2. Ring photo of"), (398, "3. Fit a beam model")):
         o.append(f'<text x="{x}" y="206" text-anchor="middle" fill="{INK}">{t}</text>')
-    o.append('<rect x="100" y="223" width="280" height="28" rx="8" fill="#ffffff" fill-opacity="0.7" filter="url(#ligo-shadow)"/>')
-    o.append(f'<text data-ligo="answer" x="240" y="242" text-anchor="middle" fill="{INK}">Mirror’s focal length: <tspan fill="{TEAL}" style="fill: var(--accent-text, {TEAL})" font-weight="600">668 mm</tspan></text>')
+    o.append(f'<text x="240" y="222" text-anchor="middle" fill="{INK}">interference fringes</text>')
+    o.append('<rect x="100" y="239" width="280" height="28" rx="8" fill="#ffffff" fill-opacity="0.7" filter="url(#ligo-shadow)"/>')
+    o.append(f'<text data-ligo="answer" x="240" y="258" text-anchor="middle" fill="{INK}">Mirror’s focal length: <tspan fill="{TEAL}" style="fill: var(--accent-text, {TEAL})" font-weight="600">668 mm</tspan></text>')
     o.append("</svg>")
     return "".join(o)
 

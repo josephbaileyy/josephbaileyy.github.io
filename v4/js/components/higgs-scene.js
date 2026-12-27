@@ -262,7 +262,7 @@ export const LABELS = {
     colour: '#2b5d86',
     from: [112, 26],
   },
-  pileup: { x: 24, y: 264, words: ['extra collisions'], colour: '#b8513a', from: [92, 252] },
+  pileup: { x: 24, y: 264, words: ['background collisions'], colour: '#b8513a', from: [92, 252] },
   cut: { x: 322, y: 20, words: ['low angles', ': removed'], colour: '#b8513a', from: [372, 26] },
 };
 export const leader = ([ax, ay], [bx, by]) =>

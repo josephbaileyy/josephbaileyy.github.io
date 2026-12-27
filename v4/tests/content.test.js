@@ -5,8 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { education } from '../content/education.js';
-import { courses, courseQuarters } from '../content/coursework.js';
+import { areaColors, courseSubjects } from '../content/course-colors.js';
+import { courseAreas, courses, courseQuarters } from '../content/coursework.js';
 import { experience } from '../content/experience.js';
+import { renderHome } from '../content/home.js';
 import { manifest } from '../content/manifest.js';
 import { profile } from '../content/profile.js';
 import { projects } from '../content/projects.js';
@@ -62,6 +64,35 @@ describe('v4 content integrity', () => {
     expect(unitsFor('completed')).toBe(204);
     expect(unitsFor('in-progress')).toBe(0);
     expect(unitsFor('upcoming')).toBe(21);
+  });
+
+  it('names each section the same in its link and its heading', () => {
+    const html = renderHome();
+    const words = (part) => part.replace(/<[^>]+>/g, '');
+    const [, row] = html.match(/<nav class="page-index"[^>]*>([\s\S]*?)<\/nav>/);
+    const links = [...row.matchAll(/<a href="#([^"]+)">([\s\S]*?)<\/a>/g)];
+    expect(links.map(([, , name]) => words(name))).toContain('Work experience');
+    for (const [, id, name] of links) {
+      const [, heading] = html.match(new RegExp(`<h2 id="${id}-heading">([\\s\\S]*?)</h2>`));
+      expect(words(heading)).toBe(words(name));
+    }
+  });
+
+  it('gives every course area one color, visible on the page, and every course a named subject', () => {
+    const light = (hex) => {
+      const [r, g, b] = [1, 3, 5].map((at) => {
+        const value = parseInt(hex.slice(at, at + 2), 16) / 255;
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const page = light('#f9f8f3');
+    expect(Object.keys(areaColors)).toEqual(courseAreas.map(({ id }) => id));
+    expect(new Set(Object.values(areaColors)).size).toBe(courseAreas.length);
+    for (const color of Object.values(areaColors))
+      expect((page + 0.05) / (light(color) + 0.05)).toBeGreaterThanOrEqual(3);
+    const subjects = new Set(courseSubjects.map(([id]) => id));
+    for (const { code, subject } of courses) expect(subjects.has(subject), code).toBe(true);
   });
 
   it('resolves every local paper and resume link inside v4/public', () => {

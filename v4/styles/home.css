@@ -1597,7 +1597,7 @@ footer nav {
   margin: 0;
 }
 .course-dot {
-  --dot-color: var(--area-color, var(--course-color));
+  --dot-color: var(--area-color);
   position: relative;
   margin: 0;
 }
@@ -1629,7 +1629,7 @@ footer nav {
 .course-dot[data-status='in-progress'] .course-dot-mark span {
   box-shadow:
     0 0 0 2px var(--home-background),
-    0 0 0 3px var(--course-color);
+    0 0 0 3px var(--dot-color);
 }
 .course-dot-mark:hover span,
 .course-dot-mark:focus-visible span,
@@ -1657,9 +1657,10 @@ footer nav {
 .atlas-key-dot {
   display: inline-block;
   flex-shrink: 0;
-  width: 7px;
-  height: 7px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
+  background: var(--area-color);
 }
 .atlas-key-dot {
   width: 9px;
@@ -1735,10 +1736,6 @@ footer nav {
   align-items: center;
   gap: 6px;
 }
-/* Same colour as the dot: the area colour, or the subject colour once an area is picked. */
-.course-card-subject .atlas-swatch {
-  background: var(--dot-color);
-}
 .course-card-title {
   margin-top: 4px !important;
   font-size: 15px;
@@ -1777,8 +1774,8 @@ footer nav {
 }
 .atlas-filter {
   display: inline-flex;
-  align-items: baseline;
-  gap: 7px;
+  align-items: center;
+  gap: 8px;
   min-height: 40px;
   padding: 8px 16px 8px 14px;
   border: 1px solid color-mix(in srgb, var(--area-color) 45%, transparent);
@@ -1790,25 +1787,28 @@ footer nav {
   font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+  transition: background-color 0.2s ease;
 }
-.atlas-filter-count {
-  font: 600 17px/1 var(--home-heading-font);
-  color: var(--area-text, var(--area-color));
-  transition: color 0.2s ease;
+.atlas-filter .atlas-swatch {
+  width: 12px;
+  height: 12px;
+}
+.atlas-count {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--home-secondary);
 }
 .atlas-filter:hover {
   background: color-mix(in srgb, var(--area-color) 16%, var(--home-background));
 }
+/* Pressed keeps the circle's own color in view, so it still matches the dots. */
 .atlas-filter[aria-pressed='true'] {
-  background: var(--area-text, var(--area-color));
-  border-color: var(--area-text, var(--area-color));
-  color: #fff;
+  background: color-mix(in srgb, var(--area-color) 22%, var(--home-background));
+  border-color: var(--area-color);
+  box-shadow: inset 0 0 0 1px var(--area-color);
 }
-.atlas-filter[aria-pressed='true'] .atlas-filter-count {
-  color: #fff;
+.atlas-filter[aria-pressed='true'] .atlas-count {
+  color: var(--home-ink);
 }
 .atlas-filter:focus-visible,
 .atlas-subject:focus-visible {
@@ -1854,11 +1854,10 @@ footer nav {
   padding-left: 6px;
   white-space: nowrap;
 }
-.course-dot.is-lit {
-  --dot-color: var(--course-color);
-}
 .course-dot.is-lit .course-dot-mark span {
   transform: scale(1.15);
+}
+.course-atlas[data-popping] .course-dot.is-lit .course-dot-mark span {
   animation: atlas-pop 0.45s ease both;
   animation-delay: calc(var(--order, 0) * 22ms);
 }
@@ -1920,14 +1919,6 @@ footer nav {
   text-align: left;
   cursor: pointer;
 }
-.atlas-subject .atlas-swatch {
-  width: 10px;
-  height: 10px;
-}
-.atlas-subject-count {
-  color: var(--home-secondary);
-  font-size: 13px;
-}
 .atlas-subject:hover {
   background: color-mix(in srgb, var(--home-ink) 6%, transparent);
 }
@@ -1942,7 +1933,7 @@ footer nav {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .course-dot.is-lit .course-dot-mark span,
+  .course-atlas[data-popping] .course-dot.is-lit .course-dot-mark span,
   .atlas-subjects .atlas-legend {
     animation: none;
   }
@@ -2813,6 +2804,14 @@ footer nav {
   }
   .page-index a[href='#instruments'] {
     margin-right: 24px;
+  }
+  /* A long section name keeps its first word here. Screen readers still get all of it. */
+  .page-index-rest {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   /* Taller tap areas for card links, without moving the text. */
   .project-copy .evidence-links {

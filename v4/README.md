@@ -60,8 +60,9 @@ The homepage course atlas shows one dot per course (63 courses, 67 enrollments: 
 October 10, 2026 transcript plus six Winter 2027 enrollments). `content/coursework.js`
 holds full titles, quarters, units, subject groupings, and related work; it contains no
 grades or student identifiers. Quarter status (`completed`, `in-progress`, `upcoming`) is a
-dated snapshot, so update it each term. Dots sit in five area columns, clustered and
-colored by subject with a per-column legend; upcoming courses are hollow rings. Hovering,
+dated snapshot, so update it each term. Dots stack by quarter, sorted by area.
+Color always means the area (`areaColors` in `content/course-colors.js`): the same circle marks it on the chart, its
+button and its subjects. Subjects have names, not colors; pointing at one or pressing it lights its dots. Upcoming courses are hollow rings. Hovering,
 focusing, or tapping a dot opens a card with the full title, quarters, related work, and,
 when the public record has concepts for it, a link to `learning/space/?course=<when>-<CODE>`,
 which highlights that course in Concept Space. Cards work without JavaScript through

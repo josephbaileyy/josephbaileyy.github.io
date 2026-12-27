@@ -84,11 +84,11 @@ export const research = Object.freeze([
     period: 'Spring 2026',
     current: false,
     question:
-      'Can a single night of ground-based differential CCD photometry recover the known 1051-second superhump of AM CVn?',
+      'Can a single night of ground-based differential CCD photometry verify the known 1051-second superhump of AM CVn?',
     method:
       'Took 140 V-band CCD images of AM CVn in a single 111-minute observation, calibrated them, and performed differential photometry against AAVSO comparison stars.',
     result:
-      'Recovered the known 1051-second superhump signal, caused by tidal interactions and the precession of AM CVn’s helium-rich accretion disc.',
+      'Verified the known 1051-second superhump signal, caused by tidal interactions and the precession of AM CVn’s helium-rich accretion disc.',
     tags: Object.freeze([
       'observational astrophysics',
       'photometry',
@@ -119,7 +119,7 @@ export const research = Object.freeze([
     method:
       'Modeled Gaussian-beam propagation through a lens in Python, using ABCD ray-transfer matrices, the complex beam parameter and Gouy phase, then extended the model to a Michelson interferometer with one flat and one concave mirror and detected fringe centroids in a single interference photograph.',
     result:
-      'Recovered 98.3 mm for a known 100.0 mm lens, and documented the method in LIGO technical note LIGO-T2300319.',
+      'Measured 98.3 mm for a lens known to be 100.0 mm, and documented the method in LIGO technical note LIGO-T2300319.',
     tags: Object.freeze([
       'LIGO',
       'interferometry',

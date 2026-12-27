@@ -1,27 +1,41 @@
 import { courseQuarters } from './coursework.js';
 
-// Subject keeps a stable color; status and year use independent shapes and positions.
+// Color always means the area, on the chart, its buttons and its subject labels.
+// Subjects have names, not colors, so a new subject needs no new color. Status is a
+// shape (filled or hollow) and the year is a position.
+//
+// The hues are the site's own (--c-teal, --c-violet, --c-ocean, --c-coral, --c-sand),
+// made lighter or darker so all five stay apart for red-green and blue-yellow color
+// blindness, and stand out from the page (3:1 or more). Change one, check them all.
+export const areaColors = Object.freeze({
+  ai: '#007d75',
+  physics: '#8a7fc0',
+  math: '#1c4a73',
+  systems: '#87382a',
+  beyond: '#b17f38',
+});
+
 export const courseSubjects = [
-  ['mechanics', 'Mechanics', '#48785b'],
-  ['em', 'E&M', '#447d96'],
-  ['quantum', 'Quantum', '#8065a1'],
-  ['astro', 'Astrophysics & relativity', '#5b69a0'],
-  ['thermal', 'Thermal & statistical physics', '#ad713a'],
-  ['lab', 'Laboratory & data', '#50847e'],
-  ['research', 'Research & communication', '#8a7860'],
-  ['learning', 'Machine learning', '#3e8176'],
-  ['agents', 'Agents & decisions', '#a46b87'],
-  ['algebra', 'Algebra', '#788447'],
-  ['analysis', 'Calculus & analysis', '#4188a9'],
-  ['geometry', 'Topology & geometry', '#b0697a'],
-  ['probability', 'Probability & information', '#a8822f'],
-  ['systems', 'Programming & systems', '#5370b3'],
-  ['security', 'Security & blockchain', '#966296'],
-  ['theory', 'Computation theory', '#a16648'],
-  ['music', 'Music', '#976cba'],
-  ['language', 'Language', '#3f9394'],
-  ['humanities', 'Humanities & society', '#858752'],
-  ['athletics', 'Athletics', '#bd7952'],
+  ['mechanics', 'Mechanics'],
+  ['em', 'E&M'],
+  ['quantum', 'Quantum'],
+  ['astro', 'Astrophysics & relativity'],
+  ['thermal', 'Thermal & statistical physics'],
+  ['lab', 'Laboratory & data'],
+  ['research', 'Research & communication'],
+  ['learning', 'Machine learning'],
+  ['agents', 'Agents & decisions'],
+  ['algebra', 'Algebra'],
+  ['analysis', 'Calculus & analysis'],
+  ['geometry', 'Topology & geometry'],
+  ['probability', 'Probability & information'],
+  ['systems', 'Programming & systems'],
+  ['security', 'Security & blockchain'],
+  ['theory', 'Computation theory'],
+  ['music', 'Music'],
+  ['language', 'Language'],
+  ['humanities', 'Humanities & society'],
+  ['athletics', 'Athletics'],
 ];
 
 export const courseYears = [...new Set(courseQuarters.map(({ year }) => year))];
@@ -43,9 +57,4 @@ export function courseStatus(course) {
       ? 'upcoming'
       : 'completed';
   return courseStatuses.find((status) => status.id === id);
-}
-
-export function courseColorStyle(course) {
-  const subject = courseSubjects.find(([id]) => id === course.subject);
-  return `--course-color:${subject[2]}`;
 }
