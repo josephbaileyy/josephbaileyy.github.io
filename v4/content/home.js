@@ -65,16 +65,39 @@ const lead = {
   meta: 'Advised by Prof. Benjamin Nachman · presented to the MINERvA collaboration · analysis note in preparation',
 };
 
-// What the cross section means: a proton or neutron is this big a target to a neutrino, so
-// nearly every neutrino passes straight through. It shows the idea, not the number, so it
-// stays right when the result changes. The label under it says the same in words, and screen
-// readers get the name written in the picture from `name`.
+// What the cross section means: an area that stands for the chance of a hit. Neutrinos that
+// meet it scatter, each at its own angle, and the rest pass straight through. It is a stand-in,
+// not the proton's real size. The drawing shows the idea, not the number, so it stays right
+// when the result changes. The label under it says the same in words, and screen readers get
+// the name written in the picture from `name`.
 const crossSectionFigure = (() => {
-  const [x, y, gap] = [140, 38, 13];
-  const rows = [-2, -1, 0, 1, 2].map((row) => [row ? 300 : x - 7, y + row * gap]);
-  const lines = rows.map(([end, at]) => `M0 ${at}H${end}`).join('');
-  const heads = rows.map(([end, at]) => `M${end - 5} ${at - 4}l5 4-5 4`).join('');
-  return `<svg class="cross-section" viewBox="0 0 304 98" aria-hidden="true"><circle cx="${x}" cy="${y}" r="36" class="nucleon"/><path d="${lines}" class="neutrinos unseen"/><path d="${heads}" class="neutrinos"/><path d="M${x} ${y}h62" class="target-line"/><circle cx="${x}" cy="${y}" r="5" class="target"/><text x="${x + 68}" y="${y + 4.5}" class="target-label">cross section</text><text x="0" y="92">neutrinos</text><text x="${x}" y="92" text-anchor="middle">proton or neutron</text><text x="304" y="92" text-anchor="end">not to scale</text></svg>`;
+  const [x, y] = [128, 62];
+  const n = (value) => +value.toFixed(1);
+  const heads = [];
+  // An arrow's line, with its head kept apart so that a dashed line still has a whole one.
+  const arrow = (x0, y0, length, degrees = 0) => {
+    const at = (r, turn) => {
+      const angle = ((degrees + turn) * Math.PI) / 180;
+      return [n(r * Math.cos(angle)), n(r * Math.sin(angle))];
+    };
+    const [dx, dy] = at(length, 0);
+    const [end, a, b] = [[n(x0 + dx), n(y0 + dy)], at(6.4, 141), at(6.4, -141)];
+    heads.push(
+      `M${n(end[0] + a[0])} ${n(end[1] + a[1])}L${end.join(' ')}L${n(end[0] + b[0])} ${n(end[1] + b[1])}`,
+    );
+    return `M${x0} ${y0}l${dx} ${dy}`;
+  };
+  const passing = [-34, -23, 23, 34].map((row) => arrow(0, y + row, 300)).join('');
+  // Where each one meets the area, and the angle it leaves at.
+  const hits = [
+    [-9, -27],
+    [0, -7],
+    [9, 19],
+  ];
+  const arriving = hits.map(([row]) => `M0 ${y + row}H${x}`).join('');
+  const passingHeads = heads.splice(0).join('');
+  const leaving = hits.map(([row, angle]) => arrow(x, y + row, 100, angle)).join('');
+  return `<svg class="cross-section" viewBox="0 0 304 122" aria-hidden="true"><circle cx="${x}" cy="${y}" r="42" class="nucleon"/><path d="${passing}" class="neutrinos unseen passing"/><path d="${passingHeads}" class="neutrinos passing"/><path d="${arriving}" class="neutrinos unseen"/><ellipse cx="${x}" cy="${y}" rx="6.5" ry="16" class="target"/><path d="${leaving}${heads.join('')}" class="scattered"/><path d="M${x} ${y - 16}V13" class="target-line"/><text x="${x}" y="9" text-anchor="middle" class="target-label">cross section</text><text x="0" y="119">neutrinos</text><text x="${x}" y="119" text-anchor="middle">proton or neutron</text><text x="304" y="119" text-anchor="end">not to scale</text></svg>`;
 })();
 
 // One real figure per project. The cards for earlier research are a title, a figure and a
@@ -85,10 +108,11 @@ const researchVisuals = {
       {
         // 3.069e-38 in the analysis note, against 3.039e-38 published: the ratio is 1.010.
         value: '3.07 × 10<sup>−38</sup> cm²',
-        name: 'Cross section',
+        name: 'Cross section of a proton or neutron',
         figure: crossSectionFigure,
+        // The muon's angle is under 20 degrees in this measurement, hence "we measure".
         label:
-          'how big a proton or neutron looks to a neutrino, 1% above MINERvA’s published total',
+          'the area that stands for the chance of a hit, at any angle we measure. 1% above MINERvA’s published total',
       },
       {
         value: '95.1%',

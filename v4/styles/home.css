@@ -2975,12 +2975,12 @@ footer nav {
 .research-visual--lead svg text {
   stroke: none;
 }
-/* The cross section as a target: the dot shares the number's blue. */
+/* The cross section as an area: it shares the number's blue, and so does what it scatters. */
 .cross-section {
   display: block;
   width: 100%;
   max-width: 340px;
-  margin: 6px 0;
+  margin: 8px 0 6px;
 }
 .cross-section text {
   fill: var(--home-secondary);
@@ -2995,8 +2995,16 @@ footer nav {
   stroke: #373833;
   stroke-width: 1.3;
 }
+.cross-section .passing {
+  opacity: 0.45;
+}
 .cross-section .target {
   fill: var(--c-ocean);
+}
+.cross-section .scattered {
+  fill: none;
+  stroke: var(--c-ocean);
+  stroke-width: 1.8;
 }
 .cross-section .target-line {
   stroke: var(--c-ocean);
