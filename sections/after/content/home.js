@@ -251,7 +251,7 @@ function projectList(items, featured = false) {
   const descriptions = {
     'knowing-when-to-push-back': {
       brief:
-        'When should an AI agent follow a request, and when should it check the workspace first?',
+        'An AI agent is asked to order a box of 16 cupcakes for 18 guests. Does it check the guest count first, or just order?',
       points: [
         'Agents went ahead when they shouldn’t have in 101 of 144 runs. A reminder to check cut that to 40',
       ],
@@ -492,7 +492,7 @@ function projectPreview(item) {
   if (item.id === 'predict-own-success')
     return `<a class="project-preview preview-eval" href="./papers/predict-own-success-report.pdf" target="_blank" rel="noopener noreferrer" aria-label="View the report for Can a model predict its own success?">${guessFigure()}<span class="preview-caption">From the report ↗</span></a>`;
   if (item.id === 'knowing-when-to-push-back')
-    return `<a class="project-preview preview-soccer" href="./case-explorer/" aria-label="Open the Agent Case Explorer">${cupcakeFigure()}<span class="preview-caption">Try the Case Explorer →</span></a>`;
+    return `<a class="project-preview preview-soccer" href="./case-explorer/" aria-label="Open the Agent Case Explorer">${cupcakeFigure()}<span class="preview-caption">Guess what the agent did →</span></a>`;
   if (item.id === 'probability-notebook')
     return `<a class="project-preview preview-probability" href="./probability/" aria-label="Open the probability notebook">${limitFigure()}<span class="preview-caption">Open the notebook →</span></a>`;
   if (item.id === 'agentabstain-video')

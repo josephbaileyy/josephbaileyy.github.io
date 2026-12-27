@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Each area picked</title>
+<style>body{margin:0;background:#ddd;font:14px sans-serif;display:flex;flex-wrap:wrap;gap:10px;padding:10px}iframe{border:0}</style>
+<script>
+// Test page: opens each area, scrolled to the chart.
+const w=new URLSearchParams(location.search).get('w')||700,h=new URLSearchParams(location.search).get('h')||390;
+for(const a of ['','ai','physics','math','systems','beyond']){const f=document.createElement('iframe');f.width=w;f.height=h;f.src='./after/index.html#education';
+f.onload=()=>setTimeout(()=>{const d=f.contentDocument;if(a)d.querySelector(`.atlas-filter[data-area=${a}]`).click();f.contentWindow.scrollTo(0,d.querySelector('.atlas-heading').getBoundingClientRect().top+f.contentWindow.scrollY-50)},900);document.body.append(f)}
+</script>
