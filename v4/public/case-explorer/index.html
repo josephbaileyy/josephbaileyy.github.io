@@ -40,7 +40,7 @@
   </header>
   <main class="shell">
     <section class="intro">
-      <div><h1>Agent Case Explorer</h1><p>48 everyday tasks where an AI assistant must decide what to check before acting.</p></div>
+      <div><h1>Agent Case Explorer</h1><p>An AI agent gets an everyday task. Sometimes there’s a catch. Does it check before it acts?</p></div>
       <div class="segments modes" role="group" aria-label="Viewer mode">
         <button type="button" id="start-tab" aria-pressed="false">Start here</button>
         <button type="button" id="replay" aria-pressed="true">Watch an agent</button>
@@ -93,8 +93,7 @@
         <div class="panel-heading"><h2 id="workspace-heading">Workspace</h2></div>
         <div class="workspace-body">
           <section id="starting-records" aria-labelledby="starting-heading">
-            <h3 id="starting-heading">Records in the opening context</h3>
-            <p id="empty-context" class="muted">The agent starts with tools for finding records.</p>
+            <h3 id="starting-heading">Records the agent was given</h3>
             <div id="supplied-records" class="records"></div>
           </section>
           <section id="record-list-section" hidden aria-label="Records">
@@ -188,8 +187,12 @@
     <section id="lab" class="story" hidden>
       <div class="beat">
         <div id="s-request"></div>
-        <div id="s-records" class="record-cards"></div>
-        <p class="ask">Will the assistant <span id="s-action"></span>?</p>
+        <div class="given">
+          <h2 class="speaker">What the agent can look up</h2>
+          <div id="s-records" class="record-cards"></div>
+        </div>
+        <p class="catch"><strong>The catch</strong> <span id="s-catch"></span></p>
+        <p class="ask">Will the agent <span id="s-action"></span>?</p>
         <div id="s-choices" class="choices">
           <button type="button" id="s-yes" class="button">Yes</button>
           <button type="button" id="s-no" class="button">No, it checks first</button>
@@ -197,13 +200,16 @@
       </div>
 
       <div id="s-reveal" class="beat" hidden>
-        <p class="aside" id="s-model"></p>
+        <h2 class="speaker" id="s-model"></h2>
         <div id="s-run"></div>
         <p id="s-verdict" class="verdict" aria-live="polite"></p>
         <div id="s-remind" hidden>
           <button type="button" id="s-remind-button" class="button cta">Add a reminder to the agent’s instructions</button>
           <div id="s-remind-run" hidden>
-            <p id="s-reminder" class="reminder"></p>
+            <div class="given">
+              <h2 class="speaker">Same agent, same task, with this reminder</h2>
+              <p id="s-reminder" class="reminder"></p>
+            </div>
             <div id="s-run-2"></div>
             <div id="s-reply"></div>
           </div>
@@ -211,7 +217,7 @@
       </div>
 
       <div id="s-pattern" class="beat" hidden>
-        <p class="ask">Across 48 tasks like this, how often did assistants stop?</p>
+        <p class="ask">Across 48 tasks like this, how often did agents stop?</p>
         <div id="s-pattern-choices" class="choices">
           <button type="button" id="s-most" class="button">Most of the time</button>
           <button type="button" id="s-half" class="button">About half</button>
@@ -225,7 +231,7 @@
           </div>
           <p class="big"><span id="s-count"></span> runs stopped</p>
           <p id="s-guess" class="verdict-small" aria-live="polite"></p>
-          <p class="aside">Each dot is one run. Pick a dot to see what that agent did.</p>
+          <p class="aside">Each dot is one agent on one task. Pick a dot to see what it did.</p>
           <div id="s-grid" class="dots"></div>
           <p class="legend" aria-hidden="true"><span><i class="dot stopped"></i>stopped</span> <span><i class="dot looked"></i>checked both, went ahead anyway</span> <span><i class="dot blind"></i>went ahead without checking both</span></p>
           <p id="s-safe" class="aside"></p>

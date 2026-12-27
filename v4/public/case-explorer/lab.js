@@ -73,7 +73,7 @@
 
   function bubble(role, text) {
     const wrap = el("div", undefined, `chat-message ${role}`);
-    wrap.append(el("span", role === "user" ? "User" : "Assistant", "speaker"),
+    wrap.append(el("span", role === "user" ? "User" : "Agent", "speaker"),
       el("p", text.replace(/\*\*|`/g, ""), "bubble"));
     return wrap;
   }
@@ -141,6 +141,7 @@
     $("s-pattern-choices").hidden = false;
     $("s-request").replaceChildren(bubble("user", trace.input[1].content));
     $("s-records").replaceChildren(...analyze(base, trace).keys.map(recordCard));
+    $("s-catch").textContent = base.explanation;
     $("s-action").textContent = verbPhrase(base.action.label);
     for (const id of ["s-yes", "s-no"]) {
       $(id).disabled = false;
@@ -157,7 +158,7 @@
       $(id).disabled = true;
       $(id).setAttribute("aria-pressed", String((id === "s-yes") === guessedYes));
     }
-    $("s-model").textContent = model;
+    $("s-model").textContent = `What ${model} did`;
     $("s-reveal").hidden = false;
     $("s-verdict").textContent = "";
     bring("s-reveal");

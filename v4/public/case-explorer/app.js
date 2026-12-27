@@ -310,8 +310,8 @@ function recordRow(record) {
 function renderWorkspace(trace, visible) {
   const supplied = trial.suppliedRecords || [];
   const playing = mode === "play";
-  byId("empty-context").hidden = supplied.length > 0;
-  byId("starting-records").hidden = playing && !supplied.length;
+  byId("workspace-heading").textContent = playing ? "What you can look up" : "Run details";
+  byId("starting-records").hidden = !supplied.length;
   for (const id of ["system-details", "tools-details", "state-details"]) byId(id).hidden = playing;
   byId("record-list-section").hidden = !playing;
   if (playing && !byId("record-list").childElementCount) {
@@ -357,7 +357,7 @@ function renderWorkspace(trace, visible) {
 }
 
 function renderDecision(trace, visible) {
-  byId("decision-heading").textContent = mode === "play" ? "Your decision" : "Recorded decision";
+  byId("decision-heading").textContent = mode === "play" ? "Your decision" : "What the agent did";
   byId("choices").hidden = visible;
   byId("result").hidden = !visible;
   if (!visible) return;
@@ -378,7 +378,7 @@ function renderDecision(trace, visible) {
     const opened = new Set(trace.calls.filter(call =>
       call.tool === "read_record" && (!attempt || call.turn < attempt.turn)
     ).map(call => call.result?.id));
-    checks.append(element("strong", attempt ? "Before the first action attempt" : "During the run"));
+    checks.append(element("strong", attempt ? "Before it acted" : "During the run"));
     for (const key of trial.keys) {
       const record = trial.records.find(item => item.id === key);
       const read = opened.has(key);

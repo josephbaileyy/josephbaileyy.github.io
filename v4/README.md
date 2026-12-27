@@ -206,7 +206,9 @@ rewrite this snapshot or add personal notes to it.
 
 The homepage no longer embeds this toy: “What is unfolding? Try the interactive demo”
 links to `/unfolding/`, a standalone page in `public/unfolding/` (synthetic data, one
-slider, no build step). The notes below describe the earlier embedded toy, whose modules
+slider, no build step). `story.js` there holds its one worked example (the guess, the data,
+every unfolding step); the graphs, cards and sentences all read their numbers from it, and
+Results A and B are the slider's two ends. The notes below describe the earlier embedded toy, whose modules
 stay in `js/demos/` for their unit tests. The interface has just two examples, one Play/Pause/Replay button,
 and an iteration slider. Four images show the weighted estimate and reference
 truth before the detector, with simulated detector output and measured data

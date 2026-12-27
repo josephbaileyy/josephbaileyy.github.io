@@ -188,9 +188,6 @@ svg text.key {
   color: var(--muted);
   font-size: 0.92rem;
 }
-#n-total {
-  color: #567f42;
-}
 .numbers .bad {
   color: var(--warn);
 }
@@ -242,6 +239,18 @@ svg text.key {
 .card small {
   color: var(--muted);
   font-size: 0.85rem;
+}
+.card em {
+  margin-top: 0.5rem;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.card .bad {
+  color: var(--warn);
+}
+.card .good {
+  color: #567f42;
 }
 .card:disabled {
   cursor: default;

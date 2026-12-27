@@ -1,10 +1,12 @@
 import * as E from './engine.js';
+import { A, B, MAX_STEPS, TOLERANCE, binned, data, steps, surplus } from './story.js';
 
 const $ = (id) => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const C = {
   ink: '#1b1b1a',
+  paper: '#f9f8f3',
   muted: '#62605a',
   // One meaning per color, shared with the homepage figure.
   guess: '#8a867c', // starting guess (simulation)
@@ -17,13 +19,14 @@ const C = {
   band: '#efece4',
 };
 
-// One fixed dataset and one fixed story: OmniFold starting from Generator A.
-const data = E.poissonDraw(E.NATURE_RECO_FINE, E.rng(7));
-const guessPrior = E.modelTruthFine(E.MODELS[0]);
-const unfold = E.makeOmniFold(guessPrior);
-const MAX_STEPS = 8;
-const results = Array.from({ length: MAX_STEPS + 1 }, (_, k) => unfold(data, k));
-const guessScale = E.summarize(results[0].coarse).total;
+// One name per thing, used by every graph's key.
+const NAMES = {
+  truth: 'What really happened',
+  measured: 'What the detector recorded',
+  guess: 'Starting guess',
+  unfolded: 'Unfolded',
+  off: `More than ${TOLERANCE * 100}% off`,
+};
 
 const pct = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(Math.round(v * 100))}%`;
 const fineW = E.TRUE_MAX / E.NT;
@@ -45,7 +48,11 @@ const narrowQuery = window.matchMedia('(max-width: 640px)');
 let narrow = narrowQuery.matches;
 
 // Shared axes: true muon transverse momentum, 0 to 2 GeV/c.
-function axes(svg, ymax, { yTicks = [], yFormat = (v) => (v ? `${v / 1000}k` : '0'), band, height = 336, yLabel } = {}) {
+function axes(
+  svg,
+  ymax,
+  { yTicks = [], yFormat = (v) => (v ? `${v / 1000}k` : '0'), band, height = 336, yLabel } = {},
+) {
   svg.replaceChildren();
   const W = narrow ? 600 : 900;
   const H = narrow ? Math.round(height * 1.25) : height;
@@ -83,12 +90,16 @@ function axes(svg, ymax, { yTicks = [], yFormat = (v) => (v ? `${v / 1000}k` : '
   return { x, y, box };
 }
 
+// Open circles mark the guess, so it can't be mistaken for something measured.
+const ring = (color) => ({ fill: C.paper, stroke: color, 'stroke-width': 2.4 });
+
 // A small key in the empty upper right of each plot.
 function key(svg, box, items, x0 = 560) {
   const labels = items.map(([kind, color, label], i) => {
     const yy = box.y + 22 + i * (narrow ? 30 : 26);
     const g = el('g', {}, svg);
     if (kind === 'dot') el('circle', { cx: 10, cy: yy - 5, r: 4.5, fill: color }, g);
+    else if (kind === 'ring') el('circle', { cx: 10, cy: yy - 5, r: 4.5, ...ring(color) }, g);
     else
       el(
         'line',
@@ -108,7 +119,9 @@ function key(svg, box, items, x0 = 560) {
   // On phones, push the key against the right edge so it clears the peak.
   let left = x0;
   if (narrow) {
-    const widest = Math.max(...labels.map(([, t]) => (t.getComputedTextLength ? t.getComputedTextLength() : 0)));
+    const widest = Math.max(
+      ...labels.map(([, t]) => (t.getComputedTextLength ? t.getComputedTextLength() : 0)),
+    );
     left = box.x + box.w - 32 - widest;
   }
   for (const [g] of labels) g.setAttribute('transform', `translate(${left.toFixed(1)},0)`);
@@ -118,9 +131,7 @@ const truthDensity = density(E.NATURE_TRUTH_FINE);
 const YMAX = 110000;
 const yTicks = [0, 25000, 50000, 75000, 100000];
 
-function drawBlur() {
-  const svg = $('blur-plot');
-  const { x, y, box } = axes(svg, YMAX, { yTicks, yLabel: 'Events' });
+function drawTruth(svg, x, y) {
   el(
     'path',
     {
@@ -131,52 +142,27 @@ function drawBlur() {
     },
     svg,
   );
-  const reco = E.recoCoarse(data);
-  reco.forEach((n, i) => {
-    const mid = (E.RECO_EDGES[i] + E.RECO_EDGES[i + 1]) / 2;
-    if (mid > E.TRUE_MAX) return;
-    el('circle', { cx: x(mid), cy: y(n / 0.1), r: 4.2, fill: C.measured }, svg);
-  });
-  key(svg, box, [
-    ['line', C.ink, 'What really happened'],
-    ['dot', C.measured, 'What the detector recorded'],
-  ]);
 }
+
+const reco = E.recoCoarse(data);
+const high = Math.round((B.total - 1) * 100); // how far B's total sits above the truth, in %
 
 function drawUnfold(step) {
   const svg = $('unfold-plot');
   const { x, y, box } = axes(svg, YMAX, { yTicks, yLabel: 'Events' });
-  // The guess, scaled the same way as step 0 (its total sits at guessScale).
-  const guess = density(guessPrior);
-  const ratio =
-    (truthDensity.reduce((a, b) => a + b, 0) * guessScale) / guess.reduce((a, b) => a + b, 0);
-  const g = guess.map((v) => v * ratio);
-  el(
-    'path',
-    {
-      d: path(g.map((v, t) => [x(E.truthCenter(t)), y(v)])),
-      fill: 'none',
-      stroke: C.guess,
-      'stroke-width': 2,
-      'stroke-dasharray': '5 4',
-    },
-    svg,
-  );
-  el(
-    'path',
-    {
-      d: path(truthDensity.map((v, t) => [x(E.truthCenter(t)), y(v)])),
-      fill: 'none',
-      stroke: C.ink,
-      'stroke-width': 2.2,
-    },
-    svg,
-  );
-  const u = results[step].coarse;
-  u.forEach((v, i) => {
+  drawTruth(svg, x, y);
+  reco.forEach((n, i) => {
+    const mid = (E.RECO_EDGES[i] + E.RECO_EDGES[i + 1]) / 2;
+    if (mid > E.TRUE_MAX) return;
+    const width = E.RECO_EDGES[i + 1] - E.RECO_EDGES[i];
+    el('circle', { cx: x(mid), cy: y(n / width), r: 4.2, fill: C.measured }, svg);
+  });
+  const { coarse, total, worst } = steps[step];
+  const color = step ? C.unfolded : C.guess;
+  coarse.forEach((v, i) => {
     const d = v / E.binWidths[i];
     const t = E.NATURE_TRUTH[i] / E.binWidths[i];
-    const off = Math.abs(v / E.NATURE_TRUTH[i] - 1) > 0.1;
+    const off = Math.abs(v / E.NATURE_TRUTH[i] - 1) > TOLERANCE;
     if (off)
       el(
         'line',
@@ -192,34 +178,32 @@ function drawUnfold(step) {
         },
         svg,
       );
-    el('circle', { cx: x(centers[i]), cy: y(d), r: 5, fill: off ? C.warn : C.unfolded }, svg);
+    const mark = step
+      ? { r: 5, fill: off ? C.warn : color }
+      : { r: 4.6, ...ring(off ? C.warn : color) };
+    el('circle', { cx: x(centers[i]), cy: y(d), ...mark }, svg);
   });
+  const isOff = Math.abs(worst) > TOLERANCE;
   key(svg, box, [
-    ['line', C.ink, 'Truth'],
-    ['dash', C.guess, 'Starting guess (simulation)'],
-    ['dot', C.unfolded, 'Unfolded'],
-    ['dot', C.warn, 'More than 10% off'],
+    ['line', C.ink, NAMES.truth],
+    ['dot', C.measured, NAMES.measured],
+    step ? ['dot', color, NAMES.unfolded] : ['ring', color, NAMES.guess],
+    ...(isOff ? [[step ? 'dot' : 'ring', C.warn, NAMES.off]] : []),
   ]);
-  const s = E.summarize(u);
   $('steps-value').textContent = String(step);
-  $('n-total').textContent = s.total.toFixed(3);
-  $('n-worst').textContent = pct(s.worst);
-  $('n-worst').className = Math.abs(s.worst) > 0.1 ? 'bad' : 'good';
+  $('n-total').textContent = total.toFixed(3);
+  $('n-worst').textContent = pct(worst);
+  $('n-worst').className = isOff ? 'bad' : 'good';
   $('note').textContent =
     step === 0
-      ? 'Step 0 is only the guess, and its total is already within 1%.'
-      : Math.abs(s.worst) > 0.1
-        ? 'The shape is getting closer. The total has barely moved.'
-        : 'Now the shape matches too. The total never told you which step you were on.';
+      ? 'This is only the guess. Its total is nearly right, but its shape isn’t.'
+      : isOff
+        ? 'The shape is getting closer, but the total is getting worse.'
+        : `Now the shape is right. The total is ${high}% high, mostly because the beam was stronger than assumed, and that raises every point together.`;
 }
 
-// Result A is step 0 above. Result B is fully unfolded, with its normalization 3% high.
-const trapA = results[0].coarse;
-const bFull = unfold(data, 6).coarse;
-const bScale = 1.03 / E.summarize(bFull).total;
-const trapB = bFull.map((v) => v * bScale);
-$('t-a').textContent = E.summarize(trapA).total.toFixed(3);
-$('t-b').textContent = E.summarize(trapB).total.toFixed(3);
+$('t-a').textContent = A.total.toFixed(3);
+$('t-b').textContent = B.total.toFixed(3);
 
 function drawTrap() {
   const svg = $('trap-plot');
@@ -228,16 +212,30 @@ function drawTrap() {
   const { x, y, box } = axes(svg, hi - lo, {
     yTicks: [0, 0.2, 0.4, 0.6],
     yFormat: (v) => (v + lo).toFixed(1),
-    band: [0.9 - lo, 1.1 - lo],
+    band: [1 - TOLERANCE - lo, 1 + TOLERANCE - lo],
     height: 316,
     yLabel: 'Result ÷ truth',
   });
   const ry = (r) => y(Math.max(0, Math.min(hi - lo, r - lo)));
   el('line', { x1: x(0), x2: x(2), y1: ry(1), y2: ry(1), stroke: C.ink, 'stroke-width': 1 }, svg);
-  el('text', { x: x(0) + 6, y: ry(0.9) + (narrow ? 26 : 18) }, svg, 'Grey band: within 10% of the truth');
+  // A's surplus and shortfall, shaded: these are what cancel in its total.
+  const shapeA = Array.from(A.coarse, (v, i) => [x(centers[i]), ry(v / E.NATURE_TRUTH[i])]);
+  const ends = [
+    [x(centers.at(-1)), ry(1)],
+    [x(centers[0]), ry(1)],
+  ];
+  el('path', { d: `${path([...shapeA, ...ends])}Z`, fill: C.guess, 'fill-opacity': 0.28 }, svg);
+  el('text', { x: x(0.21), y: ry(1.25), class: 'key' }, svg, 'too many');
+  el('text', { x: x(0.7), y: ry(0.96) + 5, class: 'key', 'text-anchor': 'middle' }, svg, 'too few');
+  el(
+    'text',
+    { x: x(2) - 6, 'text-anchor': 'end', y: ry(1 - TOLERANCE) + (narrow ? 26 : 18) },
+    svg,
+    `Grey band: within ${TOLERANCE * 100}% of the truth`,
+  );
   for (const [vals, color] of [
-    [trapA, C.guess],
-    [trapB, C.unfolded],
+    [A.coarse, C.guess],
+    [B.coarse, C.unfolded],
   ]) {
     const pts = Array.from(vals, (v, i) => [x(centers[i]), ry(v / E.NATURE_TRUTH[i])]);
     const line = el(
@@ -259,8 +257,8 @@ function drawTrap() {
     svg,
     box,
     [
-      ['line', C.guess, 'A: the starting guess, not unfolded'],
-      ['line', C.unfolded, 'B: fully unfolded, but 3% high overall'],
+      ['line', C.guess, `A: step ${A.step}, the starting guess`],
+      ['line', C.unfolded, `B: step ${B.step}, unfolded`],
     ],
     470,
   );
@@ -272,19 +270,27 @@ function reveal(pick) {
     card.disabled = true;
   }
   document.querySelector('.cards').classList.add('done');
+  // The number the cards held back: what the good total was hiding.
+  for (const [id, { worst }] of [
+    ['w-a', A],
+    ['w-b', B],
+  ]) {
+    $(id).textContent = `worst point off by ${pct(worst)}`;
+    $(id).className = Math.abs(worst) > TOLERANCE ? 'bad' : 'good';
+    $(id).hidden = false;
+  }
+  const { extra, missing } = surplus(A.coarse);
+  const events = (n) => (Math.round(n / 100) * 100).toLocaleString('en-US');
   $('verdict').textContent =
-    `${pick === 'b' ? 'Right, it’s B.' : 'It’s B.'} A is step 0 from above. Its total is nearly perfect, and its lowest point is off by ${pct(E.summarize(trapA).worst)}.`;
+    `${pick === 'b' ? 'Right, it’s B.' : 'It’s B.'} A has about ${events(extra)} events too many and ${events(missing)} too few. They cancel, so its total looks right. B is about ${high}% high nearly everywhere, so its shape is right.`;
   $('reveal').hidden = false;
   drawTrap();
 }
 
-// Section 4: a binned unfolding (IBU) fixed at the 14 bins above, against the
+// Section 3: a binned unfolding (IBU) fixed at the 14 bins above, against the
 // unbinned result re-binned to whatever the visitor picks.
-const binned = E.makeIBU(guessPrior)(data, 4).coarse;
-const unbinnedFine = results[MAX_STEPS].fine;
-
 const BINNED_WIDTH = 7;
-function steps(svg, x, y, edges, values, color, extra = {}) {
+function staircase(svg, x, y, edges, values, color, extra = {}) {
   const pts = [];
   values.forEach((v, i) => {
     const d = v / (edges[i + 1] - edges[i]);
@@ -296,30 +302,21 @@ function steps(svg, x, y, edges, values, color, extra = {}) {
 function drawBins(n) {
   const svg = $('bins-plot');
   const { x, y, box } = axes(svg, YMAX, { yTicks, yLabel: 'Events' });
-  steps(svg, x, y, E.TRUTH_EDGES, binned, C.binned, { 'stroke-width': BINNED_WIDTH });
-  el(
-    'path',
-    {
-      d: path(truthDensity.map((v, t) => [x(E.truthCenter(t)), y(v)])),
-      fill: 'none',
-      stroke: C.ink,
-      'stroke-width': 2.2,
-    },
-    svg,
-  );
-  if (n === 14) steps(svg, x, y, E.TRUTH_EDGES, results[MAX_STEPS].coarse, C.unfolded);
+  staircase(svg, x, y, E.TRUTH_EDGES, binned, C.binned, { 'stroke-width': BINNED_WIDTH });
+  drawTruth(svg, x, y);
+  if (n === 14) staircase(svg, x, y, E.TRUTH_EDGES, B.coarse, C.unfolded);
   else {
     const per = E.NT / n;
     const edges = Array.from({ length: n + 1 }, (_, i) => (i * E.TRUE_MAX) / n);
     const vals = Array.from({ length: n }, (_, i) => {
       let s = 0;
-      for (let t = i * per; t < (i + 1) * per; t++) s += unbinnedFine[t];
+      for (let t = i * per; t < (i + 1) * per; t++) s += B.fine[t];
       return s;
     });
-    steps(svg, x, y, edges, vals, C.unfolded);
+    staircase(svg, x, y, edges, vals, C.unfolded);
   }
   key(svg, box, [
-    ['line', C.ink, 'Truth'],
+    ['line', C.ink, NAMES.truth],
     ['wide', C.binned, 'Binned: fixed at 14 bins'],
     ['line', C.unfolded, `Unbinned: ${n} bins`],
   ]);
@@ -331,7 +328,7 @@ function drawBins(n) {
       : 'The binned result is stuck at 14 bins. The unbinned one follows the truth.';
 }
 
-drawBlur();
+$('steps').max = String(MAX_STEPS);
 drawUnfold(0);
 drawBins(14);
 for (const b of document.querySelectorAll('.bins button'))
@@ -343,7 +340,6 @@ for (const card of document.querySelectorAll('.card'))
 // Redraw when the window crosses the phone breakpoint.
 narrowQuery.addEventListener('change', (event) => {
   narrow = event.matches;
-  drawBlur();
   drawUnfold(Number($('steps').value));
   const pressed = document.querySelector('.bins button[aria-pressed="true"]');
   drawBins(Number(pressed ? pressed.dataset.bins : 14));

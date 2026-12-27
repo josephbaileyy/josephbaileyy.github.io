@@ -335,7 +335,9 @@ function classifierRatio(Phi, a, b, warm, steps = 6, lambda = 1e-3) {
   return { ratio, beta };
 }
 
-export function makeOmniFold(priorFine) {
+// matchDataFirst scales the prior to the data's total before the first step.
+// Without it, step 0 is the prior exactly as given.
+export function makeOmniFold(priorFine, { matchDataFirst = true } = {}) {
   return function unfold(dataFine, iterations) {
     let dataTotal = 0;
     for (let r = 0; r < NR; r++) dataTotal += dataFine[r];
@@ -343,7 +345,7 @@ export function makeOmniFold(priorFine) {
     let foldedTotal = 0;
     for (let r = 0; r < NR; r++) foldedTotal += folded[r];
     // nu: per-truth-cell weight relative to the prior.
-    let nu = new Float64Array(NT).fill(dataTotal / foldedTotal);
+    let nu = new Float64Array(NT).fill(matchDataFirst ? dataTotal / foldedTotal : 1);
     let warm1 = null;
     let warm2 = null;
     let recoWeights = new Float64Array(NR).fill(1);

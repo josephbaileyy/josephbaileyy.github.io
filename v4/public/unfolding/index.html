@@ -34,37 +34,29 @@
     <p class="lede">Why matching a neutrino measurement to one percent can mean very little.</p>
 
     <section aria-labelledby="s1">
-      <h2 id="s1"><span>1</span>The detector blurs what happened</h2>
-      <p>It misses some events and records others at slightly the wrong momentum.</p>
-      <figure>
-        <svg id="blur-plot" viewBox="0 0 900 336" role="img" aria-label="The true muon momentum spectrum, and the lower, smeared spectrum the detector records"></svg>
-      </figure>
-    </section>
-
-    <section aria-labelledby="s2">
-      <h2 id="s2"><span>2</span>Unfolding works back to the truth</h2>
-      <p>It starts from a simulation’s guess and corrects it, step by step. Drag the slider.</p>
+      <h2 id="s1"><span>1</span>Unfolding undoes the detector’s blur</h2>
+      <p>The detector misses some events and records others at slightly the wrong momentum. Unfolding starts from a simulation’s guess and corrects it with what the detector recorded. Drag the slider.</p>
       <div class="slider">
         <label for="steps">Unfolding steps</label>
-        <input id="steps" type="range" min="0" max="8" step="1" value="0">
+        <input id="steps" type="range" min="0" step="1" value="0">
         <output id="steps-value" for="steps">0</output>
       </div>
       <figure>
-        <svg id="unfold-plot" viewBox="0 0 900 336" role="img" aria-label="Unfolded estimate compared with the starting guess and the truth"></svg>
+        <svg id="unfold-plot" viewBox="0 0 900 336" role="img" aria-label="The true muon momentum spectrum, what the detector recorded, and the unfolded estimate"></svg>
       </figure>
       <div class="numbers" aria-live="polite">
-        <div><strong id="n-total">1.005</strong><span>total, compared with the truth</span></div>
-        <div><strong id="n-worst">+38%</strong><span>the worst point is off by</span></div>
+        <div><strong id="n-total">&nbsp;</strong><span>total, compared with the truth</span></div>
+        <div><strong id="n-worst">&nbsp;</strong><span>the worst point is off by</span></div>
       </div>
       <p class="note" id="note"></p>
     </section>
 
-    <section aria-labelledby="s3">
-      <h2 id="s3"><span>3</span>So which result would you trust?</h2>
+    <section aria-labelledby="s2">
+      <h2 id="s2"><span>2</span>So which result would you trust?</h2>
       <p>Both measure the same spectrum. Pick the one closer to the truth.</p>
       <div class="cards">
-        <button type="button" class="card" data-pick="a"><span>Result A</span><strong id="t-a">1.005</strong><small>total, compared with the truth</small></button>
-        <button type="button" class="card" data-pick="b"><span>Result B</span><strong id="t-b">1.030</strong><small>total, compared with the truth</small></button>
+        <button type="button" class="card" data-pick="a"><span>Result A</span><strong id="t-a">&nbsp;</strong><small>total, compared with the truth</small><em id="w-a" hidden></em></button>
+        <button type="button" class="card" data-pick="b"><span>Result B</span><strong id="t-b">&nbsp;</strong><small>total, compared with the truth</small><em id="w-b" hidden></em></button>
       </div>
       <div class="reveal" id="reveal" hidden>
         <figure>
@@ -75,8 +67,8 @@
         <p class="real">In my MINERvA work, the total matches the published cross section to 1% (ratio 1.010). The real test was one slice, or bin, at a time: 95.1% of 205 bins agree within 10%.</p>
       </div>
     </section>
-    <section aria-labelledby="s4">
-      <h2 id="s4"><span>4</span>Binned or unbinned</h2>
+    <section aria-labelledby="s3">
+      <h2 id="s3"><span>3</span>Binned or unbinned</h2>
       <p>Most methods sort events into bins before they start. OmniFold keeps each event, so the bins can come later. Try narrower bins.</p>
       <div class="bins" role="group" aria-label="Number of bins">
         <button type="button" data-bins="14" aria-pressed="true">14 bins</button>
