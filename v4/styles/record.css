@@ -251,7 +251,14 @@ canvas:active {
   width: 3.4rem;
   height: 6px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #f19b95, #ecc975, #60dfb5, #6bc5ff, #cb9bed);
+  background: linear-gradient(
+    90deg,
+    #639efa 0 20%,
+    #90c272 20% 40%,
+    #e0a8dc 40% 60%,
+    #7c5be5 60% 80%,
+    #e35a36 80%
+  );
 }
 .sizes {
   width: 2.1rem;
@@ -1374,5 +1381,14 @@ textarea {
   }
   #growth > * {
     transition: none;
+  }
+}
+/* On a phone held sideways the key runs across the globe. */
+@media (max-height: 480px) {
+  #key {
+    padding: 0.35rem 0.6rem;
+    margin-left: -0.6rem;
+    border-radius: 8px;
+    background: #05070bd9;
   }
 }

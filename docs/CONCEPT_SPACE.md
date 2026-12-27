@@ -6,11 +6,15 @@ The default reader at [/learning/space/](https://josephrbailey.com/learning/spac
 
 Each distinct reviewed neighbor contributes one spring in 3D. Space uses sampled repulsion to keep each iteration linear in nodes plus edges. Globe has its own layout. Every pair of linked-up points moves toward an angle set by the number of links between them, so a direct connection never spans the globe. Separate pieces only keep clear of each other, and short-range repulsion then evens out crowded spots. Most points have two or three connections but about six neighbors, so some close points are still unlinked. Both layouts are deterministic for the same graph. Edits can move existing points.
 
-Globe projects the front hemisphere orthographically, so spacing contracts toward the horizon. Connections between visible endpoints follow great-circle arcs. The renderer tests clicks against the same segments it draws. Each drag rotates the sphere from the grabbed surface point to the pointer. Space keeps the original volume projection.
+Globe shows the front of the sphere through a lens 3.6 radii away (`lens` in `globe.js`), so the middle stands nearer than the edge. The outline stays exactly on the circle. Connections between visible endpoints follow great-circle arcs, and those between two subjects rise a little off the ground. The renderer tests clicks against the same segments it draws. Each drag rotates the sphere from the grabbed surface point to the pointer, and a flick carries the turn on for a moment unless the visitor prefers reduced motion. Space keeps the original volume projection.
 
 Selecting a point or course that is in view changes emphasis only. One on the far side of the globe is turned to the front first, gradually, or at once on load and with reduced motion. The inspector floats on the opposite side of the selected point and the canvas keeps its size. A direction hint helps locate a selection that is later dragged to the far side or out of the view. Selecting never zooms or switches layouts.
 
-Color comes from the globe position averaged with neighbors over three passes. It suggests local proximity. Distant regions can share a color, and disconnected components have no meaningful relative distance. Isolated points are gray. No discipline palette is required.
+Color is the subject. `subjects.js` gathers the record's subject labels into eight groups whose colors stay apart for common kinds of color blindness. A new label joins the last group until it is listed there, and a test fails to say so. The small globe on the homepage still colors by position.
+
+Land shows where a subject holds together. `terrain` in `planet.js` spreads each concept's color over the ground around it, weighted by how many links it has inside its own subject, and lowers places where other subjects crowd in. What rises above the shore is land, with contour lines. Sea between two subjects means mixed or loosely linked ideas, not missing ones. `places` in `marks.js` writes each subject's name on every stretch of its land that is wide enough. In the replay, land rises as its concepts arrive.
+
+The globe's body is painted by WebGL 2 on its own canvas under the marks, only when the view changes. Without WebGL 2 a plain shaded sphere stands in.
 
 Dot area increases with the number of dated entries. An open circle indicates encounters, a larger solid point indicates use, and an extra ring indicates independent evidence. The detail view distinguishes delayed retention checks. These marks describe the available record. Frequency alone cannot establish proficiency.
 
@@ -46,7 +50,7 @@ Each concept opens with a short description. Where the ledger has none, `v4/cont
 
 ## Path game
 
-`?play=1`, or the Path game button, asks about five pairs of concepts. Every pair opens with the same question: is the connection real? Code: `v4/js/concept-space/pairs.js` picks the pairs and `game.js` draws them. The globe stays unmarked until the answer, because close points and similar colors would give a link away.
+`?play=1`, or the Path game button, asks about five pairs of concepts. Every pair opens with the same question: is the connection real? Code: `v4/js/concept-space/pairs.js` picks the pairs and `game.js` draws them. The globe stays unmarked until the answer, because close points would give a link away.
 
 - **Linked:** two directly linked concepts. The player recalls why, then checks the link's own explanation.
 - **Path:** two concepts from different subjects, two to four links apart, where a shortest path runs one way throughout, so one leads to the other. The player finds a way across, choosing from at most five next steps, and then sees the shortest path.

@@ -156,10 +156,10 @@ export function face(points, id) {
 // picking a dot you can see never moves the globe. A group turns to the view
 // that shows the most of it.
 const SHOWN = 0.25;
-export function towards(points, ids) {
+export function towards(points, ids, least = SHOWN) {
   const group = [...ids].map((id) => points.get(id)).filter(Boolean);
   if (!group.length) return null;
-  const shown = ({ x, y, z }) => group.filter((p) => p.x * x + p.y * y + p.z * z >= SHOWN).length;
+  const shown = ({ x, y, z }) => group.filter((p) => p.x * x + p.y * y + p.z * z >= least).length;
   const sum = unit({
     x: group.reduce((s, p) => s + p.x, 0),
     y: group.reduce((s, p) => s + p.y, 0),
@@ -192,17 +192,37 @@ export function closeUp(points, ids) {
   return Math.min(2.6, Math.max(1, 0.5 / (reach || 1)));
 }
 
+// How much larger something at depth z is drawn. Without an `eye` the globe is seen from
+// infinitely far away and every depth has one size. With one, the front comes closer and
+// the back recedes, while the outline stays exactly on the circle.
+export const lens = ({ eye }, z) => (eye ? Math.sqrt(eye * eye - 1) / (eye - z) : 1);
+// The depth of the outline, and how far past it a point has come round, from 0 to 1.
+export const horizon = ({ eye }) => (eye ? 1 / eye : 0);
+export const facing = (circle, z) => (z - horizon(circle)) / (1 - horizon(circle));
+
 // Unproject a pointer onto the front of the sphere. Rotate the grabbed
 // surface point to the next pointer location by the shortest arc.
 function grab(p, circle) {
   const x = (p.x - circle.x) / circle.r,
     y = (p.y - circle.y) / circle.r;
-  return unit({ x, y, z: Math.sqrt(Math.max(0, 1 - x * x - y * y)) });
+  const { eye } = circle;
+  if (!eye) return unit({ x, y, z: Math.sqrt(Math.max(0, 1 - x * x - y * y)) });
+  const q = Math.hypot(x, y);
+  if (q >= 1) {
+    const edge = Math.sqrt(1 - 1 / (eye * eye)) / q;
+    return { x: x * edge, y: y * edge, z: 1 / eye, outside: true };
+  }
+  // Where the line of sight first meets the sphere.
+  const f = Math.sqrt(eye * eye - 1),
+    a = 1 + (q * q) / (f * f);
+  const t = (eye - Math.sqrt(Math.max(0, eye * eye - a * f * f))) / a;
+  return unit({ x: (x * t) / f, y: (y * t) / f, z: eye - t });
 }
 export function dragGlobe(points, circle, from, to) {
   const a = grab(from, circle),
     b = grab(to, circle);
-  if (!a.z && !b.z) return turn(points, (to.x - from.x) / circle.r, (from.y - to.y) / circle.r);
+  if ((!a.z && !b.z) || (a.outside && b.outside))
+    return turn(points, (to.x - from.x) / circle.r, (from.y - to.y) / circle.r);
   const u = a.y * b.z - a.z * b.y,
     v = a.z * b.x - a.x * b.z,
     w = a.x * b.y - a.y * b.x;
@@ -222,46 +242,57 @@ export function dragGlobe(points, circle, from, to) {
   return result;
 }
 
-// Subdivide the shorter great-circle arc until projected segments are
-// accurate to a fraction of a pixel. The very same segments handle clicks.
-export function arcPoints(a, b, circle) {
-  const path = [a];
-  function split(p, q, depth) {
-    const x = (p.x + q.x) / 2 - circle.x,
-      y = (p.y + q.y) / 2 - circle.y,
-      z = (p.z + q.z) / 2;
-    const mag = Math.hypot(x / circle.r, y / circle.r, z);
-    if (depth < 9 && mag > 1e-9 && Math.hypot(x, y) * (1 / mag - 1) > 0.35) {
-      const m = { x: circle.x + x / mag, y: circle.y + y / mag, z: z / mag };
-      split(p, m, depth + 1);
-      split(m, q, depth + 1);
-    } else path.push(q);
+// An arc between two marks, seen through the lens. It can rise above the surface on the
+// way: `lift` is how high it climbs for each radian it spans.
+export function bow(a, b, circle, lift = 0) {
+  const dot = Math.min(1, Math.max(-1, a.u.x * b.u.x + a.u.y * b.u.y + a.u.z * b.u.z));
+  const angle = Math.acos(dot),
+    sin = Math.sin(angle) || 1;
+  const steps = Math.max(2, Math.min(40, Math.ceil((angle * circle.r) / (lift ? 9 : 14))));
+  const path = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const p = angle < 1e-4 ? 1 - t : Math.sin((1 - t) * angle) / sin,
+      q = angle < 1e-4 ? t : Math.sin(t * angle) / sin;
+    const out = 1 + lift * angle * 4 * t * (1 - t);
+    const z = (a.u.z * p + b.u.z * q) * out,
+      k = out * circle.r * lens(circle, z);
+    path.push({
+      x: circle.x + (a.u.x * p + b.u.x * q) * k,
+      y: circle.y + (a.u.y * p + b.u.y * q) * k,
+    });
   }
-  split(a, b, 0);
   return path;
 }
 
-export function disk(w, h, camera) {
-  return {
+export function disk(w, h, camera, { eye, fit = 1 } = {}) {
+  const circle = {
     x: w / 2 + camera.panX,
     y: h / 2 + camera.panY,
-    r: 0.465 * Math.min(w, h) * camera.zoom,
+    r: 0.465 * fit * Math.min(w, h) * camera.zoom,
   };
+  if (eye) circle.eye = eye;
+  return circle;
 }
 
-// Orthographic projection gives the rim its natural foreshortening.
+// The side facing the viewer, from the rim forward. `z` runs from 0 at the outline to 1.
 export function hemisphere(points, circle) {
   const out = [];
   for (const [id, p] of points) {
-    if (p.z < 0) continue;
-    const scale = circle.r;
+    if (p.z < horizon(circle)) continue;
+    const k = lens(circle, p.z),
+      scale = circle.r * k,
+      z = facing(circle, p.z);
     out.push({
       id,
       x: circle.x + p.x * scale,
       y: circle.y + p.y * scale,
-      z: p.z,
-      scale: 0.4 + 0.6 * p.z,
+      z,
+      scale: 0.4 + 0.6 * z,
       color: p.color,
+      // How much the lens enlarges it, and its place on the unit sphere.
+      k,
+      u: p,
     });
   }
   return out.sort((a, b) => a.z - b.z);

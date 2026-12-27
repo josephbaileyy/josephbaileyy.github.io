@@ -8,14 +8,18 @@ import {
   closeUp,
   disk,
   dragGlobe,
-  arcPoints,
   turn,
   shade,
-  rim,
   graticule,
   orientation,
   stars,
+  bow,
+  lens,
+  horizon,
 } from './globe.js';
+import { SUBJECTS, subjectOf } from './subjects.js';
+import { createPlanet, terrain } from './planet.js';
+import { bead, places, writePlace } from './marks.js';
 import { planGrowth, flight, beatAt, quarterOf, edgeKey, partial, glow, smooth } from './growth.js';
 // The embedding depends only on the undirected, reviewed graph. Positions
 // are a view: never written to the ledger, inferred from evidence or courses.
@@ -147,14 +151,23 @@ export function resolveDetail(projected) {
 
 // Pick labels by projected screen space, so detailed neighborhoods resolve
 // continuously as they grow. Never hide a selected point for its depth.
-export function placeLabels(points, width, height, measure, zoom, avoid = null, bare = false) {
+export function placeLabels(
+  points,
+  width,
+  height,
+  measure,
+  zoom,
+  avoid = [],
+  bare = false,
+  share = 1,
+) {
   const boxes = [],
     labels = [];
   const ordered = points
     .filter((p) => p.priority > 0 && p.x > 0 && p.x < width && p.y > 0 && p.y < height)
     .sort((a, b) => b.priority - a.priority || b.z - a.z);
   const obstacles = ordered.filter((p) => p.count || p.important);
-  const max = Math.max(1, Math.round((width * height * Math.sqrt(zoom)) / 65000));
+  const max = Math.max(1, Math.round((width * height * Math.sqrt(zoom) * share) / 65000));
   for (const p of ordered) {
     if (!p.important && labels.length >= max) break;
     const w = Math.max(10, Math.min(width - 20, measure(p.name) + 10)),
@@ -187,7 +200,7 @@ export function placeLabels(points, width, height, measure, zoom, avoid = null, 
       )
         continue;
       // Leave out names that would run under an open panel.
-      if (avoid && l < avoid.r && l + w > avoid.l && t < avoid.b && t + h > avoid.t) continue;
+      if (avoid.some((a) => l < a.r && l + w > a.l && t < a.b && t + h > a.t)) continue;
       if (boxes.some((b) => b.l < l + w + 6 && b.r > l - 6 && b.t < t + h + 5 && b.b > t - 5))
         continue;
       if (
@@ -229,10 +242,10 @@ export function connectionAt(lines, x, y) {
   return best;
 }
 
-// Experimental look: 'orbs' drops the drawn globe and lets lit, spherical marks
-// imply the surface. 'globe' is the lit globe with graticule. Try either with
-// ?look=orbs or ?look=globe; change DEFAULT_LOOK to switch for everyone.
-const DEFAULT_LOOK = 'orbs';
+// How the globe is seen: from 3.6 radii away, so the front stands nearer than the edge.
+const LENS = { eye: 3.6, fit: 0.985 };
+// How high a link between two subjects climbs, for each radian it spans.
+const LIFT = 0.2;
 const LIGHT = (() => {
   const v = [-0.45, -0.55, 0.7];
   const d = Math.hypot(...v);
@@ -240,13 +253,6 @@ const LIGHT = (() => {
 })();
 
 export function createMap(canvas, nodes, points, select, describe, explain, locate, panel) {
-  const look =
-    new URLSearchParams(globalThis.location?.search).get('look') === 'globe' ||
-    (DEFAULT_LOOK === 'globe' &&
-      new URLSearchParams(globalThis.location?.search).get('look') !== 'orbs')
-      ? 'globe'
-      : 'orbs';
-  const orbs = look === 'orbs';
   const ctx = canvas.getContext('2d');
   const edges = [];
   const metrics = new Map();
@@ -272,6 +278,42 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       return dot(id) < dot(best) ? id : best;
     }),
   ];
+  const sphere = (w, h, cam) => disk(w, h, cam, LENS);
+  // The globe's ground: which subject holds which place. The canvas for it sits just
+  // under this one. Without WebGL 2 a plain shaded sphere stands in.
+  const groups = new Map([...nodes].map(([id, n]) => [id, subjectOf(n)]));
+  const soil = new Map(
+    [...nodes].map(([id, n]) => {
+      // An idea with links to its own subject is solid ground. One on its own is an islet.
+      const kin = [...n.edges.keys()].filter((k) => groups.get(k) === groups.get(id)).length;
+      return [id, Math.min(1, 0.42 + 0.22 * kin)];
+    }),
+  );
+  const raise = terrain(
+    [...globe].map(([id, p]) => ({ id, x: p.x, y: p.y, z: p.z, group: groups.get(id) })),
+    SUBJECTS.map(({ color }) =>
+      [1, 3, 5].map((i) => (parseInt(color.slice(i, i + 2), 16) / 255) ** 1.15),
+    ),
+  );
+  const names3d = places(
+    raise(({ id }) => soil.get(id)),
+    globe,
+    nodes,
+  );
+  const under = canvas.cloneNode();
+  for (const name of ['id', 'tabindex', 'aria-label']) under.removeAttribute(name);
+  under.setAttribute('aria-hidden', 'true');
+  let planet = createPlanet(under),
+    ground = null,
+    quiet = 0;
+  if (planet) canvas.before(under);
+  // A phone can take the graphics away while the page is in the background.
+  under.addEventListener('webglcontextlost', (e) => e.preventDefault());
+  under.addEventListener('webglcontextrestored', () => {
+    planet = createPlanet(under);
+    ground = null;
+    schedule();
+  });
   let globeMode = true,
     view = globe,
     lines = [],
@@ -298,7 +340,8 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   }
   // Bring picked concepts round from the far side. The turn is gradual, so it reads
   // as the same globe, but instant on load and with reduced motion.
-  function bring(ids, find = towards, close = camera.zoom) {
+  const outOfView = (from, ids) => towards(from, ids, horizon(LENS) + 0.15);
+  function bring(ids, find = outOfView, close = camera.zoom) {
     const angles = globeMode && find(view, ids);
     if (!angles) return false;
     const start = view,
@@ -359,7 +402,36 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       dim: tracing ? smooth((t - trace.start) / 0.7) * (1 - back) : 0,
       reach: (d) => smooth((t - trace.start - 0.7 - d * 0.55) / 0.55),
       tracing,
+      born: (id) => t > plan.born.get(id).at,
     };
+  }
+  // The globe itself. Its ground is worked out once, and again as a replay adds to it.
+  function body(circle, { width, height, ratio, now, still }) {
+    if (!planet) {
+      shade(ctx, circle);
+      graticule(ctx, circle, orientation(globe, view, reference));
+      return;
+    }
+    const key = now ? Math.floor(now.t * 8) : 'all';
+    if (ground !== key) {
+      ground = key;
+      const { born } = growth?.plan ?? {};
+      const come = (id) => (now ? smooth((now.t - born.get(id).at) / 1.2) : 1);
+      planet.ground(raise(({ id }) => soil.get(id) * come(id)).pixels);
+    }
+    // Ease toward the quieter globe that sits behind an open concept.
+    const target = still ? 1 : 0;
+    const instant = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+    quiet = instant || Math.abs(target - quiet) < 0.02 ? target : quiet + (target - quiet) * 0.16;
+    if (now) quiet = now.dim;
+    else if (quiet !== target) schedule();
+    const axes = [
+      { x: 1, y: 0, z: 0 },
+      { x: 0, y: 1, z: 0 },
+      { x: 0, y: 0, z: 1 },
+    ].map(orientation(globe, view, reference));
+    const rest = ['x', 'y', 'z'].flatMap((k) => axes.map((a) => a[k]));
+    planet.draw({ width, height, ratio, circle, rest, quiet });
   }
   function paint() {
     frame = 0;
@@ -386,19 +458,20 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     const nearby = new Set(game?.ways ?? nodes.get(active)?.edges.keys());
     const shared = game ? new Map() : nodes.get(active)?.together;
 
-    const circle = disk(width, height, camera);
+    const circle = sphere(width, height, camera);
     stars(ctx, width, height);
     const now = growth && growthNow();
-    if (now) {
-      // Early on there are too few points to read as a sphere, so its grid shows faintly.
-      const early = Math.min(1, now.t) * (1 - smooth((now.t - growth.plan.beats.at(-1).start) / 4));
-      if (early > 0.01)
-        graticule(ctx, circle, orientation(globe, view, reference), 72, 0.85 * early);
-    }
-    if (globeMode && !orbs) {
-      shade(ctx, circle);
-      graticule(ctx, circle, orientation(globe, view, reference));
-    }
+    if (globeMode) {
+      // The globe stands in front of the stars.
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(circle.x, circle.y, circle.r, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.restore();
+      body(circle, { width, height, ratio, now, still: Boolean(reading || link) });
+    } else planet?.clear();
     const all = globeMode ? hemisphere(view, circle) : project(points, width, height, camera);
     const byId = new Map(all.map((p) => [p.id, p]));
     const zoom = camera.zoom;
@@ -406,7 +479,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     if (locate && reading) {
       const target = view.get(focus);
       let hint = '';
-      if (focus && globeMode && target.z < 0) {
+      if (focus && globeMode && target.z < horizon(circle)) {
         const directions = [
           'left',
           'up and left',
@@ -451,7 +524,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       if (globeMode)
         p.radius = Math.max(
           p.focus ? 5 : p.important ? 3 : 0.8,
-          p.radius * Math.min(1, Math.max(0.48, circle.r / 360)) * (0.42 + 0.58 * p.z),
+          p.radius * Math.min(1, Math.max(0.48, circle.r / 360)) * 0.82 * p.k,
         );
       p.end = game?.ends.includes(p.id);
       if (p.end) p.radius = Math.max(7, p.radius);
@@ -526,6 +599,17 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       projected.push(p);
     }
     if (!now) projected = resolveDetail(projected);
+    if (globeMode && !asking)
+      for (const place of names3d)
+        writePlace(ctx, place, orientation(globe, view, reference), circle, {
+          ratio,
+          alpha: now ? now.back : names * (1 - 0.8 * quiet),
+        });
+    const across = (a, b) =>
+      !globeMode
+        ? [a, b]
+        : // Links between subjects rise a little off the ground.
+          bow(a, b, circle, groups.get(a.id) === groups.get(b.id) ? 0 : LIFT);
     const sparks = [];
     const trail = (path) => {
       ctx.beginPath();
@@ -536,7 +620,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     const stroke = (a, b, bright, dashed = false) => {
       if (!a || !b || (!bright && (reading || a.hidden || b.hidden))) return;
       const traced = link && link.includes(a.id) && link.includes(b.id);
-      let path = globeMode ? arcPoints(a, b, circle) : [a, b];
+      let path = across(a, b);
       let heat = 0;
       if (now) {
         const j = growth.plan.joined.get(edgeKey(a.id, b.id));
@@ -614,7 +698,16 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
         ctx.strokeStyle = a.color;
         ctx.globalAlpha *= 0.55;
       }
-      ctx.lineWidth = traced ? 2.5 : bright ? 1.6 : 0.7;
+      const far = globeMode && !bright && groups.get(a.id) !== groups.get(b.id);
+      if (globeMode && !bright) ctx.globalAlpha = Math.min(1, ctx.globalAlpha * (far ? 2.1 : 1.15));
+      ctx.lineWidth = traced
+        ? 2.5
+        : bright
+          ? 1.6
+          : globeMode
+            ? 0.55 + 0.45 * Math.min(a.z, b.z)
+            : 0.7;
+      if (far) ctx.lineWidth = 1.1;
       if (dashed) ctx.setLineDash([4, 5]);
       trail(path);
       if (dashed) ctx.setLineDash([]);
@@ -635,14 +728,13 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     if (link && !reading && nodes.get(link[0]).together.has(link[1])) {
       stroke(byId.get(link[0]), byId.get(link[1]), true, true);
     }
-    const sphere = circle;
     // Lambert light for a mark on the globe's surface: 1 facing the light, 0 in shadow.
     const lit = (p) =>
       globeMode
         ? Math.max(
             0,
-            ((p.x - sphere.x) / sphere.r) * LIGHT[0] +
-              ((p.y - sphere.y) / sphere.r) * LIGHT[1] +
+            ((p.x - circle.x) / circle.r) * LIGHT[0] +
+              ((p.y - circle.y) / circle.r) * LIGHT[1] +
               p.z * LIGHT[2],
           )
         : 0.85;
@@ -656,6 +748,10 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
         glow(ctx, p.x, p.y, r * (2.5 + 4 * p.come.lit), p.color, p.alpha * flash);
         if (p.chain) glow(ctx, p.x, p.y, r * 3.4, p.color, 0.6 * p.chain * now.dim * p.alpha);
         r *= p.come.swell;
+      }
+      if (globeMode) {
+        bead(ctx, p, r, { light, reading });
+        return rings(p, r);
       }
       ctx.globalAlpha = p.alpha;
       if (p.focus) {
@@ -691,6 +787,10 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
         ctx.fillStyle = '#05070bcc';
         ctx.fill();
       }
+      rings(p, r);
+    };
+    const rings = (p, r) => {
+      ctx.globalAlpha = p.alpha;
       if (p.independent) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, r + 3, 0, 2 * Math.PI);
@@ -721,7 +821,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
           b = byId.get(earlier),
           share = now.reach(d);
         if (!a || !b || share <= 0) continue;
-        const path = partial(arcPoints(a, b, circle), share);
+        const path = partial(across(a, b), share);
         const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
         grad.addColorStop(0, a.color);
         grad.addColorStop(1, b.color);
@@ -741,46 +841,9 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       ctx.arc(x, y, r / 5, 0, 2 * Math.PI);
       ctx.fill();
     }
-    const mark = (p) => {
-      if (orbs) return orb(p);
-      ctx.globalAlpha = p.alpha;
-      const circle = (r) => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r, 0, 2 * Math.PI);
-      };
-      ctx.strokeStyle = p.color;
-      ctx.fillStyle = p.color;
-      if (p.important || (p.count && !reading)) {
-        ctx.shadowBlur = p.focus ? ratio * 8 : 0;
-        ctx.shadowColor = p.color;
-      }
-      circle(p.radius);
-      if (p.count && !p.applied && !p.independent) {
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = '#0b131d';
-      }
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      if (p.independent) {
-        circle(p.radius + 3);
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = p.color;
-        ctx.stroke();
-      }
-      if (p.focus) {
-        circle(p.radius + 7);
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = '#fff';
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-    };
-    for (const p of projected) if (!p.count && !p.important && !p.member) mark(p);
-    for (const p of projected) if ((p.count || p.important || p.member) && !p.focus) mark(p);
-    for (const p of projected) if (p.focus) mark(p);
-    if (globeMode && !orbs) rim(ctx, circle);
+    for (const p of projected) if (!p.count && !p.important && !p.member) orb(p);
+    for (const p of projected) if ((p.count || p.important || p.member) && !p.focus) orb(p);
+    for (const p of projected) if (p.focus) orb(p);
     const size = width < 540 ? 13 : 15;
     ctx.font = '500 ' + size + 'px Outfit, sans-serif';
     ctx.textAlign = 'center';
@@ -827,13 +890,15 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       height,
       (s) => ctx.measureText(s).width,
       zoom,
-      panel?.(),
+      [panel?.(), ...(globeMode ? names3d.map((n) => n.box) : [])].filter(Boolean),
       Boolean(game),
+      // Subject names take some of the room, so fewer concepts are named beside them.
+      globeMode ? 0.5 : 1,
     );
     for (const { p, l, t, w, h } of labels) {
       ctx.globalAlpha = (p.important ? 1 : active ? 0.59 : 0.96) * names;
-      ctx.strokeStyle = '#05070b';
-      ctx.lineWidth = 5;
+      ctx.strokeStyle = globeMode ? 'rgba(4,9,17,.72)' : '#05070b';
+      ctx.lineWidth = globeMode ? 4 : 5;
       ctx.strokeText(p.name, l + w / 2, t + h / 2, w - 8);
       ctx.fillStyle = p.focus ? '#fff' : p.important || p.count ? '#e7edf7' : '#bfcfe4';
       ctx.fillText(p.name, l + w / 2, t + h / 2, w - 8);
@@ -970,14 +1035,15 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
         const key = i + ':' + canvas.clientWidth;
         if (cache.has(key)) return cache.get(key);
         const b = plan.beats[i],
-          circle = disk(canvas.clientWidth, canvas.clientHeight, frameFor(0));
+          circle = sphere(canvas.clientWidth, canvas.clientHeight, frameFor(0));
         const views = [0.45, 0.7, 0.95].map((k) => turn(globe, ...path(b.start + b.length * k)));
         const boxes = (id, below) =>
           views.map((v) => {
             const p = v.get(id),
-              w = ctx.measureText(nodes.get(id).name).width / 2 + 14;
-            const x = circle.x + p.x * circle.r,
-              y = circle.y + p.y * circle.r + (below ? 20 : -20);
+              w = ctx.measureText(nodes.get(id).name).width / 2 + 14,
+              r = circle.r * lens(circle, p.z);
+            const x = circle.x + p.x * r,
+              y = circle.y + p.y * r + (below ? 20 : -20);
             return { l: x - w, r: x + w, t: y - 26, b: y + 14, z: p.z };
           });
         const taken = b.pair
@@ -1070,7 +1136,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   function crowdedAtRest() {
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
-    const all = hemisphere(globe, disk(width, height, homeCamera()));
+    const all = hemisphere(globe, sphere(width, height, homeCamera()));
     for (const p of all) Object.assign(p, metrics.get(p.id));
     const kept = new Set(resolveDetail(all).map((p) => p.id));
     return new Set(all.filter((p) => !kept.has(p.id)).map((p) => p.id));
@@ -1180,7 +1246,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       target: hit(e.offsetX, e.offsetY),
       pan: e.shiftKey || e.button !== 0,
     });
-    if (pointers.size > 1) for (const p of pointers.values()) p.moved = true;
+    if (pointers.size > 1) for (const p of pointers.values()) p.moved = p.pinched = true;
   };
   canvas.onpointermove = (e) => {
     const p = pointers.get(e.pointerId);
@@ -1206,18 +1272,43 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       camera.panX += x - p.x;
       camera.panY += y - p.y;
     } else if (globeMode) {
-      view = dragGlobe(view, disk(canvas.clientWidth, canvas.clientHeight, camera), p, { x, y });
+      view = dragGlobe(view, sphere(canvas.clientWidth, canvas.clientHeight, camera), p, { x, y });
     } else {
       const step = 0.007 / camera.zoom;
       rotate((x - p.x) * step, (p.y - y) * step);
     }
+    // How fast the hand moves, evened out, so letting go can carry the turn on.
+    const since = Math.max(1, e.timeStamp - (p.time ?? e.timeStamp - 16));
+    const share = Math.min(1, since / 60);
+    p.vx = (p.vx ?? 0) * (1 - share) + ((x - p.x) / since) * share;
+    p.vy = (p.vy ?? 0) * (1 - share) + ((y - p.y) / since) * share;
+    p.time = e.timeStamp;
     p.x = x;
     p.y = y;
     schedule();
   };
+  // A globe with weight keeps turning for a moment after a flick.
+  function coast({ vx, vy }) {
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true) return;
+    const { r } = sphere(canvas.clientWidth, canvas.clientHeight, camera);
+    let last = globalThis.performance.now();
+    const step = (now) => {
+      const dt = Math.min(50, now - last);
+      last = now;
+      const slow = Math.exp(-dt / 420);
+      vx *= slow;
+      vy *= slow;
+      view = turn(view, (vx * dt) / r, (-vy * dt) / r);
+      turning = Math.hypot(vx, vy) > 0.012 ? requestAnimationFrame(step) : 0;
+      schedule();
+    };
+    turning = requestAnimationFrame(step);
+  }
   canvas.onpointerup = (e) => {
     const p = pointers.get(e.pointerId);
     pointers.delete(e.pointerId);
+    if (p?.moved && globeMode && !p.pan && !pointers.size && !p.pinched)
+      if (e.timeStamp - p.time < 70 && Math.hypot(p.vx, p.vy) > 0.12) coast(p);
     if (p && !p.moved) {
       highlight(null);
       if (Array.isArray(p.target)) explain(...p.target);

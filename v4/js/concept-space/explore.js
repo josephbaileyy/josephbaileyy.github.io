@@ -2,6 +2,7 @@ import '../../styles/record.css';
 import { indexRecord, matches, pathBetween } from './record.js';
 import { createMap, embed, evidence } from './constellation.js';
 import { quarterName, verb } from './growth.js';
+import { SUBJECTS, subjectOf } from './subjects.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) =>
@@ -411,7 +412,7 @@ function guide() {
   open(
     'Reading the map',
     '<p>Each dot is a concept. The more of my work it comes up in, the bigger the dot.</p>' +
-      '<p>Color follows position: concepts close together on the map share similar colors.</p>' +
+      '<p>Color is the subject. Each stretch of land is a place where ideas from one subject hold together.</p>' +
       '<p>A ring is a concept I studied but haven’t used in a project or exercise. A bigger filled dot is one I have used. The smallest dots are topics from my courses.' +
       (sorted.some((n) => evidence(n).independent)
         ? ' An extra ring means I showed it on my own.</p>'
@@ -767,13 +768,15 @@ async function start() {
     data.links.length +
     ' links';
   $('#key').innerHTML =
-    '<span class="overviewKey"><span class="spectrum"></span>Similar color, closely linked' +
+    '<span class="overviewKey"><span class="spectrum"></span>Same color, same subject' +
     (documented
       ? '<span class="sizes">•••</span>Bigger, more work<span class="ring"></span>Ring, studied but not used'
       : '') +
     '</span><span class="focusKey"><i></i>Direct link' +
     (documented ? '<i></i>Same work' : '') +
     '</span>';
+  // The map colors by subject. The homepage's small globe still colors by place.
+  for (const [k, p] of points) p.color = SUBJECTS[subjectOf(nodes.get(k))].color;
   map = createMap(
     host,
     nodes,
