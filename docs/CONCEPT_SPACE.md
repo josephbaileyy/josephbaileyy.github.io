@@ -30,6 +30,10 @@ Choose a quarter or course in Timeline, or type a course code in Search. The hig
 
 Run `python3 scripts/sync-record.py /path/to/private-checkout` from this repository, then `npm test` and `npm run build`. This command only accepts the public export. No ledger is required on the hosting service. Use `node scripts/record-preview.mjs /path/to/private-checkout` for a standalone private review after staging in the ledger. It never writes the preview into the site. The checked-in curriculum snapshot is independent of the personal entry release list.
 
+### Descriptions
+
+Each concept opens with a short description. Where the ledger has none, `v4/content/concept-descriptions.json` supplies one, and the sync command writes it into the released file. The ledger's own summary always wins. After editing a description, run `python3 scripts/sync-record.py` with no path to refill the current file. The command lists any concept that still has none. Keep them to about 150 characters of plain words, so a phone shows the whole description.
+
 ## Retired study atlas
 
 The four-course study atlas (`atlas.html`) was removed in December 2026. Its address now redirects here. The code, data and layout evaluation are in git history before that change.

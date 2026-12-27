@@ -32,6 +32,14 @@ describe('public knowledge record', () => {
         ),
       ).toBe(true);
   });
+  it('describes concepts the ledger leaves blank without replacing its summaries', () => {
+    const written = read('../content/concept-descriptions.json');
+    for (const [id, text] of Object.entries(written)) {
+      expect(nodes.has(id)).toBe(true);
+      expect(data.concepts[id].summary).toBeTruthy();
+      expect(text.length).toBeLessThanOrEqual(150);
+    }
+  });
   it('finds shortest reviewed paths in either direction without changing the statement', () => {
     expect(pathBetween(nodes, other, start)).toEqual([other, start]);
     expect(nodes.get(other).edges.get(start)[0].source).toBe(start);
