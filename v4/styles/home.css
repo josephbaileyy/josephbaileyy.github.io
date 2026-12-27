@@ -1966,8 +1966,13 @@ footer nav {
   .atlas-chart {
     --col-gap: 2px;
   }
+  /* Tight enough for two rows of buttons, not three, on a 360 px phone. */
+  .atlas-filters {
+    gap: 8px 6px;
+  }
   .atlas-filter {
-    padding: 8px 12px;
+    gap: 6px;
+    padding: 8px 10px;
   }
 }
 .about-honors {
