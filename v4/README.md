@@ -149,7 +149,8 @@ rewrite this snapshot or add personal notes to it.
 - `public/papers/` and `public/resume.pdf` are the directly linked evidence.
   The CV is the supplied two-page `Bailey-Physics-CV-v4.pdf` (Dec 24, 2026),
   with three small edits made on Dec 25: the Mission control link, "Can a Model
-  Predict Its Own Success?", and "four recovery strategies".
+  Predict Its Own Success?", and "four recovery strategies". On Dec 27 AM CVn
+  became "verifying", and the MINERvA match became "182 of 205" muon momentum bins.
 - `public/agentabstain/` is the standalone CS 329Z paper-video page (embedded
   video, slides PDF and the experiment code ZIP), served at `/agentabstain/`. It is
   a copied snapshot of the reviewed submission materials: replace the files from
