@@ -775,7 +775,7 @@ async function start() {
     '</span><span class="focusKey"><i></i>Direct link' +
     (documented ? '<i></i>Same work' : '') +
     '</span>';
-  // The map colors by subject. The homepage's small globe still colors by place.
+  // The map colors by subject, not by place.
   for (const [k, p] of points) p.color = SUBJECTS[subjectOf(nodes.get(k))].color;
   map = createMap(
     host,

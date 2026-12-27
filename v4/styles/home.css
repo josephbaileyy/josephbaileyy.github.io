@@ -3351,8 +3351,12 @@ footer nav {
 .concept-card.is-drawn .concept-globe {
   background: none;
 }
+.concept-globe {
+  position: relative;
+}
 .concept-globe canvas {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
 }

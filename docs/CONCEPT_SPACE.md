@@ -10,7 +10,7 @@ Globe shows the front of the sphere through a lens 3.6 radii away (`lens` in `gl
 
 Selecting a point or course that is in view changes emphasis only. One on the far side of the globe is turned to the front first, gradually, or at once on load and with reduced motion. The inspector floats on the opposite side of the selected point and the canvas keeps its size. A direction hint helps locate a selection that is later dragged to the far side or out of the view. Selecting never zooms or switches layouts.
 
-Color is the subject. `subjects.js` gathers the record's subject labels into eight groups whose colors stay apart for common kinds of color blindness. A new label joins the last group until it is listed there, and a test fails to say so. The small globe on the homepage still colors by position.
+Color is the subject. `subjects.js` gathers the record's subject labels into eight groups whose colors stay apart for common kinds of color blindness. A new label joins the last group until it is listed there, and a test fails to say so. The small globe on the homepage uses the same ground and colors.
 
 Land shows where a subject holds together. `terrain` in `planet.js` spreads each concept's color over the ground around it, weighted by how many links it has inside its own subject, and lowers places where other subjects crowd in. What rises above the shore is land, with contour lines. Sea between two subjects means mixed or loosely linked ideas, not missing ones. `places` in `marks.js` writes each subject's name on every stretch of its land that is wide enough. In the replay, land rises as its concepts arrive.
 

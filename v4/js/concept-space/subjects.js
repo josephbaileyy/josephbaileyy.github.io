@@ -45,3 +45,15 @@ export const SUBJECTS = [
 const OTHER = SUBJECTS.length - 1;
 const lookup = new Map(SUBJECTS.flatMap((s, i) => s.of.split(' ').map((d) => [d, i])));
 export const subjectOf = (n) => lookup.get(n.domain.toLowerCase()) ?? OTHER;
+
+// An idea with links to its own subject is solid ground. One on its own is an islet.
+export function firmness(nodes, id) {
+  const own = subjectOf(nodes.get(id));
+  const kin = [...nodes.get(id).edges.keys()].filter((k) => subjectOf(nodes.get(k)) === own);
+  return Math.min(1, 0.42 + 0.22 * kin.length);
+}
+
+// The same colors as parts from 0 to 1, a little deepened, for painting the ground.
+export const GROUND = SUBJECTS.map(({ color }) =>
+  [1, 3, 5].map((i) => (parseInt(color.slice(i, i + 2), 16) / 255) ** 1.15),
+);

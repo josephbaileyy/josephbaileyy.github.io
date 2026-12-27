@@ -1,4 +1,6 @@
-import { graticule, rim, shade } from '../concept-space/globe.js';
+import { graticule, hemisphere, shade } from '../concept-space/globe.js';
+import { createPlanet, terrain } from '../concept-space/planet.js';
+import { GROUND, SUBJECTS } from '../concept-space/subjects.js';
 import { pauseButton } from './pause-button.js';
 
 // The Concept Space card in Education. Its points were placed at build time with the
@@ -16,14 +18,17 @@ const STEPS = 48; // pieces per grid line, each at most 8 px long at this size
 export function readPoints(json) {
   const { p = [], e = [] } = JSON.parse(json);
   const points = [];
-  for (let i = 0; i + 6 < p.length; i += 7) {
-    const [x, y, z, l, c, h, count] = p.slice(i, i + 7);
+  for (let i = 0; i + 5 < p.length; i += 6) {
+    const [x, y, z, group, firm, count] = p.slice(i, i + 6);
     points.push({
       x: x / 1000,
       y: y / 1000,
       z: z / 1000,
-      color: c < 0 ? '#b8c5d6' : `oklch(${l}% ${c / 1000} ${h})`,
-      radius: count ? 1 + 0.45 * Math.sqrt(count) : 0.8,
+      group,
+      firm: firm / 100,
+      color: SUBJECTS[group].color,
+      pale: `color-mix(in oklab, ${SUBJECTS[group].color} 45%, white)`,
+      radius: count ? 1 + 0.4 * Math.sqrt(count) : 0.6,
     });
   }
   const edges = [];
@@ -63,20 +68,17 @@ export function mountConceptPreview(card) {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = canvas.height = Math.round(size * dpr);
   ctx.scale(dpr, dpr);
-  const circle = { x: size / 2, y: size / 2, r: size * 0.44 };
-  // The light on the globe doesn't turn with it, so it is painted once and reused.
-  const still = (paint) => {
-    const layer = document.createElement('canvas');
-    layer.width = layer.height = canvas.width;
-    const brush = layer.getContext('2d');
-    brush.scale(dpr, dpr);
-    paint(brush, circle);
-    return layer;
-  };
-  const body = still(shade);
-  const edge = still(rim);
+  const circle = { x: size / 2, y: size / 2, r: size * 0.44, eye: 3.6 };
+  // The ground has its own canvas under the marks, as in the reader.
+  const under = canvas.cloneNode();
+  const planet = createPlanet(under);
+  if (planet) {
+    canvas.before(under);
+    const raise = terrain(globe.points, GROUND);
+    planet.ground(raise((p) => p.firm).pixels);
+  }
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  let yaw = -0.5;
+  let yaw = 1.4;
   let last = 0;
   let frame = 0;
   let visible = false;
@@ -88,38 +90,42 @@ export function mountConceptPreview(card) {
     const view = globe.points.map(rotate);
     ctx.clearRect(0, 0, size, size);
     ctx.globalAlpha = 1;
-    ctx.drawImage(body, 0, 0, size, size);
-    graticule(ctx, circle, rotate, STEPS);
+    if (planet) {
+      const axes = [
+        { x: 1, y: 0, z: 0 },
+        { x: 0, y: 1, z: 0 },
+        { x: 0, y: 0, z: 1 },
+      ].map(rotate);
+      const rest = ['x', 'y', 'z'].flatMap((k) => axes.map((a) => a[k]));
+      // At this size the ground needs a little more light than in the reader.
+      planet.draw({ width: size, height: size, ratio: dpr, circle, rest, quiet: -0.45 });
+    } else {
+      shade(ctx, circle);
+      graticule(ctx, circle, rotate, STEPS);
+    }
+    const front = hemisphere(view.entries(), circle);
+    const at = new Map(front.map((p) => [p.id, p]));
     ctx.lineWidth = 0.6;
     for (const [a, b] of globe.edges) {
-      const p = view[a],
-        q = view[b];
-      if (p.z < 0 || q.z < 0) continue;
-      ctx.globalAlpha = 0.32 * Math.min(1, 0.1 + Math.min(p.z, q.z) * 2.7);
+      const p = at.get(a),
+        q = at.get(b);
+      if (!p || !q) continue;
+      ctx.globalAlpha = 0.34 * Math.min(1, 0.1 + Math.min(p.z, q.z) * 2.7);
       ctx.strokeStyle = globe.points[a].color;
       ctx.beginPath();
-      ctx.moveTo(circle.x + p.x * circle.r, circle.y + p.y * circle.r);
-      ctx.lineTo(circle.x + q.x * circle.r, circle.y + q.y * circle.r);
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(q.x, q.y);
       ctx.stroke();
     }
-    const order = view.map((p, i) => i).filter((i) => view[i].z > 0);
-    order.sort((a, b) => view[a].z - view[b].z);
-    for (const i of order) {
-      const p = view[i];
+    for (const p of front) {
+      const { pale, radius } = globe.points[p.id];
       ctx.globalAlpha = Math.min(1, 0.08 + 2.2 * p.z);
-      ctx.fillStyle = globe.points[i].color;
+      ctx.fillStyle = pale;
       ctx.beginPath();
-      ctx.arc(
-        circle.x + p.x * circle.r,
-        circle.y + p.y * circle.r,
-        globe.points[i].radius,
-        0,
-        2 * Math.PI,
-      );
+      ctx.arc(p.x, p.y, radius * p.k * 0.8, 0, 2 * Math.PI);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-    ctx.drawImage(edge, 0, 0, size, size);
   }
 
   function tick(time) {

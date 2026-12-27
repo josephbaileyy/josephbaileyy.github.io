@@ -17,7 +17,7 @@ import {
   lens,
   horizon,
 } from './globe.js';
-import { SUBJECTS, subjectOf } from './subjects.js';
+import { GROUND, firmness, subjectOf } from './subjects.js';
 import { createPlanet, terrain } from './planet.js';
 import { bead, places, writePlace } from './marks.js';
 import { planGrowth, flight, beatAt, quarterOf, edgeKey, partial, glow, smooth } from './growth.js';
@@ -282,18 +282,10 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   // The globe's ground: which subject holds which place. The canvas for it sits just
   // under this one. Without WebGL 2 a plain shaded sphere stands in.
   const groups = new Map([...nodes].map(([id, n]) => [id, subjectOf(n)]));
-  const soil = new Map(
-    [...nodes].map(([id, n]) => {
-      // An idea with links to its own subject is solid ground. One on its own is an islet.
-      const kin = [...n.edges.keys()].filter((k) => groups.get(k) === groups.get(id)).length;
-      return [id, Math.min(1, 0.42 + 0.22 * kin)];
-    }),
-  );
+  const soil = new Map([...nodes.keys()].map((id) => [id, firmness(nodes, id)]));
   const raise = terrain(
     [...globe].map(([id, p]) => ({ id, x: p.x, y: p.y, z: p.z, group: groups.get(id) })),
-    SUBJECTS.map(({ color }) =>
-      [1, 3, 5].map((i) => (parseInt(color.slice(i, i + 2), 16) / 255) ** 1.15),
-    ),
+    GROUND,
   );
   const names3d = places(
     raise(({ id }) => soil.get(id)),

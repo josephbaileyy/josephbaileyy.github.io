@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { indexRecord } from '../js/concept-space/record.js';
 import { embed } from '../js/concept-space/constellation.js';
 import { surface } from '../js/concept-space/globe.js';
+import { firmness, subjectOf } from '../js/concept-space/subjects.js';
 
 // A small window into Concept Space for the Education section. The globe uses the
 // same layout and colours as the reader, worked out here at build time so the
@@ -17,18 +18,15 @@ function readGlobe() {
     const points = surface(nodes, embed(nodes));
     const ids = [...points.keys()];
     const index = new Map(ids.map((id, i) => [id, i]));
-    // Per point: x, y, z (thousandths), lightness %, chroma (thousandths), hue, dated entries.
+    // Per point: x, y, z (thousandths), subject, how firm its ground is (hundredths), dated entries.
     const p = ids.flatMap((id) => {
-      const { x, y, z, color } = points.get(id);
-      const match = /oklch\(([\d.]+)% ([\d.]+) ([\d.]+)\)/.exec(color);
-      const [l, c, h] = match ? match.slice(1).map(Number) : [80, 0, 0];
+      const { x, y, z } = points.get(id);
       return [
         Math.round(x * 1000),
         Math.round(y * 1000),
         Math.round(z * 1000),
-        Math.round(l),
-        match ? Math.round(c * 1000) : -1,
-        Math.round(h),
+        subjectOf(nodes.get(id)),
+        Math.round(100 * firmness(nodes, id)),
         nodes.get(id).entries.length,
       ];
     });
