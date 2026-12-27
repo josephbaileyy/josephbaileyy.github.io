@@ -5,7 +5,7 @@
   grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.3rem 1.1rem;
-  margin: 2.5rem 0 0;
+  margin: 2.5rem 0 0.4rem;
   padding: 0.75rem 1.2rem 0.75rem 0.75rem;
   border: 1px solid #dedbd3;
   border-radius: 14px;
@@ -45,6 +45,33 @@
   color: #2b5d86;
   font-weight: 600;
   white-space: nowrap;
+}
+/* Everything after it stays, but quietly: one clear next step, not a list of equal ones. */
+.after-next.after-next {
+  color: #62605a;
+  font-size: 0.88rem;
+}
+.after-next.after-next :is(a, button) {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: #b9b5ab;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.after-next.after-next button {
+  margin-right: 1.1rem;
+  padding: 0.6rem 0;
+}
+.after-next.after-next :is(a, button):hover {
+  color: #1b1b1a;
+  text-decoration-color: currentColor;
 }
 @media (max-width: 480px) {
   .try-next {
