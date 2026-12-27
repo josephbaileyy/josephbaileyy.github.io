@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -76,6 +76,22 @@ describe('v4 content integrity', () => {
       const [, heading] = html.match(new RegExp(`<h2 id="${id}-heading">([\\s\\S]*?)</h2>`));
       expect(words(heading)).toBe(words(name));
     }
+  });
+
+  it('keeps the CV in the pinned section row, apart from the section links', () => {
+    const [, row] = renderHome().match(/<div class="page-index-bar">([\s\S]*?)<\/div>/);
+    expect(row).toMatch(/<\/nav><a class="page-index-cv" href="\.\/resume\.pdf"/);
+  });
+
+  it('ends each demo on another one, in a loop', () => {
+    const demos = ['unfolding', 'hidden-planet', 'case-explorer'];
+    demos.forEach((demo, i) => {
+      const html = readFileSync(new URL(`../public/${demo}/index.html`, import.meta.url), 'utf8');
+      const next = [...html.matchAll(/<a class="try-next" href="([^"]+)"/g)].map(
+        ([, href]) => href,
+      );
+      expect(next).toEqual([`/${demos[(i + 1) % demos.length]}/`]);
+    });
   });
 
   it('gives every area a color, and every subject one of its own within its area, all visible on the page', () => {

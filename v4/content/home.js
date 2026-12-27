@@ -585,7 +585,7 @@ function pageIndex(sections) {
       ([id, label, rest]) =>
         `<a href="#${id}">${rest ? `<span>${label}<span class="page-index-rest">${rest}</span></span>` : label}</a>`,
     )
-    .join('')}</nav><a class="page-index-name" href="#top" aria-label="Joseph Bailey, back to top">Joseph Bailey</a></div>`;
+    .join('')}</nav><a class="page-index-cv" href="./resume.pdf" target="_blank" rel="noopener noreferrer" aria-label="CV (PDF)">CV</a><a class="page-index-name" href="#top" aria-label="Joseph Bailey, back to top">Joseph Bailey</a></div>`;
 }
 
 export function siteNavigation(active = 'home', prefix = './') {

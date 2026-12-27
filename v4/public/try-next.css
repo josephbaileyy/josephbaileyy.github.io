@@ -1,0 +1,98 @@
+/* The last thing on each demo: one other demo to try. The demos form a loop,
+   unfolding → hidden planet → case explorer → unfolding, so nobody meets a dead end. */
+.try-next {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.3rem 1.1rem;
+  margin: 2.5rem 0 0.4rem;
+  padding: 0.75rem 1.2rem 0.75rem 0.75rem;
+  border: 1px solid #dedbd3;
+  border-radius: 14px;
+  background: #fffefa;
+  color: #1b1b1a;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+.try-next:hover {
+  border-color: #2b5d86;
+}
+.try-next:focus-visible {
+  outline: 2px solid #2b5d86;
+  outline-offset: 3px;
+}
+.try-next svg {
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.try-next small {
+  display: block;
+  color: #62605a;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.try-next strong {
+  display: block;
+  font-family:
+    'Outfit Variable',
+    -apple-system,
+    BlinkMacSystemFont,
+    Helvetica,
+    Arial,
+    sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.try-next-open {
+  color: #2b5d86;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* Everything after it stays, but quietly: one clear next step, not a list of equal ones. */
+.after-next.after-next {
+  color: #62605a;
+  font-size: 0.88rem;
+}
+.after-next.after-next :is(a, button) {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: #b9b5ab;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.after-next.after-next button {
+  margin-right: 1.1rem;
+  padding: 0.6rem 0;
+}
+.after-next.after-next :is(a, button):hover {
+  color: #1b1b1a;
+  text-decoration-color: currentColor;
+}
+@media (max-width: 480px) {
+  .try-next {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+  }
+  .try-next svg {
+    grid-row: span 2;
+  }
+  .try-next-open {
+    grid-column: 2;
+    font-size: 0.95rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .try-next {
+    transition: none;
+  }
+}
