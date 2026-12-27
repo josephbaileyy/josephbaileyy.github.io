@@ -2901,7 +2901,7 @@ footer nav {
   }
 }
 /* Only here does the row still scroll, so only here does its end fade. */
-@media (max-width: 352px) {
+@media (max-width: 358px) {
   .page-index-bar .page-index {
     mask-image: linear-gradient(90deg, #000 90%, transparent);
   }
