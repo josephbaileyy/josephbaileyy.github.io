@@ -14,6 +14,16 @@ Color comes from the globe position averaged with neighbors over three passes. I
 
 Dot area increases with the number of dated entries. An open circle indicates encounters, a larger solid point indicates use, and an extra ring indicates independent evidence. The detail view distinguishes delayed retention checks. These marks describe the available record. Frequency alone cannot establish proficiency.
 
+## Watch it grow
+
+The map replays the record quarter by quarter. It plays once by itself, the first time someone opens the map without a link to a concept, course, view or the path game, and any touch, click, scroll or key ends it. **Watch it grow** in Timeline replays it with pause and a slider. `growth.js` works out the order and timing, and the map draws any moment of it, so the slider can move both ways. A concept appears in the first quarter with a course or a dated piece of work that covers it. An exact date counts toward its Stanford quarter. A bare year is ignored, because it can't be placed. Dots grow with the work recorded up to that quarter.
+
+Every line that attaches is a reviewed link, drawn from the concept that was there first. One link per quarter is named on screen. The pairs are listed at the top of `growth.js`, and a pair that leaves the record is replaced by the best-connected one. The replay ends by tracing one concept from the last quarter back through its prerequisites.
+
+Autumn 2026 has about ten times as many concepts as other quarters because four of its courses were recorded topic by topic. Those extra concepts arrive smaller and fainter, a line on screen says that quarter has finer detail, and no running total is shown.
+
+With reduced motion it never starts by itself, and the replay shows one still picture per quarter.
+
 ## Data contract
 
 Version 1 contains a dictionary of concepts keyed by permanent ID, reviewed links, and dated entries. **Course coverage** indicates a curricular association. **Encountered** (shown as “Studied”) and **Applied** describe documented occasions, possibly guided or collaborative. **Demonstrated independently** and **Retained** require specific assessments, with retention tested again later. Absence of a record leaves ability unknown.

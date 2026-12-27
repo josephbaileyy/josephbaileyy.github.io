@@ -126,9 +126,7 @@ function spread(ids, next, places) {
 }
 
 export function surface(nodes, points) {
-  return new Map(
-    [...arrange(nodes)].map(([id, p]) => [id, { ...p, color: points.get(id).color }]),
-  );
+  return new Map([...arrange(nodes)].map(([id, p]) => [id, { ...p, color: points.get(id).color }]));
 }
 
 // Rotate in screen coordinates. A horizontal drag always moves the
@@ -161,8 +159,7 @@ const SHOWN = 0.25;
 export function towards(points, ids) {
   const group = [...ids].map((id) => points.get(id)).filter(Boolean);
   if (!group.length) return null;
-  const shown = ({ x, y, z }) =>
-    group.filter((p) => p.x * x + p.y * y + p.z * z >= SHOWN).length;
+  const shown = ({ x, y, z }) => group.filter((p) => p.x * x + p.y * y + p.z * z >= SHOWN).length;
   const sum = unit({
     x: group.reduce((s, p) => s + p.x, 0),
     y: group.reduce((s, p) => s + p.y, 0),
@@ -337,7 +334,8 @@ export function orientation(rest, view, [a, b]) {
 
 // Faint latitude and longitude lines that turn with the globe.
 // `steps` is how many short straight pieces make up each line; a small globe needs fewer.
-export function graticule(ctx, { x, y, r }, rotate, steps = 144) {
+// `strength` fades the whole grid.
+export function graticule(ctx, { x, y, r }, rotate, steps = 144, strength = 1) {
   ctx.lineWidth = 0.8;
   ctx.strokeStyle = 'rgb(140, 190, 255)';
   const lines = [];
@@ -353,7 +351,7 @@ export function graticule(ctx, { x, y, r }, rotate, steps = 144) {
         z: Math.cos(lat) * Math.cos(lon),
       });
       if (prev && prev.z > 0 && p.z > 0) {
-        ctx.globalAlpha = 0.15 * Math.min(prev.z, p.z) ** 0.6;
+        ctx.globalAlpha = 0.15 * strength * Math.min(prev.z, p.z) ** 0.6;
         ctx.beginPath();
         ctx.moveTo(x + prev.x * r, y + prev.y * r);
         ctx.lineTo(x + p.x * r, y + p.y * r);

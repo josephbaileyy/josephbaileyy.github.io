@@ -5,7 +5,10 @@ import { makeRound, pairKey, remember, waysOn } from './pairs.js';
 
 const STORE = 'concept-space-path-game';
 const esc = (s) =>
-  String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  String(s).replace(
+    /[&<>"]/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
+  );
 const links = (n) => n + (n === 1 ? ' link' : ' links');
 
 export function createGame({ nodes, map, dot, icon, relation, open, leave }) {
@@ -157,10 +160,7 @@ export function createGame({ nodes, map, dot, icon, relation, open, leave }) {
   const last = () => (turn + 1 < round.length ? 'Next' : 'See your round');
 
   const steps = {
-    ask: () => [
-      'Real connection?',
-      both() + row(button('yes', 'Real'), button('no', 'Not real')),
-    ],
+    ask: () => ['Real connection?', both() + row(button('yes', 'Real'), button('no', 'Not real'))],
     why: () => ['Linked. Why?', both() + row(button('check', 'Check my answer'))],
     check: () => [
       'Linked. Why?',
@@ -273,7 +273,9 @@ export function createGame({ nodes, map, dot, icon, relation, open, leave }) {
             )
             .join('') +
           '</ul>' +
-          (results.includes('miss') ? '<p class="note">The amber ones come back tomorrow.</p>' : '') +
+          (results.includes('miss')
+            ? '<p class="note">The amber ones come back tomorrow.</p>'
+            : '') +
           row(button('again', 'Another round')),
       ];
     },
@@ -290,7 +292,9 @@ export function createGame({ nodes, map, dot, icon, relation, open, leave }) {
         .map((_, i) => '<i class="' + (results[i] || (i === turn ? 'now' : '')) + '"></i>')
         .join('') +
       '</span>' +
-      (step === 'end' && saved.kept.length ? button('kept', 'Kept ' + saved.kept.length, 'quiet') : '') +
+      (step === 'end' && saved.kept.length
+        ? button('kept', 'Kept ' + saved.kept.length, 'quiet')
+        : '') +
       '<button data-act="leave" class="leave" aria-label="Leave the game">' +
       icon('close') +
       '</button></div><h1 tabindex="-1">' +
@@ -324,9 +328,7 @@ export function createGame({ nodes, map, dot, icon, relation, open, leave }) {
 
   function showKept() {
     const text = saved.kept
-      .map(({ a, b, why }) =>
-        [a.slice(8) + ' ↔ ' + b.slice(8), why].filter(Boolean).join(': '),
-      )
+      .map(({ a, b, why }) => [a.slice(8) + ' ↔ ' + b.slice(8), why].filter(Boolean).join(': '))
       .join('\n');
     open(
       'Links to add',

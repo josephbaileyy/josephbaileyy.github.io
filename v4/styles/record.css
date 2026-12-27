@@ -3,17 +3,19 @@
   src: url('/fonts/outfit-latin-ext-variable.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
-    U+2C60-2C7F, U+A720-A7FF;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 @font-face {
   font-family: Outfit;
   src: url('/fonts/outfit-latin-variable.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
-    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 :root {
   color-scheme: dark;
@@ -1169,5 +1171,208 @@ textarea {
   }
   main:has(#detail:not([hidden])) #play {
     display: none;
+  }
+}
+/* The quarter-by-quarter replay. */
+.switch svg path,
+.player svg path[d^='M8 5.5v13l'] {
+  fill: currentColor;
+}
+.growing :is(#play, #totals, .modes, #hint, .bottom) {
+  display: none;
+}
+#growth {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  animation: arrive 0.5s;
+}
+#growth > * {
+  transition: opacity 0.9s;
+}
+#growth.leaving > .when {
+  opacity: 0;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+.when {
+  position: absolute;
+  top: 1.5rem;
+  left: 2rem;
+  width: min(17rem, 26vw);
+}
+.when h2 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.75rem, 2.7vw, 2.6rem);
+  font-weight: 560;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.when .line {
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+.when b {
+  display: inline-block;
+  color: var(--fg);
+  font-weight: 540;
+}
+.when b i {
+  margin-right: 0.35rem;
+  vertical-align: 0.1em;
+}
+.player {
+  position: absolute;
+  left: 50%;
+  bottom: 1.1rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: min(44rem, 100% - 2rem);
+  pointer-events: auto;
+}
+.player button {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid #222a35;
+  border-radius: 50%;
+  background: #0b0f15e6;
+  color: #dfe9f4;
+}
+#pause {
+  color: #05070b;
+  background: var(--mint);
+  border-color: var(--mint);
+}
+#pause:hover {
+  background: #a6f3e6;
+}
+.switch .action {
+  margin-left: auto;
+  color: var(--mint);
+}
+/* On a first visit there is nothing to operate, only a way past. */
+.auto #pause {
+  display: none;
+}
+.auto #leave {
+  width: auto;
+  padding: 0 1.1rem;
+  border-radius: 1.4rem;
+}
+.auto .track {
+  pointer-events: none;
+}
+.track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.track input {
+  appearance: none;
+  height: 2.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  /* Let a finger slide it without moving the page. */
+  touch-action: none;
+}
+.track input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--mint) var(--played, 0%), #2b3644 0);
+}
+.track input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--mint) var(--played, 0%), #2b3644 0);
+}
+.track input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.track input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.auto .track input::-webkit-slider-thumb {
+  width: 0;
+}
+.auto .track input::-moz-range-thumb {
+  width: 0;
+}
+.years {
+  position: absolute;
+  top: 1.85rem;
+  /* The thumb's center travels this much less than the full width. */
+  left: 9px;
+  right: 9px;
+  height: 1rem;
+  pointer-events: none;
+}
+.auto .years {
+  left: 0;
+  right: 0;
+}
+.years i {
+  position: absolute;
+  width: 1px;
+  height: 5px;
+  border-radius: 0;
+  background: #66778e;
+  font-style: normal;
+  font-size: 0.8rem;
+  line-height: 1;
+  color: var(--muted);
+}
+.years span {
+  position: absolute;
+  top: 0.5rem;
+  left: -0.1rem;
+}
+@media (max-width: 610px) {
+  .when {
+    top: 0.9rem;
+    left: 0.9rem;
+    width: calc(100% - 1.8rem);
+  }
+  .when h2 {
+    font-size: 1.9rem;
+    margin-bottom: 0.35rem;
+  }
+  .when .line {
+    font-size: 1rem;
+  }
+  /* The first year is too short to label here. */
+  .years i:first-child span {
+    display: none;
+  }
+  .player {
+    gap: 0.6rem;
+    width: calc(100% - 1.5rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #growth {
+    animation: none;
+  }
+  #growth > * {
+    transition: none;
   }
 }

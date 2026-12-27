@@ -1,6 +1,7 @@
 import '../../styles/record.css';
 import { indexRecord, matches, pathBetween } from './record.js';
 import { createMap, embed, evidence } from './constellation.js';
+import { quarterName, verb } from './growth.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) =>
@@ -19,6 +20,8 @@ const icons = {
   plus: 'M5 12h14M12 5v14',
   minus: 'M5 12h14',
   close: 'M6 6l12 12M18 6 6 18',
+  play: 'M8 5.5v13l10.5-6.5z',
+  pause: 'M8.5 5.5v13M15.5 5.5v13',
   copy: 'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 1 0 6 6l2-2',
   book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
 };
@@ -172,7 +175,10 @@ const sources = {
 function quarters() {
   open(
     'Timeline',
-    '<div class="switch"><strong>Quarters</strong><button data-view="work">Recorded work</button></div>' +
+    '<div class="switch"><strong>Quarters</strong><button data-view="work">Recorded work</button>' +
+      '<button class="action" data-view="grow">' +
+      icon('play') +
+      'Watch it grow</button></div>' +
       '<input id="courseSearch" type="search" aria-label="Filter courses" placeholder="Course, quarter or concept"><div id="courseList"></div>',
   );
   const filter = $('#courseSearch');
@@ -471,6 +477,10 @@ function showPath(to) {
     );
 }
 function browse(view) {
+  if (view === 'grow') {
+    dialog.close();
+    return watch();
+  }
   if (view === 'timeline' && offerings.size) return quarters();
   const timeline = view !== 'index';
   open(
@@ -524,7 +534,7 @@ function play(on) {
   detail.hidden = true;
   $('#globe').click();
   document.title = 'Path game · Concept Space · Joseph Bailey';
-  loading ??= import('./game.js').then(({ createGame }) => 
+  loading ??= import('./game.js').then(({ createGame }) =>
     createGame({ nodes, map, dot, icon, relation, open, leave: () => go(null) }),
   );
   loading.then((g) => {
@@ -611,9 +621,134 @@ document.onkeydown = (e) => {
     e.preventDefault();
     search();
   }
-  if (e.key === 'Escape' && (id || selection || document.body.classList.contains('playing')))
-    go(null);
+  if (e.key === 'Escape') {
+    if (!$('#growth').hidden) $('#leave').click();
+    else if (id || selection || document.body.classList.contains('playing')) go(null);
+  }
 };
+// Replay the record quarter by quarter, with one plain line about what each builds on.
+// On a first visit it plays by itself and any touch, click, scroll or key ends it. From
+// the timeline it comes with pause and a slider.
+function watch(auto = false) {
+  if (id || selection) {
+    // A standalone file clears the selection a moment later, through its hash.
+    if (snapshot) window.addEventListener('hashchange', () => watch(), { once: true });
+    go(null);
+    if (snapshot) return;
+  }
+  const panel = $('#growth'),
+    when = $('#when'),
+    pause = $('#pause');
+  const name = (key) => '<b>' + dot(nodes.get(key)) + esc(nodes.get(key).name) + '</b>';
+  let shown = null,
+    replay = null;
+  function tell(t, i) {
+    const { beats, trace, settle } = replay.plan;
+    const tracing = trace && t >= trace.start;
+    when.value = t;
+    when.style.setProperty('--played', (100 * t) / replay.plan.total + '%');
+    panel.classList.toggle('leaving', t >= settle);
+    if (shown === (tracing ? 'trace' : i)) return;
+    shown = tracing ? 'trace' : i;
+    const { q, pair, fine } = beats[i];
+    $('.when h2').textContent = tracing ? nodes.get(trace.id).name : quarterName(q);
+    $('.when .line').innerHTML = tracing
+      ? 'rests on ' + (trace.depth.size - 1) + ' other ideas, back to ' + trace.name
+      : pair
+        ? name(pair[0]) +
+          ' ' +
+          verb(nodes.get(pair[0]).edges.get(pair[1])[0], pair[0]) +
+          ' ' +
+          name(pair[1])
+        : '';
+    $('.when .scope').hidden = tracing || !fine.size;
+    when.setAttribute(
+      'aria-valuetext',
+      tracing ? 'What the last quarter rests on' : quarterName(q),
+    );
+  }
+  function playing(on) {
+    pause.innerHTML = icon(on ? 'pause' : 'play');
+    pause.setAttribute('aria-label', on ? 'Pause' : 'Play');
+  }
+  const interrupt = (e) => {
+    if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) replay.stop();
+  };
+  const signals = ['pointerdown', 'keydown', 'wheel'];
+  replay = map.grow(
+    (t, i) => replay && tell(t, i),
+    () => {
+      for (const s of signals) document.removeEventListener(s, interrupt, true);
+      panel.hidden = true;
+      $('main').classList.remove('growing');
+      if (panel.contains(document.activeElement)) host.focus({ preventScroll: true });
+    },
+  );
+  if (!replay) return;
+  const { beats, trace, total } = replay.plan;
+  for (const button of document.querySelectorAll('.modes button'))
+    button.setAttribute('aria-pressed', String(button.id === 'globe'));
+  when.max = total;
+  // A tick for each quarter, and the year under the first one that falls in it.
+  let year = null;
+  $('.years').innerHTML = beats
+    .map((b) => {
+      const y = quarterName(b.q).split(' ')[1];
+      const label = y === year ? '' : y;
+      year = y;
+      return '<i style="left:' + (100 * b.start) / total + '%"><span>' + label + '</span></i>';
+    })
+    .join('');
+  panel.hidden = false;
+  panel.classList.toggle('auto', auto);
+  $('main').classList.add('growing');
+  $('#leave').innerHTML = auto ? 'Skip' : icon('close');
+  $('#leave').ariaLabel = auto ? 'Skip to the full map' : 'Back to the full map';
+  if (auto) for (const s of signals) document.addEventListener(s, interrupt, true);
+  playing(true);
+  pause.onclick = () => {
+    replay.play(!replay.playing);
+    playing(replay.playing);
+  };
+  when.oninput = () => replay.seek(Number(when.value));
+  // Arrow keys step a quarter at a time.
+  when.onkeydown = (e) => {
+    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const stops = [...beats, ...(trace ? [trace] : [])].map((b) => b.start + 0.01);
+    const at = stops.filter((s) => s <= replay.time).length - 1;
+    replay.seek(stops[Math.max(0, Math.min(stops.length - 1, at + step))]);
+  };
+  $('#leave').onclick = () => replay.stop();
+  tell(replay.time, 0);
+  if (!auto) pause.focus({ preventScroll: true });
+}
+// Play it once for someone who opens the map itself, not a link to something in it.
+// It waits a moment, so the whole globe is seen before it starts over from nothing.
+function welcome() {
+  const params = new URLSearchParams(snapshot ? location.hash.slice(1) : location.search);
+  if (['c', 'to', 'course', 'view', 'play'].some((k) => params.has(k))) return;
+  if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true) return;
+  const key = 'concept-space-grown';
+  try {
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+  } catch {
+    // Without storage it can't tell a first visit from a tenth, so it stays still.
+    return;
+  }
+  const signals = ['pointerdown', 'keydown', 'wheel'];
+  const cancel = () => {
+    clearTimeout(wait);
+    for (const s of signals) document.removeEventListener(s, cancel, true);
+  };
+  const wait = setTimeout(() => {
+    cancel();
+    watch(true);
+  }, 1400);
+  for (const s of signals) document.addEventListener(s, cancel, true);
+}
 async function start() {
   const data = snapshot
     ? JSON.parse(snapshot.textContent)
@@ -686,6 +821,7 @@ async function start() {
   $('#less').onclick = () => map.scale(1 / 1.35);
   $('#fit').onclick = () => map.home();
   render();
+  welcome();
 }
 start().catch((error) => {
   $('#totals').textContent = 'Could not load this record. Reload to try again.';

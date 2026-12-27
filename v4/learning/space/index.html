@@ -61,6 +61,21 @@
           <button id="space" aria-pressed="false">Space</button>
         </div>
         <button id="play">Path game</button>
+        <div id="growth" hidden>
+          <div class="when">
+            <h2></h2>
+            <p class="line"></p>
+            <p class="scope" hidden>Recorded in finer detail than earlier quarters</p>
+          </div>
+          <div class="player">
+            <button id="pause" aria-label="Pause"></button>
+            <div class="track">
+              <input id="when" type="range" min="0" step="0.01" value="0" aria-label="Quarter" />
+              <div class="years" aria-hidden="true"></div>
+            </div>
+            <button id="leave"></button>
+          </div>
+        </div>
         <output id="hint"></output>
         <div class="bottom">
           <button id="key" aria-label="How to read the graph"></button>

@@ -16,6 +16,7 @@ import {
   orientation,
   stars,
 } from './globe.js';
+import { planGrowth, flight, beatAt, quarterOf, edgeKey, partial, glow, smooth } from './growth.js';
 // The embedding depends only on the undirected, reviewed graph. Positions
 // are a view: never written to the ledger, inferred from evidence or courses.
 export function embed(nodes) {
@@ -285,7 +286,12 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     labels = [],
     frame = 0,
     turning = 0,
-    painted = false;
+    painted = false,
+    growth = null,
+    // The last moment of a replay cut short, fading out over the full map.
+    parting = null,
+    // 0 to 1: how much of the names is showing.
+    names = 1;
   const pointers = new Map();
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
@@ -299,8 +305,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       { panX, panY, zoom } = camera,
       began = globalThis.performance.now(),
       still =
-        !painted ||
-        (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true);
+        !painted || (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true);
     const step = (now) => {
       const t = still ? 1 : Math.min(1, Math.max(0, (now - began) / 700));
       const k = t * t * (3 - 2 * t);
@@ -317,6 +322,44 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   function stopTurning() {
     if (turning) cancelAnimationFrame(turning);
     turning = 0;
+  }
+  // What the replay shows of a concept now: nothing yet, or how far it has arrived.
+  function arrival(id, now) {
+    const b = growth.plan.born.get(id);
+    const age = now.t - b.at;
+    if (age <= 0) return null;
+    const lit = smooth(age / 0.3);
+    // A quick swell past full size, then rest.
+    const swell = lit * (1 + 0.9 * Math.exp(-age * 5) * Math.min(1, age * 8));
+    return { age, lit, swell, flash: Math.exp(-age * 2.6) };
+  }
+  // Marks grow with the work recorded up to that quarter.
+  function evidenceThen(id, now) {
+    const steps = growth.marks.get(id);
+    if (!steps) return metrics.get(id);
+    const last = steps[now.beat],
+      before = steps[Math.max(0, now.beat - 1)];
+    const k = smooth((now.t - growth.plan.beats[now.beat].start - 0.4) / 0.7);
+    return k < 1
+      ? { ...(k > 0.5 ? last : before), radius: before.radius + (last.radius - before.radius) * k }
+      : last;
+  }
+  function growthNow() {
+    const { plan, t } = growth,
+      { trace } = plan,
+      beat = beatAt(plan, t);
+    const tracing = trace && t >= trace.start && beat === plan.beats.length - 1;
+    const back = smooth((t - plan.settle) / 1.6);
+    return {
+      t,
+      beat,
+      back,
+      // A few dots need to be larger to hold the screen than many do.
+      size: 1 + 0.75 * (1 - smooth(t / (0.72 * plan.settle))),
+      dim: tracing ? smooth((t - trace.start) / 0.7) * (1 - back) : 0,
+      reach: (d) => smooth((t - trace.start - 0.7 - d * 0.55) / 0.55),
+      tracing,
+    };
   }
   function paint() {
     frame = 0;
@@ -345,6 +388,13 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
 
     const circle = disk(width, height, camera);
     stars(ctx, width, height);
+    const now = growth && growthNow();
+    if (now) {
+      // Early on there are too few points to read as a sphere, so its grid shows faintly.
+      const early = Math.min(1, now.t) * (1 - smooth((now.t - growth.plan.beats.at(-1).start) / 4));
+      if (early > 0.01)
+        graticule(ctx, circle, orientation(globe, view, reference), 72, 0.85 * early);
+    }
     if (globeMode && !orbs) {
       shade(ctx, circle);
       graticule(ctx, circle, orientation(globe, view, reference));
@@ -383,7 +433,9 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     projected = [];
     for (const p of all) {
       if (p.x < -24 || p.y < -24 || p.x > width + 24 || p.y > height + 24) continue;
-      const m = metrics.get(p.id);
+      const come = now && arrival(p.id, now);
+      if (now && !come) continue;
+      const m = now ? evidenceThen(p.id, now) : metrics.get(p.id);
       const n = nodes.get(p.id);
       Object.assign(p, m);
       p.name = n.name;
@@ -417,8 +469,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
             ? 5e5
             : 1e5
           : p.count
-            ? (p.lead ? 1000 : 100 * (1 + Number(p.applied || p.independent))) +
-              Math.log1p(p.count)
+            ? (p.lead ? 1000 : 100 * (1 + Number(p.applied || p.independent))) + Math.log1p(p.count)
             : !showWork || detail > 1
               ? 1 + Math.log1p(n.edges.size)
               : 0;
@@ -459,13 +510,58 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
         p.priority = 2e6;
         p.alpha = 1;
       }
+      if (now) {
+        p.come = come;
+        p.alpha *= come.lit;
+        if (growth.fine.has(p.id)) p.alpha *= 1 - 0.45 * (1 - now.back);
+        if (growth.crowded?.has(p.id)) p.alpha *= 1 - now.back;
+        const d = now.dim && growth.plan.trace.depth.get(p.id);
+        if (now.dim) p.alpha *= d === undefined ? 1 - 0.8 * now.dim : 1;
+        if (d !== undefined && now.dim) {
+          p.chain = d ? now.reach(d - 1) : 1;
+          p.alpha = Math.max(p.alpha, p.chain * now.dim * Math.min(1, 0.2 + 3 * p.z));
+          p.radius = Math.max(p.radius, 4.5 * p.chain * now.dim);
+        }
+      }
       projected.push(p);
     }
-    projected = resolveDetail(projected);
+    if (!now) projected = resolveDetail(projected);
+    const sparks = [];
+    const trail = (path) => {
+      ctx.beginPath();
+      ctx.moveTo(path[0].x, path[0].y);
+      for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
+      ctx.stroke();
+    };
     const stroke = (a, b, bright, dashed = false) => {
       if (!a || !b || (!bright && (reading || a.hidden || b.hidden))) return;
       const traced = link && link.includes(a.id) && link.includes(b.id);
-      const path = globeMode ? arcPoints(a, b, circle) : [a, b];
+      let path = globeMode ? arcPoints(a, b, circle) : [a, b];
+      let heat = 0;
+      if (now) {
+        const j = growth.plan.joined.get(edgeKey(a.id, b.id));
+        const share = (now.t - j.start) / (j.end - j.start);
+        if (share <= 0) return;
+        if (j.from !== a.id) path = [...path].reverse();
+        if (share < 1) path = partial(path, smooth(share));
+        const named = growth.plan.beats[now.beat].pair;
+        const held = named && named.includes(a.id) && named.includes(b.id) && !now.tracing;
+        // New lines arrive bright and cool down. Those from an earlier quarter stay lit longest.
+        heat = held
+          ? 1 -
+            smooth(
+              (now.t -
+                growth.plan.beats[now.beat].start -
+                growth.plan.beats[now.beat].length +
+                0.5) /
+                0.5,
+            )
+          : (j.old ? 0.95 : 0.6) * Math.min(1, Math.exp((j.end - now.t) * (j.old ? 0.9 : 1.8)));
+        if (share < 1 && !growth.still) {
+          const tip = path.at(-1);
+          sparks.push([tip.x, tip.y, j.old || held ? 9 : 5, a.color, Math.min(a.alpha, 0.9)]);
+        }
+      }
       if (
         (!group || (group.has(a.id) && group.has(b.id))) &&
         (!bright || reading || route.length || dashed)
@@ -492,6 +588,22 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
           Math.min(1, 0.1 + Math.min(a.z, b.z) * 2.7) *
           (active || link ? 0.23 : 1);
       if (highlightGroup && !bright) ctx.globalAlpha *= 0.16;
+      if (now?.dim) ctx.globalAlpha *= 1 - 0.85 * now.dim;
+      if (heat > 0.02) {
+        // Fade toward the horizon like everything else.
+        const rim = Math.min(1, 0.15 + Math.min(a.z, b.z) * 2.5);
+        const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+        grad.addColorStop(0, a.color);
+        grad.addColorStop(1, b.color);
+        ctx.strokeStyle = grad;
+        ctx.globalAlpha = Math.max(
+          ctx.globalAlpha * 0.55,
+          0.95 * heat * rim * (1 - 0.85 * now.dim),
+        );
+        ctx.lineWidth = 0.7 + 1.5 * heat;
+        trail(path);
+        return;
+      }
       // Background links are thin and quiet; highlighted links carry node colours.
       if (bright) {
         const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
@@ -504,10 +616,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       }
       ctx.lineWidth = traced ? 2.5 : bright ? 1.6 : 0.7;
       if (dashed) ctx.setLineDash([4, 5]);
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
-      ctx.stroke();
+      trail(path);
       if (dashed) ctx.setLineDash([]);
     };
     for (const [a, b] of edges)
@@ -539,7 +648,15 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
         : 0.85;
     const orb = (p) => {
       const light = lit(p);
-      const r = Math.max(p.radius, globeMode ? 1.6 + 2.4 * p.z : 1.8);
+      let r = Math.max(p.radius, globeMode ? 1.6 + 2.4 * p.z : 1.8);
+      if (p.come) {
+        r *= now.size;
+        if (growth.fine.has(p.id) && !p.chain) r *= 0.62 + 0.38 * now.back;
+        const flash = growth.still ? 0 : p.come.flash * (growth.fine.has(p.id) ? 0.35 : 1);
+        glow(ctx, p.x, p.y, r * (2.5 + 4 * p.come.lit), p.color, p.alpha * flash);
+        if (p.chain) glow(ctx, p.x, p.y, r * 3.4, p.color, 0.6 * p.chain * now.dim * p.alpha);
+        r *= p.come.swell;
+      }
       ctx.globalAlpha = p.alpha;
       if (p.focus) {
         ctx.shadowBlur = ratio * 10;
@@ -597,6 +714,33 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
         ctx.setLineDash([]);
       }
     };
+    if (now?.dim) {
+      // Walk back through what the last idea needed, one step at a time.
+      for (const [later, earlier, d] of growth.plan.trace.links) {
+        const a = byId.get(later),
+          b = byId.get(earlier),
+          share = now.reach(d);
+        if (!a || !b || share <= 0) continue;
+        const path = partial(arcPoints(a, b, circle), share);
+        const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+        grad.addColorStop(0, a.color);
+        grad.addColorStop(1, b.color);
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.95 * now.dim * Math.min(1, 0.2 + Math.min(a.z, b.z) * 3);
+        trail(path);
+        const tip = path.at(-1);
+        if (share < 1 && !growth.still) sparks.push([tip.x, tip.y, 11, a.color, now.dim]);
+      }
+    }
+    for (const [x, y, r, color, alpha] of sparks) {
+      glow(ctx, x, y, r * 1.6, color, alpha);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(x, y, r / 5, 0, 2 * Math.PI);
+      ctx.fill();
+    }
     const mark = (p) => {
       if (orbs) return orb(p);
       ctx.globalAlpha = p.alpha;
@@ -642,6 +786,16 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
+    if (now) {
+      labels = [];
+      captions(now, byId, width, height, size);
+      const left = growth.still ? 0 : 1 - now.t / 0.7;
+      if (left > 0) {
+        ctx.globalAlpha = left;
+        ctx.drawImage(growth.ghost, 0, 0, width, height);
+      }
+      return;
+    }
     // In the game, an end on the far side is named at the edge nearest to it.
     const beyond = [];
     for (const id of game?.ends || []) {
@@ -677,13 +831,279 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       Boolean(game),
     );
     for (const { p, l, t, w, h } of labels) {
-      ctx.globalAlpha = p.important ? 1 : active ? 0.59 : 0.96;
+      ctx.globalAlpha = (p.important ? 1 : active ? 0.59 : 0.96) * names;
       ctx.strokeStyle = '#05070b';
       ctx.lineWidth = 5;
       ctx.strokeText(p.name, l + w / 2, t + h / 2, w - 8);
       ctx.fillStyle = p.focus ? '#fff' : p.important || p.count ? '#e7edf7' : '#bfcfe4';
       ctx.fillText(p.name, l + w / 2, t + h / 2, w - 8);
     }
+    if (parting) {
+      const left = 1 - (performance.now() - parting.began) / 600;
+      if (left > 0) {
+        ctx.globalAlpha = smooth(left);
+        ctx.drawImage(parting.image, 0, 0, width, height);
+        schedule();
+      } else parting = null;
+    }
+  }
+  // Names during the replay. Each keeps its side of the dot for the whole quarter, so
+  // the words travel with the globe and never hop.
+  function captions(now, byId, width, height, size) {
+    const { plan } = growth,
+      b = plan.beats[now.beat];
+    const phone = width < 540;
+    const write = (id, alpha, below, sub = '') => {
+      const p = byId.get(id);
+      if (!p || !p.come) return;
+      alpha *= p.come.lit * smooth((p.z - 0.12) / 0.2);
+      if (alpha < 0.02) return;
+      const name = nodes.get(id).name;
+      const lines = sub ? [name, sub] : [name];
+      const w = Math.max(...lines.map((s) => ctx.measureText(s).width)) / 2 + 8;
+      const x = Math.max(w, Math.min(width - w, p.x));
+      const gap = Math.max(p.radius, 4) + 13;
+      for (const [i, text] of lines.entries()) {
+        const y = below
+          ? p.y + gap + i * (size + 3)
+          : p.y - gap - (lines.length - 1 - i) * (size + 3);
+        ctx.globalAlpha = alpha * (i ? 0.75 : 1);
+        ctx.strokeStyle = '#05070b';
+        ctx.lineWidth = 5;
+        ctx.strokeText(text, x, y);
+        ctx.fillStyle = i ? '#a5b4c6' : '#fff';
+        ctx.fillText(text, x, y);
+      }
+    };
+    if (now.tracing) {
+      const { trace } = plan;
+      const on = now.dim;
+      write(trace.id, on, true);
+      // Name where the trail meets each earlier quarter.
+      for (const id of trace.stops) {
+        const sub = plan.beats.find((x) => x.q === plan.seen.get(id)).name;
+        write(id, on * now.reach(trace.depth.get(id) - 1), growth.below(id, trace.id), sub);
+      }
+      return;
+    }
+    const out = 1 - smooth((now.t - b.start - b.length + 0.45) / 0.45);
+    if (b.pair) {
+      const [later, earlier] = b.pair;
+      const low = growth.below(later, earlier);
+      write(earlier, out * smooth((now.t - b.start - 0.05) / 0.35), !low);
+      write(later, out, low);
+    } else for (const id of b.ids.slice(0, 2)) write(id, out, growth.below(id, b.ids.at(-1)));
+    if (!phone && !growth.grabbed)
+      for (const id of growth.extras(now.beat)) write(id, out * 0.8, true);
+  }
+  // Replay the record from its first quarter. `tell` hears the time on every frame and
+  // `done` runs once, when the replay ends or something else takes over the map.
+  function grow(tell, done) {
+    const plan = planGrowth(nodes);
+    if (!plan) return null;
+    stopGrowth();
+    stopTurning();
+    // Keep a picture of the full globe to fade out as the replay starts.
+    const ghost = picture();
+    globeMode = true;
+    names = 1;
+    highlight(null);
+    focus = group = null;
+    route = [];
+    const path = flight(plan, globe);
+    const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+    const marks = new Map();
+    for (const [id, n] of nodes)
+      if (n.entries.length)
+        marks.set(
+          id,
+          plan.beats.map((b) =>
+            evidence({ entries: n.entries.filter((e) => !(quarterOf(e.when) > b.q)) }),
+          ),
+        );
+    // Fit the globe between the heading and the controls, then ease back to full size.
+    const frameFor = (k) => {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      // On a phone the heading sits above the globe instead of beside it.
+      const top = w <= 610 ? 124 : 26;
+      const full = 0.465 * Math.min(w, h),
+        room = Math.max(60, (h - top - 96) / 2);
+      const zoom = Math.min(1, room / full);
+      const shift = zoom < 1 ? top + room - h / 2 : Math.max(0, top + full - h / 2);
+      return { ...homeCamera(), zoom: zoom + (1 - zoom) * k, panY: shift * (1 - k) };
+    };
+    const look = (t) => {
+      if (!growth.grabbed) view = turn(globe, ...path(t));
+      if (!growth.zoomed) camera = frameFor(smooth((t - plan.settle) / (plan.total - plan.settle)));
+    };
+    const cache = new Map();
+    const middle = (i) => plan.beats[i].start + plan.beats[i].length * 0.55;
+    growth = {
+      plan,
+      marks,
+      still,
+      fine: new Set(plan.beats.flatMap((b) => [...b.fine])),
+      crowded: null,
+      t: 0,
+      ghost,
+      // The visitor has turned the globe, or zoomed it. Leave that part to them.
+      grabbed: false,
+      zoomed: false,
+      playing: true,
+      done,
+      // Whether the first concept sits lower on screen than the second in its quarter.
+      below(a, b) {
+        const key = a + b;
+        if (!cache.has(key)) {
+          const t =
+            plan.trace?.depth.has(a) && plan.trace.id === b
+              ? plan.trace.start + 3
+              : middle(beatAt(plan, plan.born.get(a).at));
+          const v = turn(globe, ...path(t));
+          cache.set(key, v.get(a).y >= v.get(b).y);
+        }
+        return cache.get(key);
+      },
+      // A few more arrivals worth naming, chosen where they won't touch another name.
+      extras(i) {
+        const key = i + ':' + canvas.clientWidth;
+        if (cache.has(key)) return cache.get(key);
+        const b = plan.beats[i],
+          circle = disk(canvas.clientWidth, canvas.clientHeight, frameFor(0));
+        const views = [0.45, 0.7, 0.95].map((k) => turn(globe, ...path(b.start + b.length * k)));
+        const boxes = (id, below) =>
+          views.map((v) => {
+            const p = v.get(id),
+              w = ctx.measureText(nodes.get(id).name).width / 2 + 14;
+            const x = circle.x + p.x * circle.r,
+              y = circle.y + p.y * circle.r + (below ? 20 : -20);
+            return { l: x - w, r: x + w, t: y - 26, b: y + 14, z: p.z };
+          });
+        const taken = b.pair
+          ? [boxes(b.pair[0], this.below(...b.pair)), boxes(b.pair[1], !this.below(...b.pair))]
+          : [];
+        const chosen = [];
+        const size = (id) => nodes.get(id).edges.size + 4 * nodes.get(id).entries.length;
+        for (const id of [...b.ids].sort((x, y) => size(y) - size(x) || x.localeCompare(y))) {
+          if (chosen.length >= 4 || b.pair?.includes(id) || !b.pair || b.fine.has(id)) continue;
+          const mine = boxes(id, true);
+          if (mine.some((m) => m.z < 0.45)) continue;
+          if (
+            taken.some((other) =>
+              other.some(
+                (o, k) => o.l < mine[k].r && o.r > mine[k].l && o.t < mine[k].b && o.b > mine[k].t,
+              ),
+            )
+          )
+            continue;
+          taken.push(mine);
+          chosen.push(id);
+        }
+        cache.set(key, chosen);
+        return chosen;
+      },
+    };
+    // The ordinary view leaves out marks that sit on top of each other. Fade those same
+    // ones as the replay hands over, so nothing blinks out.
+    growth.crowded = crowdedAtRest();
+    const run = growth;
+    let last = null;
+    const show = () => {
+      look(run.t);
+      tell(run.t, beatAt(plan, run.t), run);
+      schedule();
+    };
+    // With reduced motion each quarter is a still picture that waits, then changes.
+    const stills = [
+      ...plan.beats.map((b) => b.start + b.length * 0.86),
+      ...(plan.trace ? [plan.settle - 0.5] : []),
+    ];
+    const step = (time) => {
+      if (growth !== run) return;
+      run.frame = requestAnimationFrame(step);
+      if (last === null) last = time;
+      const dt = Math.min(0.1, (time - last) / 1000);
+      if (still) {
+        if (!run.playing) last = time;
+        else if (time - last > 3000) {
+          last = time;
+          const next = stills.find((s) => s > run.t + 0.01);
+          if (!next) return stopGrowth();
+          run.t = next;
+          show();
+        }
+        return;
+      }
+      last = time;
+      if (!run.playing) return;
+      run.t += dt;
+      if (run.t >= plan.total) return stopGrowth(true);
+      show();
+    };
+    if (still) run.t = stills[0];
+    show();
+    run.frame = requestAnimationFrame(step);
+    return {
+      plan,
+      get time() {
+        return run.t;
+      },
+      get playing() {
+        return run.playing;
+      },
+      play(on) {
+        run.playing = on;
+        schedule();
+      },
+      seek(t) {
+        run.t = still
+          ? stills.reduce((a, b) => (Math.abs(b - t) < Math.abs(a - t) ? b : a))
+          : Math.max(0, Math.min(plan.total - 0.01, t));
+        run.grabbed = run.zoomed = false;
+        show();
+      },
+      // Cut short, it fades to the view the page opens with.
+      stop: () => stopGrowth(false, true),
+    };
+  }
+  function crowdedAtRest() {
+    const width = canvas.clientWidth,
+      height = canvas.clientHeight;
+    const all = hemisphere(globe, disk(width, height, homeCamera()));
+    for (const p of all) Object.assign(p, metrics.get(p.id));
+    const kept = new Set(resolveDetail(all).map((p) => p.id));
+    return new Set(all.filter((p) => !kept.has(p.id)).map((p) => p.id));
+  }
+  function picture() {
+    const copy = canvas.cloneNode();
+    if (canvas.width && canvas.height) copy.getContext('2d').drawImage(canvas, 0, 0);
+    return copy;
+  }
+  function stopGrowth(finished = false, reset = finished) {
+    if (!growth) return;
+    const { done, frame: ticking, grabbed, zoomed, still } = growth;
+    if (!finished && !still) parting = { image: picture(), began: performance.now() };
+    // A tap that ends the replay shouldn't also open the dot that was under it.
+    projected = [];
+    labels = [];
+    lines = [];
+    cancelAnimationFrame(ticking);
+    growth = null;
+    if (!zoomed) camera = homeCamera();
+    if (reset && !grabbed) view = globe;
+    // Names come back gently after the replay.
+    names = finished ? 0 : 1;
+    const began = performance.now();
+    const fade = (time) => {
+      if (growth || names >= 1) return;
+      names = Math.min(1, Math.max(0, (time - began) / 600));
+      schedule();
+      if (names < 1) requestAnimationFrame(fade);
+    };
+    if (finished) requestAnimationFrame(fade);
+    schedule();
+    done(finished);
   }
   function hit(x, y) {
     const label = labels.find((b) => x >= b.l && x <= b.l + b.w && y >= b.t && y <= b.t + b.h);
@@ -713,6 +1133,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     const selected = projected.find((p) => p.id === focus);
     x ??= selected?.x ?? canvas.clientWidth / 2;
     y ??= selected?.y ?? canvas.clientHeight / 2;
+    if (growth) growth.zoomed = true;
     const next = Math.max(0.5, Math.min(16, camera.zoom * f));
     const step = next / camera.zoom;
     camera.panX += (x - canvas.clientWidth / 2 - camera.panX) * (1 - step);
@@ -729,6 +1150,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     }
   }
   function home() {
+    stopGrowth();
     stopTurning();
     camera = homeCamera();
     view = globe;
@@ -765,11 +1187,12 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     const x = e.offsetX,
       y = e.offsetY;
     if (!p) {
-      if (!pointers.size && e.pointerType !== 'touch') highlight(hit(x, y));
+      if (!pointers.size && !growth && e.pointerType !== 'touch') highlight(hit(x, y));
       return;
     }
     if (!p.moved && Math.hypot(x - p.startX, y - p.startY) < 4) return;
     p.moved = true;
+    if (growth) growth[p.pan ? 'zoomed' : 'grabbed'] = true;
     highlight(null);
     if (pointers.size === 2) {
       const old = pinch();
@@ -813,6 +1236,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     if (delta) {
       e.preventDefault();
       stopTurning();
+      if (growth) growth.grabbed = true;
       rotate(...delta);
       schedule();
     }
@@ -825,7 +1249,9 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   return {
     home,
     scale,
+    grow,
     mode(useGlobe) {
+      stopGrowth();
       if (globeMode === useGlobe) return;
       globeMode = useGlobe;
       home();
@@ -847,6 +1273,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     // Selection is a highlight when the concept is in view. One on the far side
     // is turned to the front first. Dock details away from where the point ends up.
     set(id, trail = [], members = null) {
+      stopGrowth();
       group = members;
       focus = id;
       route = trail;
