@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <title>What is unfolding? A neutrino physics demo | Joseph Bailey</title>
+  <meta name="description" content="See how physicists undo detector blur in a neutrino measurement, and why a total that matches to one percent can still be wrong. Drag the slider to try it.">
+  <link rel="canonical" href="https://josephrbailey.com/unfolding/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Joseph Bailey">
+  <meta property="og:title" content="Right total, wrong answer">
+  <meta property="og:description" content="See how physicists undo detector blur in a neutrino measurement, and why a total that matches to one percent can still be wrong. Drag the slider to try it.">
+  <meta property="og:url" content="https://josephrbailey.com/unfolding/">
+  <meta property="og:image" content="https://josephrbailey.com/img/share/unfolding.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Right total, wrong answer: two curves of muon momentum, the truth and a guess with the same total but a different shape.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f9f8f3">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../try-next.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="home" href="../index.html">Joseph Bailey</a>
+  </header>
+
+  <main>
+    <h1>Right total, wrong answer</h1>
+    <p class="lede">Why matching a neutrino measurement to one percent can mean very little.</p>
+
+    <section aria-labelledby="s1">
+      <h2 id="s1"><span>1</span>Unfolding undoes the detector’s blur</h2>
+      <p>The detector misses some events and records others at slightly the wrong momentum. Unfolding corrects a simulation’s guess with what the detector recorded. The events are made up, so we can check it. Drag the slider.</p>
+      <div class="slider">
+        <label for="steps">Unfolding steps</label>
+        <input id="steps" type="range" min="0" step="1" value="0">
+        <output id="steps-value" for="steps">0</output>
+      </div>
+      <figure>
+        <svg id="unfold-plot" viewBox="0 0 900 336" role="img" aria-label="The true muon momentum spectrum, what the detector recorded, and the unfolded estimate"></svg>
+      </figure>
+      <div class="numbers" aria-live="polite">
+        <div><strong id="n-total">&nbsp;</strong><span>total, compared with the truth</span></div>
+        <div><strong id="n-worst">&nbsp;</strong><span>the worst point is off by</span></div>
+      </div>
+      <p class="note" id="note"></p>
+    </section>
+
+    <section aria-labelledby="s2">
+      <h2 id="s2"><span>2</span>So which result would you trust?</h2>
+      <p>Both measure the same spectrum. Pick the one closer to the truth.</p>
+      <div class="cards">
+        <button type="button" class="card" data-pick="a"><span>Result A</span><strong id="t-a">&nbsp;</strong><small>total, compared with the truth</small><em id="w-a" hidden></em></button>
+        <button type="button" class="card" data-pick="b"><span>Result B</span><strong id="t-b">&nbsp;</strong><small>total, compared with the truth</small><em id="w-b" hidden></em></button>
+      </div>
+      <div class="reveal" id="reveal" hidden>
+        <figure>
+          <svg id="trap-plot" viewBox="0 0 900 316" role="img" aria-label="Each result divided by the truth, bin by bin"></svg>
+        </figure>
+        <p class="verdict" id="verdict" aria-live="polite"></p>
+        <p class="moral">A total is one number. A measurement is a shape.</p>
+        <p class="real">In my MINERvA work, the total matches the published cross section to 1% (ratio 1.009). The real test was one slice, or bin, at a time: 88.8% of 205 bins agree within 10%.</p>
+      </div>
+    </section>
+    <section aria-labelledby="s3">
+      <h2 id="s3"><span>3</span>Binned or unbinned</h2>
+      <p>Most methods sort events into bins before they start. OmniFold keeps each event, so the bins can come later. Try narrower bins.</p>
+      <div class="bins" role="group" aria-label="Number of bins">
+        <button type="button" data-bins="14" aria-pressed="true">14 bins</button>
+        <button type="button" data-bins="50" aria-pressed="false">50 bins</button>
+      </div>
+      <figure>
+        <svg id="bins-plot" viewBox="0 0 900 336" role="img" aria-label="Truth, a binned unfolding fixed at 14 bins, and an unbinned unfolding drawn at the chosen number of bins"></svg>
+      </figure>
+      <p class="note" id="bins-note"></p>
+    </section>
+
+    <a class="try-next" href="../hidden-planet/index.html">
+      <svg viewBox="0 0 88 58" aria-hidden="true"><rect width="88" height="58" fill="#0d1526"/><ellipse cx="44" cy="29" rx="27" ry="17" fill="none" stroke="#dfe7f1" stroke-opacity=".35" stroke-dasharray="2 4"/><circle cx="44" cy="29" r="4.5" fill="#f5c56a"/><g fill="#dfe7f1"><circle cx="18.6" cy="23.2" r="1.9"/><circle cx="22.4" cy="18.8" r="1.9"/><circle cx="28.1" cy="15.2" r="1.9"/><circle cx="35.2" cy="12.9" r="1.9"/><circle cx="43.1" cy="12.0" r="1.9"/><circle cx="51.0" cy="12.6" r="1.9"/><circle cx="58.3" cy="14.6" r="1.9"/><circle cx="64.4" cy="17.8" r="1.9"/></g></svg>
+      <span><small>Try next</small><strong>Is there another planet?</strong></span>
+      <span class="try-next-open" aria-hidden="true">Open →</span>
+    </a>
+  </main>
+
+  <footer>
+    <p>Synthetic events with a MINERvA-like detector, unfolded in your browser. The unbinned result uses OmniFold-style reweighting with a small classifier. The binned one uses iterative Bayesian unfolding.</p>
+    <p class="links">
+      <a href="../index.html#minerva-omnifold">The research</a>
+      <a href="../papers/neutrino-unfolding.pdf">Physics 191 review (PDF)</a>
+      <a href="https://arxiv.org/abs/1911.09107">OmniFold method ↗</a>
+    </p>
+  </footer>
+  <noscript><p class="noscript">This page needs JavaScript for its plots.</p></noscript>
+</body>
+</html>
