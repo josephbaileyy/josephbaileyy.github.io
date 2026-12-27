@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>compare</title><style>body{margin:0;padding:18px 22px;background:#e4e1d8;font:600 17px/1.3 -apple-system,Helvetica,Arial,sans-serif;color:#1b1b1a}.g{display:grid;gap:14px 26px;justify-content:start;align-items:start}figure{margin:0}figcaption{margin:0 0 7px}iframe{border:0;border-radius:8px;background:#fff;display:block}</style><body><div class="g"></div><script>
+// compare.html?s=row or ?s=demos : before and after pictures.
+const q=new URLSearchParams(location.search),wait=ms=>new Promise(r=>setTimeout(r,ms)),g=document.querySelector('.g');
+const steps={'case-explorer/':['#s-yes','#s-remind-button','#s-most'],'hidden-planet/':['#go-model','#add-six','#lock-six','#add-sixty','#lock-sixty']};
+const demos=[['unfolding/','Neutrino demo'],['hidden-planet/','Planet demo'],['case-explorer/','Agent demo']];
+const row=q.get('s')==='row';
+const list=row?[['before',1100,190,'','Before'],['before',390,190,'','Before, on a phone'],['after',1100,190,'','After'],['after',390,190,'','After, on a phone']]
+ :['before','after'].flatMap(v=>demos.map(([p,n])=>[v,q.get('w')||390,v==='before'?330:470,p,(v==='before'?'Before: ':'After: ')+n.toLowerCase()]));
+g.style.gridTemplateColumns=`repeat(${row?2:3},max-content)`;
+let left=list.length;
+for(const [v,w,h,p,name] of list){const F=document.createElement('figure'),c=document.createElement('figcaption'),f=document.createElement('iframe');c.textContent=name;f.setAttribute('aria-hidden','true');f.width=w;f.height=h;f.src=v+'/'+p+'index.html'+(row?'#projects':'');
+f.onload=async()=>{f.onload=null;const d=f.contentDocument,s=new f.contentWindow.CSSStyleSheet();s.replaceSync('::-webkit-scrollbar{display:none}');d.adoptedStyleSheets=[...d.adoptedStyleSheets,s];
+if(!row){await wait(2500);for(const id of steps[p]||[]){let b;for(let i=0;i<60&&!((b=d.querySelector(id))&&b.offsetParent&&!b.disabled);i++)await wait(250);b&&b.click();await wait(1200)}await wait(1500);d.documentElement.scrollTop=1e6}
+if(!--left)document.title='all ready'};F.append(c,f);g.append(F)}</script></body>

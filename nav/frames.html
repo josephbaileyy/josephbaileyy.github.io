@@ -4,5 +4,5 @@ const q=new URLSearchParams(location.search), wait=ms=>new Promise(r=>setTimeout
 const steps={'case-explorer/':['#s-yes','#s-remind-button','#s-most'],'hidden-planet/':['#go-model','#add-six','#lock-six','#add-sixty','#lock-sixty'],'unfolding/':['[data-pick=a]']};
 for(const w of q.get('w').split(','))for(const v of q.get('v').split(',')){const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.width=w;f.height=q.get('h')||844;const p=q.get('p')||'';f.src=v+'/'+p+'index.html'+(q.get('x')||'');
 f.onload=async()=>{f.onload=null;const d=f.contentDocument,s=new f.contentWindow.CSSStyleSheet();s.replaceSync('::-webkit-scrollbar{display:none}');d.adoptedStyleSheets=[...d.adoptedStyleSheets,s];
-if(q.get('play'))for(const id of steps[p]||[]){let b;for(let i=0;i<40&&!((b=d.querySelector(id))&&b.offsetParent&&!b.disabled);i++)await wait(250);b&&b.click();await wait(700)}
+if(q.get('play'))await wait(2500);if(q.get('play'))for(const id of steps[p]||[]){let b;for(let i=0;i<40&&!((b=d.querySelector(id))&&b.offsetParent&&!b.disabled);i++)await wait(250);b&&b.click();await wait(700)}
 const t=q.get('at')&&d.querySelector(q.get('at'));if(t){await wait(900);t.scrollIntoView({block:'center'})}document.title='ready '+w+v+' '+(d.documentElement.scrollWidth-f.clientWidth)};document.body.append(f)}</script></body>
