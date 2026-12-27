@@ -37,6 +37,17 @@ function titleLink(text, target) {
   return `<a class="title-link" href="${escape(target.href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(text)}</a>`;
 }
 
+// A sentence that may name something worth opening: [DUNE](https://…) becomes a link.
+function prose(text) {
+  return String(text)
+    .split(/(\[[^\]]+\]\([^)\s]+\))/)
+    .map((part) => {
+      const [, label, href] = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/) ?? [];
+      return href ? link({ href, label }) : escape(part);
+    })
+    .join('');
+}
+
 function points(items = []) {
   return items.length
     ? `<ul class="entry-points">${items.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>`
@@ -50,9 +61,22 @@ function links(items) {
 const lead = {
   title: 'Measuring how neutrinos hit atoms',
   brief:
-    'Neutrinos slip through almost everything, so big experiments like DUNE need to know what happens when one does hit an atom. I measure that with machine learning (OmniFold), using data from Fermilab’s MINERvA detector.',
+    'Neutrinos slip through almost everything, so big experiments like [DUNE](https://lbnf-dune.fnal.gov/) (Deep Underground Neutrino Experiment) need to know what happens when one does hit an atom. I measure that with data from Fermilab’s [MINERvA](https://minerva.fnal.gov/) detector. The detector blurs what it sees, so I use OmniFold, a machine-learning unfolding method, to estimate what really happened.',
   meta: 'Advised by Prof. Benjamin Nachman · presented to the MINERvA collaboration · analysis note in preparation',
 };
+
+// What the cross section means: a proton or neutron is this big a target to a neutrino, so
+// nearly every neutrino passes straight through. It shows the idea, not the number, so it
+// stays right when the result changes. The label under it says the same in words, and screen
+// readers get the name written in the picture from `name`.
+const crossSectionFigure = (() => {
+  const [x, y, gap] = [140, 38, 13];
+  const rows = [-2, -1, 0, 1, 2].map((row) => {
+    const end = row ? 300 : x - 7;
+    return `M0 ${y + row * gap}H${end}m-5-4 5 4-5 4`;
+  });
+  return `<svg class="cross-section" viewBox="0 0 304 98" aria-hidden="true"><circle cx="${x}" cy="${y}" r="36" class="nucleon"/><path d="${rows.join('')}" class="neutrinos"/><path d="M${x} ${y}h62" class="target-line"/><circle cx="${x}" cy="${y}" r="5" class="target"/><text x="${x + 68}" y="${y + 4.5}" class="target-label">cross section</text><text x="0" y="92">neutrinos</text><text x="${x}" y="92" text-anchor="middle">proton or neutron</text><text x="304" y="92" text-anchor="end">not to scale</text></svg>`;
+})();
 
 // One real figure per project. The cards for earlier research are a title, a figure and a
 // description in Joseph's own words.
@@ -60,16 +84,24 @@ const researchVisuals = {
   'minerva-omnifold': {
     stats: [
       {
+        // 3.069e-38 in the analysis note, against 3.039e-38 published: the ratio is 1.010.
+        value: '3.07 × 10<sup>−38</sup> cm²',
+        name: 'Cross section',
+        figure: crossSectionFigure,
+        label:
+          'how big a proton or neutron looks to a neutrino, 1% above MINERvA’s published total',
+      },
+      {
         value: '95.1%',
         label: 'of 205 results land within 10% of MINERvA’s published ones',
       },
       {
-        // 3.069e-38 in the analysis note, against 3.039e-38 published: the ratio is 1.010.
-        value: '3.07 × 10<sup>−38</sup> cm²',
+        // Two muon momentum components, available energy, three-momentum transfer and
+        // hadronic invariant mass. The published result has the first two.
+        value: '5 variables',
         label:
-          'how big a target each proton or neutron is to a neutrino, 1% above MINERvA’s published total',
+          'measured together for each collision, up from 2 in MINERvA’s published result (in progress)',
       },
-      { value: '5', label: 'properties of each collision measured together, in progress' },
     ],
   },
   'x17-bump-hunting': {
@@ -148,10 +180,10 @@ const unfoldingTracks = [
   [50, -14],
 ];
 const unfoldingStages = [
-  // Title, colour, blur (Gaussian standard deviation) in the wide layout.
-  ['Underlying physics', '#373833', 0],
-  ['Detector measurement', '#98795a', 6],
-  ['Unfolded estimate', '#2b5d86', 1.2],
+  // Title, colour, blur (Gaussian standard deviation) in the wide layout, plain meaning.
+  ['Underlying physics', '#373833', 0, 'what really happened'],
+  ['Detector measurement', '#98795a', 6, 'what we measured'],
+  ['Unfolded estimate', '#2b5d86', 1.2, 'what we think happened'],
 ];
 
 function unfoldingSchematic(layout = 'wide') {
@@ -173,7 +205,7 @@ function unfoldingSchematic(layout = 'wide') {
     })
     .join('');
   const panels = unfoldingStages
-    .map(([title, color, blur], k) => {
+    .map(([title, color, blur, meaning], k) => {
       const path = ([dx, dy], i) =>
         `<path data-track="${i}" d="M${x} ${y}l${dx * scale} ${dy * scale}"/>`;
       const lines =
@@ -183,28 +215,36 @@ function unfoldingSchematic(layout = 'wide') {
               .join('')
           : unfoldingTracks.map(path).join('');
       const tracks = `<g data-stage="${k}"${blur && k < 2 ? ` filter="url(#${filterId(k)})"` : ''} stroke="${color}" stroke-width="${wide ? 3 : 2.6}" stroke-linecap="round" fill="none">${lines}<circle cx="${x}" cy="${y}" r="4.5" fill="${color}" stroke="none"/></g>`;
+      const words = (at, first, anchor = '') =>
+        `<text x="${at}" y="${first}"${anchor} class="stage-title">${title}</text><text x="${at}" y="${first + 18}"${anchor}>${meaning}</text>`;
       return wide
-        ? `<g transform="translate(${k * 255} 0)">${tracks}<text x="120" y="188" text-anchor="middle">${title}</text></g>`
-        : `<g transform="translate(0 ${k * 112})">${tracks}<text x="8" y="55">${title}</text></g>`;
+        ? `<g transform="translate(${k * 255} 0)">${tracks}${words(120, 184, ' text-anchor="middle"')}</g>`
+        : `<g transform="translate(0 ${k * 112})">${tracks}${words(8, 46)}</g>`;
     })
     .join('');
   const arrows = wide
     ? '<path d="M238 86h14m-5-5 5 5-5 5M493 86h14m-5-5 5 5-5 5" fill="none" stroke="#98795a" stroke-width="2"/>'
     : '<path d="M252 97v12m-5-5 5 5 5-5M252 209v12m-5-5 5 5 5-5" fill="none" stroke="#98795a" stroke-width="2"/>';
-  return `<svg class="unfold-${layout}" data-unfolding-motion data-origin="${x} ${y}" data-scale="${scale}" viewBox="${wide ? '0 0 760 200' : '0 0 340 324'}" role="img" aria-label="Particle tracks: sharp, blurred by the detector, then sharpened again by unfolding"><defs>${filters}</defs>${panels}${arrows}</svg>`;
+  return `<svg class="unfold-${layout}" data-unfolding-motion data-origin="${x} ${y}" data-scale="${scale}" viewBox="${wide ? '0 0 760 210' : '0 0 340 324'}" aria-hidden="true"><defs>${filters}</defs>${panels}${arrows}</svg>`;
 }
+
+// For screen readers, in the figure's own words. The pictures sit inside the demo link, so
+// they are hidden there and the link is read as its caption alone.
+const unfoldingCaption = `The same particle tracks three times. ${unfoldingStages
+  .map(([title, , , meaning]) => `${title}: ${meaning}`)
+  .join('. ')}. The detector blurs the tracks, and unfolding makes them nearly sharp again.`;
 
 function researchLead(id) {
   const item = research.find((record) => record.id === id);
   const { stats } = researchVisuals[id];
   return `<article id="${id}" class="research-lead">
-      <figure class="research-visual research-visual--lead"><a class="research-frame unfolding-link" id="unfolding-explanation" href="./unfolding/">${unfoldingSchematic('wide')}${unfoldingSchematic('tall')}<span class="preview-caption">What is unfolding? Try the interactive demo →</span></a><figcaption class="visually-hidden">The detector blurs what happened; unfolding estimates it back.</figcaption></figure>
+      <figure class="research-visual research-visual--lead"><a class="research-frame unfolding-link" id="unfolding-explanation" href="./unfolding/">${unfoldingSchematic('wide')}${unfoldingSchematic('tall')}<span class="preview-caption">What is unfolding? Try the demo →</span></a><figcaption class="visually-hidden">${unfoldingCaption}</figcaption></figure>
       <header class="entry-heading"><h3>${titleLink(lead.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
       <div class="research-summary">
-        <p>${escape(lead.brief)}</p>
+        <p>${prose(lead.brief)}</p>
         <p class="research-meta">${escape(lead.meta)}</p>
       </div>
-      <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd>${stat.value}</dd></div>`).join('')}</dl>
+      <dl class="research-stats">${stats.map((stat) => `<div><dt>${stat.name ? `<span class="visually-hidden">${escape(stat.name)}: </span>` : ''}${stat.figure ?? ''}${escape(stat.label)}</dt><dd>${stat.value}</dd></div>`).join('')}</dl>
       ${links(researchEvidence(id, item))}
       ${observatoryCard()}
     </article>`;

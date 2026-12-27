@@ -142,7 +142,13 @@ describe('v4 production output', () => {
     expect(html).not.toContain('id="unfolding-machine"');
     expect(html).toContain('What is unfolding?');
     for (const page of [html, about]) expect(page).not.toContain('eyebrow');
-    expect(html).toContain('Try the interactive demo');
+    expect(html).toContain('Try the demo');
+    // The lead entry explains its own terms, and links in its text come out as links.
+    expect(html).toMatch(/<a href="https:\/\/lbnf-dune\.fnal\.gov\/"[^>]*>DUNE<\/a> \(Deep Under/);
+    expect(html).toContain('a machine-learning unfolding method');
+    expect(html).toContain('My class paper on OmniFold (Physics 191, PDF)');
+    expect(html).toContain('class="cross-section"');
+    expect(html).not.toMatch(/\]\(https?:/);
     expect(html).toContain('href="./case-explorer/"');
     expect(html).toContain('Open the Case Explorer');
     expect(html).not.toContain('Details and links');
