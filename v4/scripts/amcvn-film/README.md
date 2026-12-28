@@ -23,6 +23,9 @@ light, so the simulation doesn't show why AM CVn has two. The light's taller pea
 with the simulation's. The stream falls from the companion's tip along the path gravity gives
 it, until the simulated disc brakes it.
 
+**Exaggerated.** The card's caption says only that some features are. They are the disc's oval
+shape (0.25 against 0.04) and the changes in the light (the real ones are 3%).
+
 **Chosen for looks.** The colors (the real disc is blue-white all over, and the companion's
 color has never been measured), the companion's surface and how far its gas reaches out, how
 wide the stream is, which way it all turns and leans, and the clumps the specks start in and how

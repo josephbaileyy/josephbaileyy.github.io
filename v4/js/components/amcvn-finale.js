@@ -25,7 +25,7 @@ const HOLD = 350; // ms on it
 const OPEN = 2600; // ms for the circle to open and the star to come near
 export const FINALE = APPEAR + HOLD + OPEN;
 const SMALL = 0.125; // size of the film then
-const CAPTION = 'Simulated disc, more oval than the real one.';
+const CAPTION = 'An illustration with exaggerated features.';
 
 const clamp = (u) => Math.max(0, Math.min(1, u));
 const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
