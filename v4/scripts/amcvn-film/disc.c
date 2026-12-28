@@ -3,27 +3,26 @@
 // sound speed, as in Murray 1996 (MNRAS 279, 402). gas.py turns the result into maps.
 //
 //   gcc -O3 -march=native -ffast-math -fopenmp disc.c -o disc -lm
-//   ./disc 0.12 0.045 0.014 12000 90 74 5 1 run 1.0
+//   ./disc 0.12 0.043 0.0115 18000 80 66 3 1 run 1.1 0.0029
 //
 // Arguments: mass ratio, sound speed, smoothing length, parcels at the start, orbits to run,
 // orbit to start recording at, steps between new parcels at the companion's tip, random seed,
-// name of the output, artificial viscosity. Units: the stars' distance, their total mass
-// times G, and 2 pi for one orbit. The gas is hotter than the real disc's (a sound speed of
-// 0.045 against about 0.015), as such simulations usually are, so its arms open wider. By
-// orbit 45 the disc has stopped growing more oval, at an eccentricity of 0.34. That is more
-// than the 0.04 measured in AM CVn (Roelofs et al. 2006); while it still grows, near 0.15,
-// the heat peaks once a cycle, not twice.
+// name of the output, artificial viscosity, time step. Units: the stars' distance, their total
+// mass times G, and 2 pi for one orbit. The gas is hotter than the real disc's (a sound speed of
+// 0.043 against about 0.015), as such simulations usually are, so its arms open wider. The disc
+// starts out nearly round and turns oval by itself from about orbit 45; over the recorded orbits
+// its eccentricity averages 0.25, against the 0.04 measured in AM CVn (Roelofs et al. 2006).
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
 #include <omp.h>
-#define MAXN 90000
+#define MAXN 200000
 static double x[MAXN],y[MAXN],vx[MAXN],vy[MAXN],ax[MAXN],ay[MAXN],rho[MAXN],heat[MAXN];
 static int cellOf[MAXN],start[400*400+2],list[MAXN];
 static double sx[MAXN],sy[MAXN],su[MAXN],sv[MAXN],sr[MAXN];
 int N;double q,c,h,mu,M1,M2,alpha=1.0,mp;
-#define G 160
+#define G 200
 static double lo=-0.8,cw;
 static void sortc(){int nc=G*G;memset(start,0,sizeof(int)*(nc+2));
  for(int i=0;i<N;i++){int a=(int)((x[i]-lo)/cw),b=(int)((y[i]-lo)/cw);if(a<0)a=0;if(a>=G)a=G-1;if(b<0)b=0;if(b>=G)b=G-1;cellOf[i]=b*G+a;start[cellOf[i]+1]++;}
@@ -59,7 +58,7 @@ int main(int n,char**v){
  while(N<N0){double r=sqrt(rin*rin+drand48()*(rout*rout-rin*rin)),f=2*M_PI*drand48();if(drand48()>pow(rin/r,.35))continue; double w=sqrt(M1/r);
   x[N]=r*cos(f)-mu;y[N]=r*sin(f);vx[N]=-w*sin(f)*(1-0.0);vy[N]=w*cos(f)-mu; /* seed eccentricity*/ vx[N]+=-e0*w*sin(f)*0;vy[N]+=e0*w*.5*(r/rout);N++;}
  double L=0.3,H=.95;for(int i=0;i<60;i++){double m=(L+H)/2;if(-1/(m*m)+q/((1-m)*(1-m))+(1+q)*(m-mu)>0)H=m;else L=m;}double tip=L-mu;
- double dt=.0034,t=0,T=orb*2*M_PI;long s=0;long lost=0;double snap=2*M_PI/48;double nexts=rec*2*M_PI;
+ double dt=n>11?atof(v[11]):.0034,t=0,T=orb*2*M_PI;long s=0;long lost=0;double snap=2*M_PI/48;double nexts=rec*2*M_PI;
  forces(0);
  while(t<T){
   #pragma omp parallel for

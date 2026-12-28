@@ -15,7 +15,7 @@ const FILM = './img/research/amcvn.mp4';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const CARD = { width: 480, height: 280 };
-const VIEW = { x: 240, y: 116 }; // the middle of the disc in the film
+const VIEW = { x: 240, y: 105 }; // the middle of the disc in the film
 const TRACK = { left: 60, right: 420, top: 228, bottom: 246 }; // where the curve comes to rest
 const FIRST = 13; // radius of the circle when it shows the star
 const WHOLE = 330; // radius at which it is wider than the card

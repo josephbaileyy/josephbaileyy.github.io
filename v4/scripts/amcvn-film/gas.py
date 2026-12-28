@@ -1,15 +1,16 @@
-"""Get film.cpp's three inputs ready: gas.f32, stars.f32 and level.f32.
+"""Get film.cpp's three inputs ready: flow.f32, stars.f32 and level.f32.
 
 Usage: python gas.py <run> (reads <run>.bin, from disc.c). Needs numpy, scipy and Pillow.
 
-gas.f32: the simulated disc. The snapshots are sorted by where the companion is relative to
-the disc's long side, which is the clock the light keeps, and averaged into 48 maps of one
-cycle that turn with the stars. Each has 512 angles by 192 distances from the white dwarf
-(0.04 to 0.66 of the stars' distance, evenly in the logarithm), and says how much gas is
-there and how much more than usual for its distance it is being heated. stars.f32: the stars
-of Joseph's image, as place and color. level.f32: his fitted light curve, from 0 to 1.
+flow.f32: the simulated gas. The snapshots are sorted by where the companion is relative to the
+disc's long side, which is the clock the light keeps, and averaged into 48 maps of one cycle that
+turn with the stars. Each has 256 angles by 128 distances from the white dwarf (0.05 to 0.70 of
+the stars' distance, evenly in the logarithm), and says how much gas is there, how much more than
+usual for its distance it is being heated, how fast it drifts outwards and how fast it goes round.
+stars.f32: the stars of Joseph's image, as place and color. level.f32: his fitted light curve,
+from 0 to 1.
 
-Prints the disc's shape, the period of its light and how the heat runs through a cycle.
+Prints how oval the disc is, the period of its light and how the heat runs through a cycle.
 """
 import re
 import struct
@@ -18,9 +19,10 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter
+from scipy.ndimage import gaussian_filter, maximum_filter
 
-FRAMES, SIZE, REACH = 48, 144, 0.70
+PHASES, ANGLES, RADII = 48, 256, 128
+INNER, OUTER = np.log(0.05), np.log(0.70)
 RATIO = 0.12
 MU, MASS = RATIO / (1 + RATIO), 1 / (1 + RATIO)
 
@@ -41,44 +43,56 @@ oval = []  # points to the disc's short side; its length is how oval the disc is
 for t, x, y, u, v, heat in snaps:
     r, spin = np.hypot(x, y), x * v - y * u
     outer = (r > 0.25) & (r < 0.5)
-    oval.append([np.mean((v * spin / MASS - x / r)[outer]), np.mean((-u * spin / MASS - y / r)[outer])])
+    along, across = v * spin / MASS - x / r, -u * spin / MASS - y / r
+    oval.append([np.mean(along[outer]), np.mean(across[outer])])
 oval = np.array(oval)
 times = np.array([snap[0] for snap in snaps])
 turn, first = np.polyfit(times, np.unwrap(np.arctan2(oval[:, 1], oval[:, 0])), 1)
 phase = ((times - (turn * times + first + np.pi)) / (2 * np.pi)) % 1
 print(f"{len(snaps)} snapshots, eccentricity {np.hypot(*oval.T).mean():.3f}")
 print(f"light's period is {100 * turn / (1 - turn):.2f}% longer than the orbit (AM CVn: 2.2%)")
-for name, inside in (("whole disc", 0), ("beyond 0.2", 0.2)):
-    total = np.array([heat[np.hypot(x, y) > inside].sum() for _, x, y, _, _, heat in snaps])
-    parts = [total[(phase * 16).astype(int) == i].mean() / total.mean() for i in range(16)]
-    print(name, "heat through a cycle:", " ".join(f"{part:.2f}" for part in parts))
+total = np.array([heat.sum() for *_, heat in snaps])
+parts = [total[(phase * 16).astype(int) == i].mean() / total.mean() for i in range(16)]
+print("heat through a cycle:", " ".join(f"{part:.2f}" for part in parts))
 
-gas, hot = np.zeros((2, FRAMES, SIZE, SIZE))
-share = np.zeros(FRAMES)
-edges = np.linspace(-REACH, REACH, SIZE + 1)
-for (t, x, y, _, _, heat), at in zip(snaps, phase):
-    across, along = (y * np.cos(t) - x * np.sin(t)), (x * np.cos(t) + y * np.sin(t))
-    here, _, _ = np.histogram2d(across, along, [edges, edges])
-    warm, _, _ = np.histogram2d(across, along, [edges, edges], weights=heat)
-    f = int(at * FRAMES)
-    for frame, part in ((f, 1 - at * FRAMES + f), ((f + 1) % FRAMES, at * FRAMES - f)):
-        share[frame] += part
-        gas[frame] += part * here
-        hot[frame] += part * warm
+# Every parcel is shared between the grid points round it: gas, heat, drift, turn rate.
+sums = np.zeros((4, PHASES, ANGLES, RADII))
+share = np.zeros(PHASES)
+for (t, x, y, u, v, heat), at in zip(snaps, phase):
+    r = np.hypot(x, y)
+    a = ((np.arctan2(y, x) - t) / (2 * np.pi)) % 1 * ANGLES
+    far = (np.log(r) - INNER) / (OUTER - INNER) * (RADII - 1)
+    inside = (far >= 0) & (far < RADII - 1)
+    a, far, r, x, y, u, v, heat = (z[inside] for z in (a, far, r, x, y, u, v, heat))
+    values = (1, heat, (x * u + y * v) / r, (x * v - y * u) / r**2 - 1)
+    a0, f0 = a.astype(int), far.astype(int)
+    p0 = int(at * PHASES)
+    for p, part in ((p0, 1 - at * PHASES + p0), (p0 + 1, at * PHASES - p0)):
+        share[p % PHASES] += part
+        for da, wa in ((0, 1 - a + a0), (1, a - a0)):
+            for df, wf in ((0, 1 - far + f0), (1, far - f0)):
+                cell = ((a0 + da) % ANGLES) * RADII + f0 + df
+                for k, value in enumerate(values):
+                    found = np.bincount(cell, part * wa * wf * value, ANGLES * RADII)
+                    sums[k, p % PHASES] += found.reshape(ANGLES, RADII)
 assert share.min() > 1, "record for longer: some frames are empty"
-soft = dict(sigma=(1, 1.5, 1.5), mode=("wrap", "nearest", "nearest"))
-gas = gaussian_filter(gas / share[:, None, None], **soft)
-hot = gaussian_filter(hot / share[:, None, None], **soft)
+sums /= share[None, :, None, None]
+round_ = dict(mode=("wrap", "wrap", "nearest"))
+sums = np.array([gaussian_filter(one, (1.0, 1.6, 1.3), **round_) for one in sums])
+smooth = [gaussian_filter(one, (2, 5, 3), **round_) for one in sums]
 
-r = np.geomspace(0.04, 0.66, 192)
-angle, far = np.meshgrid(np.arange(512) / 512 * 2 * np.pi, r, indexing="ij")
-at = [(side / REACH + 1) / 2 * SIZE - 0.5 for side in (far * np.sin(angle), far * np.cos(angle))]
-gas, hot = [np.array([map_coordinates(m, at, order=1) for m in maps]) for maps in (gas, hot)]
+r = np.exp(np.linspace(INNER, OUTER, RADII))
+circle = np.sqrt(MASS) * r**-1.5 - 1  # a circular orbit's turn rate, where there is no gas
+few = 0.02 * np.median(sums[0][:, :, (r > 0.2) & (r < 0.35)])
+rate = (smooth[3] + few * circle) / (smooth[0] + few)
+drift = smooth[2] / (smooth[0] + few) * np.clip((r - 0.05) / 0.05, 0, 1)
+gas = sums[0] / r**2
 gas /= np.percentile(gas[:, :, (r > 0.15) & (r < 0.35)], 70)
+hot = sums[1] / r**2
 usual = hot.mean((0, 1))
 extra = np.clip((hot - 1.05 * usual) / (usual + 0.12 * np.interp(0.3, r, usual)), 0, None)
 extra = 1 - np.exp(-0.55 * extra * np.clip(gas / 0.12, 0, 1))
-np.stack([gas, extra], -1).astype("f4").tofile("gas.f32")
+np.stack([gas, extra, drift, rate], -1).astype("f4").tofile("flow.f32")
 
 site = Path(__file__).resolve().parents[2]
 photo = Image.open(site / "public/img/research/amcvn-clean.webp").convert("RGB")

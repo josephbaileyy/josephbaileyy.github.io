@@ -9,33 +9,37 @@ so. `js/components/amcvn-finale.js` plays it.
 from Smak 2023 (Acta Astronomica 73, 227; arXiv:2312.16506): masses 0.86 and 0.103 suns, a
 disc reaching half way to the companion, seen 69 degrees from above. Roelofs et al. 2006
 (MNRAS 371, 1231) got 43 degrees, from a distance Gaia has since revised. The companion fills
-its Roche lobe, whose surface is worked out from the mass ratio. The light follows Joseph's
+its Roche lobe, whose shape is worked out from the mass ratio. The light follows Joseph's
 fitted curve, made much stronger (the real change is 3%). The brighter stars behind are the
 ones in his image.
 
-**Simulated.** How the disc changes shape. `disc.c` lets thousands of parcels of gas go round
-these two stars until the companion's pull has made the disc oval, as in published simulations
-(Wood et al. 2011, ApJ 741, 105). Its heat then peaks twice a cycle, as AM CVn's light does.
-It is far more oval (0.34) than the 0.04 Roelofs et al. measured, which makes its bending easy
-to see. A gentler run, near 0.15, gave one broad peak per cycle, not two, so the simulation
-doesn't show why AM CVn has two. The light's taller peak is lined up with the simulation's.
+**Simulated.** Where the gas is and how it flows. `disc.c` lets about 30,000 parcels of gas go
+round these two stars until the companion's pull has made the disc oval, as in published
+simulations (Wood et al. 2011, ApJ 741, 105). The film's gas is millions of specks carried by
+that flow, so its arms, its changing shape and the way it stretches clumps into threads are the
+simulation's. The disc is far more oval (0.25) than the 0.04 Roelofs et al. measured, which
+makes its bending easy to see. Its heat has one main peak per cycle, not the two in AM CVn's
+light, so the simulation doesn't show why AM CVn has two. The light's taller peak is lined up
+with the simulation's. The stream falls from the companion's tip along the path gravity gives
+it, until the simulated disc brakes it.
 
-**Chosen for looks.** The colors (the real disc is blue-white all over), the companion's
-surface and color, which way it all turns and leans, and everything in the gas finer than the
-simulation: the streaks and wisps are noise, wound up by the way the gas orbits, at half its
-real speed. The companion goes round once per film; really it is 1.02 times per cycle. The
-fainter stars and the haze behind are drawn.
+**Chosen for looks.** The colors (the real disc is blue-white all over, and the companion's
+color has never been measured), the companion's surface and how far its gas reaches out, how
+wide the stream is, which way it all turns and leans, and the clumps the specks start in and how
+far they stray from level circles, which make the wisps. The gas moves at half its real speed.
+The companion goes round once per film; really it is 1.02 times per cycle. The fainter stars and
+the haze behind are drawn.
 
 ## Making it again
 
 ```sh
 gcc -O3 -march=native -ffast-math -fopenmp disc.c -o disc -lm
-./disc 0.12 0.045 0.014 12000 90 74 5 1 run 1.0
-python gas.py run            # gas.f32, stars.f32, level.f32
+./disc 0.12 0.043 0.0115 18000 80 66 3 1 run 1.1 0.0029   # about 25 minutes on four cores
+python gas.py run                                         # flow.f32, stars.f32, level.f32
 g++ -Ofast -march=native -fopenmp film.cpp -o film
-./film film.rgb 1200 700 300 0 300 9     # about 20 minutes on four cores
+./film film.rgb 1200 700 300 0 300                        # about 30 minutes, 8 GB of memory
 ffmpeg -f rawvideo -pix_fmt rgb24 -s 1200x700 -r 30 -i film.rgb \
-  -vf scale=out_color_matrix=bt709:out_range=tv -c:v libx264 -preset slower -crf 20 \
+  -vf scale=out_color_matrix=bt709:out_range=tv -c:v libx264 -preset slower -crf 18 \
   -tune animation -level 4.0 -refs 4 -aq-mode 3 -pix_fmt yuv420p -colorspace bt709 \
   -color_primaries bt709 -color_trc bt709 -movflags +faststart -an ../../public/img/research/amcvn.mp4
 ```
