@@ -1,6 +1,6 @@
 // Where the AM CVn animation ends: a circle opens at the start of the finished curve, onto
 // the star itself in 3D, and fills the card. The curve comes along to the bottom, and a dot
-// runs along it as the disc changes shape. It goes on for as long as it is on screen, with a
+// runs along it, swelling as the light does. It goes on for as long as it is on screen, with a
 // button to pause it.
 //
 // The 3D view is a film of one cycle of the light that joins up with itself. It is drawn
@@ -88,6 +88,7 @@ export function createFinale(svg, fit, film) {
   film.style.transformOrigin = `${(100 * VIEW.x) / CARD.width}% ${(100 * VIEW.y) / CARD.height}%`;
   const track = make('polyline', { points: fit.getAttribute('points') });
   const pen = make('circle', { r: 3.6 });
+  const glow = make('circle', { class: 'amcvn-glow' }); // round the dot, larger the brighter it is
   const ring = make('circle', { class: 'amcvn-ring' });
   const words = make('text', { x: CARD.width / 2, y: 268, 'text-anchor': 'middle' });
   words.textContent = CAPTION;
@@ -95,6 +96,7 @@ export function createFinale(svg, fit, film) {
     'svg',
     { viewBox: `0 0 ${CARD.width} ${CARD.height}` },
     track,
+    glow,
     pen,
     words,
     ring,
@@ -128,8 +130,14 @@ export function createFinale(svg, fit, film) {
     const y0 = mix(start.y + high * start.k, TRACK.top, settle) - high * ky;
     track.setAttribute('transform', `matrix(${[kx, 0, 0, ky, x0, y0].map((v) => v.toFixed(4))})`);
     const along = film.duration ? film.currentTime / film.duration : 0;
-    pen.setAttribute('cx', (x0 + mix(left, right, along) * kx).toFixed(2));
-    pen.setAttribute('cy', (y0 + heightAt(along) * ky).toFixed(2));
+    const height = heightAt(along);
+    const bright = ((low - height) / (low - high)) * settle;
+    [pen, glow].forEach((dot) => {
+      dot.setAttribute('cx', (x0 + mix(left, right, along) * kx).toFixed(2));
+      dot.setAttribute('cy', (y0 + height * ky).toFixed(2));
+    });
+    pen.setAttribute('r', (3.6 + 2 * bright).toFixed(2));
+    glow.setAttribute('r', (3.6 + 9 * bright).toFixed(2));
 
     const near = ease(open);
     const from = { x: start.x + left * start.k, y: start.y + heights[0] * start.k };
@@ -144,7 +152,9 @@ export function createFinale(svg, fit, film) {
     ring.setAttribute('cx', middle.x.toFixed(2));
     ring.setAttribute('cy', middle.y.toFixed(2));
     ring.setAttribute('r', Math.max(0, radius - 0.9).toFixed(2));
-    pen.setAttribute('visibility', open > 0.15 ? 'visible' : 'hidden');
+    [pen, glow].forEach((dot) =>
+      dot.setAttribute('visibility', open > 0.15 ? 'visible' : 'hidden'),
+    );
     film.style.transform = whole
       ? 'none'
       : `translate(${((middle.x - VIEW.x) * scale).toFixed(1)}px, ${((middle.y - VIEW.y) * scale).toFixed(1)}px) scale(${size.toFixed(4)})`;

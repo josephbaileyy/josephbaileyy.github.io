@@ -18,13 +18,24 @@ round these two stars until the companion's pull has made the disc oval, as in p
 simulations (Wood et al. 2011, ApJ 741, 105). The film's gas is millions of specks carried by
 that flow, so its arms, its changing shape and the way it stretches clumps into threads are the
 simulation's. The disc is far more oval (0.25) than the 0.04 Roelofs et al. measured, which
-makes its bending easy to see. Its heat has one main peak per cycle, not the two in AM CVn's
-light, so the simulation doesn't show why AM CVn has two. The light's taller peak is lined up
-with the simulation's. The stream falls from the companion's tip along the path gravity gives
-it, until the simulated disc brakes it.
+makes its bending easy to see. The stream falls from the companion's tip along the path gravity
+gives it, until the simulated disc brakes it, and lands where the braking is strongest.
+
+**The two brightenings.** They are drawn, not simulated. When and how much the light changes is
+Joseph's fitted curve, deepened. What lights up follows Wood et al. (section 2.1): first the
+disc itself, squeezed on the side away from the companion, then the spot where the stream lands,
+brighter when it falls deeper before landing. The two are about opposite in phase, and they note
+that AM CVn stars' light is strongly double-humped. Our simulation has both causes: the rest of the disc is heated most at 0.28 of a cycle and the landing place at about
+0.64. But they nearly cancel into one main peak, and Joseph's second peak comes later, 0.46 after
+the first instead of 0.36.
+
+**The landing spot.** Gas falling faster than sound hits the disc's edge there, splashes on
+downstream and in part skims over the edge (Armitage & Livio 1998, arXiv:astro-ph/9707354). Roelofs et al.
+see AM CVn's own spot throughout the cycle. How bright, wide and splashy it is here is chosen.
 
 **Exaggerated.** The card's caption says only that some features are. They are the disc's oval
-shape (0.25 against 0.04) and the changes in the light (the real ones are 3%).
+shape (0.25 against 0.04) and the changes in the light (the real ones are 3%), the landing
+spot's flare among them.
 
 **Chosen for looks.** The colors (the real disc is blue-white all over, and the companion's
 color has never been measured), the companion's surface and how far its gas reaches out, how

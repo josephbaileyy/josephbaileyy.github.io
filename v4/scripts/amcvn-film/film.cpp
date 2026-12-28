@@ -102,10 +102,13 @@ void drift(Batch&b,f ph0,f dph,int n){ // n frames on
   for(size_t i=0;i<b.s.size();i++){Speck&q=b.s[i];for(int k=0;k<n;k++)step(q.a,q.r,ph0+dph*k,1);}}
 
 // ---- the stream: paths of gas from the companion's tip, for each moment it may leave
-const int TP=24,TY=33;int TA;struct Pt{f x,y,h,z;};vector<Pt> path; // h: how hard it is braked
+const int TP=24,TY=33;int TA;struct Pt{f x,y,h,z;};vector<Pt> path,over; // h: how hard it is braked; over: the same with no disc in the way
+f landing[TP]; // frames from the tip to the disc's edge
 f NECK,AFUN; // width at the tip, frames spent in the funnel
 void paths(){
   TA=(int)(FR*.95f)+2;path.resize((size_t)TP*TY*TA);NECK=.004f;AFUN=FR*.01f;
+  over.resize((size_t)TP*TA);
+  for(int p=0;p<TP;p++){f x=TIP-.001f,y=0,vx=-.10f,vy=0;const int SU=48;f dt=TAU/FR*SLOW/SU;for(int a=0;a<TA;a++){if(a>=AFUN)for(int s=0;s<SU;s++){V g=grad(V(x,y,0));f ax=-g.x+2*vy,ay=-g.y-2*vx;vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;}over[(size_t)p*TA+a]={x,y,0,0};}}
   #pragma omp parallel for
   for(int p=0;p<TP;p++)for(int k=0;k<TY;k++){f y0=(k/(TY-1.f)*2-1);f x=TIP-.001f,y=y0*NECK,vx=-.10f,vy=0,zs=1;const int SU=24;f dt=TAU/FR*SLOW/SU;f t0=p/(f)TP;
     f mix_=0;
@@ -113,7 +116,14 @@ void paths(){
           f ur=q.vr,ut=min(q.w,WCAP*3)*r;f ux=(x*ur-y*ut)/r,uy=(y*ur+x*ut)/r;f k_=26.f*(powf(max(q.d,0.f),1.3f)*ss(.60f,.50f,r)+.5f*ss(P_J0,P_J1,r));mix_=max(mix_,ss(.0f,1.f,k_*.08f));
           f ax=-g.x+2*vy-k_*(vx-ux),ay=-g.y-2*vx-k_*(vy-uy);hh+=k_*((vx-ux)*(vx-ux)+(vy-uy)*(vy-uy))/SU;
           vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;r=sqrtf(x*x+y*y);if(r<.05f){x*=.05f/r;y*=.05f/r;}}
-      path[((size_t)p*TY+k)*TA+a]={x,y,hh,mix_};}}}
+      path[((size_t)p*TY+k)*TA+a]={x,y,hh,mix_};}}
+  f raw[TP];for(int p=0;p<TP;p++){f s0=0,s1=0;for(int a=0;a<min(TA,140);a++){const Pt&o=path[((size_t)p*TY+TY/2)*TA+a];Fl q=flowAt(atan2f(o.y,o.x),hypotf(o.x,o.y),p/(f)TP+a/(f)FR);f h=o.h*cl(q.d*1.5f);h*=h;s0+=h;s1+=h*a;}raw[p]=s1/max(s0,1e-6f);}
+  for(int p=0;p<TP;p++)landing[p]=.25f*raw[(p+TP-1)%TP]+.5f*raw[p]+.25f*raw[(p+1)%TP];}
+
+static inline f landAt(f launch){launch-=floorf(launch);launch*=TP;int p=(int)launch;f u=launch-p;return mx(landing[p%TP],landing[(p+1)%TP],u);}
+static inline f launched(f when){f l=when-.30f;for(int i=0;i<4;i++)l=when-landAt(l)/FR;return l;} // when gas landing now left the tip
+static inline Pt overAt(f launch,f age){launch-=floorf(launch);launch*=TP;int p0=(int)launch;f fp=launch-p0;p0%=TP;int p1=(p0+1)%TP;age=cl(age,0,TA-1.001f);int a0=(int)age;f fa=age-a0;Pt o={0,0,0,0};
+  for(int i=0;i<4;i++){f w=((i&1)?fp:1-fp)*((i&2)?fa:1-fa);const Pt&q=over[(size_t)((i&1)?p1:p0)*TA+a0+((i&2)?1:0)];o.x+=w*q.x;o.y+=w*q.y;}return o;}
 static inline Pt pathAt(f launch,f y0,f age){launch-=floorf(launch);launch*=TP;int p0=(int)launch;f fp=launch-p0;p0%=TP;int p1=(p0+1)%TP;f k=(cl(y0,-1,1)*.5f+.5f)*(TY-1.001f);int k0=(int)k;f fk=k-k0;age=cl(age,0,TA-1.001f);int a0=(int)age;f fa=age-a0;Pt o={0,0,0,0};
   for(int i=0;i<8;i++){f w=((i&1)?fp:1-fp)*((i&2)?fk:1-fk)*((i&4)?fa:1-fa);const Pt&q=path[((size_t)((i&1)?p1:p0)*TY+k0+((i&2)?1:0))*TA+a0+((i&4)?1:0)];o.x+=w*q.x;o.y+=w*q.y;o.h+=w*q.h;o.z+=w*q.z;}return o;}
 vector<f> neckR; // radius of the companion's surface about its axis, from the tip inwards
@@ -122,6 +132,7 @@ void nozzle(){neckR.resize(65);for(int i=0;i<=64;i++){f x=TIP+FUNX*i/64;f lo=0,h
 static inline f neckAt(f x){f u=cl((x-TIP)/FUNX,0,.9999f)*64;int i=(int)u;return mx(neckR[i],neckR[i+1],u-i);}
 
 // ---- the companion: a star with no hard edge, its gas thinning out along its own pull
+static f SHINE=1; // how brightly the disc lights the companion just now
 struct Star{vector<V> c;vector<f> a,d;int x0,y0,x1,y1;};
 static void surface(V p,f t,V&col,f&puff){ // brightness and colour of its gas at p
   V s=(p-V(1,0,0))*5.f;f tip=len(p-V(TIP,0,0));
@@ -135,7 +146,7 @@ static void surface(V p,f t,V&col,f&puff){ // brightness and colour of its gas a
   f fib=noise(ph*30,tip*7+2*sinf(TAU*t)*.1f,0,30,501)+.7f*noise(ph*62,tip*12,3,62,502)+.5f*noise(ph*130,tip*17,5,130,503);
   nv=mx(nv,nv*.5f+STR*fib,near_);
   V n=nrm(grad(p));f r2=dot(p,p);f mu_=-dot(n,p)/sqrtf(r2);f lit=ss(-.25f,.95f,mu_)*(.30f/r2);
-  f T4=powf(TB,4)+powf(TD,4)*6.f*lit;f T=powf(T4,.25f)*expf(.34f*nv);
+  f T4=powf(TB,4)+powf(TD,4)*6.f*lit*SHINE;f T=powf(T4,.25f)*expf(.34f*nv);
   col=black(cl(T,1500,14000))*powf(T/TB,2.6f);puff=nv;}
 void star(const Cam&C,f t,int W,int H,Star&S){
   S.c.assign((size_t)W*H,V());S.a.assign((size_t)W*H,0);S.d.assign((size_t)W*H,1e9f);
@@ -147,7 +158,7 @@ void star(const Cam&C,f t,int W,int H,Star&S){
     V d=nrm(C.ahead*C.foc+C.right*(x+.5f-C.cx)+C.up*(C.cy-(y+.5f)));V o=spun(C.eye,ca),e=spun(d,ca);V m(1,0,0);
     f b=dot(m-o,e);V cp=o+e*b-m;f r2=dot(cp,cp),RR=.44f*.44f;if(r2>RR)continue;f hw=sqrtf(RR-r2),tt=b-hw,end=b+hw;
     f tau=0;V col;f dd=0;V pos;f dep=0;f halo=0;
-    for(int i=0;i<160&&tt<end&&tau<7;i++){V p=o+e*tt;
+    for(int i=0;i<600&&tt<end&&tau<7;i++){V p=o+e*tt;
       f sideH=ss(TIP-.10f,TIP+.16f,p.x);V g=grad(p);f gl=max(len(g),.6f);
       // how far outside the star: from its own surface, or from the neck of gas leaving its tip
       f d1=(pot(p)-LOBE)/gl;if(p.x<TIP+.02f)d1=max(d1,0.f)+1.4f*(TIP+.02f-p.x)*(TIP+.02f-p.x)/.03f+(p.x<TIP?1.5f*(TIP-p.x):0.f);
@@ -205,8 +216,11 @@ int main(int n,char**v){
     for(size_t i=0;i+4<st.size();i+=5){f X=(st[i]*.86f+.07f)*W,Y=st[i+1]*H,fl=(st[i+2]+st[i+3]+st[i+4])/3;if(hypotf(X/W-.21f*.86f-.07f,(Y/H-.256f)*.58f)<.02f)continue;V c(st[i+2],st[i+3],st[i+4]);c=c*(1/fl);c=V(powf(c.x,2.2f),powf(c.y,2.2f),powf(c.z,2.2f));spot(X,Y,c*(.7f*powf(fl/26.f,2.2f)),.62f*px/2.5f+.16f*powf(fl/20,.5f));}
   }
   for(int fr=f0;fr<f1;fr++){double T0=omp_get_wtime();ready(fr);double T1=omp_get_wtime();
-    const f t=(fr+.5f)/FR,ph=t-.249f+.28f;Cam C=camera(t,W,SS);const f lv=(levels.empty()?1:.88f+.24f*levels[min((size_t)(t*levels.size()),levels.size()-1)]);
-    Star S;star(C,t,w2,h2,S);double T2=omp_get_wtime();
+    const f t=(fr+.5f)/FR,ph=t-.249f+.28f;Cam C=camera(t,W,SS);auto level=[&](f x){x-=floorf(x);return levels.empty()?0.f:levels[min((size_t)(x*levels.size()),levels.size()-1)];};
+    const f lev=powf(level(t),1.25f),toSpot=ss(.44f,.55f,t)*(1-ss(.95f,.99f,t)),byDisc=lev*(1-toSpot),bySpot=lev*toSpot; // first peak: the squeezed disc. second: the stream landing deep
+    const f lv=.27f+1.0f*(byDisc+.74f*bySpot),sp=.22f+2.9f*bySpot;double lit_=0,litS=0;
+    const f la0=launched(t);const Pt spot=pathAt(la0,0,landAt(la0));
+    SHINE=.72f+.5f*(levels.empty()?.5f:levels[min((size_t)(t*levels.size()),levels.size()-1)]);Star S;star(C,t,w2,h2,S);double T2=omp_get_wtime();
     // how much gas the middle's light has passed on its way out
     {vector<vector<f>> g(NT,vector<f>());
       #pragma omp parallel
@@ -221,8 +235,8 @@ int main(int n,char**v){
     // light and place of every speck, sorted into bands of the picture
     for(auto&d:bd)d.clear();
     const f AREA=(C.foc/5.f);const f A_=AREA*AREA; // pixels to one unit squared
-    const f KAP=.01f*TAU*A_/PER,ownK=5.5f,fall=1.05f,sct=.085f,gd=1.f,kh=3.f;
-    #pragma omp parallel
+    const f KAP=.01f*TAU*A_/PER,ownK=5.5f,fall=1.05f,sct=.085f,gd=1.f,kh=1.5f+4.f*byDisc,cast=.012f*sp;
+    #pragma omp parallel reduction(+:lit_,litS)
     {int me=omp_get_thread_num();auto put=[&](V p,V c,f k){f x,y,d;proj(C,p,x,y,d);if(!(x>3&&y>3&&x<w2-4&&y<h2-4))return;size_t i=(size_t)(int)y*w2+(int)x;int back=d>S.d[i]?1:0;if(S.d[i]>1e8f)back=(d>len(C.eye-V(cosf(C.comp),sinf(C.comp),0)))?1:0;
         int l=layerOf(p.z)+back*NL;bd[(size_t)me*BANDS+min(BANDS-1,(int)(y*BANDS/h2))].push_back({x-.5f,y-.5f,c.x,c.y,c.z,k,l});};
       for(int b=0;b<NB;b++)if(B[b].born>=0){f win=sinf(PI*(B[b].born+.5f)/LIFE);win*=win;win*=2.f/(NB*(LIFE/(f)FR));const auto&s=B[b].s;
@@ -235,7 +249,8 @@ int main(int n,char**v){
           f heat=powf(r/.06f,-.62f)*(1+.25f*hot);
           V tint=mv(V(P_R,P_G,P_B),V(.80f,.89f,1.f),ss(.12f,.75f,heat));
           f e=lv*(ownK*powf(r/.2f,-fall)*(1+P_CORE*expf(-r*r/.0095f))*(1+kh*hot)*(.45f+.55f*li)+sct/(r*r+.0009f)*li*.35f);
-          f k=KAP*w;put(V(r*cosf(A),r*sinf(A),z),tint*(e*k),k*.9f);}}
+          f dx=r*cosf(p.a)-spot.x,dy=r*sinf(p.a)-spot.y,near_=cast/(dx*dx+dy*dy+.0016f); // the spot lights the gas round it
+          f k=KAP*w;V c=tint*e+V(.62f,.80f,1.f)*near_;lit_+=c.y*k;put(V(r*cosf(A),r*sinf(A),z),c*k,k*.9f);}}
       // the stream
       const f KS=2.f*A_*.012f/NS;const f sl=1.0f,hk=.8f;
       #pragma omp for schedule(static)
@@ -253,6 +268,18 @@ int main(int n,char**v){
           p=V(q.x-dy/dl*o1,q.y+dx/dl*o1,o2);if(q.z>0)p.z=mx(p.z,z0*2.f*thick(sqrtf(q.x*q.x+q.y*q.y)),q.z);
           {f u=max(ss(.02f,.34f,since),q.z);c=u<.5f?mv(tipC,V(1.f,.80f,.72f),u*2):mv(V(1.f,.80f,.72f),V(.34f,.57f,1.f),u*2-1);}wt=mx(1.f,P_MIX,q.z)*ss(.80f,.30f,fa);}
         f k=KS*w*wt;f e=sl*(1+hk*q.h);f A=C.comp+jit*TAU/FR*P_SHUT;f cs=cosf(A),sn=sinf(A);put(V(p.x*cs-p.y*sn,p.x*sn+p.y*cs,p.z),c*(e*k),k*.35f);}
+      // where the stream crashes into the disc: a hot spot, gas splashing on from it, and some skimming over the edge
+      const size_t NC=(size_t)(3.f*1e6);const f KC=1.f*A_*.00030f/NC;
+      #pragma omp for schedule(static)
+      for(size_t i=0;i<NC;i++){int kind=i%10<4?0:i%10<8?1:2;const int turns=kind==0?50:kind==1?10:12;const f life=1.f/turns;
+        Rn R0(91,(u32)i);f jit=(h3((int)i,6,fr,3)&65535)/65536.f-.5f;f ph0=R0.r();f x_=(t+jit*P_SHUT/FR)*turns+ph0;int lap=((int)floorf(x_)%turns+turns)%turns;f u=x_-floorf(x_),age=u*life,born=t-age;
+        Rn R((u32)i,(u32)lap+7);f g1=R.g(),g2=R.g(),g3=R.g(),q1=R.r();f la=launched(born),A0=landAt(la);V p;V c;f w=1;
+        if(kind==0){f on=q1<.6f?.7f*g1:-3.2f*logf(max(R.r(),1e-3f));Pt q=pathAt(la,0,A0+on);f wide=R.r()<.55f?.0032f:.0085f;p=V(q.x+R.g()*wide,q.y+g2*wide,g3*wide*.9f);c=V(.86f,.93f,1.f);w=3.2f*(on>1?expf(-on*.10f):1.f);}
+        else if(kind==1){f sp_=.45f+.75f*q1;Pt q=pathAt(la,0,A0+age*FR*sp_);f r=max(hypotf(q.x,q.y),.05f),o=g1*(.004f+.022f*u);f hi=(.003f+.026f*ss(0.f,.6f,u))*(.35f+.65f*fabsf(g2))*(g3>0?1:-1);
+          f n_=noise(born*46,o*70,hi*60,0,701)+.7f*noise(born*95+3,o*150,hi*120,0,702);p=V(q.x*(1+o/r),q.y*(1+o/r),hi);w=1.7f*expf(2.6f*n_)*powf(1-u,1.6f)*ss(0.f,.05f,u);c=mv(V(.82f,.91f,1.f),V(.30f,.52f,1.f),ss(0.f,.7f,u));}
+        else{Pt q=overAt(la,A0-2+age*FR),b=pathAt(la,0,A0-2+age*FR);f in=ss(0.f,.12f,u);q.x=mx(b.x,q.x,in);q.y=mx(b.y,q.y,in);f r=max(hypotf(q.x,q.y),.05f);f off=g1*.006f;f n_=noise(born*60,off*260,g3,0,711)+.6f*noise(born*130,off*420,g3,0,712);
+          p=V(q.x*(1+off/r),q.y*(1+off/r),(g3>0?1:-1)*(2.6f+.5f*fabsf(g2))*thick(r)*ss(0.f,.10f,u));w=1.0f*expf(2.2f*n_)*ss(0.f,.08f,u)*powf(1-u,1.3f)*ss(.10f,.18f,r);c=mv(V(.74f,.86f,1.f),V(.42f,.63f,1.f),u);}
+        f A=C.comp+jit*TAU/FR*P_SHUT,cs=cosf(A),sn=sinf(A);f e=sp*(kind==2?.6f:1.f)*30.f;litS+=c.y*w*KC*e;put(V(p.x*cs-p.y*sn,p.x*sn+p.y*cs,p.z),c*(w*KC*e),w*KC*.35f);}
     }
     double T4=omp_get_wtime();
     memset(lay.data(),0,lay.size()*4);
@@ -305,5 +332,5 @@ int main(int n,char**v){
         m=V(cv(m.x),cv(m.y),cv(m.z));f l=.2126f*m.x+.7152f*m.y+.0722f*m.z;m=V(l+(m.x-l)*SAT,l+(m.y-l)*SAT,l+(m.z-l)*SAT);
         u32 h2_=h3(x,y,7,10);f a[3]={m.x,m.y,m.z};for(int k=0;k<3;k++){f z=powf(max(a[k],0.f)+.0004f,1/2.2f);o8[((size_t)y*W+x)*3+k]=(unsigned char)cl(z*255+((h2_>>(8*k))&255)/256.f,0,255);}}
       fwrite(o8.data(),1,o8.size(),out);fflush(out);}
-    fprintf(stderr,"%d move %.1f star %.1f shade %.1f light %.1f draw %.1f lens %.1f\n",fr,T1-T0,T2-T1,T3-T2,T4-T3,T5-T4,omp_get_wtime()-T5);}
+    fprintf(stderr,"%d level %.2f disc %.0f spot %.0f move %.1f star %.1f shade %.1f light %.1f draw %.1f lens %.1f\n",fr,lev,lit_/A_*1000,litS/A_*1000,T1-T0,T2-T1,T3-T2,T4-T3,T5-T4,omp_get_wtime()-T5);}
 }

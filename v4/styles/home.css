@@ -978,6 +978,9 @@ h1 em {
 .amcvn-view circle {
   fill: #fff;
 }
+.amcvn-view .amcvn-glow {
+  opacity: 0.28;
+}
 .amcvn-view .amcvn-ring {
   fill: none;
   stroke: #fff;
