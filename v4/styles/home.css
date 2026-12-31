@@ -2808,7 +2808,7 @@ main > .introduction:first-child {
   line-height: 0;
 }
 
-/* Earlier research is a disclosure: open on laptops, folded on phones (content/home.js). */
+/* Earlier research is a disclosure that starts open. */
 .earlier-research > summary {
   display: flex;
   width: 100%;
