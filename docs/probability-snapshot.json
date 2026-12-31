@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "7a7c1447e1e35fd77d81cb4da1866da48e5fbb70",
+  "sourceCommit": "190603cc8600846302bbc9552f707bef37c78ff9",
   "url": "https://josephrbailey.com/probability/",
   "files": [
     {
@@ -117,10 +117,6 @@
     {
       "file": "design-prototypes.html",
       "sha256": "ec3e6b56e8c7c228093961f439227cee2db56b780c08eca0df14f11833e95960"
-    },
-    {
-      "file": "downloads/homework-1-4-compact.pdf",
-      "sha256": "1258869df878e7f68ec78ca3702c496381fa2888421b3155c5a026c7340caac7"
     },
     {
       "file": "downloads/lecture-notes-compact.pdf",
@@ -248,27 +244,27 @@
     },
     {
       "file": "practice-model.js",
-      "sha256": "42e46f6f9f67b67888b773cad47cbf22aab1099838c6b7a571197627ac8ee9bb"
+      "sha256": "22812b0bb60b5510c90860955e052c9b1d379ac7443da354e0944631e6f1c049"
     },
     {
       "file": "practice-paths.js",
-      "sha256": "a0b4d4375531efa4dd70b8b9af8b866859ab38ce6af5b15cbf2742858d3cf1a0"
+      "sha256": "7115351e32e39340e3df4da402b233b62e41bbffdf49fb721048336f93a80e0d"
     },
     {
       "file": "practice-problems.js",
-      "sha256": "45b17e1bc5f143290010102c7909ecc5dff6ccdc95184870a95829e92241af9b"
+      "sha256": "16a280a7890eed91ebc8f56858d36589be9adb06d2a9f92604dc270fdc891342"
     },
     {
       "file": "practice.css",
-      "sha256": "379133f8270f4b506ab158fe58dd6bec62d3c8229d14a6f0fefef180f9aa11cb"
+      "sha256": "ed63e2e1a617a6d77ee8ad79e9b0dd3f9051fb8daf2818cb38e4f7600b8df1c3"
     },
     {
       "file": "practice.html",
-      "sha256": "14465d5d76f617e2d02e6fcf545f0c32280a2522ad016aad0ccc510584d8e93b"
+      "sha256": "725f647f7058b62f28c3dbb61e7b4df95de69fe098095c97ec1ece653cfd2f09"
     },
     {
       "file": "practice.js",
-      "sha256": "c3e70ceaabcdc96a89b85258034b0502c3d45f4848d6486ea65cfdc505c743aa"
+      "sha256": "080fbd2c3d756b035f3e5215e5b23f22a74b0dcc260a1315ad3bcdcb27b6aefc"
     },
     {
       "file": "print.css",
