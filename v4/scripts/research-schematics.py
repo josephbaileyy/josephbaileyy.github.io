@@ -23,6 +23,12 @@ import numpy as np
 INK, RULE = "#1b1b1a", "#dedbd3"
 
 
+def phone(x, y):
+    """Where a label moves on phones, in the figure's units, to make room for the larger
+    letters there. styles/home.css applies it, and shows .on-phone words in place of .on-wide."""
+    return f"--phone: translate({x}px, {y}px)"
+
+
 def depth_defs(pid, col):
     """Soft shadow plus fading accent gradients, shared by all figures so the flat drawings
     pick up some of the 3D render's depth. Ids are prefixed per figure (inline SVGs share a page)."""
@@ -74,13 +80,13 @@ def x17():
         + "".join(f'<circle cx="{mx(q):.1f}" cy="{vy(v):.1f}" r="2"/>' for q, v in zip(m, counts))
         + "</g>"
         f'<g data-x17="background"><polyline points="{pts(line, learned(line))}" fill="none" stroke="{INK}" stroke-width="2.2" stroke-linejoin="round" filter="url(#x17-shadow)"/>'
-        f'<text x="{mx(28):.1f}" y="{vy(truth(27.5)) - 28:.1f}" fill="{INK}">background learned</text>'
-        f'<text x="{mx(28):.1f}" y="{vy(truth(27.5)) - 11:.1f}" fill="{INK}">from the data</text></g>'
+        f'<text x="{mx(28):.1f}" y="{vy(truth(27.5)) - 28:.1f}" style="{phone(-14, -8)}" fill="{INK}">background learned</text>'
+        f'<text x="{mx(28):.1f}" y="{vy(truth(27.5)) - 11:.1f}" style="{phone(-14, -4)}" fill="{INK}">from the data</text></g>'
         f'<polyline data-x17="signal" points="{pts(near, peak)}" fill="none" stroke="{accent}" style="stroke: var(--accent, {accent})" stroke-width="2.4" stroke-linejoin="round"/>'
         f'<g data-x17="label"><path d="M{mx(17) + 8:.1f} {tip - 5:.1f}l13 -11" fill="none" stroke="{accent}" style="stroke: var(--accent, {accent})" stroke-width="1.5"/>'
         f'<text x="{mx(17) + 26:.1f}" y="{tip - 14:.1f}" fill="{accent}" style="fill: var(--accent-text, {accent})">test signal, added at 17 MeV</text></g>'
         f'<circle cx="{x0 + 10}" cy="1.5" r="3" fill="#8f8c84"/><text x="{x0 + 18}" y="6">simulated data</text>'
-        f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 14}" text-anchor="middle">Electron–positron pair mass (MeV) →</text>'
+        f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 14}" style="{phone(0, 5)}" text-anchor="middle">Electron–positron pair mass (MeV) →</text>'
         + "".join(f'<text x="{mx(q):.1f}" y="{y0 + 16}" text-anchor="middle" class="tick">{q}</text>' for q in (10, 17, 25, 40))
         + f'<text x="{x0 - 10}" y="{(y0 + y1) / 2}" text-anchor="middle" transform="rotate(-90 {x0 - 10} {(y0 + y1) / 2})">Events →</text></svg>'
     )
@@ -147,8 +153,8 @@ def ligo():
     o.append(f'<path d="M129 91Q137 104 129 117" fill="none" stroke="{INK}" stroke-width="3" filter="url(#ligo-shadow)"/>')
     o.append(f'<rect x="{bs[0] - 10}" y="156" width="20" height="12" rx="2" fill="url(#ligo-metal)" filter="url(#ligo-shadow)"/>')
     o.append(f'<text x="{bs[0]}" y="38" text-anchor="middle" class="tick">flat mirror</text>')
-    o.append('<text x="132" y="134" text-anchor="middle" class="tick">curved</text><text x="132" y="146" text-anchor="middle" class="tick">mirror</text>')
-    o.append(f'<text x="{bs[0]}" y="182" text-anchor="middle" class="tick">camera</text>')
+    o.append(f'<text x="132" y="134" style="{phone(0, 2)}" text-anchor="middle" class="tick">curved</text><text x="132" y="146" style="{phone(0, 7)}" text-anchor="middle" class="tick">mirror</text>')
+    o.append(f'<text x="{bs[0]}" y="182" style="{phone(0, 2)}" text-anchor="middle" class="tick">camera</text>')
     o.append('<text x="25" y="90" text-anchor="middle" class="tick">laser</text>')
     # 2. the real photo, cropped round
     o.append('<circle cx="240" cy="104" r="62" fill="#052b29" filter="url(#ligo-shadow)"/>')
@@ -169,16 +175,19 @@ def ligo():
     o.append(f'<g data-ligo="brightness"><polygon points="{pts(seen)} {x1},{yb} {x0},{yb}" fill="url(#ligo-fade)"/>')
     o.append(f'<polyline points="{pts(seen)}" fill="none" stroke="#6f6c64" stroke-width="1.5" stroke-linejoin="round"/></g>')
     o.append(f'<polyline data-ligo="fit" points="{pts(beam_model(r, seen))}" fill="none" {acc("stroke")} stroke-width="1.8" stroke-linejoin="round"/>')
-    o.append(f'<text x="{(x0 + x1) / 2}" y="{yb + 16}" text-anchor="middle" class="tick">distance from center, r →</text>')
+    o.append(f'<text x="{(x0 + x1) / 2}" y="{yb + 16}" text-anchor="middle" class="tick"><tspan class="on-wide">distance from center, </tspan>r →</text>')
     o.append(f'<text x="{x0 - 8}" y="{(yb + 52) / 2}" text-anchor="middle" class="tick" transform="rotate(-90 {x0 - 8} {(yb + 52) / 2})">brightness</text>')
-    o.append(f'<text data-ligo="photo-key" x="{x1 + 2}" y="66" text-anchor="end" fill="#6f6c64" class="tick">photo</text>')
-    o.append(f'<text data-ligo="fit-key" x="{x1 + 2}" y="81" text-anchor="end" fill="{TEAL}" style="fill: var(--accent-text, {TEAL})" class="tick">beam model</text>')
+    o.append(f'<text data-ligo="photo-key" x="{x1 + 2}" y="66" style="{phone(0, -34)}" text-anchor="end" fill="#6f6c64" class="tick">photo</text>')
+    o.append(f'<text data-ligo="fit-key" x="{x1 + 2}" y="81" text-anchor="end" fill="{TEAL}" style="fill: var(--accent-text, {TEAL}); {phone(0, -30)}" class="tick">beam model</text>')
     # arrows and step labels
     for xa in (150, 310):
         o.append(f'<path d="M{xa} 104h12m-5 -4 5 4 -5 4" fill="none" stroke="#b9b5ab" stroke-width="1.4"/>')
     for x, t in ((78, "1. Two beams interfere"), (240, "2. Ring photo of"), (398, "3. Fit a beam model")):
-        o.append(f'<text x="{x}" y="206" text-anchor="middle" fill="{INK}">{t}</text>')
-    o.append(f'<text x="240" y="222" text-anchor="middle" fill="{INK}">interference fringes</text>')
+        o.append(f'<text x="{x}" y="206" text-anchor="middle" fill="{INK}" class="on-wide">{t}</text>')
+    o.append(f'<text x="240" y="222" text-anchor="middle" fill="{INK}" class="on-wide">interference fringes</text>')
+    for x, t, u in ((78, "1. Two beams", "interfere"), (240, "2. Ring photo", "of fringes"), (398, "3. Fit a beam", "model")):
+        o.append(f'<text x="{x}" y="209" text-anchor="middle" fill="{INK}" class="on-phone">{t}</text>')
+        o.append(f'<text x="{x}" y="229" text-anchor="middle" fill="{INK}" class="on-phone">{u}</text>')
     o.append('<rect x="100" y="239" width="280" height="28" rx="8" fill="#ffffff" fill-opacity="0.7" filter="url(#ligo-shadow)"/>')
     o.append(f'<text data-ligo="answer" x="240" y="258" text-anchor="middle" fill="{INK}">Mirror’s focal length: <tspan fill="{TEAL}" style="fill: var(--accent-text, {TEAL})" font-weight="600">668 mm</tspan></text>')
     o.append("</svg>")

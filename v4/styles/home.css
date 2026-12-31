@@ -919,10 +919,13 @@ h1 em {
 .research-frame .tick {
   font-size: 11px;
 }
-/* The earlier-research and project pictures scale with the screen, so on a
-   375 px phone 13-unit labels came out near 8 px. Larger units and a thinner
-   inner margin keep them near 10 px; a label that now runs a unit or two past
-   the picture's edge shows in that margin instead of being cut. */
+/* The earlier-research and project pictures scale with the screen, so on a 390 px phone
+   13-unit labels came out near 9 px. Phones get larger units, 12 to 14 px there, close to
+   the text around the pictures. To make room, a label can move by its own --phone, and a
+   picture can say less: .on-wide words are left out, .on-phone ones take their place. */
+.on-phone {
+  display: none;
+}
 @media (max-width: 520px) {
   .figure-replay {
     right: 2px;
@@ -937,17 +940,22 @@ h1 em {
     overflow: visible;
   }
   .research-grid .research-frame text {
-    font-size: 15px;
+    font-size: 19px;
   }
   .research-grid .research-frame .tick {
-    font-size: 12.5px;
+    font-size: 18px;
   }
   .project-preview svg text {
-    font-size: 15px;
+    font-size: 20px;
   }
-  /* The larger "Gemini's guesses" key label reaches the diamond beside it. */
-  .project-preview .eval-key-measured {
-    transform: translateX(16px);
+  .on-wide {
+    display: none;
+  }
+  .on-phone {
+    display: inline;
+  }
+  [style*='--phone'] {
+    transform: var(--phone);
   }
 }
 .research-frame img {
@@ -1395,6 +1403,9 @@ a.research-frame:focus-visible {
     bottom: 16px;
     padding: 11px 12px;
   }
+  .race-stamp > span {
+    font-size: 12.5px;
+  }
   .race-run,
   .race-source {
     right: 16px;
@@ -1405,8 +1416,8 @@ a.research-frame:focus-visible {
     padding: 0 12px 0 11px;
   }
   .race-source {
-    max-width: 100px;
-    font-size: 11px;
+    max-width: 108px;
+    font-size: 12px;
     text-wrap: balance;
   }
   .photo-frame:not(.is-running) .race-run {
@@ -3341,6 +3352,11 @@ footer nav {
   outline-offset: 3px;
 }
 @media (max-width: 760px) {
+  .observatory-heading,
+  .observatory-checked {
+    font-size: 12px;
+    letter-spacing: 0.01em;
+  }
   .observatory-card {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'head' 'agents' 'open';
@@ -3487,6 +3503,10 @@ footer nav {
   outline-offset: 3px;
 }
 @media (max-width: 760px) {
+  .concept-heading {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
   .concept-card {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
@@ -3698,6 +3718,9 @@ footer nav {
   .ig-buttons button {
     width: 44px;
     height: 44px;
+  }
+  .ig-profile {
+    min-height: 44px;
   }
 }
 

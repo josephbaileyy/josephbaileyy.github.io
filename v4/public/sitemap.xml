@@ -2,9 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://josephrbailey.com/</loc></url>
   <url><loc>https://josephrbailey.com/probability/</loc></url>
+  <url><loc>https://josephrbailey.com/probability/lectures.html</loc></url>
+  <url><loc>https://josephrbailey.com/probability/practice.html</loc></url>
+  <url><loc>https://josephrbailey.com/probability/visuals.html</loc></url>
   <url><loc>https://josephrbailey.com/unfolding/</loc></url>
   <url><loc>https://josephrbailey.com/case-explorer/</loc></url>
   <url><loc>https://josephrbailey.com/research/am-cvn/</loc></url>
+  <url><loc>https://josephrbailey.com/hidden-planet/</loc></url>
   <url><loc>https://josephrbailey.com/learning/space/</loc></url>
   <url><loc>https://josephrbailey.com/status/</loc></url>
 </urlset>
