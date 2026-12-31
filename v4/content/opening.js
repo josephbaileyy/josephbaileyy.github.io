@@ -22,7 +22,8 @@ export const glancePanel = `<section class="glance" aria-label="At a glance"><dl
   .join('')}</dl></section>`;
 
 // Minutes to read the whole page, folded details included: 220 words a minute plus
-// eight seconds for each picture. The course atlas is something to explore, not read.
+// eight seconds for each picture; a tile's is taken in with its words. The course atlas is
+// something to explore, not read.
 export function readingMinutes(html) {
   const text = html
     .replace(/class="course-atlas[\s\S]*?(?=<p class="more-list")/, '')
@@ -31,8 +32,7 @@ export function readingMinutes(html) {
     .replace(/<[^>]+>/g, ' ')
     .replace(/&\w+;/g, ' ');
   const words = text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
-  const pictures = (html.match(/<figure\b|class="tile-picture|class="photo-frame/g) ?? [])
-    .length;
+  const pictures = (html.match(/<figure\b|class="photo-frame/g) ?? []).length;
   return Math.max(1, Math.round(words / 220 + (pictures * 8) / 60));
 }
 
