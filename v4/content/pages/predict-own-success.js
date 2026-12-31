@@ -12,7 +12,7 @@ export const predictOwnSuccess = {
     image: '/img/share/predict-own-success.jpg',
     alt: 'Gemini’s guesses next to its real success rates, above the words: Can a model predict its own success?',
   },
-  lede: 'I gave Google’s AI model Gemini two problems and asked how often it would solve them. Its guesses were far off.',
+  lede: 'I gave Google’s AI model Gemini two problems and asked how often it would solve them. Most of its guesses were far off.',
   about: '2026, a test for AI agents',
   links: [
     { label: 'Find the hidden planet yourself', href: '/hidden-planet/' },
@@ -23,7 +23,7 @@ export const predictOwnSuccess = {
     svg: guessFigure(),
     caption: 'It doubted itself where it does well, and trusted itself where it can’t.',
     making:
-      'The dots and lines come from the task’s own data. The 13 other planets were each fitted to the same first 6 years.',
+      'The star and planets are invented, and simulated by computer. The dots and lines come from the task’s own data. The 13 other planets were each fitted to the same first 6 years.',
   },
   facts: [
     ['4 of 5', 'solved with 60 years of data. It guessed 0 to 10%'],
@@ -48,7 +48,7 @@ export const predictOwnSuccess = {
             ['year 60', 95, 97, 'end'],
           ],
           caption:
-            'These 13 planets all fit the first 6 years. Each line shows how far off its forecast ends up.',
+            'These 13 planets all fit the first 6 years. Each line shows how far off its forecast is.',
         },
       ],
     },

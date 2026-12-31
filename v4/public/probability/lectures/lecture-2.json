@@ -22,7 +22,7 @@
       ],
       "entry": "1.1.30",
       "editorial": [
-        "For uniqueness of an extension, the finite-measure cover must be available in the original algebra: choose $A_i\\in\\mathcal A$ with $A_i\\uparrow\\Omega$ and $\\mu_0(A_i)<\\infty$. For volume, the bounded boxes $[-i,i]^d$ give the required cover."
+        "For uniqueness of an extension, the finite-measure cover must be available in the original algebra: choose $A_i\\in\\mathcal A$ with $A_i\\uparrow\\Omega$ and $\\mu_0(A_i)<\\infty$. For volume, the bounded boxes $(-i,i]^d$ give the required cover."
       ]
     },
     {

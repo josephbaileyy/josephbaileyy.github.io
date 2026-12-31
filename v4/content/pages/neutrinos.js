@@ -92,7 +92,7 @@ export const neutrinos = {
     ],
     [
       'What’s still open',
-      'The five variables together pass the first checks, but their uncertainties are still being worked out, so they can’t be quoted as a measurement yet. An analysis note is in preparation.',
+      'The five variables together are still in progress. Their uncertainties are being worked out, so they can’t be quoted as a measurement yet. An analysis note is in preparation.',
     ],
     [
       'Support',
