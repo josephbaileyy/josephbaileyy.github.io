@@ -8,8 +8,27 @@
 // adds the figure's animation.
 import { escape, prose, siteFooter } from './home.js';
 import { amCvn } from './pages/am-cvn.js';
+import { dueDiligence } from './pages/due-diligence.js';
+import { higgsFactory } from './pages/higgs-factory.js';
+import { ligoMirror } from './pages/ligo-mirror.js';
+import { neutrinos } from './pages/neutrinos.js';
+import { peopleAcrossCameras } from './pages/people-across-cameras.js';
+import { predictOwnSuccess } from './pages/predict-own-success.js';
+import { splora } from './pages/splora.js';
+import { x17 } from './pages/x17.js';
 
-export const projectPages = [amCvn];
+// In the order that each page's Next link follows.
+export const projectPages = [
+  neutrinos,
+  amCvn,
+  higgsFactory,
+  x17,
+  ligoMirror,
+  dueDiligence,
+  predictOwnSuccess,
+  peopleAcrossCameras,
+  splora,
+];
 
 const site = 'https://josephrbailey.com';
 const groups = { research: 'Research', projects: 'Projects' };
@@ -45,14 +64,34 @@ function facts(page, url) {
   };
 }
 
-function picture({ src, size: [width, height], alt, caption, labels = [] }) {
+// What a scene shows: a photo or plot (src), a drawing (svg), or bars out of 100 as
+// [label, value as written, value]. Words over it are placed in percent from its left and top.
+function shown({ src, size, alt, svg, bars }) {
+  if (bars) {
+    return `<dl class="project-bars">${bars
+      .map(
+        ([label, value, percent]) =>
+          `<div style="--value:${percent}%"><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`,
+      )
+      .join('')}</dl>`;
+  }
+  if (svg) return `<div class="project-drawing">${svg}</div>`;
+  const [width, height] = size;
+  return `<img src="${src}" alt="${escape(alt)}" width="${width}" height="${height}" loading="lazy">`;
+}
+
+function picture(item) {
+  const { caption, labels = [], href, action } = item;
   const words = labels
     .map(
-      ([text, x, y]) =>
-        `<span style="left:${x}%;top:${y}%" aria-hidden="true">${escape(text)}</span>`,
+      ([text, x, y, side]) =>
+        `<span${side ? ` class="from-${side}"` : ''} style="left:${x}%;top:${y}%" aria-hidden="true">${escape(text)}</span>`,
     )
     .join('');
-  return `<figure><div class="project-picture"><img src="${src}" alt="${escape(alt)}" width="${width}" height="${height}" loading="lazy">${words}</div><figcaption>${escape(caption)}</figcaption></figure>`;
+  const more = href
+    ? ` <a href="${escape(href)}" target="_blank" rel="noopener noreferrer">${escape(action)}</a>`
+    : '';
+  return `<figure><div class="project-picture">${shown(item)}${words}</div><figcaption>${escape(caption)}${more}</figcaption></figure>`;
 }
 
 function scene({ line, pictures }) {
@@ -127,7 +166,7 @@ export function renderProjectPage(path) {
           <p class="project-about">${escape(page.about)}</p>
           ${links(page.links)}
         </header>
-        <figure class="research-visual research-grid"><div class="research-frame">${figure.svg}</div><figcaption>${escape(figure.caption)}</figcaption></figure>
+        <figure class="research-visual ${figure.kind ?? 'research-grid'}"><div class="research-frame">${figure.svg}</div><figcaption>${figure.description ? `<span class="visually-hidden">${escape(figure.description)}</span>` : ''}${escape(figure.caption)}</figcaption></figure>
         <dl class="project-facts">${page.facts.map(([value, label]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
         ${page.scenes.map(scene).join('\n        ')}
         ${details([...page.details, ['How the pictures were made', page.figure.making]].filter(([, text]) => text))}

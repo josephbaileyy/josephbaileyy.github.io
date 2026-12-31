@@ -26,9 +26,23 @@ reduced motion and no JavaScript skip the opening; `/#hello` replays it. The sec
 sit under the introduction and stay pinned to the top once you scroll past it,
 with the section in view marked, and none marked above the first section (`js/components/nav.js`). The home page has no top row
 and opens on the introduction (Notes pages keep a row with a link home); Probability, Concept Space and the CV are linked
-from the footer (the CV also from the introduction, and Probability from its project card). Research leads with
-the neutrino work (a full-width unfolding schematic whose button opens the demo, three headline numbers, a small drawing of the cross section as an area that scatters neutrinos, and the observatory card; in `lead.brief`, `[words](https://…)` makes a link), then “Earlier research”, a disclosure that
-starts open on laptops and folded on phones: a grid of four cards, each with a short description and labeled evidence links.
+from the footer (the CV also from the introduction, and Probability from its tile). Research leads with
+the neutrino work: a full-width unfolding schematic whose button opens the demo, one line, one number and the observatory card.
+Everything else, in Research and in Projects alike, is a tile: a picture, a title and one short line, and the whole tile
+opens the project's page (`tiles` in `content/home.js`). Projects without a tile are named in one line under them. The AM CVn tile
+plays a small film of the two stars over its own first frame, only while it is on screen, with a pause button
+(`js/components/tile-film.js`); it stays still with reduced motion or data saving. On phones that tile takes the whole width.
+
+## Project pages
+
+Nine projects have a page of their own, such as `/research/am-cvn/` and `/projects/splora/`. `content/project-pages.js` writes
+each one at build time, head included, from its file in `content/pages/`: a figure, three facts, then the story as pictures
+with one short line each, and the longer text folded. The pages read without JavaScript; `js/project.js` only adds the
+figure's motion. `content/page-figures.js` draws their small pictures (counts, a balance, orbits), `styles/project.css` holds their look, and
+`tests/project-pages.test.js` keeps the open text short and checks that no page misses its sitemap line, share picture or links.
+
+## Figures
+
 On phones the words inside the research and project pictures are larger (about 12 to 14 px on screen): `.on-wide` words are left
 out, `.on-phone` ones take their place, and a label's `--phone` says where it moves (`styles/home.css`).
 All research figures share the site palette and carry no visible caption or kind tag (each is labelled well enough to stand alone, and the full description stays for screen readers):
@@ -44,17 +58,15 @@ made for the figure, in the shape of the ones in Joseph's talk, and is labelled 
 and motion is allowed, and stay still otherwise: in the unfolding schematic what happened (dashed,
 because nobody sees it) and what was measured hold still, and each estimated track sways inside a
 pale wedge, the range the blurred measurement leaves possible, only while it is on screen
-(`js/components/unfolding-motion.js`), slowly enough to need no pause button (the turning Concept Space globe has one, `js/components/pause-button.js`); the AM CVn card shows how the light curve was made, once, with no fades,
+(`js/components/unfolding-motion.js`), slowly enough to need no pause button; the AM CVn card shows how the light curve was made, once, with no fades,
 when it first comes into view: a real image of the field, with measured star colors, is cleaned with the May 20 flat, its sky glow subtracted, and closes in on the star,
 which crosses the night leaving a dot per image (`js/components/amcvn-frame.js`; pictures from `scripts/amcvn-frames.py`);
 then the night in time order slides smoothly into one cycle, then
-the means are drawn from left to right, then the fit line and its shading (`js/components/amcvn-fold.js`), then a circle opens on the curve onto the two stars and their disc in 3D, which stay and keep moving, with a pause button (`js/components/amcvn-finale.js`; a film, `img/research/amcvn.mp4`, drawn frame by frame by `scripts/amcvn-film/`, whose README says what is measured, simulated or chosen and how to make it again). Where the film can't play by itself the card ends on the curve. The X17 card shows the search the same way, once: simulated dots are drawn from left to right, then the background learned from them, then the test signal rises from it (`js/components/x17-search.js`). The Higgs factory card draws two beams of light until they meet, the particles that fly out of the Higgs bosons there, then the pileup over them, then the low angles the cut removes grow and what the pileup left there goes pale, while the camera moves slowly round it all (`js/components/pileup-cut.js`). The LIGO card draws the light through the setup, the rings from their centre, their brightness beside a line reaching across the photo, then the fitted beam model and the result (`js/components/ligo-rings.js`). A button in each of these four figures' corners replays it (`js/components/replay-button.js`). They never play together: the first in view goes first and the others follow in page order, unless the visitor points at one that is waiting (`js/components/figure-turns.js`). The project card on tracking people across cameras plays the same way, in turn with them: someone walks through its three camera views, unmarked in each new one until the line from the last reaches them (`js/components/camera-walk.js`, which moves the still figure in `content/project-figures.js`). The 400-meter hurdles card has a “Run the race” button: Joseph's 52.17 through the runner's
+the means are drawn from left to right, then the fit line and its shading (`js/components/amcvn-fold.js`), then a circle opens on the curve onto the two stars and their disc in 3D, which stay and keep moving, with a pause button (`js/components/amcvn-finale.js`; a film, `img/research/amcvn.mp4`, drawn frame by frame by `scripts/amcvn-film/`, whose README says what is measured, simulated or chosen and how to make it again). Where the film can't play by itself the card ends on the curve. The X17 card shows the search the same way, once: simulated dots are drawn from left to right, then the background learned from them, then the test signal rises from it (`js/components/x17-search.js`). The Higgs factory card draws two beams of light until they meet, the particles that fly out of the Higgs bosons there, then the pileup over them, then the low angles the cut removes grow and what the pileup left there goes pale, while the camera moves slowly round it all (`js/components/pileup-cut.js`). The LIGO card draws the light through the setup, the rings from their centre, their brightness beside a line reaching across the photo, then the fitted beam model and the result (`js/components/ligo-rings.js`). A button in each of these four figures' corners replays it (`js/components/replay-button.js`). They never play together: the first in view goes first and the others follow in page order, unless the visitor points at one that is waiting (`js/components/figure-turns.js`). These four play on their projects' own pages, where each is the only one. The figure on tracking people across cameras plays the same way on its page: someone walks through its three camera views, unmarked in each new one until the line from the last reaches them (`js/components/camera-walk.js`, which moves the still figure in `content/project-figures.js`). The 400-meter hurdles card has a “Run the race” button: Joseph's 52.17 through the runner's
 eyes, in real time, drawn in 3D over the photo. Every hurdle comes at Joseph's own recorded time
 (`content/hurdles-race.js`, from `public/data/acc-2025-400mh-splits.csv`); the track has a standard track's measurements; the lane,
 the light and how the head moves are drawn (`js/components/hurdles-pov.js`, `hurdles-camera.js`, `hurdles-scene.js`; plain WebGL 2, loaded on the press).
-With reduced motion there is no button. Native “Details and links”
-disclosures preserve the full contribution, evidence, and supplementary figures.
-Five projects have visual previews, including the AgentAbstain video and the probability notebook; the remaining six are under “More projects.” Experience, coursework, and honors live on `/about.html`. Old experience and education anchors redirect there. All
+With reduced motion there is no button. All
 records and disclosures work without JavaScript. Hash links open any enclosing
 disclosures when JavaScript is available. The homepage loads no Three.js or Rapier.
 
@@ -121,8 +133,8 @@ true position, with a button back to the sixty-year model for another try. The m
 by a small N-body integrator in `app.js` (checked against the task's REBOUND truth to
 1e-9 AU); on the six-year view differences from the star-only orbit are drawn 50 times larger,
 and on the sixty-year view each measurement's miss from the model is drawn 20 times
-larger, as the figures say. Under each figure the page gives the model's typical miss in AU, so a visitor can tell they are getting closer. The homepage links it from the
-“Can a model predict its own success?” card. `data.json` holds only real task data, Gemini's forecasts and REBOUND fits; rebuild
+larger, as the figures say. Under each figure the page gives the model's typical miss in AU, so a visitor can tell they are getting closer. The page of
+“Can a model predict its own success?” links it. `data.json` holds only real task data, Gemini's forecasts and REBOUND fits; rebuild
 it with `python v4/scripts/hidden-planet-data.py /path/to/predict-own-success` (needs
 numpy, scipy and rebound).
 
@@ -132,7 +144,7 @@ The neutrino entry ends with a small dark card in the research observatory's loo
 (`.observatory-card` in `styles/home.css`) that links to `/status/research.html` (not `/status/`, which loads the larger owner page first and then redirects). That page and
 its data are published by a separate Pages project on the same domain, not by this
 build, so `js/components/observatory.js` reads `/status/status.json` in the browser
-and fills in how many agents are running or paused and the last check-in. It leaves out
+and fills in how many agents are running and the last check-in. It leaves out
 the milestones, whose names are the agents' working words. As on the observatory, colour
 means status only: green running, a dashed gray dot when the check-in is stale. Without JavaScript, or when the file can't be read (as in local
 preview), the card keeps its built-in sentence and link. The homepage e2e check

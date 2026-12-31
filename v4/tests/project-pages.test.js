@@ -36,9 +36,15 @@ describe.each(projectPages.map((page) => [page.path, page]))('project page %s', 
   it('links home, and every local link and picture is there from any depth', () => {
     expect(html).toContain('<a href="/">Joseph Bailey</a>');
     expect(html).not.toMatch(/(?:href|src)="\.\//);
-    const local = [...html.matchAll(/(?:href|src)="(\/(?:papers|img)\/[^"]+)"/g)];
+    // Mission control (/status/) is a site of its own on the same domain.
+    const local = [...html.matchAll(/(?:href|src)="(\/[^"#]+)/g)]
+      .map(([, href]) => href)
+      .filter((href) => href !== '/status/');
     expect(local.length).toBeGreaterThan(0);
-    for (const [, href] of local) expect(existsSync(shipped(href)), href).toBe(true);
+    for (const href of local) {
+      const there = existsSync(shipped(href)) || existsSync(path.join(v4Root, href));
+      expect(there, href).toBe(true);
+    }
   });
 
   // Visitors come for the pictures: each gets one short line, and longer text stays folded.
@@ -46,6 +52,7 @@ describe.each(projectPages.map((page) => [page.path, page]))('project page %s', 
     const [, open] = html.match(/<article[^>]*>([\s\S]*?)<details/);
     const words = open
       .replace(/<svg[\s\S]*?<\/svg>/g, ' ')
+      .replace(/<span class="visually-hidden">[\s\S]*?<\/span>/g, ' ')
       .replace(/<[^>]+>/g, ' ')
       .split(/\s+/)
       .filter((word) => /[\p{L}\p{N}]/u.test(word));

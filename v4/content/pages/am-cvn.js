@@ -1,7 +1,6 @@
-import { researchVisuals } from '../home.js';
+import { amcvnFolded } from '../amcvn-figure.js';
 
 // The report (public/papers/am-cvn-report.pdf) is the source for every number here.
-const { figure } = researchVisuals['am-cvn-photometry'];
 
 export const amCvn = {
   path: 'research/am-cvn',
@@ -21,10 +20,10 @@ export const amCvn = {
     { label: 'Slides (PDF)', href: '/papers/am-cvn-presentation.pdf' },
   ],
   figure: {
-    svg: figure.svg,
+    svg: amcvnFolded,
     caption: 'Each gray dot is one of our images. The light rises twice in every cycle.',
-    // The first sentence says what the still figure shows, which the caption already does.
-    making: figure.caption.slice(figure.caption.indexOf('In the animation')),
+    making:
+      'In the animation, the image before cleaning is rebuilt from the cleaned one, and the brighter stars’ colors come from star catalogs (AAVSO, AT-HYG), made stronger. It ends on a 3D drawing of the two stars, with their sizes, spacing and tilt from published measurements: a companion star feeds a hot disc of gas around a white dwarf. The disc’s changing shape is a computer simulation. It brightens twice per cycle, first the whole disc and then the spot where the companion’s gas lands. Those two flares are drawn from the measured double wave and a published model, not shown by the simulation. Two features are exaggerated: the disc is much more oval than the real one, and the changes in its light are much stronger.',
   },
   facts: [
     ['1050 ± 7 s', 'the cycle we measured'],

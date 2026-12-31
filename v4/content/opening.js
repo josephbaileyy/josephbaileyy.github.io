@@ -31,7 +31,7 @@ export function readingMinutes(html) {
     .replace(/<[^>]+>/g, ' ')
     .replace(/&\w+;/g, ' ');
   const words = text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
-  const pictures = (html.match(/<figure\b|class="project-preview|class="photo-frame/g) ?? [])
+  const pictures = (html.match(/<figure\b|class="tile-picture|class="photo-frame/g) ?? [])
     .length;
   return Math.max(1, Math.round(words / 220 + (pictures * 8) / 60));
 }

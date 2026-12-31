@@ -3,24 +3,15 @@ import mountPianoRoll from './components/piano-roll.js';
 import { mountCourseAtlas } from './components/course-atlas.js';
 import mountNav from './components/nav.js';
 import { mountObservatory } from './components/observatory.js';
-import { mountConceptPreview } from './components/concept-preview.js';
+import { mountTileFilm } from './components/tile-film.js';
 import { mountUnfoldingMotion } from './components/unfolding-motion.js';
-import { mountX17Search } from './components/x17-search.js';
-import { mountPileupCut } from './components/pileup-cut.js';
-import { mountAmcvnFold } from './components/amcvn-fold.js';
-import { mountLigoRings } from './components/ligo-rings.js';
-import { mountCameraWalk } from './components/camera-walk.js';
 import { mountHurdlesPov } from './components/hurdles-pov.js';
 import { mountOpening } from './components/opening.js';
 
 mountInstagramCarousel(document.querySelector('[data-instagram]'));
 mountObservatory(document.querySelector('[data-observatory]'));
 mountUnfoldingMotion(document.querySelector('.research-visual--lead'));
-mountX17Search(document.getElementById('x17-bump-hunting'));
-mountPileupCut(document.getElementById('collider-ml-slac'));
-mountAmcvnFold(document.getElementById('am-cvn-photometry'));
-mountLigoRings(document.getElementById('ligo-interferometry'));
-mountCameraWalk(document.querySelector('.preview-lord'));
+mountTileFilm(document.querySelector('[data-tile-film]'));
 mountHurdlesPov(document.getElementById('athletics'));
 mountOpening(document.querySelector('.length'));
 
@@ -69,13 +60,14 @@ if (recording && 'IntersectionObserver' in window) {
   observer.observe(recording);
 }
 mountCourseAtlas(document.querySelector('[data-course-atlas]'));
-mountConceptPreview(document.querySelector('[data-concept-preview]'));
 
 // Section links and Back to top glide to their target. Only these clicks animate,
 // so the page never smooth-scrolls on its own; reduced motion jumps instead.
 const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 document.addEventListener('click', (event) => {
-  const link = event.target.closest?.('.page-index a[href^="#"], .page-index-name, footer a[href="#top"]');
+  const link = event.target.closest?.(
+    '.page-index a[href^="#"], .page-index-name, footer a[href="#top"]',
+  );
   if (!link || event.defaultPrevented || event.button !== 0) return;
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));

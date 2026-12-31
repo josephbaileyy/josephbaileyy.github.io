@@ -107,24 +107,28 @@ try {
   const audioResponse = await context.request.get(new URL('audio/fugue.m4a', baseUrl).href);
   assert.equal(audioResponse.ok(), true);
   assert.match(audioResponse.headers()['content-type'], /audio\/(?:mp4|x-m4a)/);
-  assert.equal(await page.locator('#research article').count(), 5);
+  assert.equal(await page.locator('#research article').count(), 1);
+  assert.equal(await page.locator('#research .tile').count(), 4);
+  assert.equal(await page.locator('#projects .tile').count(), 6);
   const statusLink = page.getByRole('link', { name: 'Open mission control' });
   assert.equal(await statusLink.getAttribute('href'), '/status/');
   assert.equal(await statusLink.getAttribute('target'), null);
-  assert.equal(await page.locator('#projects article').count(), 10);
   assert.equal(await page.locator('#unfolding-machine').count(), 0);
   assert.equal(
     requests.some((url) => /(?:three-|rapier-|\/unfolding-|\/img\/unfolding\/)/.test(url)),
     false,
   );
   assert.equal(await page.locator(':is(#research, #projects) .entry-heading h3 a').count(), 0);
-  const researchLinks = await page
-    .locator('#research article > .evidence-links li:first-child a')
-    .all();
-  assert.equal(researchLinks.length, 5);
-  for (const anchor of researchLinks) assert.equal(await anchor.isVisible(), true);
-  assert.equal(await page.locator('#projects > .work-list article').count(), 5);
-  assert.equal(await page.locator('#more-projects').evaluate((element) => element.open), false);
+  // Research and projects show the same things, with nothing folded away.
+  for (const tile of await page.locator('.tile').all()) assert.equal(await tile.isVisible(), true);
+  assert.equal(await page.locator(':is(#research, #projects) details').count(), 0);
+  // The two stars move, and can be stopped.
+  await page.locator('[data-tile-film]').scrollIntoViewIfNeeded();
+  const pause = page.getByRole('button', { name: 'Pause the film of the two stars' });
+  if (await page.evaluate(() => document.createElement('video').canPlayType('video/mp4'))) {
+    await pause.click();
+    assert.equal(await page.locator('.tile video').evaluate((film) => film.paused), true);
+  }
   assert.equal(await page.locator('.record-details').count(), 0);
 
   for (const width of [320, 390, 768, 1280, 1920]) {
@@ -163,7 +167,6 @@ try {
   await page.screenshot({ path: `${shotsDir}/race-320.png`, fullPage: true });
 
   await page.goto(new URL('#systems-security', baseUrl).href);
-  assert.equal(await page.locator('#more-projects').evaluate((element) => element.open), true);
   assert.equal(await page.locator('#systems-security').isVisible(), true);
   await page.goto(new URL('#experience', baseUrl).href);
   assert.equal(new URL(page.url()).pathname, '/');
@@ -184,8 +187,8 @@ try {
   await plain.goto(baseUrl, { waitUntil: 'networkidle' });
   assert.equal(await plain.locator('.length').isVisible(), false);
   assert.equal(await plain.locator('.intro-lead').isVisible(), true);
-  assert.equal(await plain.locator('#research article').count(), 5);
-  assert.equal(await plain.locator('#projects article').count(), 10);
+  assert.equal(await plain.locator('#research .tile').count(), 4);
+  assert.equal(await plain.locator('#projects .tile').count(), 6);
   assert.equal(await plain.locator('#experience article').count(), 2);
   assert.match(
     await plain.locator('[data-instagram] [data-instagram-slide]').first().getAttribute('href'),
