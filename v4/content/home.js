@@ -187,7 +187,7 @@ const unfoldingStages = [
   ['Unfolded estimate', '#2b5d86', 'what we think happened'],
 ];
 
-function unfoldingSchematic(layout = 'wide') {
+export function unfoldingSchematic(layout = 'wide') {
   const wide = layout === 'wide';
   const scale = wide ? 1.2 : 0.75;
   // Where the neutrino hits, and where it comes from.
@@ -233,7 +233,7 @@ function unfoldingSchematic(layout = 'wide') {
 
 // For screen readers, in the figure's own words. The pictures sit inside the demo link, so
 // they are hidden there and the link is read as its caption alone.
-const unfoldingCaption = `One collision, three times: a neutrino hits an atom and particles fly out. ${unfoldingStages
+export const unfoldingCaption = `One collision, three times: a neutrino hits an atom and particles fly out. ${unfoldingStages
   .map(([title, , meaning]) => `${title}: ${meaning}`)
   .join('. ')}. The estimate comes close to what happened, but never matches it exactly.`;
 

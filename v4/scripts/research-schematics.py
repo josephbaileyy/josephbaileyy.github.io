@@ -158,7 +158,7 @@ def ligo():
     o.append('<text x="25" y="90" text-anchor="middle" class="tick">laser</text>')
     # 2. the real photo, cropped round
     o.append('<circle cx="240" cy="104" r="62" fill="#052b29" filter="url(#ligo-shadow)"/>')
-    o.append('<image href="./img/research/ligo-rings.webp" x="175.2" y="39.2" width="129.6" height="129.6" clip-path="url(#ligo-ring-clip)"/>')
+    o.append('<image href="/img/research/ligo-rings.webp" x="175.2" y="39.2" width="129.6" height="129.6" clip-path="url(#ligo-ring-clip)"/>')
     o.append(f'<circle cx="240" cy="104" r="62" fill="none" stroke="{RULE}"/>')
     # 3. its brightness against r. r runs as far in the plot as the line does in the photo:
     # 0.24 units a pixel there, so 60 units are 250 pixels, where the note's own fit stops.
