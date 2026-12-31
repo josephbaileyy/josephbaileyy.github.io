@@ -165,7 +165,7 @@ export function places(
   // subject has no other.
   const size = ({ name }) => {
     const rows = name.split('\n');
-    return [0.028 * Math.max(...rows.map((r) => r.length)), 0.05 * rows.length];
+    return [0.034 * Math.max(...rows.map((r) => r.length)), 0.065 * rows.length];
   };
   const meet = (p, q) => {
     const [w, h] = size(p),
