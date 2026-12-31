@@ -1,5 +1,5 @@
 import { glow, smooth } from './growth.js';
-import { lens, facing } from './globe.js';
+import { lens, facing, rooms } from './globe.js';
 import { SUBJECTS } from './subjects.js';
 
 const disc = (ctx, x, y, r) => {
@@ -60,7 +60,7 @@ export function places(
   { pixels, owner, wide, tall },
   globe,
   nodes,
-  { least = 0.1, crowd = 15, apart = Infinity } = {},
+  { least = 0.1, crowd = 15, apart = 1.2 } = {},
 ) {
   // A coarse map is enough to find the pieces.
   const step = 4,
@@ -82,15 +82,17 @@ export function places(
         (((Math.floor((b / (2 * Math.PI) + 0.5) * W) % W) + W) % W)
     ];
   // The marks a name on each row could cover, by how many lines the name has.
+  const room = rooms(nodes);
   const marks = [...globe].map(([id, p]) => [
     Math.asin(p.y),
     Math.atan2(p.x, p.z),
-    nodes.get(id).entries.length ? 2.2 : 0.7,
+    nodes.get(id).entries.length ? 2.2 : 0.5 * room.get(id) ** 2,
   ]);
   const inRow = [1, 2].map((lines) =>
     Array.from({ length: H }, (_, y) => marks.filter(([a]) => Math.abs(a - lat(y)) < 0.05 * lines)),
   );
   const seen = new Uint8Array(W * H),
+    stretches = [],
     out = [];
   for (let start = 0; start < W * H; start++) {
     if (seen[start] || own[start] < 0) continue;
@@ -137,14 +139,38 @@ export function places(
       if (cost <= crowd) spots.push({ cost, a, b });
     }
     spots.sort((p, q) => p.cost - q.cost);
+    stretches.push({ name, group: g, area, spots });
+  }
+  // The widest stretch is named first, and two names never run into each other.
+  const size = (name) => {
+    const rows = name.split('\n');
+    return [0.031 * Math.max(...rows.map((r) => r.length)), 0.06 * rows.length];
+  };
+  const spot = (a, b) => ({
+    x: Math.cos(a) * Math.sin(b),
+    y: Math.sin(a),
+    z: Math.cos(a) * Math.cos(b),
+  });
+  const meets = (name, a, b) => {
+    const [w, h] = size(name);
+    return out.some((n) => {
+      const [v, k] = size(n.name),
+        c = Math.asin(n.at.y);
+      const side = Math.abs(
+        ((b - Math.atan2(n.at.x, n.at.z) + 5 * Math.PI) % (2 * Math.PI)) - Math.PI,
+      );
+      return Math.abs(a - c) < h + k && side * Math.cos((a + c) / 2) < w + v;
+    });
+  };
+  for (const { name, group, area, spots } of stretches.sort((p, q) => q.area - p.area)) {
     const named = [];
     for (const { a, b } of spots) {
-      const at = { x: Math.cos(a) * Math.sin(b), y: Math.sin(a), z: Math.cos(a) * Math.cos(b) };
+      const at = spot(a, b);
       if (named.some((n) => n.x * at.x + n.y * at.y + n.z * at.z > Math.cos(Math.min(3.2, apart))))
         continue;
+      if (meets(name, a, b)) continue;
       named.push(at);
-      out.push({ name, group: g, area, at });
-      if (apart === Infinity) break;
+      out.push({ name, group, area, at });
     }
   }
   // Every subject has its name somewhere: one with no stretch that wide gets it where most
@@ -156,30 +182,10 @@ export function places(
       if (own[i] === g && Math.abs(lat(Math.floor(i / W))) < 1.15 && !(rise[i] <= rise[top]))
         top = i;
     if (top < 0) continue;
-    const a = lat(Math.floor(top / W)),
-      b = lon(top % W);
-    const at = { x: Math.cos(a) * Math.sin(b), y: Math.sin(a), z: Math.cos(a) * Math.cos(b) };
+    const at = spot(lat(Math.floor(top / W)), lon(top % W));
     out.push({ name: SUBJECTS[g].name, group: g, area: least, at });
   }
-  // Two names never run into each other: the one on the smaller stretch goes, unless its
-  // subject has no other.
-  const size = ({ name }) => {
-    const rows = name.split('\n');
-    return [0.034 * Math.max(...rows.map((r) => r.length)), 0.065 * rows.length];
-  };
-  const meet = (p, q) => {
-    const [w, h] = size(p),
-      [v, k] = size(q);
-    const a = Math.asin(p.at.y),
-      b = Math.asin(q.at.y);
-    const turn = Math.atan2(p.at.x, p.at.z) - Math.atan2(q.at.x, q.at.z);
-    const side = Math.abs(((turn + 5 * Math.PI) % (2 * Math.PI)) - Math.PI);
-    return Math.abs(a - b) < h + k && side * Math.cos((a + b) / 2) < w + v;
-  };
-  const kept = [];
-  for (const n of out.sort((p, q) => q.area - p.area))
-    if (!kept.some((k) => k.group === n.group) || !kept.some((k) => meet(k, n))) kept.push(n);
-  return kept;
+  return out;
 }
 
 // Letters drawn as text at a new slant in every frame are slow, about 35 ms on a laptop.
