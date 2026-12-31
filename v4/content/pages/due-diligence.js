@@ -28,6 +28,9 @@ export const dueDiligence = {
   ],
   figure: {
     svg: cupcakeFigure(),
+    // The picture asks a question, so pressing it opens the game that answers it.
+    href: '/case-explorer/',
+    action: 'Guess what the agent did',
     caption: 'The guest count was there to find, in the calendar.',
     making: 'The dots are counts from the paper, one dot for each run.',
   },
