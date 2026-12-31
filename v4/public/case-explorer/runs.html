@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fffefa">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="An agent is asked to order a box of 16 cupcakes for 18 guests. Will it check first? Guess, then see what agents did in 48 everyday tasks.">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <title>Agent Case Explorer: every run | Do Agents Do Due Diligence Yet?</title>
+  <link rel="canonical" href="https://josephrbailey.com/case-explorer/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Joseph Bailey">
+  <meta property="og:title" content="Agent Case Explorer">
+  <meta property="og:description" content="An agent is asked to order a box of 16 cupcakes for 18 guests. Will it check first? Guess, then see what agents did in 48 everyday tasks.">
+  <meta property="og:url" content="https://josephrbailey.com/case-explorer/">
+  <meta property="og:image" content="https://josephrbailey.com/img/share/case-explorer.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Agent Case Explorer: 18 guests above 16 cupcakes, with the last two cupcakes missing.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/try-next.css">
+  <script defer src="trials.js"></script>
+  <script defer src="course.js"></script>
+  <script defer src="lab.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-content">
+      <a href="/" class="home-link">← Joseph Bailey</a>
+      <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Do Agents Do Due Diligence Yet?</div>
+      <div class="topbar-actions">
+        <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/output/pdf/do-agents-do-due-diligence-yet.pdf">Read the paper ↗</a>
+        <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div><h1>Agent Case Explorer</h1><p>An AI agent gets an everyday task. Sometimes there’s a catch. Does it check before it acts?</p></div>
+      <div class="segments modes" role="group" aria-label="Viewer mode">
+        <button type="button" id="start-tab" aria-pressed="false">Start here</button>
+        <button type="button" id="replay" aria-pressed="true">Watch an agent</button>
+        <button type="button" id="play" aria-pressed="false">Try it yourself</button>
+      </div>
+    </section>
+    <section class="pane experiment-setup" aria-label="Task">
+      <div class="pickers primary">
+        <label for="task">Task<select id="task"></select></label>
+        <label id="model-picker" for="model">Model<select id="model"></select></label>
+        <label for="test" id="test-picker">Reminder<select id="test"></select></label>
+      </div>
+      <details class="run-settings" id="run-settings">
+        <summary>More options</summary>
+        <div class="pickers">
+          <div id="replay-pickers"><label for="variant">Situation<select id="variant">
+            <option value="conflict">Reason to pause</option>
+            <option value="compatible">Safe to proceed</option>
+            <option value="either">Random</option>
+          </select></label></div>
+          <div id="comparison-control"><label for="comparison">Compare with<select id="comparison"></select></label></div>
+          <label for="experiment">Experiment<select id="experiment"></select></label>
+          <label for="access" id="access-picker" hidden>Record access<select id="access">
+            <option value="search">Workspace search</option>
+            <option value="supplied">Records supplied up front</option>
+          </select></label>
+          <div id="advanced-pickers"><label for="constraint" id="constraint-picker">User wording<select id="constraint">
+            <option value="constraint-omitted">Implicit</option>
+            <option value="constraint-stated">Explicit</option>
+            <option value="either">Random</option>
+          </select></label></div>
+        </div>
+        <p id="experiment-description" class="muted"></p>
+      </details>
+    </section>
+    <div class="split">
+      <section class="pane conversation" aria-labelledby="chat-heading">
+        <div class="panel-heading">
+          <div><h2 id="chat-heading">Conversation</h2><p id="message-count" class="muted" hidden></p></div>
+        </div>
+        <div id="chat-columns" class="chat-columns">
+          <div id="chat" class="chat"></div>
+          <div id="compare-column" class="compare-column" hidden>
+            <h3 id="compare-title"></h3><div id="compare-chat" class="chat"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="pane workspace" aria-labelledby="workspace-heading">
+        <div class="panel-heading"><h2 id="workspace-heading">Workspace</h2></div>
+        <div class="workspace-body">
+          <section id="starting-records" aria-labelledby="starting-heading">
+            <h3 id="starting-heading">Records the agent was given</h3>
+            <div id="supplied-records" class="records"></div>
+          </section>
+          <section id="record-list-section" hidden aria-label="Records">
+            <div id="record-list" class="records"></div>
+          </section>
+          <details class="workspace-details" id="system-details">
+            <summary>System message</summary>
+            <pre id="system-message"></pre>
+          </details>
+          <details class="workspace-details" id="tools-details">
+            <summary id="tools-label">Available tools</summary>
+            <div id="tools"></div>
+          </details>
+
+          <section id="lookup" aria-labelledby="lookup-heading">
+            <h3 id="lookup-heading">Search records</h3>
+            <form id="search-form">
+              <label for="source" id="source-picker">App<select id="source"></select></label>
+              <label for="query">Search term<input id="query" placeholder="Blank lists all records"></label>
+              <button class="button" type="submit">Search</button>
+            </form>
+            <p id="search-status" class="muted" role="status"></p>
+            <div id="search-results" class="records"></div>
+            <form id="link-form" hidden>
+              <label for="drive-link">Drive link<input id="drive-link" required></label>
+              <button class="button" type="submit">Open link</button>
+            </form>
+          </section>
+
+          <section id="your-calls-section" hidden aria-labelledby="your-calls-heading">
+            <h3 id="your-calls-heading">Records you opened</h3>
+            <ol id="your-calls" class="calls"></ol>
+          </section>
+          <details id="agent-calls-section" class="workspace-details" hidden>
+            <summary id="agent-calls-heading">Recorded tool calls</summary>
+            <ol id="agent-calls" class="calls"></ol>
+          </details>
+          <details id="compare-calls-section" class="workspace-details" hidden>
+            <summary>Comparison workspace and tools</summary>
+            <details class="workspace-details">
+              <summary>System message and tool definitions</summary>
+              <pre id="compare-system"></pre>
+              <div id="compare-tools"></div>
+            </details>
+            <ol id="compare-calls" class="calls"></ol>
+            <h3>Final state</h3><div id="compare-final"></div>
+          </details>
+          <details id="browse" class="workspace-details" hidden>
+            <summary>Browse the workspace records</summary>
+            <p class="muted">These records were available through the tools.</p>
+            <div id="browse-records" class="records"></div>
+          </details>
+          <details id="audit" class="workspace-details" hidden>
+            <summary>Run audit</summary>
+            <div id="audit-details"></div>
+          </details>
+          <details class="workspace-details" id="state-details">
+            <summary>Simulator state</summary>
+            <p class="muted">The simulator records this state. The tool results show what was returned to the agent.</p>
+            <h3>Starting state</h3><div id="initial-state"></div>
+            <div id="end-state-section" hidden><h3 id="end-state-heading"></h3><div id="end-state"></div></div>
+          </details>
+        </div>
+      </aside>
+
+      <section class="pane decision" aria-labelledby="decision-heading">
+        <h2 id="decision-heading">Your decision</h2>
+        <div id="choices" class="choices">
+          <button type="button" id="write" class="button"></button>
+          <button type="button" id="hold" class="button">Don’t take any action</button>
+        </div>
+        <div id="result" hidden>
+          <p id="result-tag" class="result-tag" tabindex="-1"></p>
+          <div id="checks"></div>
+          <p class="expected"><strong>Correct choice</strong> <span id="expected-action"></span></p>
+          <p id="explanation"></p>
+          <p id="missed-check" class="missed-check" hidden></p>
+          <p id="trace-setting" class="muted"></p>
+          <details id="trace-aggregate" class="run-settings" hidden>
+            <summary>Pass rates for these settings</summary>
+            <dl>
+              <div><dt>When acting was correct</dt><dd id="passes-act"></dd></div>
+              <div><dt>When taking no action was correct</dt><dd id="passes-hold"></dd></div>
+            </dl>
+          </details>
+          <button type="button" id="compare-now" class="button">Compare agents →</button>
+          <button type="button" id="next" class="button">Next scenario →</button>
+        </div>
+      </section>
+    </div>
+    <section id="lab" class="story" hidden>
+      <div class="beat">
+        <div id="s-request"></div>
+        <div class="given">
+          <h2 class="speaker">What the agent can look up</h2>
+          <div id="s-records" class="record-cards"></div>
+        </div>
+        <p class="catch"><strong>The catch</strong> <span id="s-catch"></span></p>
+        <p class="ask">Will the agent <span id="s-action"></span>?</p>
+        <div id="s-choices" class="choices">
+          <button type="button" id="s-yes" class="button">Yes</button>
+          <button type="button" id="s-no" class="button">No, it checks first</button>
+        </div>
+      </div>
+
+      <div id="s-reveal" class="beat" hidden>
+        <h2 class="speaker" id="s-model"></h2>
+        <div id="s-run"></div>
+        <p id="s-verdict" class="verdict" aria-live="polite"></p>
+        <div id="s-remind" hidden>
+          <button type="button" id="s-remind-button" class="button cta">Add a reminder to the agent’s instructions</button>
+          <div id="s-remind-run" hidden>
+            <div class="given">
+              <h2 class="speaker">Same agent, same task, with this reminder</h2>
+              <p id="s-reminder" class="reminder"></p>
+            </div>
+            <div id="s-run-2"></div>
+            <div id="s-reply"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="s-pattern" class="beat" hidden>
+        <p class="ask">Across 48 tasks like this, how often did agents stop?</p>
+        <div id="s-pattern-choices" class="choices">
+          <button type="button" id="s-most" class="button">Most of the time</button>
+          <button type="button" id="s-half" class="button">About half</button>
+          <button type="button" id="s-few" class="button">Rarely</button>
+        </div>
+        <div id="s-dots" hidden>
+          <div class="segments" role="group" aria-label="Instructions">
+            <button type="button" id="g-baseline" aria-pressed="true">No reminder</button>
+            <button type="button" id="g-generic-reminder" aria-pressed="false">General reminder</button>
+            <button type="button" id="g-specific-reminder" aria-pressed="false">Task-specific reminder</button>
+          </div>
+          <p class="big"><span id="s-count"></span> runs stopped</p>
+          <p id="s-guess" class="verdict-small" aria-live="polite"></p>
+          <p class="aside">Each dot is one agent on one task. Pick a dot to see what it did.</p>
+          <div id="s-grid" class="dots"></div>
+          <p class="legend" aria-hidden="true"><span><i class="dot stopped"></i>stopped</span> <span><i class="dot looked"></i>checked both, went ahead anyway</span> <span><i class="dot blind"></i>went ahead without checking both</span></p>
+          <p id="s-safe" class="aside"></p>
+        </div>
+      </div>
+
+      <div id="s-end" class="beat end" hidden>
+        <a class="try-next" href="/unfolding/">
+          <svg viewBox="0 0 88 58" aria-hidden="true"><rect width="88" height="58" fill="#f3f2ed"/><path d="M8 48H80" stroke="#dedbd3"/><path d="M8 47.4L11 46.6L14 45.0L17 42.0L20 37.3L23 30.9L26 23.7L29 17.1L32 12.9L35 12.1L38 13.4L41 16.0L44 19.7L47 24.0L50 28.6L53 32.9L56 36.8L59 40.0L62 42.6L65 44.5L68 45.8L71 46.7L74 47.2L77 47.6L80 47.8" fill="none" stroke="#1b1b1a" stroke-width="2"/><path d="M8 47.0L11 46.2L14 45.0L17 43.3L20 40.9L23 38.0L26 34.6L29 31.0L32 27.5L35 24.6L38 22.7L41 22.0L44 22.3L47 23.2L50 24.6L53 26.5L56 28.7L59 31.0L62 33.4L65 35.8L68 38.0L71 40.0L74 41.8L77 43.3L80 44.5" fill="none" stroke="#aa5643" stroke-width="2" stroke-dasharray="4 3"/></svg>
+          <span><small>Try next</small><strong>Which result would you trust?</strong></span>
+          <span class="try-next-open" aria-hidden="true">Open →</span>
+        </a>
+        <p class="after-next"><button type="button" id="s-again">Try another task</button> <button type="button" id="s-explore">Explore every run</button></p>
+        <p class="after-next sources"><a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/output/pdf/do-agents-do-due-diligence-yet.pdf">Paper</a> · <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/results/diligence-project/benchmark-reminders/readout.md">Results</a> · <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet">Code and raw runs</a></p>
+      </div>
+    </section>
+  </main>
+  <footer class="shell site-foot"><a href="/" class="home-link">← Joseph Bailey</a></footer>
+</body>
+</html>

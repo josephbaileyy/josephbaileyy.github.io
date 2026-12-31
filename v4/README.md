@@ -122,15 +122,32 @@ ffmpeg -i v4/public/audio/intro-film-pathetique.m4a -i voice.wav -filter_complex
   -b:a 128k v4/public/audio/intro-film-pathetique-voice.m4a
 ```
 
-## Hidden-planet experiment
+## The three short demos
 
-`/hidden-planet/` (`public/hidden-planet/`) is a standalone interactive page built on
+`/unfolding/`, `/hidden-planet/` and `/case-explorer/` each take four steps, and each step is one picture, one line and
+one thing to press. Steps swap in place (`public/quick.js`, `public/quick.css`; an element's `data-step` says when it
+shows), so a step fits one phone screen. Longer text goes in the one "How it works" fold, and the fuller page each demo
+grew from is linked there: `unfolding/long.html`, `hidden-planet/long.html` and `case-explorer/runs.html`. Those keep
+the short page's address as their canonical one. The demos link to each other in a loop. No build step.
+
+- **Which result would you trust?** (`unfolding/quick-unfolding.js`) reads the worked example in `unfolding/story.js`.
+- **Is there a hidden planet?** (`hidden-planet/quick-planet.js`) sets the planet's mass, distance and oval, and lets the
+  visitor drag it round its orbit; the object's orbit is refitted as they drag. Near the right spot the page finishes the
+  move. Two other spots on the orbit fit better than their neighbors, and the hint says there is a better one.
+  `orbits.js` holds the orbit maths for both planet pages.
+- **Will the AI check first?** (`case-explorer/quick-cases.js`) reads `quick-data.js`, which
+  `node v4/scripts/case-explorer-quick-data.mjs` makes from `trials.js`; run it again if that file changes. Old links to one
+  recorded run (`/case-explorer/#experiment=...`) go on to `runs.html`.
+
+## Hidden-planet experiment, the long version
+
+`/hidden-planet/long.html` (`public/hidden-planet/`) is a standalone interactive page built on
 the predict-own-success task, in four steps: look at six years of a perturbed orbit;
 pick a model on those six years (just the star, then up to three planets with chosen
 mass, distance and position) and lock it in; do the same with all sixty years; see both forecasts
 for years 65 to 130 beside Gemini 3.8 Flash's real forecasts from the task runs and the
 true position, with a button back to the sixty-year model for another try. The models are fitted live
-by a small N-body integrator in `app.js` (checked against the task's REBOUND truth to
+by a small N-body integrator in `orbits.js` (checked against the task's REBOUND truth to
 1e-9 AU); on the six-year view differences from the star-only orbit are drawn 50 times larger,
 and on the sixty-year view each measurement's miss from the model is drawn 20 times
 larger, as the figures say. Under each figure the page gives the model's typical miss in AU, so a visitor can tell they are getting closer. The page of
@@ -225,7 +242,7 @@ rewrite this snapshot or add personal notes to it.
 ## Educational toy
 
 The homepage no longer embeds this toy: “What is unfolding? Try the demo”
-links to `/unfolding/`, a standalone page in `public/unfolding/` (synthetic data, one
+links to `/unfolding/` (see "The three short demos"), whose long version is `public/unfolding/long.html` (synthetic data, one
 slider, no build step). `story.js` there holds its one worked example (the guess, the data,
 every unfolding step); the graphs, cards and sentences all read their numbers from it, and
 Results A and B are the slider's two ends. The notes below describe the earlier embedded toy, whose modules

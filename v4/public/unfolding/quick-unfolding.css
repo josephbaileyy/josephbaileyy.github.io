@@ -1,0 +1,23 @@
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin: 1.1rem 0; }
+.card { display: flex; flex-direction: column; align-items: stretch; text-align: left; padding: 1rem; border: 1px solid var(--rule); border-radius: 16px; background: var(--panel); cursor: pointer; transition: border-color 0.2s; }
+.card:hover:not(:disabled) { border-color: var(--ink); }
+.card:disabled { cursor: default; }
+.card[aria-pressed='true'] { border-color: var(--ink); }
+.card span { font-weight: 600; }
+.card strong { order: 3; font: 600 clamp(2.4rem, 12vw, 3.6rem)/1.1 var(--heading); }
+.card small { order: 2; color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; }
+.card svg { order: 4; display: block; width: 100%; height: auto; margin-top: 0.7rem; overflow: visible; }
+.done .card strong { font-size: 1.5rem; }
+svg text { font: 500 15px var(--font); fill: var(--muted); }
+.card svg text { font-size: 13px; }
+.moral { font: 600 1.35rem/1.25 var(--heading); margin: 0 0 1.1rem; text-wrap: balance; }
+#steps { display: block; width: 100%; height: 48px; margin: 0.4rem 0 0; accent-color: var(--blue); cursor: pointer; }
+.worst { margin: 0.2rem 0 0; }
+.worst strong { font: 600 2.4rem/1.1 var(--heading); font-variant-numeric: tabular-nums; }
+.worst span { color: var(--muted); }
+.worst .bad { color: var(--warn); }
+.worst .good { color: #567f42; }
+@media (max-width: 560px) {
+  svg text { font-size: 24px; }
+  .card svg text { font-size: 19px; }
+}
