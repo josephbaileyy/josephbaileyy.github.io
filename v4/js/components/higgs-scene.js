@@ -253,8 +253,9 @@ export const attributes = ({ d, fill, opacity = 1, stroke = 'none', width = 0 })
   'stroke-width': String(width),
 });
 
+// `phone` is how far a label moves on phones, where the letters are larger (styles/home.css).
 export const LABELS = {
-  light: { x: 12, y: 112, words: ['beams of light'], colour: '#8f6118' },
+  light: { x: 12, y: 112, words: ['beams of light'], colour: '#8f6118', phone: [-10, -20] },
   jets: {
     x: 12,
     y: 20,
@@ -262,8 +263,22 @@ export const LABELS = {
     colour: '#2b5d86',
     from: [112, 26],
   },
-  pileup: { x: 24, y: 264, words: ['background collisions'], colour: '#b8513a', from: [92, 252] },
-  cut: { x: 322, y: 20, words: ['low angles', ': removed'], colour: '#b8513a', from: [372, 26] },
+  pileup: {
+    x: 24,
+    y: 264,
+    words: ['background collisions'],
+    colour: '#b8513a',
+    from: [92, 252],
+    phone: [0, 5],
+  },
+  cut: {
+    x: 322,
+    y: 20,
+    words: ['low angles', ': removed'],
+    colour: '#b8513a',
+    from: [372, 26],
+    phone: [-26, 0],
+  },
 };
 export const leader = ([ax, ay], [bx, by]) =>
   `M${ax} ${ay}L${bx.toFixed(1)} ${by.toFixed(1)}`;

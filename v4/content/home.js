@@ -500,7 +500,7 @@ function personalList() {
   return `<div class="personal-grid">
     <article class="life-card track-card" id="athletics">
       <div class="photo-frame"><a class="life-photo" href="https://gostanford.com/sports/track-field/roster/player/joseph-bailey" target="_blank" rel="noopener noreferrer" aria-label="Joseph’s Stanford Track & Field profile">
-        <img src="./img/home/track-start.webp" alt="Joseph in his Stanford uniform at the start line against a red backdrop" width="1672" height="941" loading="lazy">
+        <img src="./img/home/track-start.webp" alt="Joseph Bailey in his Stanford uniform at the start line against a red backdrop" width="1672" height="941" loading="lazy">
         <span class="race-stamp"><strong>52.17</strong><span>400 m hurdles · ACC 2025</span></span>
       </a></div>
       <div class="life-copy"><h3>The 400-meter hurdles</h3>

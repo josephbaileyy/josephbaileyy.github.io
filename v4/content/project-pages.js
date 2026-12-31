@@ -127,7 +127,7 @@ export function renderProjectPage(path) {
           <p class="project-about">${escape(page.about)}</p>
           ${links(page.links)}
         </header>
-        <figure class="research-visual"><div class="research-frame">${figure.svg}</div><figcaption>${escape(figure.caption)}</figcaption></figure>
+        <figure class="research-visual research-grid"><div class="research-frame">${figure.svg}</div><figcaption>${escape(figure.caption)}</figcaption></figure>
         <dl class="project-facts">${page.facts.map(([value, label]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
         ${page.scenes.map(scene).join('\n        ')}
         ${details([...page.details, ['How the pictures were made', page.figure.making]].filter(([, text]) => text))}

@@ -104,6 +104,11 @@ select, input {
 select { appearance: auto; }
 /* iPhones zoom the page in on a field whose text is under 16px. */
 @media (pointer: coarse) { select, input { font-size: 16px; } }
+/* Taller to press, without moving anything else. */
+@media (pointer: coarse) {
+  .topbar a, .home-link { display: inline-block; padding-block: .65rem; margin-block: -.65rem; }
+  .workspace-details > summary, .run-settings > summary, .comparison-control > summary, .raw-view > summary { padding-block: .7rem; margin-block: -.35rem; }
+}
 input::placeholder { color: var(--muted); opacity: 1; }
 .run-settings { margin-top: .65rem; }
 .run-settings > summary { font-size: .9rem; color: var(--accent); }
@@ -225,7 +230,7 @@ pre {
 @media (max-width: 760px) {
   .shell { width: calc(100% - 1.5rem); }
   .topbar-content { flex-wrap: wrap; padding: .55rem 0; }
-  .topbar .home-link { padding: .3rem 0; }
+  .topbar .home-link { padding: .65rem 0; }
   .topbar .brand { order: 1; flex-basis: 100%; justify-content: flex-start; padding-left: 0; border-left: 0; }
   .intro { align-items: flex-start; }
   .split { grid-template-columns: 1fr; grid-template-areas: "chat" "workspace" "decision"; grid-template-rows: auto; }

@@ -13,11 +13,17 @@ const ball = (id, light, middle, dark) =>
 
 const { shapes, targets } = draw(STILL);
 
-const labels = Object.entries(LABELS).map(([name, { x, y, words, colour, from }]) => {
+const labels = Object.entries(LABELS).map(([name, { x, y, words, colour, from, phone }]) => {
   const [first, last] = words;
   const text = element(
     'text',
-    { 'data-higgs-label': name, x, y, fill: colour },
+    {
+      'data-higgs-label': name,
+      x,
+      y,
+      fill: colour,
+      ...(phone && { style: `--phone: translate(${phone[0]}px, ${phone[1]}px)` }),
+    },
     last ? `${first}<tspan>${last}</tspan>` : first,
   );
   if (!from) return text;
