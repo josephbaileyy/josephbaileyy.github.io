@@ -4,6 +4,8 @@
 // can't be read (local preview, offline, an unexpected format).
 
 const STATUS_URL = '/status/status.json';
+// The same list as in Mission control's sky.js.
+const ownerCampaigns = new Set(['Infrastructure', 'Agent access', 'Restricted storage']);
 
 function parseTime(value) {
   if (typeof value !== 'string' || !value) return null;
@@ -37,9 +39,10 @@ export function summarize(status, now = Date.now()) {
   const stale = heartbeat === null || now - heartbeat > 2 * interval * 60000;
 
   // Every project's steps, in one count: what is finished, what is under way, what is left.
-  const steps = (Array.isArray(status.campaigns) ? status.campaigns : []).flatMap((campaign) =>
-    Array.isArray(campaign?.steps) ? campaign.steps : [],
-  );
+  // Only the projects Mission control shows visitors, so the two pages say the same number.
+  const steps = (Array.isArray(status.campaigns) ? status.campaigns : [])
+    .filter((campaign) => !ownerCampaigns.has(campaign?.name))
+    .flatMap((campaign) => (Array.isArray(campaign?.steps) ? campaign.steps : []));
   const count = (state) => steps.filter((step) => step?.state === state).length;
 
   return {
