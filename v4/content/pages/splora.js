@@ -65,7 +65,7 @@ export const splora = {
     ],
     [
       'What to keep in mind',
-      'Each setting was run once, so small differences may be chance. The sonnet score compares letters and words. It doesn’t judge the poetry.',
+      'Each setting was run once, so small differences may be chance. The sonnet score compares short runs of letters. It doesn’t judge the poetry.',
     ],
     [
       'Who did what',

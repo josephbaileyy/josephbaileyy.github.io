@@ -171,7 +171,7 @@
     bring("s-reveal");
     await play($("s-run"), info);
     // The guided case is always one where the agent went ahead, so the visitor's guess gets a plain answer.
-    $("s-verdict").textContent = `${guessedYes ? "You were right." : "It went ahead."} It never checked ${names(info.missing)}.`;
+    $("s-verdict").textContent = `${guessedYes ? "You were right." : "It went ahead."} It acted before checking ${names(info.missing)}.`;
     $("s-remind").hidden = false;
     bring("s-remind");
   }

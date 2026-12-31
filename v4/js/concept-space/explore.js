@@ -126,7 +126,7 @@ function explain(e) {
     used_in_proof: 'is used to prove',
     shares_structure: 'shares structure with',
     equivalent_formulation: 'is equivalent to',
-    counterexample: 'gives a counterexample to',
+    counterexample: 'shows the limits of',
   };
   return (
     '<section class="reason"><strong>' +

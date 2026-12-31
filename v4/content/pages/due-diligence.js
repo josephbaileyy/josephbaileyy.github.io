@@ -79,7 +79,7 @@ export const dueDiligence = {
     ],
     [
       'How AI was used',
-      'I led the project, chose the experiments and interpreted the results. AI tools helped build the test, write code, run experiments and draft the paper, which I reviewed and directed.',
+      'I led the project, selected the experiments to report and interpreted the results. AI tools helped build the test, write the general reminder and the code, run and analyze experiments, and draft much of the paper, which I reviewed and directed.',
     ],
   ],
 };

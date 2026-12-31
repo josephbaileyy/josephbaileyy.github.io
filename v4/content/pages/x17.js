@@ -7,7 +7,7 @@ export const x17 = {
   id: 'x17-bump-hunting',
   title: 'Searching for the hypothetical X17 particle',
   description:
-    'Joseph Bailey built a method to search for the hypothetical X17 particle at Jefferson Lab, and tested it by hiding a fake signal in simulated data.',
+    'Joseph Bailey adapted a method to search for the hypothetical X17 particle at Jefferson Lab, and tested it by hiding a fake signal in simulated data.',
   share: {
     image: '/img/share/x17.jpg',
     alt: 'Simulated data with a small bump at 17 MeV, above the words: Searching for the X17 particle',
@@ -57,7 +57,7 @@ export const x17 = {
     ],
     [
       'What’s next',
-      'The goal is a package that Jefferson Lab’s experiment can use on its own data. These tests used simulated data only.',
+      'The goal is a package that Jefferson Lab’s experiment can use on its own data, which it began taking in summer 2026. These tests used simulated data only.',
     ],
     [
       'Who did what',
