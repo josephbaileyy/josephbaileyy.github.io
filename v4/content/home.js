@@ -77,17 +77,19 @@ const researchVisuals = {
   'minerva-omnifold': {
     stats: [
       {
-        // The five-variable result, added up over the other three variables: 3.066e-38 in the
-        // analysis note of December 27, 2026, against 3.039e-38 published. The ratio is 1.009.
+        // 182 of the 205 muon momentum bins, for the five-variable result (vp-bins10 in the
+        // note). It leads because it checks the shape: the unfolding demo shows how a total can
+        // match while the shape is wrong.
+        value: '88.8%',
+        label: 'of 205 results are within 10% of MINERvA’s published ones',
+      },
+      {
+        // The same result, added up over the other three variables: 3.066e-38 in the analysis
+        // note of December 27, 2026, against 3.039e-38 published. The ratio is 1.009.
         value: '3.07 × 10<sup>−38</sup> cm²',
         figure: crossSectionFigure,
         label:
           'cross section: the area that stands for a neutrino’s chance of a hit, 1% above MINERvA’s published total',
-      },
-      {
-        // 182 of the 205 muon momentum bins, for the same result (vp-bins10 in the note).
-        value: '88.8%',
-        label: 'of 205 results are within 10% of MINERvA’s',
       },
       {
         // Two muon momentum components, available energy, three-momentum transfer and
@@ -101,7 +103,7 @@ const researchVisuals = {
     title: 'Searching for the hypothetical X17 particle',
     // The mass is 17 MeV against the electron's 0.511 MeV.
     description:
-      'Some experiments see hints of a new particle about 33 times as heavy as an electron. Used Gaussian process regression to find a fake signal for it, hidden in simulated data at 17 MeV.',
+      'Some experiments see hints of a new particle about 33 times as heavy as an electron. For Jefferson Lab’s X17 search, used Gaussian process regression to find a fake signal hidden in simulated data at 17 MeV.',
     figure: {
       svg: x17Schematic,
       caption:
@@ -111,7 +113,7 @@ const researchVisuals = {
   'collider-ml-slac': {
     title: 'Cutting the clutter at a Higgs factory',
     description:
-      'Simulated 1.5 million collisions at a proposed collider, and investigated methods for removing background collisions to make a cleaner measurement of the Higgs boson. With Tim Barklow and Prof. Ariel Schwartzman.',
+      'At SLAC, simulated 1.5 million collisions at a proposed collider, and investigated methods for removing background collisions to make a cleaner measurement of the Higgs boson. With Tim Barklow and Prof. Ariel Schwartzman.',
     figure: {
       svg: higgsEvent,
       caption:
@@ -285,7 +287,7 @@ function researchList() {
     'am-cvn-photometry',
     'ligo-interferometry',
   ];
-  return `${researchLead('minerva-omnifold')}<details class="earlier-research" id="earlier-research" open><summary class="group-label">Earlier research <span>${cards.length} projects</span></summary><ul class="research-grid">${cards.map(researchCard).join('')}</ul></details>${foldOnPhones}`;
+  return `${researchLead('minerva-omnifold')}<details class="earlier-research" id="earlier-research" open><summary class="group-label">Earlier research <span>SLAC, Jefferson Lab, Caltech LIGO</span></summary><ul class="research-grid">${cards.map(researchCard).join('')}</ul></details>${foldOnPhones}`;
 }
 
 // A featured card's picture and title both open its first link, and the picture says where it
@@ -624,7 +626,7 @@ export function renderHome() {
   )}<details class="explanation more-projects" id="more-projects"><summary>${more.length} more projects</summary><div class="explanation-body">${projectList(more)}</div></details></section>
   ${showNow ? renderNow(escape) : ''}
   <section id="experience" aria-labelledby="experience-heading">${sectionHeading('experience')}${experienceList()}</section>
-  <section id="education" aria-labelledby="education-heading">${sectionHeading('education')}<p>${escape(education.degree)}, ${escape(education.school)}. ${escape(education.secondary)}. ${escape(education.period)}.</p>${renderCourseAtlas()}${conceptPreviewCard()}<div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div></section>
+  <section id="education" aria-labelledby="education-heading">${sectionHeading('education')}<p>${escape(education.degree)}, ${escape(education.school)}. ${escape(education.secondary)}. ${escape(education.period)}.</p><div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div>${renderCourseAtlas()}${conceptPreviewCard()}</section>
   <section id="instruments" aria-labelledby="instruments-heading">${sectionHeading('instruments')}${personalList()}</section>`;
   return `<header class="introduction" id="top">${openingScript}
     <div class="intro-copy">${typedHeading()}${lengthPicker(body)}${glancePanel}

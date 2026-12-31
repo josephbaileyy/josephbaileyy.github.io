@@ -785,6 +785,7 @@ h1 em {
   color: var(--home-secondary);
   font-size: 13px;
   line-height: 1.4;
+  text-wrap: balance;
 }
 #research .research-meta {
   color: var(--home-secondary);
@@ -2827,6 +2828,18 @@ main > .introduction:first-child {
   letter-spacing: 0;
   text-transform: none;
   font-size: 14px;
+}
+/* On phones the labs get their own line, under the label. */
+@media (max-width: 700px) {
+  .earlier-research > summary {
+    flex-wrap: wrap;
+    row-gap: 2px;
+    padding-block: 10px;
+  }
+  .earlier-research > summary > span {
+    flex-basis: 100%;
+    margin-left: 17.5px;
+  }
 }
 .earlier-research > summary:hover {
   color: var(--home-ink);
