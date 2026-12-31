@@ -11,7 +11,7 @@
 
 import { pauseButton } from './pause-button.js';
 
-const FILM = './img/research/amcvn.mp4';
+const FILM = '/img/research/amcvn.mp4';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const CARD = { width: 480, height: 280 };

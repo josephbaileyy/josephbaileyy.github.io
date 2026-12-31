@@ -64,7 +64,7 @@ describe('observatory card', () => {
     expect(await mountObservatory(element, respond(body))).toBe(true);
     expect(element.classList.contains('is-live')).toBe(true);
     expect(element.querySelector('[data-observatory-agents]').textContent).toBe(
-      '2/3 agents active',
+      '2 AI agents working now',
     );
     expect(element.textContent).not.toContain('First results');
   });

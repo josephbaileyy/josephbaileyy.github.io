@@ -6,8 +6,7 @@ export const personal = {
   agentsUrl: '/status/',
   outside:
     'Outside of research, I compete as a {track} on Stanford’s Track & Field team. I also play piano and saxophone, both classical and jazz, in a {sax}.',
-  music:
-    'I play classical piano (I finished MTAC Level 10) and jazz on alto saxophone, plus some flute and clarinet. The recording below is me playing a Bach fugue.',
+  music: 'Classical piano (MTAC Level 10) and jazz on alto saxophone.',
   trackUrl: 'https://gostanford.com/sports/track-field/roster/player/joseph-bailey',
   saxUrl: 'https://www.youtube.com/watch?v=ry0rKeoQI0o',
   // The "variety of ensembles" link in the intro, starting 14 seconds in.

@@ -1,6 +1,5 @@
 import { education } from './education.js';
 import { renderCourseAtlas } from './course-atlas.js';
-import { conceptPreviewCard } from './concept-preview.js';
 import { experience } from './experience.js';
 import { handwrite, handwritingDefs } from './jo-hand.js';
 import { instagram } from './instagram.js';
@@ -12,13 +11,12 @@ import { profile } from './profile.js';
 import { personal } from './personal.js';
 import { projects } from './projects.js';
 import { research } from './research.js';
-import { amcvnFolded } from './amcvn-figure.js';
 import { higgsEvent } from './higgs-event.js';
 import { glancePanel, lengthPicker, middleScript, openingScript, typedHeading } from './opening.js';
-import { ligoDiagram, x17Schematic } from './research-figures.js';
+import { x17Schematic } from './research-figures.js';
 import { camerasFigure, cupcakeFigure, guessFigure, limitFigure } from './project-figures.js';
 
-const escape = (value) =>
+export const escape = (value) =>
   String(value).replace(
     /[&<>"']/g,
     (character) =>
@@ -30,15 +28,8 @@ function link({ href, label, live }) {
   return `<a href="${escape(href)}"${live ? ' class="observatory-link"' : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(label)}</a>`;
 }
 
-// A card's title opens its main evidence, the target people reach for first.
-function titleLink(text, target) {
-  if (!target) return escape(text);
-  const external = /^https?:/.test(target.href) || /\.pdf$/.test(target.href);
-  return `<a class="title-link" href="${escape(target.href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escape(text)}</a>`;
-}
-
 // A sentence that may name something worth opening: [DUNE](https://…) becomes a link.
-function prose(text) {
+export function prose(text) {
   return String(text)
     .split(/(\[[^\]]+\]\([^)\s]+\))/)
     .map((part) => {
@@ -48,117 +39,23 @@ function prose(text) {
     .join('');
 }
 
-function points(items = []) {
-  return items.length
-    ? `<ul class="entry-points">${items.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>`
-    : '';
-}
-
 function links(items) {
   return `<ul class="evidence-links">${items.map((item) => `<li>${link(item)}</li>`).join('')}</ul>`;
 }
-
-const lead = {
-  title: 'Measuring how neutrinos hit atoms',
-  brief:
-    'Neutrinos slip through almost everything, so big experiments like [DUNE](https://lbnf-dune.fnal.gov/) (Deep Underground Neutrino Experiment) need to know what happens when one does hit an atom. I measure that with data from Fermilab’s [MINERvA](https://minerva.fnal.gov/) detector. The detector blurs each collision, so I use OmniFold, a machine-learning unfolding method, to estimate what really happened across 4.1 million of them.',
-  meta: 'Advised by Prof. Benjamin Nachman · presented to the MINERvA collaboration · analysis note in preparation',
-};
 
 // What the cross section means: an area that stands for the chance of a hit. Neutrinos that
 // meet it scatter, each at its own angle. Small enough to sit beside the number, it shows the
 // idea and not the value, so it stays right when the result changes. The label says the same
 // in words, so screen readers skip the drawing.
-const crossSectionFigure = `<svg class="cross-section" viewBox="0 0 116 48" aria-hidden="true"><path d="M0 15H56M0 24H56M0 33H56" class="arriving"/><path d="M56 15 95 3M56 24l44-3M56 33l39 11" class="scattered"/><path d="m88 1 7 2-5 6M94 17l6 4-6 4M91 38l4 6-7 2" class="scattered"/><ellipse cx="56" cy="24" rx="6" ry="15" class="target"/></svg>`;
+export const crossSectionFigure = `<svg class="cross-section" viewBox="0 0 116 48" aria-hidden="true"><path d="M0 15H56M0 24H56M0 33H56" class="arriving"/><path d="M56 15 95 3M56 24l44-3M56 33l39 11" class="scattered"/><path d="m88 1 7 2-5 6M94 17l6 4-6 4M91 38l4 6-7 2" class="scattered"/><ellipse cx="56" cy="24" rx="6" ry="15" class="target"/></svg>`;
 
-// One real figure per project. The cards for earlier research are a title, a figure and a
-// description in Joseph's own words.
-const researchVisuals = {
-  'minerva-omnifold': {
-    stats: [
-      {
-        // 182 of the 205 muon momentum bins, for the five-variable result (vp-bins10 in the
-        // note). It leads because it checks the shape: the unfolding demo shows how a total can
-        // match while the shape is wrong.
-        value: '88.8%',
-        label: 'of 205 results are within 10% of MINERvA’s published ones',
-      },
-      {
-        // The same result, added up over the other three variables: 3.066e-38 in the analysis
-        // note of December 27, 2026, against 3.039e-38 published. The ratio is 1.009.
-        value: '3.07 × 10<sup>−38</sup> cm²',
-        figure: crossSectionFigure,
-        label:
-          'cross section: the area that stands for a neutrino’s chance of a hit, 1% above MINERvA’s published total',
-      },
-      {
-        // Two muon momentum components, available energy, three-momentum transfer and
-        // hadronic invariant mass. The published result has the first two.
-        value: '5 variables',
-        label: 'measured together, in progress. MINERvA’s result has 2',
-      },
-    ],
-  },
-  'x17-bump-hunting': {
-    title: 'Searching for the hypothetical X17 particle',
-    // The mass is 17 MeV against the electron's 0.511 MeV.
-    description:
-      'Some experiments see hints of a new particle about 33 times as heavy as an electron. For Jefferson Lab’s X17 search, used Gaussian process regression to find a fake signal hidden in simulated data at 17 MeV.',
-    figure: {
-      svg: x17Schematic,
-      caption:
-        'Simulated data, not a measurement: the method learns the smooth background from the data itself, and the test signal added at 17 MeV stands above it as a small bump.',
-    },
-  },
-  'collider-ml-slac': {
-    title: 'Cutting the clutter at a Higgs factory',
-    description:
-      'At SLAC, simulated 1.5 million collisions at a proposed collider, and investigated methods for removing background collisions to make a cleaner measurement of the Higgs boson. With Tim Barklow and Prof. Ariel Schwartzman.',
-    figure: {
-      svg: higgsEvent,
-      caption:
-        'A drawing of one event. The background collisions (pileup) happen along the beam and mostly send particles forward, so cutting |cos θ| > 0.8 removes many of those particles and keeps the Higgs jets.',
-    },
-  },
-  'am-cvn-photometry': {
-    title: 'Measuring AM CVn, an ultra-compact binary star system',
-    description:
-      'In a single night of observation, we took 140 images and verified AM CVn’s known ultra-short 17.5-minute brightness cycle. AM CVn is the prototype for a class of cataclysmic variable stars where a dense white dwarf pulls gas off a companion star, forming an accretion disc.',
-    figure: {
-      svg: amcvnFolded,
-      caption:
-        'All 138 usable images folded onto one 17.5-minute (1050 s) cycle: the star brightens twice per cycle, a double wave. In the animation, the image before cleaning is rebuilt from the cleaned one, and the brighter stars’ colors come from star catalogs (AAVSO, AT-HYG), made stronger. It ends on a 3D drawing of the two stars, with their sizes, spacing and tilt from published measurements: a companion star feeds a hot disc of gas around a white dwarf. The disc’s changing shape is a computer simulation. It brightens twice per cycle, first the whole disc and then the spot where the companion’s gas lands. Those two flares are drawn from the measured double wave and a published model, not shown by the simulation. Two features are exaggerated: the disc is much more oval than the real one, and the changes in its light are much stronger.',
-    },
-  },
-  'ligo-interferometry': {
-    title: 'Measuring a mirror from one photo at Caltech LIGO',
-    description:
-      'Inferred a curved mirror’s focal length of 668 mm by modeling interference fringes in a single photograph.',
-    figure: {
-      svg: ligoDiagram,
-      caption:
-        'How one photo gives a focal length. Step 2 is a real photo of the ring-shaped interference fringes, from the LIGO note, and step 3 is its measured brightness; the numbers are the note’s results, from another photo of the same fringes.',
-    },
-  },
+// How the neutrino result compares: 182 of the 205 muon momentum bins, for the five-variable
+// result (vp-bins10 in the note). It leads because it checks the shape: the unfolding demo
+// shows how a total can match while the shape is wrong.
+export const neutrinoCheck = {
+  value: '88.8%',
+  label: 'of 205 results are within 10% of MINERvA’s published ones',
 };
-
-function researchEvidence(id, item) {
-  const evidence = [...item.links];
-  if (id === 'x17-bump-hunting') {
-    evidence.push({
-      href: 'https://en.wikipedia.org/wiki/X17_particle',
-      label: 'What is the X17? (Wikipedia)',
-    });
-  }
-  if (id === 'minerva-omnifold') {
-    // First, because the lead title opens it: the measurement is there, not in the review.
-    evidence.unshift({
-      ...projects.find((project) => project.id === 'minerva-omnifold-pipeline').links[0],
-      label: 'Analysis code (GitHub)',
-    });
-  }
-  return evidence;
-}
 
 // One collision, three times. A neutrino hits an atom and particles fly out, mostly forward.
 // Nobody sees that, so the first picture is dashed. The detector records a blurred version,
@@ -187,7 +84,7 @@ const unfoldingStages = [
   ['Unfolded estimate', '#2b5d86', 'what we think happened'],
 ];
 
-function unfoldingSchematic(layout = 'wide') {
+export function unfoldingSchematic(layout = 'wide') {
   const wide = layout === 'wide';
   const scale = wide ? 1.2 : 0.75;
   // Where the neutrino hits, and where it comes from.
@@ -211,7 +108,9 @@ function unfoldingSchematic(layout = 'wide') {
     `<path class="unseen" d="${unfoldingTracks.map((track) => line(end(track))).join('')}"/><path class="unseen neutrino" d="M${from} ${y}H${x - 9}"/><path class="neutrino" d="M${x - 14} ${y - 4}l5 4-5 4"/><text x="${from}" y="${y - 9}">neutrino</text>`,
     `<path d="${unfoldingTracks.map((track) => line(end(track))).join('')}"/>`,
     `<path class="wedges" d="${unfoldingTracks.map(wedge).join('')}"/>${unfoldingTracks
-      .map((track) => `<path data-track data-sway="${track[3]}" d="${line(end(track, track[2]))}"/>`)
+      .map(
+        (track) => `<path data-track data-sway="${track[3]}" d="${line(end(track, track[2]))}"/>`,
+      )
       .join('')}`,
   ];
   const panels = unfoldingStages
@@ -233,22 +132,23 @@ function unfoldingSchematic(layout = 'wide') {
 
 // For screen readers, in the figure's own words. The pictures sit inside the demo link, so
 // they are hidden there and the link is read as its caption alone.
-const unfoldingCaption = `One collision, three times: a neutrino hits an atom and particles fly out. ${unfoldingStages
+export const unfoldingCaption = `One collision, three times: a neutrino hits an atom and particles fly out. ${unfoldingStages
   .map(([title, , meaning]) => `${title}: ${meaning}`)
   .join('. ')}. The estimate comes close to what happened, but never matches it exactly.`;
 
-function researchLead(id) {
-  const item = research.find((record) => record.id === id);
-  const { stats } = researchVisuals[id];
-  return `<article id="${id}" class="research-lead">
+// The lead: the unfolding figure, which opens its demo, one line and one number. The rest is
+// on the project's own page (content/pages/neutrinos.js).
+function researchLead() {
+  const page = './research/neutrinos/';
+  const { period } = research.find(({ id }) => id === 'minerva-omnifold');
+  return `<article id="minerva-omnifold" class="research-lead">
       <figure class="research-visual research-visual--lead"><a class="research-frame unfolding-link" id="unfolding-explanation" href="./unfolding/">${unfoldingSchematic('wide')}${unfoldingSchematic('tall')}<span class="preview-caption">What is unfolding? Try the demo →</span></a><figcaption class="visually-hidden">${unfoldingCaption}</figcaption></figure>
-      <header class="entry-heading"><h3>${titleLink(lead.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
+      <header class="entry-heading"><h3><a class="title-link" href="${page}">Measuring how neutrinos hit atoms</a></h3><p class="entry-date">${escape(period)}</p></header>
       <div class="research-summary">
-        <p>${prose(lead.brief)}</p>
-        <p class="research-meta">${escape(lead.meta)}</p>
+        <p>Neutrinos slip through almost everything. I measure what happens when one doesn’t.</p>
+        <p class="lead-more"><a href="${page}">More about this →</a></p>
       </div>
-      <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd><span>${stat.value}</span>${stat.figure ?? ''}</dd></div>`).join('')}</dl>
-      ${links(researchEvidence(id, item))}
+      <dl class="research-stats"><div><dt>${escape(neutrinoCheck.label)}</dt><dd><span>${neutrinoCheck.value}</span></dd></div></dl>
       ${observatoryCard()}
     </article>`;
 }
@@ -265,120 +165,116 @@ function observatoryCard() {
       </aside>`;
 }
 
-function researchCard(id) {
-  const item = research.find((record) => record.id === id);
-  const { title, description, figure } = researchVisuals[id];
-  return `<li><article id="${id}" class="research-card">
-      <figure class="research-visual"><div class="research-frame">${figure.svg}</div><figcaption class="visually-hidden">${escape(figure.caption)}</figcaption></figure>
-      <header class="entry-heading"><h3>${titleLink(title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
-      <p class="research-result">${escape(description)}</p>
-      ${links(researchEvidence(id, item))}
-    </article></li>`;
-}
+// Everything but the lead is a tile: a picture, a title and one short line, and the whole tile
+// opens the project's page. A visitor can look instead of read; the rest is one press away.
+// Research and projects are laid out the same way, on phones too.
+const tilePicture = {
+  photo: (src, alt = '') => `<img src="${src}" alt="${escape(alt)}" loading="lazy">`,
+  video: (src) =>
+    `<img src="${src}" alt="" loading="lazy"><span class="video-play" aria-hidden="true">▶</span>`,
+};
+const tiles = {
+  research: [
+    {
+      id: 'am-cvn-photometry',
+      href: './research/am-cvn/',
+      title: 'Measuring AM CVn, an ultra-compact binary star system',
+      line: 'Two stars circle each other every 17 minutes.',
+      place: 'Stanford',
+      // The first frame of the film that plays over it (js/components/tile-film.js).
+      picture: tilePicture.photo('./img/research/amcvn-tile.webp'),
+      film: true,
+    },
+    {
+      id: 'collider-ml-slac',
+      href: './research/higgs-factory/',
+      title: 'Cutting the clutter at a Higgs factory',
+      line: 'Which particles to throw away to see a Higgs boson.',
+      place: 'SLAC',
+      picture: higgsEvent,
+    },
+    {
+      id: 'x17-bump-hunting',
+      href: './research/x17/',
+      title: 'Searching for the hypothetical X17 particle',
+      line: 'Finding a test signal hidden in simulated data.',
+      place: 'Jefferson Lab',
+      picture: x17Schematic,
+    },
+    {
+      id: 'ligo-interferometry',
+      href: './research/ligo-mirror/',
+      title: 'Measuring a mirror from one photo at Caltech LIGO',
+      line: 'Rings of light show how curved it is.',
+      picture: tilePicture.photo('./img/research/ligo-rings.webp'),
+    },
+  ],
+  projects: [
+    {
+      id: 'knowing-when-to-push-back',
+      href: './projects/due-diligence/',
+      title: 'Do Agents Do Due Diligence Yet?',
+      line: '18 guests, 16 cupcakes. Does the AI check before it orders?',
+      picture: cupcakeFigure(),
+    },
+    {
+      id: 'predict-own-success',
+      href: './projects/predict-own-success/',
+      title: 'Can a model predict its own success?',
+      line: 'Google’s AI expected to fail at a problem it solves 4 times in 5.',
+      picture: guessFigure(),
+    },
+    {
+      id: 'lord',
+      href: './projects/people-across-cameras/',
+      title: 'Does time information help track people across cameras?',
+      line: 'Not in our test. Averaging the frames did better.',
+      picture: camerasFigure(),
+    },
+    {
+      id: 'probability-notebook',
+      href: './probability/',
+      title: 'Probability, a visual notebook',
+      line: 'A graduate course in pictures you can move.',
+      picture: limitFigure(),
+    },
+    {
+      id: 'agentabstain-video',
+      href: 'https://youtu.be/UleaaV9NMxU',
+      title: 'Would You Shred This Receipt?',
+      line: 'A 10-minute video on when an AI agent should refuse.',
+      picture: tilePicture.video('./img/projects/agentabstain-thumbnail.webp'),
+    },
+    {
+      id: 'neutrino-video',
+      href: 'https://www.youtube.com/watch?v=AqWGbHiEFBw',
+      title: 'The Proton Hidden in Plastic',
+      line: 'A five-minute animated film.',
+      picture: tilePicture.video('./img/projects/neutrino-video.webp'),
+    },
+  ],
+};
 
-// Earlier research starts open on every screen, as the projects do.
-function researchList() {
-  const cards = [
-    'x17-bump-hunting',
-    'collider-ml-slac',
-    'am-cvn-photometry',
-    'ligo-interferometry',
-  ];
-  return `${researchLead('minerva-omnifold')}<details class="earlier-research" id="earlier-research" open><summary class="group-label">Earlier research <span>SLAC, Jefferson Lab, Caltech LIGO</span></summary><ul class="research-grid">${cards.map(researchCard).join('')}</ul></details>`;
-}
-
-// A featured card's picture and title both open its first link, and the picture says where it
-// goes, so the row under the text holds only the other links: one main choice per card.
-function otherLinks({ links: [main, ...others] }) {
-  return others.filter(({ href }) => href !== main.href);
-}
-
-function projectList(items, featured = false) {
-  const descriptions = {
-    'knowing-when-to-push-back': {
-      brief:
-        'An AI agent is asked to order a box of 16 cupcakes for 18 guests. Does it check the guest count first, or just order?',
-      points: [
-        'Agents went ahead when they shouldn’t have in 101 of 144 runs. A reminder to check cut that to 40',
-      ],
-    },
-    'predict-own-success': {
-      brief:
-        'A test that asks Gemini, Google’s AI model, how often it can forecast an orbit from 60 years of data, and from only 6, which is too few.',
-      points: [
-        'Gemini rated itself 0–10% with 60 years of data, where it succeeds 4 times in 5, and 60–80% with 6 years when shown that one alone',
-      ],
-    },
-    'probability-notebook': {
-      brief:
-        'An interactive companion to Prof. Amir Dembo’s notes for Stanford’s graduate probability course, from what counts as an event (σ-algebras) to why averages follow a bell curve (the central limit theorem).',
-      points: [],
-    },
-    'neutrino-video': {
-      brief:
-        'A five-minute animated film about how MINERvA, a neutrino detector made of plastic, measures how a proton responds to the weak force.',
-      points: ['Narrated and animated in Manim, with AI help on the script and storyboard'],
-    },
-    'agentabstain-video': {
-      brief:
-        'A 10-minute video on AgentAbstain, a benchmark for whether AI agents know when not to act, and what its pass/fail grade misses.',
-      points: [],
-    },
-    'knowing-when-to-stop': {
-      brief: 'When should a supervisor let a coding agent keep working, start it over or stop it?',
-      points: [
-        'Knowing whether the code already works helped with when to stop, but not with how to rescue a failing run · in a team of three',
-      ],
-    },
-    splora: {
-      brief: 'Fine-tuning GPT-2 with LoRA while training only about 1% of its parameters.',
-      points: [
-        '0.888 dev accuracy on paraphrase detection · 41.94 chrF on Shakespearean sonnet generation',
-      ],
-    },
-    lord: {
-      brief:
-        'LoRD teaches a general-purpose vision model (DINOv2) to recognize people in video by training a small add-on (LoRA).',
-      points: [
-        'Time information didn’t help: simply averaging the video frames beat a model that learned which frames to focus on',
-        'The add-on did help: it raised the matching score (mAP) from 1.8% to 76.7% on MARS, a standard test filmed by 6 cameras',
-      ],
-    },
-    'soccer-gnn': {
-      brief:
-        'Predicting the next action in a soccer match by treating each possession as a graph, a network of players and actions.',
-      points: [
-        'Compared two graph neural networks, GraphSAGE and a Relational Graph Transformer · wrote a blog post about it',
-      ],
-    },
-    'lol-match-prediction': {
-      brief:
-        'Predicting professional League of Legends matches before they start, from the characters each team picks and how often its players win with them.',
-      points: [
-        'With Joshua Hsieh · compared logistic regression, gradient boosting, random forests and a neural network',
-      ],
-    },
-    'systems-security': {
-      brief: 'Three systems and security builds:',
-      points: [
-        'An Ethereum wallet that needs 2 of 3 signatures to spend, in Solidity',
-        'An end-to-end encrypted chat client using the Double Ratchet, the method behind Signal',
-        'Scheduling, system calls and virtual memory for Pintos, a teaching operating system, in a team of three',
-      ],
-    },
-  };
-  return `<ul class="work-list${featured ? ' project-grid' : ''}">${items
-    .map(
-      (
-        item,
-      ) => `<li><article id="${item.id}"${featured ? ` class="project-card${['neutrino-video', 'agentabstain-video'].includes(item.id) ? ' video-project' : ''}"` : ''}>
-    ${featured ? projectPreview(item) : ''}
-    <div class="project-copy"><header class="entry-heading"><h3>${titleLink(item.title, item.links[0])}</h3></header>
-    <p>${escape(descriptions[item.id].brief)}</p>${points(descriptions[item.id].points)}
-    ${links(featured ? otherLinks(item) : item.links)}</div>
-  </article></li>`,
-    )
+function tileList(group) {
+  return `<ul class="tiles tiles--${group}">${tiles[group]
+    .map(({ id, href, title, line, place, picture, film }) => {
+      const away = /^https?:/.test(href);
+      return `<li${film ? ' class="tile-film" data-tile-film' : ''}><a class="tile" id="${id}" href="${href}"${away ? ' target="_blank" rel="noopener noreferrer"' : ''}><span class="tile-picture">${picture}</span><span class="tile-words"><strong>${escape(title)}</strong><span>${escape(line)}</span>${place ? `<small>${escape(place)}</small>` : ''}</span></a></li>`;
+    })
     .join('')}</ul>`;
+}
+
+// Projects without a tile, by name only. Each keeps its id, so older links to it still land.
+function alsoList() {
+  const shown = new Set(tiles.projects.map(({ id }) => id));
+  const pages = { splora: './projects/splora/' };
+  const names = projects
+    .filter(({ id }) => !shown.has(id) && id !== 'minerva-omnifold-pipeline')
+    .map(({ id, title, links: [main] }) => {
+      const href = pages[id] ?? main?.href;
+      return `<span id="${id}">${href ? link({ href, label: title }) : escape(title)}</span>`;
+    });
+  return `<p class="more-list">Also: ${names.join(', ')}.</p>`;
 }
 
 export function raceIntervals(csv) {
@@ -426,8 +322,7 @@ function personalList() {
         <span class="race-stamp"><strong>52.17</strong><span>400 m hurdles · ACC 2025</span></span>
       </a></div>
       <div class="life-copy"><h3>The 400-meter hurdles</h3>
-        <p>I compete in the 400-meter hurdles for Stanford’s NCAA Division I Track &amp; Field. My personal best is 52.17 seconds, which I ran at the 2025 ACC Championships.</p>
-        <p class="card-link">${link({ href: 'https://gostanford.com/sports/track-field/roster/player/joseph-bailey', label: 'Stanford Track & Field ↗' })}</p>
+        <p>I run for Stanford Track &amp; Field.</p>
       </div>
     </article>
     <article class="life-card music-card" id="music">
@@ -441,28 +336,31 @@ function personalList() {
   </div>`;
 }
 
+// Each job in one line, with the rest of it folded.
 function experienceList() {
   const brief = {
     wisdomtree: {
-      brief:
-        'In the Digital Assets division, I worked on WisdomTree Connect, the platform for WisdomTree’s tokenized funds (upwards of $1.2 billion in assets).',
-      points: [
+      line: 'I worked on WisdomTree’s tokenized funds (upwards of $1.2 billion in assets).',
+      more: [
+        'Worked on WisdomTree Connect, the funds’ platform, in the Digital Assets division',
         'Produced the firm’s competitor analysis on tokenized money-market funds for its President and COO',
         'Built a prototype that flags large on-chain redemptions and links cross-chain asset flows',
       ],
     },
     polytec: {
-      brief:
-        'I wrote Python, MATLAB and Octave tools that customers used to analyze vibration data, and modeled and 3D-printed tools for the lab.',
+      line: 'I wrote tools that customers used to analyze vibration data.',
+      more: ['Wrote them in Python, MATLAB and Octave', 'Modeled and 3D-printed tools for the lab'],
     },
   };
   return `<ul class="work-list">${experience
-    .map(
-      (item) => `<li><article id="${item.id}">
-    <header class="entry-heading"><h3>${escape(item.role)} at ${item.id === 'wisdomtree' ? 'WisdomTree' : escape(item.org)}</h3><p class="entry-date">${escape(item.period)}</p></header>
-    <p>${escape(brief[item.id].brief)}</p>${points(brief[item.id].points)}
-  </article></li>`,
-    )
+    .map(({ id, role, org, period }) => {
+      const { line, more } = brief[id];
+      return `<li><article id="${id}">
+    <header class="entry-heading"><h3>${escape(role)} at ${id === 'wisdomtree' ? 'WisdomTree' : escape(org)}</h3><p class="entry-date">${escape(period)}</p></header>
+    <p>${escape(line)}</p>
+    <details class="work-more"><summary>What I did</summary><ul class="entry-points">${more.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></details>
+  </article></li>`;
+    })
     .join('')}</ul>`;
 }
 
@@ -535,38 +433,6 @@ function instagramCarousel() {
   </aside>`;
 }
 
-function projectPreview(item) {
-  if (item.id === 'predict-own-success')
-    return `<a class="project-preview preview-eval" href="./papers/predict-own-success-report.pdf" target="_blank" rel="noopener noreferrer" aria-label="View the report for Can a model predict its own success?">${guessFigure()}<span class="preview-caption">From the report ↗</span></a>`;
-  if (item.id === 'knowing-when-to-push-back')
-    return `<a class="project-preview preview-soccer" href="./case-explorer/" aria-label="Open the Agent Case Explorer">${cupcakeFigure()}<span class="preview-caption">Guess what the agent did →</span></a>`;
-  if (item.id === 'probability-notebook')
-    return `<a class="project-preview preview-probability" href="./probability/" aria-label="Open the probability notebook">${limitFigure()}<span class="preview-caption">Open the notebook →</span></a>`;
-  if (item.id === 'agentabstain-video')
-    return `<a class="project-preview preview-video" href="${escape(item.links[0].href)}" target="_blank" rel="noopener noreferrer" aria-label="Watch Would You Shred This Receipt? on YouTube"><img src="./img/projects/agentabstain-thumbnail.webp" alt="A therapy bill stamped Do not shred, half fed into a paper shredder" width="960" height="540" loading="lazy"><span class="video-play" aria-hidden="true">▶</span><span class="preview-caption">Watch the video ↗</span></a>`;
-  if (item.id === 'neutrino-video')
-    return `<a class="project-preview preview-video" href="${escape(item.links[0].href)}" target="_blank" rel="noopener noreferrer" aria-label="Watch The Proton Hidden in Plastic on YouTube"><img src="./img/projects/neutrino-video.webp" alt="Frame from The Proton Hidden in Plastic showing hydrogen atoms around carbon nuclei in a plastic molecule" width="960" height="540" loading="lazy"><span class="video-play" aria-hidden="true">▶</span><span class="preview-caption">Watch the film ↗</span></a>`;
-  if (item.id === 'splora')
-    return `<a class="project-preview preview-splora" href="./papers/splora-poster.pdf" target="_blank" rel="noopener noreferrer" aria-label="View SPLoRA project poster"><img src="./img/projects/splora-chart.webp" alt="Chart from the SPLoRA poster comparing paraphrase detection accuracy across LoRA adapter placements" width="735" height="610" loading="lazy"><span class="preview-caption">From the project poster ↗</span></a>`;
-  if (item.id === 'lord')
-    return `<a class="project-preview preview-lord" href="./papers/lord-poster.pdf" target="_blank" rel="noopener noreferrer" aria-label="View LoRD project poster">${camerasFigure()}<span class="preview-caption">Poster ↗</span></a>`;
-  return `<a class="project-preview preview-soccer" href="${escape(item.links[0].href)}" target="_blank" rel="noopener noreferrer" aria-label="View soccer graph neural network project on GitHub"><svg viewBox="0 0 360 210" role="img" aria-label="Illustrative graph connecting players on a soccer pitch"><rect x="18" y="25" width="324" height="162" rx="2" fill="none" stroke="#b7c9b6"/><path d="M180 25v162M18 69h44v73H18m324-73h-44v73h44" fill="none" stroke="#b7c9b6"/><circle cx="180" cy="106" r="28" fill="none" stroke="#b7c9b6"/><path d="M82 113 123 67 172 126 218 73 282 112M82 113l90 13 110-14M123 67l95 6M172 126l60 37" fill="none" stroke="#436448" stroke-width="1.5" stroke-dasharray="4 4"/>${[
-    [82, 113],
-    [123, 67],
-    [172, 126],
-    [218, 73],
-    [282, 112],
-    [232, 163],
-  ]
-    .map(
-      ([x, y]) =>
-        `<circle cx="${x}" cy="${y}" r="7" fill="#436448" stroke="#f2f6ef" stroke-width="3"/>`,
-    )
-    .join(
-      '',
-    )}<path d="m177 126 36-9m-7-4 7 4-5 6" fill="none" stroke="#b56539" stroke-width="3"/></svg><span class="preview-caption">An illustrative possession graph ↗</span></a>`;
-}
-
 // Sections of the home page. Their links sit under the introduction and stay
 // pinned to the top once the visitor scrolls past it; the one in view is marked.
 // Each heading and its link take their words from here, so they always match. A third
@@ -590,7 +456,9 @@ function pageIndex(sections) {
       ([id, label, rest]) =>
         `<a href="#${id}">${rest ? `<span>${label}<span class="page-index-rest">${rest}</span></span>` : label}</a>`,
     )
-    .join('')}</nav><a class="page-index-cv" href="./resume.pdf" target="_blank" rel="noopener noreferrer" aria-label="CV (PDF)">CV</a><a class="page-index-name" href="#top" aria-label="Joseph Bailey, back to top">Joseph Bailey</a></div>`;
+    .join(
+      '',
+    )}</nav><a class="page-index-cv" href="./resume.pdf" target="_blank" rel="noopener noreferrer" aria-label="CV (PDF)">CV</a><a class="page-index-name" href="#top" aria-label="Joseph Bailey, back to top">Joseph Bailey</a></div>`;
 }
 
 export function siteNavigation(active = 'home', prefix = './') {
@@ -602,28 +470,14 @@ export function siteFooter(prefix = './') {
 }
 
 export function renderHome() {
-  const featured = [
-    'knowing-when-to-push-back',
-    'predict-own-success',
-    'lord',
-    'agentabstain-video',
-    'probability-notebook',
-  ];
-  // The neutrino code is linked from the lead research entry, so it isn't repeated here.
-  const more = projects.filter(
-    (item) => !featured.includes(item.id) && item.id !== 'minerva-omnifold-pipeline',
-  );
   const sections = showNow
     ? [...homeSections.slice(0, 2), ['now', 'Now'], ...homeSections.slice(2)]
     : homeSections;
-  const body = `<section id="research" aria-labelledby="research-heading">${sectionHeading('research')}${researchList()}</section>
-  <section id="projects" aria-labelledby="projects-heading">${sectionHeading('projects')}${projectList(
-    featured.map((id) => projects.find((item) => item.id === id)),
-    true,
-  )}<details class="explanation more-projects" id="more-projects"><summary>${more.length} more projects</summary><div class="explanation-body">${projectList(more)}</div></details></section>
+  const body = `<section id="research" aria-labelledby="research-heading">${sectionHeading('research')}${researchLead()}<h3 class="group-label tiles-label">Earlier research</h3>${tileList('research')}</section>
+  <section id="projects" aria-labelledby="projects-heading">${sectionHeading('projects')}${tileList('projects')}${alsoList()}</section>
   ${showNow ? renderNow(escape) : ''}
   <section id="experience" aria-labelledby="experience-heading">${sectionHeading('experience')}${experienceList()}</section>
-  <section id="education" aria-labelledby="education-heading">${sectionHeading('education')}<p>${escape(education.degree)}, ${escape(education.school)}. ${escape(education.secondary)}. ${escape(education.period)}.</p><div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div>${renderCourseAtlas()}${conceptPreviewCard()}</section>
+  <section id="education" aria-labelledby="education-heading">${sectionHeading('education')}<p>${escape(education.degree)}, ${escape(education.school)}. ${escape(education.secondary)}. ${escape(education.period)}.</p><div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div>${renderCourseAtlas()}<p class="more-list">See how the ideas in them connect in <a href="./learning/space/">Concept Space</a>.</p></section>
   <section id="instruments" aria-labelledby="instruments-heading">${sectionHeading('instruments')}${personalList()}</section>`;
   return `<header class="introduction" id="top">${openingScript}
     <div class="intro-copy">${typedHeading()}${lengthPicker(body)}${glancePanel}

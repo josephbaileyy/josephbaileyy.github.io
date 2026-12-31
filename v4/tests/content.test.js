@@ -11,6 +11,7 @@ import { experience } from '../content/experience.js';
 import { renderHome } from '../content/home.js';
 import { manifest } from '../content/manifest.js';
 import { profile } from '../content/profile.js';
+import { projectPages } from '../content/project-pages.js';
 import { projects } from '../content/projects.js';
 import { research } from '../content/research.js';
 
@@ -83,20 +84,20 @@ describe('v4 content integrity', () => {
     expect(row).toMatch(/<\/nav><a class="page-index-cv" href="\.\/resume\.pdf"/);
   });
 
-  it('offers each featured project once: the picture and title share a link the row leaves out', () => {
-    const cards = [
-      ...renderHome().matchAll(/<article id="[^"]+" class="project-card[\s\S]*?<\/article>/g),
-    ];
-    expect(cards.length).toBe(5);
-    for (const [card] of cards) {
-      const [, picture] = card.match(/class="project-preview[^"]*" href="([^"]+)"/);
-      const [, title] = card.match(/class="title-link" href="([^"]+)"/);
-      const [, row] = card.match(/<ul class="evidence-links">([\s\S]*?)<\/ul>/);
-      expect(title).toBe(picture);
-      expect(row).toMatch(/<a href=/);
-      expect(row).not.toContain(`"${picture}"`);
-      expect(card).toMatch(/preview-caption">[^<]+ [→↗]</);
+  it('shows each tile as one link with a picture, a title and one short line', () => {
+    const tiles = [...renderHome().matchAll(/<li[^>]*><a class="tile"[\s\S]*?<\/li>/g)];
+    expect(tiles.length).toBe(10);
+    for (const [tile] of tiles) {
+      const [, title, line] = tile.match(/<strong>([^<]+)<\/strong><span>([^<]+)<\/span>/);
+      expect(tile.match(/<a /g), title).toHaveLength(1);
+      expect(tile, title).toMatch(/<span class="tile-picture"><(?:img|svg)/);
+      expect(line.split(' ').length, line).toBeLessThanOrEqual(15);
     }
+  });
+
+  it('gives every project page a way in from the homepage', () => {
+    const html = renderHome();
+    for (const { path: page } of projectPages) expect(html, page).toContain(`href="./${page}/"`);
   });
 
   it('ends each demo on another one, in a loop', () => {

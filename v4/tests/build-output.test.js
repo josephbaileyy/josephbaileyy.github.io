@@ -94,6 +94,13 @@ describe('v4 production output', () => {
       'img/research/amcvn-dusty.webp',
       'img/research/amcvn-flat.webp',
       'img/research/amcvn.mp4',
+      'img/research/amcvn-stars.webp',
+      'img/share/am-cvn.jpg',
+      'img/research/amcvn-tile.mp4',
+      'img/research/amcvn-tile.webp',
+      'research/am-cvn/index.html',
+      'research/neutrinos/index.html',
+      'projects/splora/index.html',
       'img/research/ligo-rings.webp',
       'img/unfolding/face2024.png',
       'img/unfolding/face2025.png',
@@ -145,15 +152,17 @@ describe('v4 production output', () => {
     expect(html).toContain('What is unfolding?');
     for (const page of [html, about]) expect(page).not.toContain('eyebrow');
     expect(html).toContain('Try the demo');
-    // The lead entry explains its own terms, and links in its text come out as links.
-    expect(html).toMatch(/<a href="https:\/\/lbnf-dune\.fnal\.gov\/"[^>]*>DUNE<\/a> \(Deep Under/);
-    expect(html).toContain('a machine-learning unfolding method');
-    expect(html).toContain('My class paper on OmniFold (Physics 191, PDF)');
-    expect(html).toContain('class="cross-section"');
     expect(html).toContain('what we can’t see');
-    expect(html).not.toMatch(/\]\(https?:/);
-    expect(html).toContain('href="./case-explorer/"');
-    expect(html).toContain('Open the Agent Case Explorer');
+    // The project pages hold what the homepage leaves out, with links in their text as links.
+    const page = (name) => readFileSync(path.join(outputDir, name, 'index.html'), 'utf8');
+    const neutrinos = page('research/neutrinos');
+    expect(neutrinos).toMatch(
+      /<a href="https:\/\/lbnf-dune\.fnal\.gov\/"[^>]*>DUNE<\/a> \(Deep Under/,
+    );
+    expect(neutrinos).toContain('class paper on OmniFold');
+    expect(neutrinos).toContain('class="cross-section"');
+    for (const text of [html, neutrinos]) expect(text).not.toMatch(/\]\(https?:/);
+    expect(page('projects/due-diligence')).toContain('href="/case-explorer/"');
     expect(html).not.toContain('Details and links');
     const conceptSpace = readFileSync(path.join(outputDir, 'learning/space/index.html'), 'utf8');
     for (const page of [html, about, redirect, conceptSpace]) {

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 import { renderHome } from './content/home.js';
+import { projectPages, renderProjectPage } from './content/project-pages.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 
@@ -36,6 +37,12 @@ export default defineConfig({
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
         about: fileURLToPath(new URL('./about.html', import.meta.url)),
         conceptSpace: fileURLToPath(new URL('./learning/space/index.html', import.meta.url)),
+        ...Object.fromEntries(
+          projectPages.map(({ path }) => [
+            path.replaceAll('/', '-'),
+            fileURLToPath(new URL(`./${path}/index.html`, import.meta.url)),
+          ]),
+        ),
       },
       output: {
         manualChunks(id) {
@@ -77,6 +84,18 @@ export default defineConfig({
       name: 'learning-atlas-route',
       configureServer: serveLearningAtlas,
       configurePreviewServer: serveLearningAtlas,
+    },
+    {
+      // Each project page's file holds only its name; content/project-pages.js writes the rest,
+      // head included, before Vite looks for the styles and script to bundle.
+      name: 'project-pages',
+      transformIndexHtml: {
+        order: 'pre',
+        handler(html) {
+          const [, path] = html.match(/<!-- PROJECT_PAGE (\S+) -->/) ?? [];
+          return path ? renderProjectPage(path) : html;
+        },
+      },
     },
     {
       name: 'static-portfolio-content',

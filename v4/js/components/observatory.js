@@ -44,11 +44,10 @@ export function summarize(status, now = Date.now()) {
   };
 }
 
-// Short and countable: "12/14 agents active". Active means running; the total adds the paused ones.
-function agentsSentence({ running, paused, stale }) {
-  const total = running + paused;
-  const line = `${running}/${total} agent${total === 1 ? '' : 's'} active`;
-  return stale ? `${line} at the last check-in` : line;
+// How many are running right now, and nothing else to work out.
+function agentsSentence({ running, stale }) {
+  const line = `${running} AI agent${running === 1 ? '' : 's'} working`;
+  return stale ? `${line} at the last check-in` : `${line} now`;
 }
 
 export function mountObservatory(card, fetchImpl = globalThis.fetch) {

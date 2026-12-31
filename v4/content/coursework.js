@@ -393,11 +393,11 @@ export const courses = [
     related: [
       {
         label: 'Collider ML at SLAC',
-        href: './#collider-ml-slac',
+        href: './research/higgs-factory/',
       },
       {
         label: 'Neutrino unfolding',
-        href: './#minerva-omnifold',
+        href: './research/neutrinos/',
       },
     ],
   },
@@ -729,7 +729,7 @@ export const courses = [
     related: [
       {
         label: 'SPLoRA',
-        href: './#splora',
+        href: './projects/splora/',
       },
     ],
   },
@@ -762,7 +762,7 @@ export const courses = [
     related: [
       {
         label: 'AM CVn photometry',
-        href: './#am-cvn-photometry',
+        href: './research/am-cvn/',
       },
     ],
   },
@@ -809,7 +809,7 @@ export const courses = [
     related: [
       {
         label: 'LoRD',
-        href: './#lord',
+        href: './projects/people-across-cameras/',
       },
     ],
   },
@@ -926,7 +926,7 @@ export const courses = [
     related: [
       {
         label: 'Can a model predict its own success?',
-        href: './#predict-own-success',
+        href: './projects/predict-own-success/',
       },
     ],
   },
