@@ -40,4 +40,5 @@ for key, concept in data["concepts"].items():
 payload = (json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
 dest.with_suffix(".tmp").write_bytes(payload)
 dest.with_suffix(".tmp").replace(dest)
+subprocess.run(["node", str(root.parents[1] / "scripts/arrange-record.mjs")], check=True)
 print(len(data["concepts"]), "concepts,", len(data["links"]), "links,", len(data["entries"]), "entries")

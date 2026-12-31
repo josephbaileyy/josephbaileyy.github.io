@@ -64,7 +64,9 @@ it('navigates between map, typed link explanation, search, index and timeline', 
   };
   await import('../js/concept-space/explore.js');
   await vi.waitFor(() =>
-    expect(el('#totals').textContent).toContain(Object.keys(data.concepts).length + ' ideas'),
+    expect(el('#totals').textContent).toContain(
+      Object.keys(data.concepts).length.toLocaleString('en-US') + ' ideas',
+    ),
   );
   expect(el('#detail').hidden).toBe(true);
   paint();

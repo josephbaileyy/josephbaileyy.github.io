@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { indexRecord } from '../js/concept-space/record.js';
-import { connectionAt, homeCamera } from '../js/concept-space/constellation.js';
+import { ROOM, connectionAt, homeCamera, ranks, shown } from '../js/concept-space/constellation.js';
 import {
   surface,
   turn,
@@ -11,6 +11,9 @@ import {
   bow,
   face,
   towards,
+  pack,
+  unpack,
+  arrange,
 } from '../js/concept-space/globe.js';
 
 import { SUBJECTS, subjectOf } from '../js/concept-space/subjects.js';
@@ -127,4 +130,34 @@ it('sees the globe through a lens without moving its outline, and still drags ex
 it('lists a subject for every label in the record', () => {
   const listed = new Set(SUBJECTS.flatMap((s) => s.of.split(' ')));
   for (const n of nodes.values()) expect(listed.has(n.domain.toLowerCase())).toBe(true);
+});
+
+it('is sent places that match the record, and works them out when they do not fit', () => {
+  const sent = JSON.parse(readFileSync('v4/public/learning/data/places.json'));
+  // Out of date? Run node scripts/arrange-record.mjs.
+  const fresh = pack(nodes);
+  expect(sent).toHaveLength(fresh.length);
+  const off = sent.reduce((sum, v, i) => sum + Math.abs(v - fresh[i]), 0) / fresh.length;
+  expect(off).toBeLessThan(5);
+  const own = arrange(nodes);
+  const given = indexRecord(data).nodes;
+  unpack(given, sent.slice(3));
+  expect(arrange(given)).toEqual(own);
+  const again = indexRecord(data).nodes;
+  unpack(again, sent);
+  for (const [id, p] of arrange(again)) expect(p.x).toBeCloseTo(own.get(id).x, 2);
+});
+
+it('shows the best-connected ideas of every subject first, and all of them up close', () => {
+  const groups = new Map([...nodes].map(([id, n]) => [id, subjectOf(n)]));
+  const rank = ranks(nodes, groups);
+  expect(new Set(rank.values()).size).toBe(nodes.size);
+  const first = [...nodes.keys()].filter((id) => shown(rank.get(id), 1));
+  expect(first.length).toBeLessThanOrEqual(ROOM * 1.25 + 1);
+  for (const g of SUBJECTS.keys()) {
+    const all = [...groups.values()].filter((s) => s === g).length;
+    const early = first.filter((id) => groups.get(id) === g).length;
+    expect(Math.abs(early / all - first.length / nodes.size)).toBeLessThan(0.02);
+  }
+  expect([...nodes.keys()].every((id) => shown(rank.get(id), 4) === 1)).toBe(true);
 });

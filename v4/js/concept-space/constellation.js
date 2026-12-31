@@ -35,6 +35,28 @@ export const homeCamera = () => ({ zoom: 1, panX: 0, panY: 0 });
 // The nearest mark wins a crowded screen cell. Keep all documented,
 // selected and directly highlighted points, even when superimposed.
 // Panning and zooming only change the projection, never the embedding.
+// The whole planet shows the ideas with the most work and links, and more come up as you
+// zoom in. Each subject gives the same share of its ideas, so none is thinned out for
+// being small. Rank 0 comes first; with a small record every idea fits and nothing waits.
+export const ROOM = 520;
+export function ranks(nodes, groups) {
+  const bySubject = new Map();
+  for (const id of nodes.keys())
+    bySubject.set(groups.get(id), [...(bySubject.get(groups.get(id)) ?? []), id]);
+  const weight = (id) => 3 * nodes.get(id).entries.length + nodes.get(id).edges.size;
+  const share = new Map();
+  for (const ids of bySubject.values())
+    ids
+      .sort((a, b) => weight(b) - weight(a) || (a < b ? -1 : 1))
+      .forEach((id, i) => share.set(id, i / ids.length));
+  return new Map([...share].sort((a, b) => a[1] - b[1]).map(([id], i) => [id, i]));
+}
+// 1 when an idea has its place at this zoom, 0 when it waits for a closer look.
+export function shown(rank, zoom, width = 1280) {
+  const room = ROOM * (width < 540 ? 0.7 : 1);
+  const limit = room * Math.pow(Math.max(1, zoom), 1.6);
+  return Math.min(1, Math.max(0, 1 + (4 * (limit - rank)) / limit));
+}
 export function resolveDetail(projected) {
   const cells = new Set();
   const diameter = 2 * Math.sqrt(6);
@@ -187,6 +209,7 @@ export function createMap(
   // under this one. Without WebGL 2 a plain shaded sphere stands in.
   const groups = new Map([...nodes].map(([id, n]) => [id, subjectOf(n)]));
   const own = rooms(nodes);
+  const rank = ranks(nodes, groups);
   const soil = new Map([...nodes.keys()].map((id) => [id, firmness(nodes, id) * own.get(id) ** 2]));
   const raise = terrain(
     [...globe].map(([id, p]) => ({ id, x: p.x, y: p.y, z: p.z, group: groups.get(id) })),
@@ -575,6 +598,15 @@ export function createMap(
       if (reading && p.important && !p.focus && center)
         p.outward = [p.x - center.x, p.y - center.y];
       if (overview) p.priority = 0;
+      if (!now && !p.important && !p.member && !game?.shown.has(p.id) && hover !== p.id) {
+        const due = shown(rank.get(p.id), zoom, width);
+        if (!due) {
+          p.hidden = true;
+          continue;
+        }
+        p.alpha *= due;
+        if (due < 1) p.priority = 0;
+      }
       if (hover === p.id && reading) {
         p.priority = 3e6;
         p.alpha = 1;
@@ -1075,7 +1107,9 @@ export function createMap(
       height = canvas.clientHeight;
     const all = hemisphere(globe, sphere(width, height, homeCamera()));
     for (const p of all) Object.assign(p, metrics.get(p.id));
-    const kept = new Set(resolveDetail(all).map((p) => p.id));
+    const kept = new Set(
+      resolveDetail(all.filter((p) => shown(rank.get(p.id), 1, width))).map((p) => p.id),
+    );
     return new Set(all.filter((p) => !kept.has(p.id)).map((p) => p.id));
   }
   function picture() {
@@ -1150,7 +1184,9 @@ export function createMap(
       sums[groups.get(id)] +=
         soil.get(id) * Math.exp((at.x * p.x + at.y * p.y + at.z * p.z - 1) / SPREAD ** 2);
     game.pin = orientation(view, globe, reference)(at);
-    game.hear(sums.indexOf(Math.max(...sums)));
+    // A long name can run onto the land beside it. A tap on its letters means the name.
+    const name = signs.find(({ box }) => box && x > box.l && x < box.r && y > box.t && y < box.b);
+    game.hear(name?.group ?? sums.indexOf(Math.max(...sums)));
   }
   function drop(circle) {
     const age = calm() ? 9 : (performance.now() - game.began) / 1000;
@@ -1373,19 +1409,32 @@ export function createMap(
       focus = null;
       group = members;
       land = g;
-      // The stretch that was pressed, or the largest one. A subject with no stretch wide
+      // The stretch that was pressed, or the one with the most ideas around it. A subject with no stretch wide
       // enough for its name is met where most of its ideas sit together.
       const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
-      const wide = names3d.filter((p) => p.group === g).sort((a, b) => b.area - a.area);
+      const around = ({ at }) => [...members].filter((id) => dot(globe.get(id), at) > 0.7).length;
+      const wide = names3d
+        .filter((p) => p.group === g)
+        .map((p) => [p, around(p)])
+        .sort((a, b) => b[1] - a[1])
+        .map(([p]) => p);
       let near = tapped ? wide.find((p) => dot(p.at, tapped) > 0.85) : wide[0];
       if (!near) {
         const own = [...members].map((id) => globe.get(id));
         const high = (p) => heightAt(p, g);
         near = { at: tapped ?? own.reduce((a, b) => (high(b) > high(a) ? b : a)), area: 0.12 };
       }
+      // Its name sits where there is room for it, away from the crowd. Look halfway between
+      // the name and the busiest place around it, so both show.
+      const own = [...members].map((id) => globe.get(id)).filter((p) => dot(p, near.at) > 0.5);
+      const crowd = (p) => own.filter((q) => dot(p, q) > 0.9).length;
+      const busy = tapped ? null : own.reduce((a, b) => (a && crowd(a) >= crowd(b) ? a : b), null);
+      const aim = ['x', 'y', 'z'].map((k) => near.at[k] + (busy?.[k] ?? 0));
+      const long = Math.hypot(...aim);
+      const middle = { x: aim[0] / long, y: aim[1] / long, z: aim[2] / long };
       tapped = null;
       const reach = Math.sqrt(near.area / Math.PI);
-      fly(toMiddle(orientation(globe, view, reference)(near.at)), {
+      fly(toMiddle(orientation(globe, view, reference)(middle)), {
         zoom: Math.min(1.9, Math.max(1.2, 0.8 / reach)),
         panX: room.x,
         panY: room.y,

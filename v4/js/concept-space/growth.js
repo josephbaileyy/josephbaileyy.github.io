@@ -80,8 +80,8 @@ export function planGrowth(nodes, brief = 0) {
     const length = i === quarters.length - 1 ? LAST : ids.length < 5 ? SHORT : BEAT;
     const beat = { q, name: quarterName(q), start: clock, length, ids, pair: null };
     beat.pair = namedPair(nodes, seen, q, ids);
-    // A quarter whose courses were recorded topic by topic holds many more points than
-    // the others for the same amount of study. Those extra points arrive as fine dust.
+    // A course recorded from its own files holds many more points than one known from the
+    // catalog, for the same amount of study. Those with no work yet arrive as fine dust.
     beat.fine = new Set(
       ids.filter((id) => {
         const n = nodes.get(id);
@@ -90,7 +90,7 @@ export function planGrowth(nodes, brief = 0) {
           !n.entries.length &&
           !beat.pair?.includes(id) &&
           first.length &&
-          first.every((o) => o.source === 'atlas')
+          first.every((o) => ['atlas', 'materials'].includes(o.source))
         );
       }),
     );
@@ -211,7 +211,8 @@ function arrive(nodes, seen, beat, born) {
     if (inside) born.set(pair[1], { ...born.get(pair[1]), at: start + 0.25 });
     born.set(pair[0], { at: start + 1.15, from: pair[1], travel: inside ? 0.85 : 0.9 });
     for (const id of order)
-      if (!pair.includes(id) && pair.includes(from.get(id)) && fresh.has(from.get(id))) {
+      // Whatever grows out of the pair waits for it, and so on down the line.
+      if (!pair.includes(id) && fresh.has(from.get(id))) {
         const b = born.get(id);
         b.at = Math.max(b.at, born.get(from.get(id)).at + travel);
       }

@@ -36,6 +36,30 @@ export function rooms(nodes) {
 }
 
 const arranged = new WeakMap();
+// Working out the places takes a phone a second or more, so the page is sent them ready
+// made: three whole numbers an idea, in the record's own order. `pack` writes that list
+// and `unpack` takes it. A list that doesn't fit is left alone, and the places are worked
+// out here as before.
+const FINE = 1e4;
+export function pack(nodes) {
+  const places = arrange(nodes);
+  return [...nodes.keys()].flatMap((id) => {
+    const { x, y, z } = places.get(id);
+    return [x, y, z].map((v) => Math.round(v * FINE));
+  });
+}
+export function unpack(nodes, list) {
+  if (list?.length !== 3 * nodes.size) return;
+  arranged.set(
+    nodes,
+    new Map(
+      [...nodes.keys()].map((id, i) => [
+        id,
+        unit({ x: list[3 * i], y: list[3 * i + 1], z: list[3 * i + 2] }),
+      ]),
+    ),
+  );
+}
 export function arrange(nodes) {
   if (arranged.has(nodes)) return arranged.get(nodes);
   const room = rooms(nodes);
@@ -54,21 +78,30 @@ export function arrange(nodes) {
   // The shortest way between every two core ideas, in links. One between details is shorter.
   // Lengths are whole tenths, so a queue for each length keeps them in order.
   const steps = new Uint8Array(n * n);
+  const cost = next.map((near, a) =>
+    near.map((b) => Math.max(1, Math.round(5 * (wide[a] + wide[b])))),
+  );
+  const reach = new Uint16Array(ids.length);
   let far = 1;
   for (let i = 0; i < n; i++) {
-    const reach = new Uint16Array(ids.length).fill(65535),
-      queues = [[i]];
+    const queues = [[i]];
+    let left = n;
+    reach.fill(65535);
     reach[i] = 0;
-    for (let d = 0; d < queues.length; d++)
+    for (let d = 0; d < queues.length && left; d++)
       for (const a of queues[d] ?? []) {
         if (reach[a] !== d) continue;
-        if (a !== i && a < n) steps[i * n + a] = Math.min(255, d);
-        for (const b of next[a]) {
-          const to = d + Math.max(1, Math.round(5 * (wide[a] + wide[b])));
+        if (a < n) {
+          steps[i * n + a] = Math.min(255, d);
+          far = Math.max(far, d / 10);
+          left--;
+        }
+        for (let k = 0; k < next[a].length; k++) {
+          const b = next[a][k],
+            to = d + cost[a][k];
           if (to < reach[b]) (queues[(reach[b] = to)] ??= []).push(b);
         }
       }
-    far = Math.max(far, (queues.length - 1) / 10);
   }
   const at = new Float64Array(3 * n);
   for (let i = 0; i < n; i++) {
@@ -176,22 +209,33 @@ function spread(ids, next, places, wide) {
     force[b + 1] -= f * y;
     force[b + 2] -= f * z;
   }
-  // Sweep along x to skip distant pairs.
-  const rounds = 96;
+  // Sweep along x to skip distant pairs. Little moves in a few rounds, so the pairs that
+  // are near, or could soon be, serve for the next few too.
+  const rounds = 96,
+    again = 8,
+    slack = 0.35 * gap;
+  let close = [];
   for (let t = 0; t < rounds; t++) {
     force.fill(0);
-    order.sort((a, b) => at[3 * a] - at[3 * b]);
-    for (let k = 0; k < n; k++) {
-      const i = order[k],
-        reach = (gap * (wide[i] + most)) / 2,
-        x = at[3 * i] + reach,
-        y = at[3 * i + 1];
-      for (let l = k + 1; l < n; l++) {
-        const j = order[l];
-        if (at[3 * j] >= x) break;
-        if (Math.abs(y - at[3 * j + 1]) < reach) push(i, j, 0);
+    if (t % again === 0) {
+      close = [];
+      order.sort((a, b) => at[3 * a] - at[3 * b]);
+      for (let k = 0; k < n; k++) {
+        const i = order[k],
+          reach = (gap * (wide[i] + most)) / 2 + slack,
+          x = at[3 * i] + reach,
+          y = at[3 * i + 1],
+          z = at[3 * i + 2];
+        for (let l = k + 1; l < n; l++) {
+          const j = order[l],
+            b = 3 * j;
+          if (at[b] >= x) break;
+          const own = (gap * (wide[i] + wide[j])) / 2 + slack;
+          if (Math.abs(y - at[b + 1]) < own && Math.abs(z - at[b + 2]) < own) close.push(i, j);
+        }
       }
     }
+    for (let k = 0; k < close.length; k += 2) push(close[k], close[k + 1], 0);
     for (let i = 0; i < n; i++)
       for (const j of next[i]) if (j > i) push(i, j, 0.15 * (1 - t / rounds / 2));
     for (let i = 0; i < n; i++) {
