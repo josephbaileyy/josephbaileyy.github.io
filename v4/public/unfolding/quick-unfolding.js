@@ -1,7 +1,10 @@
-// The short version of the unfolding demo. Its numbers come from the same worked example as long.html.
+// Which result would you trust? The numbers come from the same worked example as long.html.
 import * as E from './engine.js';
-import { A, B, TOLERANCE, steps as results } from './story.js';
-import { $, steps, tween, calm } from '../quick.js';
+import { A, B, TOLERANCE, steps } from './story.js';
+import { $, ease, mix, scene } from '../quick.js';
+
+const DRAWN = [1.8, 4.6]; // both shapes, from slow particles to fast ones
+const FIXED = [9.6, 15.6]; // A goes through the unfolding steps, and the last one is B
 
 const NS = 'http://www.w3.org/2000/svg';
 function el(name, attrs, parent, text) {
@@ -14,119 +17,72 @@ function el(name, attrs, parent, text) {
 const centers = E.binWidths.map((w, i) => E.TRUTH_EDGES[i] + w / 2);
 const ratios = (r) => Array.from(r.coarse, (v, i) => v / E.NATURE_TRUTH[i]);
 const percent = (v) => `${Number((Math.abs(v) * 100).toFixed(1))}%`;
+const whole = (v) => `${Math.round(Math.abs(v) * 100)}%`;
+const RED = [170, 86, 67];
+const BLUE = [43, 93, 134];
 
 // One result against the truth. Flat means the shape is right.
-function shape(svg, w, h, lo, hi) {
-  const x = (v) => 6 + (v / E.TRUE_MAX) * (w - 12);
-  const y = (r) => h - ((r - lo) / (hi - lo)) * h;
-  svg.replaceChildren();
-  const many = el('path', { fill: '#aa5643', 'fill-opacity': 0.32 }, svg);
-  const few = el('path', { fill: '#aa5643', 'fill-opacity': 0.32 }, svg);
-  el('line', { x1: 0, x2: w, y1: y(1), y2: y(1), stroke: '#1b1b1a', 'stroke-width': 2 }, svg);
+function shape(svg, notes) {
+  const W = 200;
+  const H = 130;
+  const x = (v) => 4 + (v / E.TRUE_MAX) * (W - 8);
+  const y = (r) => H - ((r - 0.7) / (1.45 - 0.7)) * H;
+  const was = el('path', { fill: 'none', stroke: `rgb(${RED.join(' ')})`, 'stroke-width': 2, 'stroke-dasharray': '4 4', opacity: 0 }, svg);
+  const many = el('path', { 'fill-opacity': 0.32 }, svg);
+  const few = el('path', { 'fill-opacity': 0.32 }, svg);
+  el('line', { x1: 0, x2: W, y1: y(1), y2: y(1), stroke: '#1b1b1a', 'stroke-width': 2 }, svg);
   const line = el('path', { fill: 'none', 'stroke-width': 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
-  const draw = (vals, color, upTo = 1) => {
-    // Only the part of the shape past the grey zone is wrong enough to shade.
-    const pts = vals.map((r, i) => [x(centers[i]), y(r)]);
-    const end = pts[0][0] + (pts.at(-1)[0] - pts[0][0]) * upTo;
-    const cut = [];
-    for (let i = 0; i < pts.length; i++) {
-      if (pts[i][0] <= end) cut.push(pts[i]);
-      else {
-        const [a, b] = [pts[i - 1], pts[i]];
-        const f = (end - a[0]) / (b[0] - a[0]);
-        cut.push([end, a[1] + (b[1] - a[1]) * f]);
-        break;
-      }
+  const words = notes.map(([tx, ty, text]) => el('text', { x: tx, y: ty }, svg, text));
+  const d = (list) => list.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join('');
+  const place = (values) => values.map((r, i) => [x(centers[i]), y(r)]);
+  return (values, color, upTo, said, before, faded = 0) => {
+    const points = place(values);
+    // Where the shape was before it was fixed.
+    if (before) was.setAttribute('d', d(place(before)));
+    was.setAttribute('opacity', 0.6 * faded);
+    const end = mix(points[0][0], points.at(-1)[0], upTo);
+    const cut = points.filter(([a]) => a <= end);
+    const next = points[cut.length];
+    if (next) {
+      const [a, b] = cut.at(-1);
+      cut.push([end, mix(b, next[1], (end - a) / (next[0] - a))]);
     }
-    const d = (list) => list.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join('');
+    const area = (clip) => `${d([[cut[0][0], y(1)], ...cut.map(([a, b]) => [a, clip(b, y(1))]), [cut.at(-1)[0], y(1)]])}Z`;
     line.setAttribute('d', d(cut));
     line.setAttribute('stroke', color);
-    const area = (clip) => `${d([[cut[0][0], y(1)], ...cut.map(([a, b]) => [a, clip(b, y(1))]), [cut.at(-1)[0], y(1)]])}Z`;
+    line.setAttribute('opacity', upTo ? 1 : 0);
     many.setAttribute('d', area(Math.min));
     few.setAttribute('d', area(Math.max));
+    many.setAttribute('fill', color);
+    few.setAttribute('fill', color);
+    words.forEach((w) => w.setAttribute('opacity', said));
   };
-  return { draw, x, y };
 }
+const drawA = shape($('shape-a'), [[30, 26, 'too many'], [34, 122, 'too few']]);
+const drawB = shape($('shape-b'), [[4, 26, 'line: the truth']]);
+const rows = steps.map(ratios);
 
-const nav = steps(4, {
-  1() {
-    document.querySelector('.pair').classList.remove('done');
-    for (const c of ['a', 'b']) {
-      $(`pick-${c}`).disabled = false;
-      $(`pick-${c}`).removeAttribute('aria-pressed');
-      $(`shape-${c}`).toggleAttribute('hidden', true);
-    }
-  },
-  2: compare,
-  3: () => fix(Number($('steps').value), 0),
-  4: mine,
-});
-
-$('t-a').textContent = percent(A.total - 1);
+$('w-a').textContent = whole(A.worst);
+$('w-b').textContent = whole(B.worst);
 $('t-b').textContent = percent(B.total - 1);
-let picked = 'b';
-for (const c of ['a', 'b'])
-  $(`pick-${c}`).addEventListener('click', () => {
-    picked = c;
-    nav.go(2);
-  });
 
-function compare() {
-  $('verdict').textContent = picked === 'b' ? 'Yes, B.' : 'It’s B.';
-  document.querySelector('.pair').classList.add('done');
-  for (const [c, result, color] of [['a', A, '#aa5643'], ['b', B, '#2b5d86']]) {
-    $(`pick-${c}`).disabled = true;
-    $(`pick-${c}`).setAttribute('aria-pressed', String(c === picked));
-    const svg = $(`shape-${c}`);
-    svg.toggleAttribute('hidden', false);
-    const s = shape(svg, 200, 146, 0.66, 1.45);
-    const words = c === 'a'
-      ? [el('text', { x: 38, y: 40 }, svg, 'too many'), el('text', { x: 42, y: 122 }, svg, 'too few')]
-      : [el('text', { x: 200, y: 122, 'text-anchor': 'end' }, svg, 'line: the truth')];
-    words.forEach((w) => w.setAttribute('opacity', 0));
-    tween(`shape-${c}`, 2200, (f) => {
-      s.draw(ratios(result), color, f);
-      words.forEach((w) => w.setAttribute('opacity', Math.max(0, f * 3 - 2)));
-    });
-  }
-  $('shapes').textContent = `Compared with the truth, A is ${percent(A.worst)} off at its worst and B is ${percent(B.worst)}.`;
-}
-
-let shown = ratios(results[0]);
-let big;
-function fix(step, ms = 450) {
-  if (!big) {
-    const small = window.matchMedia('(max-width: 560px)').matches;
-    $('fix').setAttribute('viewBox', small ? '0 0 640 420' : '0 0 640 300');
-    big = shape($('fix'), 640, small ? 370 : 262, 0.8, 1.45);
-    el('text', { x: 640, y: big.y(1) + (small ? 52 : 36), 'text-anchor': 'end' }, $('fix'), 'line: the truth');
-    el('text', { x: 0, y: small ? 410 : 292 }, $('fix'), 'slow particles');
-    el('text', { x: 640, y: small ? 410 : 292, 'text-anchor': 'end' }, $('fix'), 'fast');
-  }
-  const from = shown;
-  const to = ratios(results[step]);
-  const off = Math.abs(results[step].worst) > TOLERANCE;
-  tween('fix', ms, (f) => {
-    shown = to.map((v, i) => from[i] + (v - from[i]) * f);
-    big.draw(shown, off ? '#aa5643' : '#2b5d86');
-  });
-  $('worst').textContent = `${Math.round(Math.abs(results[step].worst) * 100)}% off`;
-  $('worst').className = off ? 'bad' : 'good';
-  if (step === results.length - 1) $('to-mine').hidden = false;
-}
-$('steps').addEventListener('input', (e) => fix(Number(e.target.value)));
-$('to-fix').addEventListener('click', () => nav.go(3));
-$('to-mine').addEventListener('click', () => nav.go(4));
-
-// One dot per published result: 182 of 205 within 10%, the same count as the research page.
-function mine() {
-  const svg = $('mine');
-  if (svg.childElementCount) return;
-  const dots = Array.from({ length: 205 }, (_, i) =>
-    el('circle', { cx: 8 + (i % 41) * 15.6, cy: 20 + Math.floor(i / 41) * 32, r: 5.6, fill: '#c9c5ba' }, svg));
-  let done = 0;
-  tween('mine', calm ? 0 : 1800, (f) => {
-    for (; done < Math.round(182 * f); done++) dots[done].setAttribute('fill', '#2b5d86');
-  });
-}
-nav.go(1, true);
+scene({
+  end: 18,
+  cues: { verdict: 4.8, worst: 5.6, fix: 9.2, moral: 16.4, next: 17 },
+  ask: { at: 1.6, wait: 6 },
+  guess(value) {
+    $('answer').textContent = value === 'b' ? 'Yes, B.' : 'It’s B.';
+  },
+  draw(time) {
+    const drawn = ease(DRAWN, time);
+    const said = ease([DRAWN[1] - 0.4, DRAWN[1] + 0.6], time);
+    // The first steps change the most, so they go by the slowest.
+    const at = (steps.length - 1) * ease(FIXED, time) ** 1.6;
+    const [i, j, k] = [Math.floor(at), Math.ceil(at), at % 1];
+    const off = Math.min(1, Math.max(0, (Math.abs(mix(steps[i].worst, steps[j].worst, k)) - TOLERANCE) / 0.1));
+    const color = `rgb(${RED.map((c, n) => Math.round(mix(BLUE[n], c, off))).join(' ')})`;
+    drawA(rows[i].map((r, n) => mix(r, rows[j][n], k)), color, drawn, Math.min(said, 1 - ease([FIXED[0], FIXED[0] + 1], time)), rows[0], ease([FIXED[0], FIXED[0] + 1], time));
+    drawB(rows.at(-1), `rgb(${BLUE.join(' ')})`, drawn, said);
+    $('t-a').textContent = percent(mix(steps[i].total, steps[j].total, k) - 1);
+  },
+});

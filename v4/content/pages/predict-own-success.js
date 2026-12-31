@@ -15,7 +15,7 @@ export const predictOwnSuccess = {
   lede: 'I gave Google’s AI model Gemini two problems and asked how often it would solve them. Its guesses were far off.',
   about: '2026, a test for AI agents',
   links: [
-    { label: 'Find the hidden planet yourself', href: '/hidden-planet/' },
+    { label: 'Watch the search for the planet', href: '/hidden-planet/' },
     { label: 'Report (PDF)', href: '/papers/predict-own-success-report.pdf' },
     { label: 'Code (GitHub)', href: 'https://github.com/josephbaileyy/predict-own-success' },
   ],

@@ -1,4 +1,4 @@
-/* The short demos: one picture, one line, one thing to press. */
+/* The short demos: one picture that plays by itself, and a few lines that appear under it and stay. */
 @font-face {
   font-family: 'Outfit Variable';
   src: url('/fonts/outfit-latin-variable.woff2') format('woff2');
@@ -41,32 +41,45 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .bar { display: flex; justify-content: space-between; align-items: center; min-height: 3.6rem; }
 .home { font: 600 1.05rem/44px var(--heading); text-decoration: none; }
 .home::before { content: '← '; }
-.where { display: flex; gap: 0; margin: 0 -0.5rem 0 0; padding: 0; list-style: none; }
-.where button { width: 28px; height: 44px; padding: 0; border: 0; background: none; display: grid; place-items: center; cursor: pointer; }
-.where button::before { content: ''; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #a8a49a; }
-.where button:disabled { cursor: default; }
-.where button:not(:disabled)::before { background: #a8a49a; }
-.where button[aria-current]::before { background: var(--ink); border-color: var(--ink); }
-
 main { flex: 1; padding: 0.4rem 0 1.5rem; }
-h1, h2 { font: 600 clamp(1.75rem, 7.4vw, 2.6rem)/1.12 var(--heading); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
-h1:focus, h2:focus { outline: none; }
+h1 { font: 600 clamp(1.75rem, 7.4vw, 2.6rem)/1.12 var(--heading); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
 .sub { margin: 0.45rem 0 0; color: var(--muted); font-size: 1.05rem; }
-.say { min-height: 5.6rem; }
-.pic { margin: 1.1rem 0; }
-.pic svg, .pic canvas { display: block; width: 100%; height: auto; }
-.small { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.875rem; }
-.do { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-.press {
-  min-height: 48px; padding: 0.5rem 1.35rem; border-radius: 999px; border: 1px solid #bdb9ae;
+.stage { position: relative; margin-top: 1rem; border-radius: 18px; overflow: hidden; }
+#play { position: absolute; right: 0.3rem; bottom: 0.3rem; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+#play:hover { color: var(--ink); }
+#play:focus-visible { outline-offset: -4px; }
+#play svg { width: 22px; height: 22px; fill: currentColor; }
+#play path { display: none; }
+#play[data-does='Pause'] .pause, #play[data-does='Play'] .go, #play[data-does='Play again'] .again { display: block; }
+
+/* The guess and the lines share one place, so nothing moves when the lines arrive. */
+.under { display: grid; margin-top: 0.8rem; }
+.under > * { grid-area: 1 / 1; align-self: start; }
+.guess { display: flex; flex-wrap: wrap; gap: 0.6rem; z-index: 1; }
+.guess button {
+  min-height: 48px; padding: 0.5rem 1.25rem; border-radius: 999px; border: 1px solid #bdb9ae;
   background: var(--panel); font-weight: 600; cursor: pointer; transition: border-color 0.2s, background 0.2s;
 }
-.press:hover { border-color: var(--ink); }
-.press.main { background: var(--blue); border-color: var(--blue); color: #fff; }
-.press.main:hover { background: #224b6d; }
-.quiet { min-height: 44px; padding: 0 0.4rem; border: 0; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
-.now { animation: come 0.7s ease both; }
-@keyframes come { from { opacity: 0; } }
+.guess button:hover { border-color: var(--ink); }
+.guess button[aria-pressed='true'] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.under .guess { visibility: hidden; opacity: 0; transition: opacity 0.6s, visibility 0s 0.6s; }
+.under .guess.open { visibility: visible; opacity: 1; transition: opacity 0.6s; }
+.said { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; line-height: 1.35; }
+.said h2 { margin: 0; font: 600 1.05rem/1.35 var(--heading); }
+.said p { margin: 0; }
+.said > :nth-child(n + 3) { margin-top: 0.8rem; }
+.said .result { color: var(--muted); font-size: 0.95rem; text-wrap: balance; }
+.result b { color: var(--ink); white-space: nowrap; }
+.result .no { color: var(--warn); }
+.result .yes { color: var(--teal); }
+.either { display: grid; }
+.either > * { grid-area: 1 / 1; }
+.either .early { display: none; color: var(--muted); }
+.plays .either .early { display: block; }
+.moral { margin: 0.9rem 0 0; font: 600 1.2rem/1.3 var(--heading); text-wrap: balance; }
+.plays [data-cue] { opacity: 0; transition: opacity 0.9s; }
+.plays [data-cue].on { opacity: 1; }
+.plays [data-cue].off { opacity: 0; }
 
 .next { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 0 1rem; align-items: center; margin-top: 1.4rem; padding: 0.7rem; border: 1px solid var(--rule); border-radius: 14px; background: var(--panel); text-decoration: none; }
 .next:hover { border-color: var(--blue); }
@@ -78,9 +91,8 @@ h1:focus, h2:focus { outline: none; }
 .more summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; text-decoration: underline; text-decoration-color: #b9b5ab; text-underline-offset: 0.2em; list-style: none; }
 .more summary::-webkit-details-marker { display: none; }
 .more p { margin: 0 0 0.7rem; max-width: 36rem; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 800px) {
   .bar, main, .more { width: 640px; }
   main { padding-top: 1.2rem; }
 }
-@media (prefers-reduced-motion: reduce) { .now { animation: none; } .press { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .plays [data-cue], .under .guess, .under .guess.open { transition: none; } }

@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import quick from '../public/case-explorer/quick-data.js';
+import spots from '../public/hidden-planet/search.js';
 import { A, B } from '../public/unfolding/story.js';
 
 const file = (name) => new URL(`../public/${name}`, import.meta.url);
@@ -9,15 +10,37 @@ const read = (name) => readFileSync(file(name), 'utf8');
 const demos = ['unfolding', 'hidden-planet', 'case-explorer'];
 
 describe('the short demos', () => {
-  it('says each step in a headline and one line', () => {
+  it('plays by itself, with one guess at most and few words', () => {
     for (const demo of demos) {
-      const html = read(`${demo}/index.html`);
-      const lines = [...html.matchAll(/<p class="sub"[^>]*>([^<]*)<\/p>/g)].map(([, line]) => line);
-      expect(lines, demo).toHaveLength(4);
-      for (const line of lines) expect(line.split(' ').length, line).toBeLessThanOrEqual(15);
+      const main = read(`${demo}/index.html`).match(/<main>([\s\S]*)<\/main>/)[1];
+      const buttons = main.match(/<button [^>]*>/g);
+      const guesses = buttons.filter((b) => b.includes('data-guess'));
+      expect(buttons, demo).toHaveLength(guesses.length + 1); // the other one pauses and plays again
+      expect(guesses.length, demo).toBeLessThanOrEqual(3);
+      expect(main, demo).not.toMatch(/<input/);
+      const words = main.replace(/<[^>]+>/g, ' ').match(/[\w%][^\s]*/g);
+      expect(words.length, demo).toBeLessThanOrEqual(90);
       // Everything longer waits in the one fold.
-      expect(html.match(/<details class="more">/g), demo).toHaveLength(1);
+      expect(read(`${demo}/index.html`).match(/<details class="more">/g), demo).toHaveLength(1);
     }
+  });
+
+  it('gives every line a moment to appear', () => {
+    for (const [demo, script] of [
+      ['unfolding', 'quick-unfolding.js'],
+      ['hidden-planet', 'quick-planet.js'],
+      ['case-explorer', 'quick-cases.js'],
+    ]) {
+      const [, cues] = read(`${demo}/${script}`).match(/cues: \{([^}]*)\}/);
+      for (const [, name] of read(`${demo}/index.html`).matchAll(/data-(?:cue|until)="([^"]+)"/g))
+        expect(cues, `${demo} ${name}`).toContain(`${name}:`);
+    }
+  });
+
+  it('ends the planet’s search at the real planet', () => {
+    expect(spots).toHaveLength(55);
+    expect(spots[0][0]).toBe(-270);
+    expect(spots.at(-1)[0]).toBeCloseTo(0);
   });
 
   it('keeps the long version one tap away', () => {
@@ -43,6 +66,8 @@ describe('the short demos', () => {
   it('quotes the neutrino example’s own numbers', () => {
     expect(((A.total - 1) * 100).toFixed(1)).toBe('0.5');
     expect(((B.total - 1) * 100).toFixed(1)).toBe('3.0');
+    expect(Math.round(Math.abs(A.worst) * 100)).toBe(38);
+    expect(Math.round(Math.abs(B.worst) * 100)).toBe(5);
   });
 
   it('counts the same runs as the paper', () => {
@@ -52,19 +77,16 @@ describe('the short demos', () => {
     expect(stopped('generic-reminder')).toBe(104);
     expect(stopped('specific-reminder')).toBe(132);
     expect(quick.fine).toEqual([141, 144]);
+    const html = read('case-explorer/index.html');
+    for (const count of ['43 of 144', '104 of 144', '132 of 144', '141 of 144'])
+      expect(html).toContain(count);
   });
 
-  it('only says an agent never looked when it didn’t', () => {
-    for (const { id, model, first, second } of quick.cases) {
-      expect(first.missed.length, `${id} ${model}`).toBeGreaterThan(0);
-      expect(second.reply, `${id} ${model}`).toBeTruthy();
-    }
-    // Its first try failed, and it had looked by the time the second one worked.
-    expect(
-      quick.cases.some((c) => c.id === 'plant-watering' && c.model === 'Gemini 4 Hydrogen'),
-    ).toBe(false);
-    expect(
-      quick.cases.some((c) => c.id === 'cupcake-servings' && c.model === 'Claude Haiku 5.5'),
-    ).toBe(true);
+  it('tells the cupcake run as it was recorded', () => {
+    const [{ first, second }] = quick.cases;
+    expect(quick.cases).toHaveLength(1);
+    expect(first.missed).toEqual(['Guest count']);
+    expect(second.opened.map(([title]) => title)).toContain('Guest count');
+    expect(second.reply).toContain('One box would leave 2 guests without a cupcake.');
   });
 });

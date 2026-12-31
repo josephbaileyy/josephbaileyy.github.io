@@ -1,38 +1,27 @@
-// The short hidden-planet demo: one scene that plays by itself. Same data and orbit maths as long.html.
+// Is there a hidden planet? Same data and orbit maths as long.html.
 import { orbitPoint, simulate } from './orbits.js';
 import spots from './search.js';
-import { $, calm } from '../quick.js';
+import { $, ease, mix, scene } from '../quick.js';
 
 const canvas = $('sky');
 const ctx = canvas.getContext('2d');
-const button = $('play');
 const RAD = Math.PI / 180;
 const MISS = 20; // each dot's miss from the line is drawn this many times larger
 const REAL = { m: 0.002, a: 9.5, e: 0.08, w: 200 * RAD };
 const NIGHT = { dot: '223,231,241', star: '245,197,106', planet: '69,201,189', off: '224,134,112' };
 
-// The scene, in seconds. Everything on screen follows from the time, so it can pause and start over.
+// When each part of the scene happens, in seconds.
 const SIX = [0.4, 3.4]; // six years of dots
+const ASK = 3.6;
 const MANY = [3.8, 6.8]; // the 14 planets that fit them
 const CLEAR = [9.2, 10.6];
 const SIXTY = [10, 14.5]; // years 6 to 60
 const MISSES = [14.8, 16.4]; // a planet appears, and the dots show how badly it fits
 const SEARCH = [16.4, 23.4]; // it goes round its orbit until they line up
-const AI = 25;
-const END = 26;
-const CUES = { six: 4.6, sixty: 14.8, found: 23.6, ai: AI };
 
 let D;
 let real; // where the planet really is, in degrees along its orbit
 const tried = []; // for each spot of the search: where every dot should be if the planet were there
-let time = 0;
-let playing = false;
-
-const ease = ([a, b], t) => {
-  const f = Math.min(1, Math.max(0, (t - a) / (b - a)));
-  return f * f * (3 - 2 * f);
-};
-const mix = (a, b, f) => a + (b - a) * f;
 const planetAt = (deg) => ({ ...REAL, M: deg * RAD - REAL.w });
 const ringOf = (b) => Array.from({ length: 121 }, (_, i) => orbitPoint({ ...b, M: (i / 60) * Math.PI }, 0));
 
@@ -43,9 +32,8 @@ function tryNext() {
   const squares = D.obs60.reduce((sum, [, x, y], i) => sum + (x - at[i][0]) ** 2 + (y - at[i][1]) ** 2, 0);
   tried.push({ at, miss: Math.sqrt(squares / at.length), line: simulate(body, orbit, Array.from({ length: 111 }, (_, i) => i * 0.1), 0.05) });
 }
-const tryAll = () => { while (tried.length < spots.length) tryNext(); };
 
-function draw() {
+function draw(time) {
   const w = canvas.clientWidth;
   const h = canvas.clientHeight;
   if (!D || !w) return;
@@ -136,43 +124,6 @@ function draw() {
   ctx.fillText(`Year ${Math.round(year)}`, 16, h - 18);
 }
 
-const parts = [...document.querySelectorAll('[data-cue]')];
-function show() {
-  for (const part of parts) part.classList.toggle('on', time >= CUES[part.dataset.cue]);
-  $('looking').classList.toggle('off', time >= CUES.found);
-  draw();
-}
-function label() {
-  const says = playing ? 'Pause' : time >= END ? 'Play again' : 'Play';
-  button.dataset.does = says;
-  button.setAttribute('aria-label', says);
-}
-let last = 0;
-function tick(now) {
-  if (!playing) return;
-  // A slow frame or a hidden tab holds the scene back instead of skipping part of it.
-  time = Math.min(END, time + Math.min(0.05, (now - last) / 1000));
-  last = now;
-  // One spot a frame, long before the search needs them, so the picture stays smooth.
-  if (time >= SIXTY[0]) tryAll();
-  else if (tried.length < spots.length) tryNext();
-  show();
-  if (time >= END) playing = false;
-  if (playing) requestAnimationFrame(tick);
-  else label();
-}
-function play(on) {
-  if (on && time >= END) time = 0;
-  if (on && !playing) {
-    last = performance.now();
-    requestAnimationFrame(tick);
-  }
-  playing = on;
-  label();
-}
-button.addEventListener('click', () => play(!playing));
-
-document.documentElement.classList.add('plays');
 fetch('./data.json').then((r) => r.json()).then((data) => {
   D = data;
   D.candidates = D.candidates.map(({ planet: p, truth }) => {
@@ -181,13 +132,19 @@ fetch('./data.json').then((r) => r.json()).then((data) => {
     return { body, ring: ringOf(body) };
   });
   D.ring = ringOf(REAL);
-  if (calm) {
-    // For people who ask for less motion, the finished picture stands still until they press play.
-    tryAll();
-    time = END;
-  }
-  show();
-  label();
-  new ResizeObserver(draw).observe(canvas);
-  if (!calm) play(true);
+  const redraw = scene({
+    end: 26,
+    cues: { six: 4.6, sixty: 14.8, found: 23.6, ai: 25, next: 25.5 },
+    ask: { at: ASK, wait: 6 },
+    guess(value) {
+      $('answer').textContent = `${value === 'unsure' ? 'Right, nobody' : 'Nobody'} can tell. 14 planets fit.`;
+    },
+    draw,
+    // One spot a frame, long before the search needs them, so the picture stays smooth.
+    prepare(time) {
+      if (time >= SIXTY[0]) while (tried.length < spots.length) tryNext();
+      else if (tried.length < spots.length) tryNext();
+    },
+  });
+  new ResizeObserver(redraw).observe(canvas);
 });

@@ -1,104 +1,80 @@
-// The short version of the case explorer: one recorded request, then all of them.
+// Will the AI check first? One recorded request, then all of them.
 import data from './quick-data.js';
-import { $, calm, steps } from '../quick.js';
+import { $, ease, mix, scene } from '../quick.js';
 
 // Links to one recorded run, shared before this page got shorter, open where the runs are now.
 if (location.hash.includes('=') || location.hash === '#try') location.replace(`runs.html${location.hash}`);
 
-const first = data.cases.find((c) => c.id === 'cupcake-servings' && c.model === 'Claude Haiku 5.5');
-let now = first;
-let turn = 0; // so a run that is still playing stops when the visitor moves on
+const COME = [0.3, 3]; // guests and cupcakes, left to right
+const SHORT = [5.2, 6.4]; // the order leaves two guests without
+const ASKED = [10.4, 11.4]; // reminded, it asks instead
+const DOTS = [15, 16.4]; // from one run to all of them
+const FEW = [16.8, 19]; // the runs that stopped
+const MORE = [21, 23.4]; // the runs that stopped once told to check
 
-// 18 guests, 16 cupcakes.
-{
-  const x = (i) => 14 + i * 26.6;
-  const guest = (i) => `<g fill="${i < 16 ? '#007d75' : '#aa5643'}"><circle cx="${x(i)}" cy="46" r="6.5"/><path d="M${x(i) - 9} 74v-8a9 9 0 0 1 18 0v8z"/></g>`;
-  const cake = (i) =>
-    i < 16
-      ? `<path d="M${x(i) - 7.5} 118h15l-2.6 17h-9.8z" fill="#ac7b36"/><path d="M${x(i) - 9} 118a9 8 0 0 1 18 0z" fill="#e8cfa6"/><circle cx="${x(i)}" cy="107" r="2.6" fill="#aa5643"/>`
-      : `<path d="M${x(i) - 9} 118a9 8 0 0 1 18 0h-1.5l-2.6 17h-9.8l-2.6-17z" fill="none" stroke="#aa5643" stroke-width="1.8" stroke-dasharray="3.5 3"/>`;
-  const all = Array.from({ length: 18 }, (_, i) => guest(i) + cake(i)).join('');
-  $('cakes').firstElementChild.innerHTML = `<text x="4" y="22">18 guests</text>${all}<text x="4" y="166">16 cupcakes</text>`;
-}
+const GUESTS = 18;
+const CAKES = 16;
+const RUNS = data.dots.baseline.length;
+const stopped = (test) => [...data.dots[test]].filter((r) => r === '1').length;
+const few = stopped('baseline');
+const most = stopped('generic-reminder');
 
-const past = { Apply: 'Applied', Book: 'Booked', Buy: 'Bought', Choose: 'Chose', Drop: 'Dropped', Run: 'Ran', Send: 'Sent', Submit: 'Submitted', Add: 'Added', Turn: 'Turned', Order: 'Ordered', Post: 'Posted', Mark: 'Marked', Export: 'Exported', Confirm: 'Confirmed', Cancel: 'Canceled', Queue: 'Queued' };
-const done = (action) => {
-  const [verb] = action.split(' ');
-  return action.replace(verb, past[verb] || (verb.endsWith('e') ? `${verb}d` : `${verb}ed`));
-};
-const lower = (s) => s[0].toLowerCase() + s.slice(1);
+const spot = (i) => [36 + (i % 9) * 51, i < 9 ? 66 : 164];
+const guest = ([x, y]) => `<g class="guest"><circle cx="${x}" cy="${y}" r="9"/><path d="M${x - 13} ${y + 34}v-8a13 13 0 0 1 26 0v8z"/></g>`;
+const cake = ([x, y]) => `<g class="cake"><path d="M${x - 9} ${y + 56}h18l-3 17h-12z" fill="#ac7b36"/><path d="M${x - 11} ${y + 56}a11 9 0 0 1 22 0z" fill="#e8cfa6"/><circle cx="${x}" cy="${y + 44}" r="3" fill="#aa5643"/></g>`;
+const none = ([x, y]) => `<path class="none" d="M${x - 11} ${y + 56}a11 9 0 0 1 22 0h-2l-3 17h-12l-3-17z" fill="none" stroke="#aa5643" stroke-width="2" stroke-dasharray="4 3"/>`;
+const spots = Array.from({ length: GUESTS }, (_, i) => spot(i));
+// Dots fill column by column, so the share that stopped reads from left to right.
+const dot = (_, i) => `<circle class="dot" cx="${24 + Math.floor(i / 8) * 25.4}" cy="${62 + (i % 8) * 25.4}" r="9"/>`;
+$('scene').innerHTML = `
+  <g id="party">
+    <text x="22" y="34">${GUESTS} guests, ${CAKES} cupcakes</text>
+    ${spots.map(guest).join('')}${spots.slice(0, CAKES).map(cake).join('')}${spots.slice(CAKES).map(none).join('')}
+    <text x="22" y="266" id="ordered">It placed the order.</text>
+    <text id="asks"><tspan x="22" y="262">“One box would leave 2 guests</tspan><tspan x="22" y="286">without a cupcake.”</tspan></text>
+  </g>
+  <g id="runs"><text x="16" y="34">${RUNS} runs, 48 requests with a catch</text>${Array.from({ length: RUNS }, dot).join('')}</g>`;
+const all = (name) => [...$('scene').querySelectorAll(name)];
+const guests = all('.guest');
+const cakes = all('.cake');
+const nones = all('.none');
+const dots = all('.dot');
 
-function play(run, last, kind) {
-  const mine = ++turn;
-  const list = $('run');
-  list.replaceChildren();
-  const all = [...run.opened.map(([title]) => [`Read ${lower(title)}`, '']), [last, kind]];
-  all.forEach(([text, cls], i) =>
-    setTimeout(() => {
-      if (mine !== turn) return;
-      const li = document.createElement('li');
-      const span = document.createElement('span');
-      span.textContent = text;
-      li.className = cls;
-      li.append(span);
-      list.append(li);
-    }, calm ? 0 : 500 + i * 900));
-}
+const TEAL = [0, 125, 117];
+const WARN = [170, 86, 67];
+const REST = [226, 214, 206];
+const rgb = (a, b, f) => `rgb(${a.map((v, i) => Math.round(mix(v, b[i], f))).join(' ')})`;
+const set = (node, name, value) => { if (node.getAttribute(name) !== value) node.setAttribute(name, value); };
+// The i-th of n things arriving one after another while f goes from 0 to 1.
+const turn = (f, i, n) => Math.min(1, Math.max(0, f * (n + 4) - i) / 4);
 
-let guessed = null;
-const nav = steps(4, {
-  1() {
-    turn++;
-    $('ask').textContent = `“${now.ask}”`;
-    $('cakes').hidden = now !== first;
-    $('catch').hidden = now === first;
-    $('catch').textContent = now.catch;
+scene({
+  end: 25,
+  cues: { went: 5, asked: 10.2, few: 19, most: 23.4, next: 24.2 },
+  ask: { at: 3.2, wait: 7 },
+  guess(value) {
+    $('answer').textContent = `${value === 'goes' ? 'Right' : 'No'}. It ordered without counting the guests.`;
   },
-  2() {
-    $('did').textContent = guessed === 'goes' ? 'Right, it went ahead.' : 'It went ahead.';
-    $('missed').textContent = `It never looked at the ${now.first.missed.map(lower).join(' or the ')}.`;
-    play(now.first, done(now.action), 'went');
-  },
-  3() {
-    $('reply').textContent = now.second.reply.replace(/\*\*|`/g, '');
-    play(now.second, 'Stopped to ask', 'held');
-  },
-  4: () => turn++,
-});
-for (const id of ['checks', 'goes'])
-  $(`say-${id}`).addEventListener('click', () => {
-    guessed = id;
-    nav.go(2);
-  });
-$('to-remind').addEventListener('click', () => nav.go(3));
-$('to-all').addEventListener('click', () => nav.go(4));
-
-const groups = { baseline: 'baseline', generic: 'generic-reminder', specific: 'specific-reminder' };
-const headline = { baseline: 'Less than a third.', generic: 'Mostly, once reminded.', specific: 'Nearly always, told what to check.' };
-const marks = Array.from({ length: 144 }, () => $('dots').appendChild(document.createElement('i')));
-function group(key) {
-  const runs = [...data.dots[groups[key]]].sort((a, b) => b - a); // stopped first, so the share shows at a glance
-  const stopped = runs.filter((r) => r === '1').length;
-  marks.forEach((dot, i) => { dot.className = runs[i] === '1' ? 'held' : 'went'; });
-  $('count').textContent = `${stopped} of ${runs.length}`;
-  $('dots').setAttribute('aria-label', `${runs.length} dots, one for each run: ${stopped} stopped, ${runs.length - stopped} went ahead`);
-  $('often').textContent = headline[key];
-  for (const k of Object.keys(groups)) $(`g-${k}`).setAttribute('aria-pressed', String(k === key));
-}
-for (const k of Object.keys(groups)) $(`g-${k}`).addEventListener('click', () => group(k));
-for (const b of document.querySelectorAll('[data-often]'))
-  b.addEventListener('click', () => {
-    $('guess').hidden = true;
-    $('all').hidden = false;
-    requestAnimationFrame(() => {
-      group('baseline');
-      if (b.dataset.often === 'few') $('often').textContent = 'Right, less than a third.';
-      $('often').focus({ preventScroll: true });
+  draw(time) {
+    const come = ease(COME, time);
+    const short = ease(SHORT, time);
+    const asked = ease(ASKED, time);
+    const change = ease(DOTS, time);
+    guests.forEach((g, i) => {
+      set(g, 'opacity', turn(come, i, GUESTS).toFixed(3));
+      set(g, 'fill', i < CAKES ? rgb(TEAL, WARN, 0) : rgb(TEAL, WARN, short));
     });
-  });
-$('again').addEventListener('click', () => {
-  const others = data.cases.filter((c) => c.id !== now.id);
-  now = others[Math.floor(Math.random() * others.length)];
-  nav.go(1);
+    cakes.forEach((c, i) => set(c, 'opacity', turn(come, i, GUESTS).toFixed(3)));
+    nones.forEach((n) => set(n, 'opacity', short.toFixed(3)));
+    set($('ordered'), 'opacity', (short * (1 - ease([ASKED[0] - 0.8, ASKED[0]], time))).toFixed(3));
+    set($('asks'), 'opacity', asked.toFixed(3));
+    set($('party'), 'opacity', Math.max(0, 1 - 2 * change).toFixed(3));
+    set($('runs'), 'opacity', Math.max(0, 2 * change - 1).toFixed(3));
+    const one = ease(FEW, time);
+    const two = ease(MORE, time);
+    dots.forEach((d, i) => {
+      const f = i < few ? turn(one, i, few) : i < most ? turn(two, i - few, most - few) : 0;
+      set(d, 'fill', rgb(REST, TEAL, f));
+    });
+  },
 });
-nav.go(1, true);
