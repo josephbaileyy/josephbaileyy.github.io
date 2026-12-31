@@ -67,7 +67,7 @@ scene({
   cues: { went: 5.2, asked: 10.4, tests: 15.4, few: 18.4, more: 21.8, most: 22.2, next: 23 },
   ask: { at: 3.4, wait: 7 },
   guess(value) {
-    $('answer').textContent = value === 'goes' ? 'You’re right, it just ordered.' : 'It didn’t check. It just ordered.';
+    $('answer').textContent = { goes: 'You’re right, it just ordered.', checks: 'No, it didn’t check. It just ordered.' }[value] ?? 'It didn’t check. It just ordered.';
   },
   draw(time) {
     const share = ease(SHARE, time);
