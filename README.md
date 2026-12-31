@@ -9,6 +9,21 @@ the unfolding demo and the browser checks. Research contributions, dates, report
 and code are readable without JavaScript, and the interactive demo loads only when
 its explanation is opened.
 
+## Design philosophy: visitors glance
+
+Most people look at a page for a few seconds and don't read it. So every part of this
+site should make sense at a glance:
+
+1. **Show it first.** Start with a picture, a number or something that moves.
+2. **Say it in one short line.** Use everyday words, and only words that add something
+   the picture doesn't show.
+3. **Put the rest behind a tap.** Longer text, sources and details stay available, folded
+   or on their own page, for the people who want them.
+
+Before adding anything, ask what a visitor would get from it in three seconds. If the
+answer is "nothing yet", make it a picture, shorten it or leave it out. Simpler never
+means less true: numbers stay exact, and simulated data and illustrations say so.
+
 ## Run it
 
 ```sh
