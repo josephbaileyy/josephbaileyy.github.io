@@ -22,13 +22,15 @@ It opens with the course where the idea was met and, in Joseph's words, what was
 
 ## Reading the graph
 
-Every pair of linked-up points moves toward an angle set by the number of links between them, so a direct connection never spans the globe. Separate pieces only keep clear of each other, and short-range repulsion then evens out crowded spots. Most points have two or three connections but about six neighbors, so some close points are still unlinked. The layout is the same every time for the same record. Edits can move existing points.
+Every pair of linked-up points moves toward an angle set by the number of links between them, so a direct connection never spans the globe. Separate pieces only keep clear of each other, and short-range repulsion then evens out crowded spots. Most points have two or three connections but about six neighbors, so some close points are still unlinked. The layout is the same every time for the same record. Edits can move existing points. Working it out takes a phone a second or more, so `scripts/arrange-record.mjs` does it ahead and saves the places in `learning/data/places.json`. If that file doesn't fit the record, the page works the places out itself.
 
 Globe shows the front of the sphere through a lens 3.6 radii away (`lens` in `globe.js`), so the middle stands nearer than the edge. The outline stays exactly on the circle. Connections between visible endpoints follow great-circle arcs, and those between two subjects rise a little off the ground. The renderer tests clicks against the same segments it draws. Each drag rotates the sphere from the grabbed surface point to the pointer, and a flick carries the turn on for a moment unless the visitor prefers reduced motion.
 
+The whole planet shows about 500 ideas, fewer on a phone: the ones with the most work and links, the same share from every subject (`ranks` and `shown` in `constellation.js`). The rest come up while zooming in. An open land, a course, a search or a neighbor shows every idea it holds, whatever the zoom.
+
 Selecting a point or course that is in view changes emphasis only. One on the far side of the globe is turned to the front first, gradually, or at once on load and with reduced motion. The inspector floats on the opposite side of the selected point and the canvas keeps its size. A direction hint helps locate a selection that is later dragged to the far side or out of the view. Selecting a point never zooms. Opening a land does.
 
-Color is the subject. `subjects.js` gathers the record's subject labels into eight groups whose colors stay apart for common kinds of color blindness. A new label joins the last group until it is listed there, and a test fails to say so. The picture on the homepage (`img/home/concept-space-planet.webp`) is a still of the planet, so take it again when the planet has changed much.
+Color is the subject. `subjects.js` gathers the record's subject labels into eight groups whose colors stay apart for common kinds of color blindness. A new label joins the last group until it is listed there, and a test fails to say so. The picture on the homepage (`img/home/concept-space-planet-2.webp`) is a still of the planet, so take it again when the planet has changed much.
 
 Land shows where a subject holds together. `terrain` in `planet.js` spreads each concept's color over the ground around it, weighted by how many links it has inside its own subject, and lowers places where other subjects crowd in. What rises above the shore is land, with contour lines. Sea between two subjects means mixed or loosely linked ideas, not missing ones. `places` in `marks.js` writes each subject's name on every stretch of its land that is wide enough. In the replay, land rises as its concepts arrive.
 
@@ -42,9 +44,13 @@ The map replays the record quarter by quarter. A 12-second version with only the
 
 Every line that attaches is a reviewed link, drawn from the concept that was there first. One link per quarter is named on screen. The pairs are listed at the top of `growth.js`, and a pair that leaves the record is replaced by the best-connected one. The replay ends by tracing one concept from the last quarter back through its prerequisites.
 
-Autumn 2026 has about ten times as many concepts as other quarters because four of its courses were recorded topic by topic. Those extra concepts arrive smaller and fainter, a line on screen says that quarter has finer detail, and no running total is shown.
+Most courses are recorded from their own files, idea by idea. A few are known only from the catalog, so they hold far fewer ideas for the same amount of study. The ideas a course covered with no recorded work arrive smaller and fainter, and no running total is shown.
 
 With reduced motion it never starts by itself, and the replay shows one still picture per quarter.
+
+## Where the ideas come from
+
+Each offering says what its topics rest on. `atlas` and `materials` courses were read idea by idea, from course maps or from the course's own problem sets, papers and notes. `catalog` and `title` courses only have what the catalog or the title says, and `research` groups work by date. In the ledger, `record/detail/README.md` holds the rules: one idea has one ID in every course, its bar is its evidence, and a link leaves only after someone who didn't write it confirmed it. Coverage never counts as use, so an idea without a dated entry says only that a course held it.
 
 ## Data contract
 
@@ -60,7 +66,7 @@ Choose a quarter or course in Courses, or type a course code in Search. The high
 
 ## Refresh
 
-Run `python3 scripts/sync-record.py /path/to/private-checkout` from this repository, then `npm test` and `npm run build`. This command only accepts the public export. No ledger is required on the hosting service. Use `node scripts/record-preview.mjs /path/to/private-checkout` for a standalone private review after staging in the ledger. It never writes the preview into the site. The checked-in curriculum snapshot is independent of the personal entry release list.
+Run `python3 scripts/sync-record.py /path/to/private-checkout` from this repository, then `npm test` and `npm run build`. This command only accepts the public export, and works out the places too. After changing `arrange` in `globe.js`, run `node scripts/arrange-record.mjs`. No ledger is required on the hosting service. Use `node scripts/record-preview.mjs /path/to/private-checkout` for a standalone private review after staging in the ledger. It never writes the preview into the site. The checked-in curriculum snapshot is independent of the personal entry release list.
 
 ### Descriptions
 

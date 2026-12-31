@@ -1,4 +1,5 @@
 import '../../styles/record.css';
+import { unpack } from './globe.js';
 import { indexRecord, matches } from './record.js';
 import { createMap, evidence } from './constellation.js';
 import { quarterName, verb } from './growth.js';
@@ -57,6 +58,7 @@ const relations = {
   implies: ['follows from this', 'implies this'],
   equivalent_formulation: ['equivalent', 'equivalent'],
   shares_structure: ['similar', 'similar'],
+  counterexample: ['has its limits here', 'shows its limits'],
 };
 const relation = (e, from) => relations[e.type]?.[e.source === from ? 0 : 1] ?? pretty(e.type);
 
@@ -273,6 +275,7 @@ function showLink(next, from = id) {
 }
 const sources = {
   atlas: 'Course topic',
+  materials: 'Course topic',
   catalog: 'Catalog topics',
   title: 'Course title',
   research: 'Research context',
@@ -758,7 +761,7 @@ function watch(auto = false) {
     panel.classList.toggle('leaving', t >= settle);
     if (shown === (tracing ? 'trace' : i)) return;
     shown = tracing ? 'trace' : i;
-    const { q, pair, fine } = beats[i];
+    const { q, pair } = beats[i];
     const named = quarterName(q);
     $('.when h2').textContent = tracing
       ? nodes.get(trace.id).name
@@ -774,7 +777,6 @@ function watch(auto = false) {
           ' ' +
           name(pair[1])
         : '';
-    $('.when .scope').hidden = tracing || !fine.size;
     when.setAttribute(
       'aria-valuetext',
       tracing ? 'What the last quarter rests on' : quarterName(q),
@@ -816,9 +818,6 @@ function watch(auto = false) {
   $('main').classList.add('growing');
   $('#leave').innerHTML = auto ? 'Skip' : icon('close');
   $('#leave').ariaLabel = auto ? 'Skip to the full map' : 'Back to the full map';
-  $('.when .scope').textContent = auto
-    ? 'Autumn 2026 is recorded in finer detail'
-    : 'Recorded in finer detail than earlier quarters';
   if (auto) for (const s of signals) document.addEventListener(s, interrupt, true);
   playing(true);
   pause.onclick = () => {
@@ -864,17 +863,19 @@ function welcome() {
   for (const s of signals) document.addEventListener(s, cancel, true);
 }
 async function start() {
-  const data = snapshot
-    ? JSON.parse(snapshot.textContent)
-    : await (await fetch('../data/record.public.json')).json();
+  const load = async (name) => (await fetch('../data/' + name)).json();
+  const [data, places] = snapshot
+    ? [JSON.parse(snapshot.textContent)]
+    : await Promise.all([load('record.public.json'), load('places.json').catch(() => null)]);
   if (!snapshot && data.scope !== 'public') throw Error('Expected released data');
   ({ nodes, entries, offerings } = indexRecord(data));
+  unpack(nodes, places ?? data.places);
   sorted = [...nodes.values()].sort(
     (a, b) => b.entries.length - a.entries.length || a.name.localeCompare(b.name),
   );
   $('#totals').textContent =
     (snapshot ? 'Local preview · ' : '') +
-    nodes.size +
+    nodes.size.toLocaleString('en-US') +
     ' ideas from my courses and projects. Pick a land.';
   map = createMap(
     host,
