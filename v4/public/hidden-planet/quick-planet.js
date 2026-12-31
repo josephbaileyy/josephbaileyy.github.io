@@ -146,7 +146,7 @@ fetch('./data.json').then((r) => r.json()).then((data) => {
     cues: { six: 4.6, sixty: 14.8, found: 23.6, ai: 25, next: 25.5 },
     ask: { at: ASK, wait: 6 },
     guess(value) {
-      $('answer').textContent = `${value === 'unsure' ? 'Right, nobody' : 'Nobody'} can tell. The dots could mean no planet, or one of 14 possible ones.`;
+      $('answer').textContent = `${value === 'unsure' ? 'Right, nobody' : 'Nobody'} can tell. The dots could mean no planet, or any of 14.`;
     },
     draw,
     // One spot a frame, long before the search needs them, so the picture stays smooth.
