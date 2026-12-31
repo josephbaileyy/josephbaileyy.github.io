@@ -520,17 +520,51 @@ function renderDetail() {
     };
   detail.scrollTop = 0;
 }
+// Small drawings for the guide: what costs an idea its spot, and how courses share ground.
+const sketch = (label, body) =>
+  '<figure><svg viewBox="0 0 72 48" aria-hidden="true">' +
+  body +
+  '</svg><figcaption>' +
+  label +
+  '</figcaption></figure>';
+const line = (...p) => '<path d="M' + p.join(' ') + '"/>';
+const spots = (r, ...at) =>
+  at.map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"/>').join('');
+const patch = (x) => '<rect x="' + x + '" y="9" width="30" height="30" rx="9"/>';
+const grid = (n, x, gap) =>
+  Array.from({ length: n * n }, (_, i) => [
+    x + (i % n) * gap - ((n - 1) * gap) / 2,
+    24 + Math.floor(i / n) * gap - ((n - 1) * gap) / 2,
+  ]);
 function guide() {
   open(
     'Reading the map',
-    '<p>Pick a land to see what I made and learned there. Pick a dot to see one idea.</p>' +
-      '<p>The more of my work an idea comes up in, the bigger its dot.</p>' +
-      '<p>Color is the subject. Each stretch of land is a place where ideas from one subject hold together.</p>' +
-      '<p>A ring is an idea I studied but haven’t used in a project or exercise. A bigger filled dot is one I have used. The smallest dots are topics from my courses.' +
+    '<p>Drag to turn the planet, scroll or pinch to zoom. Pick a land, a dot or a line to see what it is.</p>' +
+      '<p>Color is the subject. The more of my work an idea comes up in, the bigger its dot. A ring is an idea I studied but haven’t used yet.' +
       (sorted.some((n) => evidence(n).independent)
         ? ' An extra ring means I showed it on my own.</p>'
         : '</p>') +
-      '<p>Drag to rotate. Scroll or pinch to zoom. Select a line to see why two ideas connect.</p>' +
+      '<h3>What decides where an idea goes</h3>' +
+      '<p>Each idea tries spots nearby and moves only if this total gets smaller.</p>' +
+      '<div class="sum">' +
+      sketch(
+        'lines crossed',
+        line(12, 10, 60, 38) +
+          line(12, 38, 60, 10) +
+          spots(4.5, [12, 10], [60, 38], [12, 38], [60, 10]),
+      ) +
+      '<b>+</b>' +
+      sketch('line length', line(8, 24, 64, 24) + spots(4.5, [8, 24], [64, 24])) +
+      '<b>+</b>' +
+      sketch('crowding', spots(4.5, [31, 20], [39, 18], [35, 27], [43, 27])) +
+      '</div>' +
+      '<div class="fair">' +
+      sketch(
+        '',
+        patch(3) + patch(39) + spots(3.4, ...grid(2, 18, 13)) + spots(1.9, ...grid(4, 54, 6.4)),
+      ) +
+      '<p>A course I wrote down in more detail gets no extra ground. So a land shows how much I studied, not how finely I noted it.</p></div>' +
+      '<p>The longest lines are faint until you pick one of their ideas.</p>' +
       '<a href="' +
       download +
       '" download="record.json">Download graph data</a>',

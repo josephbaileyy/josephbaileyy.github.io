@@ -1,7 +1,14 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { indexRecord } from '../js/concept-space/record.js';
-import { ROOM, connectionAt, homeCamera, ranks, shown } from '../js/concept-space/constellation.js';
+import {
+  ROOM,
+  connectionAt,
+  homeCamera,
+  hush,
+  ranks,
+  shown,
+} from '../js/concept-space/constellation.js';
 import {
   surface,
   turn,
@@ -16,6 +23,7 @@ import {
   arrange,
 } from '../js/concept-space/globe.js';
 
+import { crossings, untangle } from '../js/concept-space/untangle.js';
 import { SUBJECTS, subjectOf } from '../js/concept-space/subjects.js';
 
 const data = JSON.parse(readFileSync('v4/public/learning/data/record.public.json'));
@@ -132,20 +140,61 @@ it('lists a subject for every label in the record', () => {
   for (const n of nodes.values()) expect(listed.has(n.domain.toLowerCase())).toBe(true);
 });
 
+const sent = JSON.parse(readFileSync('v4/public/learning/data/places.json'));
+const given = (list) => {
+  const { nodes: again } = indexRecord(data);
+  unpack(again, list);
+  return arrange(again);
+};
 it('is sent places that match the record, and works them out when they do not fit', () => {
-  const sent = JSON.parse(readFileSync('v4/public/learning/data/places.json'));
   // Out of date? Run node scripts/arrange-record.mjs.
-  const fresh = pack(nodes);
+  const fresh = pack(nodes, untangle(nodes, arrange(nodes)));
   expect(sent).toHaveLength(fresh.length);
   const off = sent.reduce((sum, v, i) => sum + Math.abs(v - fresh[i]), 0) / fresh.length;
   expect(off).toBeLessThan(5);
-  const own = arrange(nodes);
-  const given = indexRecord(data).nodes;
-  unpack(given, sent.slice(3));
-  expect(arrange(given)).toEqual(own);
-  const again = indexRecord(data).nodes;
-  unpack(again, sent);
-  for (const [id, p] of arrange(again)) expect(p.x).toBeCloseTo(own.get(id).x, 2);
+  expect(given(sent.slice(3))).toEqual(arrange(nodes));
+}, 90_000);
+it('untangles the lines without stranding a link or a subject', () => {
+  const places = given(sent);
+  expect(places.size).toBe(nodes.size);
+  expect(crossings(nodes, places)).toBeLessThan(0.6 * crossings(nodes, arrange(nodes)));
+  const spans = data.links
+    .map(({ source, target }) => [places.get(source), places.get(target)])
+    .map(([a, b]) => Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z)))
+    .sort((a, b) => a - b);
+  expect(spans[Math.floor(spans.length * 0.9)]).toBeLessThan(0.4);
+  expect(spans.at(-1)).toBeLessThan(1);
+});
+it('counts a crossing where two lines meet, and none at a shared idea', () => {
+  const spot = (x, y) => ({ x, y, z: Math.sqrt(1 - x * x - y * y) });
+  const places = new Map([
+    ['a', spot(-0.2, 0)],
+    ['b', spot(0.2, 0)],
+    ['c', spot(0, -0.2)],
+    ['d', spot(0, 0.2)],
+  ]);
+  const linked = (pairs) =>
+    new Map(
+      [...places.keys()].map((id) => [
+        id,
+        {
+          edges: new Map(
+            pairs.filter((p) => p.includes(id)).map((p) => [p.find((k) => k !== id), []]),
+          ),
+        },
+      ]),
+    );
+  expect(crossings(linked(['ab', 'cd'].map((p) => [...p])), places)).toBe(1);
+  expect(crossings(linked(['ab', 'bc', 'ad'].map((p) => [...p])), places)).toBe(0);
+});
+it('draws a long line fainter than a short one', () => {
+  const at = (angle) => ({ x: Math.sin(angle), y: 0, z: Math.cos(angle) });
+  const strength = [0.05, 0.2, 0.4, 0.8].map((angle) => hush(at(0), at(angle)));
+  expect(strength[0]).toBe(1);
+  expect(strength[1]).toBeCloseTo(1, 5);
+  expect(strength[2]).toBeLessThan(0.5);
+  expect(strength[3]).toBeLessThan(strength[2]);
+  expect(strength[3]).toBeGreaterThan(0);
 });
 
 it('shows the best-connected ideas of every subject first, and all of them up close', () => {

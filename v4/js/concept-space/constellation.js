@@ -157,6 +157,13 @@ export function connectionAt(lines, x, y) {
 const LENS = { eye: 3.6, fit: 0.985 };
 // How high a link between two subjects climbs, for each radian it spans.
 const LIFT = 0.2;
+// The longer a line, the fainter it is, so the few that run over many others stay quiet
+// until one of their ideas is picked. Up to PLAIN radians it keeps its full strength.
+const PLAIN = 0.2;
+export function hush(a, b) {
+  const angle = Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
+  return angle <= PLAIN ? 1 : (PLAIN / angle) ** 1.5;
+}
 const LIGHT = (() => {
   const v = [-0.45, -0.55, 0.7];
   const d = Math.hypot(...v);
@@ -741,6 +748,8 @@ export function createMap(
       // A whole land or a long course has many links, so each one is finer.
       const many = land !== null || (group?.size ?? 0) > 40;
       if (many && bright && !traced) ctx.globalAlpha = 0.5;
+      // Lines of the idea being read keep their full strength, however long.
+      if (!traced && (!bright || (many && !active))) ctx.globalAlpha *= hush(a.u, b.u);
       ctx.lineWidth = traced
         ? 2.5
         : bright && many

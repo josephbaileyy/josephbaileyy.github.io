@@ -36,13 +36,12 @@ export function rooms(nodes) {
 }
 
 const arranged = new WeakMap();
-// Working out the places takes a phone a second or more, so the page is sent them ready
-// made: three whole numbers an idea, in the record's own order. `pack` writes that list
-// and `unpack` takes it. A list that doesn't fit is left alone, and the places are worked
-// out here as before.
+// Working out the places takes a phone a second or more, and untangling the lines after
+// that (untangle.js) takes longer still. So the page is sent the places ready made: three
+// whole numbers an idea, in the record's own order. `pack` writes that list and `unpack`
+// takes it. A list that doesn't fit is left alone, and the page makes do with `arrange`.
 const FINE = 1e4;
-export function pack(nodes) {
-  const places = arrange(nodes);
+export function pack(nodes, places = arrange(nodes)) {
   return [...nodes.keys()].flatMap((id) => {
     const { x, y, z } = places.get(id);
     return [x, y, z].map((v) => Math.round(v * FINE));

@@ -22,7 +22,13 @@ It opens with the course where the idea was met and, in Joseph's words, what was
 
 ## Reading the graph
 
-Every pair of linked-up points moves toward an angle set by the number of links between them, so a direct connection never spans the globe. Separate pieces only keep clear of each other, and short-range repulsion then evens out crowded spots. Most points have two or three connections but about six neighbors, so some close points are still unlinked. The layout is the same every time for the same record. Edits can move existing points. Working it out takes a phone a second or more, so `scripts/arrange-record.mjs` does it ahead and saves the places in `learning/data/places.json`. If that file doesn't fit the record, the page works the places out itself.
+Every pair of linked-up points moves toward an angle set by the number of links between them, so a direct connection never spans the globe. Separate pieces only keep clear of each other, and short-range repulsion then evens out crowded spots. Most points have two or three connections but about six neighbors, so some close points are still unlinked. The layout is the same every time for the same record. Edits can move existing points. Working it out takes a phone a second or more, so `scripts/arrange-record.mjs` does it ahead and saves the places in `learning/data/places.json`. If that file doesn't fit the record, the page works the places out itself, without the next step.
+
+### Fewer lines crossing
+
+That script then runs `untangle` (`js/concept-space/untangle.js`), one rule with one score. An idea's score is how many other lines its own lines cross, plus how long they are, plus how much it crowds its neighbors. Each idea in turn tries 16 spots nearby and moves only if its score drops. After eight turns each, the lines cross about half as often. No link is dropped, and the result is the same every time. The weights are at the top of the file: `LENGTH` keeps links from stretching across the globe, and `CROWD` keeps ideas apart. The guide on the page explains the same sum, so change both together.
+
+The longer a line, the fainter it is drawn (`hush` in `constellation.js`), since the longest ones cross the most. Picking an idea shows all of its links at full strength.
 
 Globe shows the front of the sphere through a lens 3.6 radii away (`lens` in `globe.js`), so the middle stands nearer than the edge. The outline stays exactly on the circle. Connections between visible endpoints follow great-circle arcs, and those between two subjects rise a little off the ground. The renderer tests clicks against the same segments it draws. Each drag rotates the sphere from the grabbed surface point to the pointer, and a flick carries the turn on for a moment unless the visitor prefers reduced motion.
 
@@ -66,7 +72,7 @@ Choose a quarter or course in Courses, or type a course code in Search. The high
 
 ## Refresh
 
-Run `python3 scripts/sync-record.py /path/to/private-checkout` from this repository, then `npm test` and `npm run build`. This command only accepts the public export, and works out the places too. After changing `arrange` in `globe.js`, run `node scripts/arrange-record.mjs`. No ledger is required on the hosting service. Use `node scripts/record-preview.mjs /path/to/private-checkout` for a standalone private review after staging in the ledger. It never writes the preview into the site. The checked-in curriculum snapshot is independent of the personal entry release list.
+Run `python3 scripts/sync-record.py /path/to/private-checkout` from this repository, then `npm test` and `npm run build`. This command only accepts the public export, and works out the places too. After changing `arrange` in `globe.js` or anything in `untangle.js`, run `node scripts/arrange-record.mjs`, which takes about ten seconds. No ledger is required on the hosting service. Use `node scripts/record-preview.mjs /path/to/private-checkout` for a standalone private review after staging in the ledger. It never writes the preview into the site. The checked-in curriculum snapshot is independent of the personal entry release list.
 
 ### Descriptions
 

@@ -499,6 +499,54 @@ dialog a {
   display: block;
   margin-top: 0.8rem;
 }
+.sum,
+.fair {
+  display: flex;
+  align-items: center;
+}
+.sum {
+  justify-content: space-between;
+  gap: 0.3rem;
+  margin-bottom: 1.1rem;
+}
+.sum b {
+  padding-bottom: 1.5rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.fair {
+  gap: 1rem;
+}
+.fair p {
+  flex: 1;
+  margin: 0;
+}
+#contents figure {
+  flex: 0 1 7.5rem;
+  margin: 0;
+  text-align: center;
+}
+#contents figure svg {
+  display: block;
+  width: 100%;
+}
+#contents figcaption {
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+#contents figure path {
+  fill: none;
+  stroke: #7f93ab;
+  stroke-width: 1.6;
+}
+#contents figure circle {
+  fill: var(--mint);
+}
+#contents figure rect {
+  fill: #54e3cc1f;
+  stroke: #54e3cc73;
+}
 .filters {
   display: flex;
   gap: 0.65rem;

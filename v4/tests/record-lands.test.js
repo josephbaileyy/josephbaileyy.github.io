@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { indexRecord } from '../js/concept-space/record.js';
 import { GROUND, SUBJECTS, landKey, subjectOf } from '../js/concept-space/subjects.js';
-import { arrange, rooms } from '../js/concept-space/globe.js';
+import { arrange, rooms, unpack } from '../js/concept-space/globe.js';
 import { places } from '../js/concept-space/marks.js';
 import { DRAWINGS } from '../js/concept-space/pictures.js';
 import { terrain } from '../js/concept-space/planet.js';
@@ -13,6 +13,10 @@ const data = JSON.parse(
   readFileSync(new URL('../public/learning/data/record.public.json', import.meta.url), 'utf8'),
 );
 const { nodes, entries, offerings } = indexRecord(data);
+unpack(
+  nodes,
+  JSON.parse(readFileSync(new URL('../public/learning/data/places.json', import.meta.url), 'utf8')),
+);
 
 it('ties every project on a land to the record, a picture and a page', () => {
   for (const { entry, concept, title, href, picture, draw } of works) {
