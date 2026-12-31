@@ -84,6 +84,7 @@ describe('v4 production output', () => {
       'audio/fugue.m4a',
       'audio/fugue-notes.json',
       'img/home/with-camera.jpg',
+      'img/home/joseph-bailey.jpg',
       'img/home/share.jpg',
       'img/home/amcvn-fit.png',
       'img/share/unfolding.jpg',
