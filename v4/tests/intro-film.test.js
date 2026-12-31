@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { code, lines, music } from '../content/intro-film.js';
+import { code, lastNote, lines, music, notes as noteFile, pace } from '../content/intro-film.js';
 import { DURATION, createFilm } from '../js/film/film.js';
 
 const file = (name) => fileURLToPath(new URL(`../public/${name}`, import.meta.url));
@@ -42,8 +42,18 @@ describe('the 30-second film', () => {
     expect(existsSync(file(music))).toBe(true);
   });
 
+  it('keeps its scenes in order and ends on the last note of the music', () => {
+    pace.slice(1).forEach(([film, picture], i) => {
+      expect(film).toBeGreaterThan(pace[i][0]);
+      expect(picture).toBeGreaterThan(pace[i][1]);
+    });
+    const { notes } = JSON.parse(readFileSync(file(noteFile), 'utf8'));
+    const [last] = pace.find(([, picture]) => picture === 30.12);
+    expect(notes.some(([s, , p]) => p === lastNote && Math.abs(s / 1000 - last) < 0.02)).toBe(true);
+  });
+
   it('draws every moment on wide and tall screens', () => {
-    const { notes } = JSON.parse(readFileSync(file('audio/fugue-notes.json'), 'utf8'));
+    const { notes } = JSON.parse(readFileSync(file(noteFile), 'utf8'));
     for (const [width, height] of [
       [1440, 900],
       [390, 844],

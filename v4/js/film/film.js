@@ -1,9 +1,13 @@
-// "Follow the dot": the 30-second film about Joseph on the homepage. Words, times and the
+// "Follow the dot": the short film about Joseph on the homepage. Words, times and the
 // agents' code are in content/intro-film.js; the figures and helpers are in drawing.js.
 //
 // createFilm(context, options) returns { render(seconds), resize(...), duration }. Every
 // moment is drawn from its time alone, so the film can start, stop or skip anywhere.
-import { accents, code, lines } from '../../content/intro-film.js';
+//
+// Two clocks: `film` is seconds into the music, and `t`, the one every scene is written in, is
+// picture time. `pace` in content/intro-film.js ties them together, so another recording needs
+// new pairs there and no new drawing. The words and the cuts between scenes keep film time.
+import { accents, code, lastNote, lines, pace } from '../../content/intro-film.js';
 import {
   clamp,
   lerp,
@@ -29,7 +33,17 @@ import {
   mixPose,
 } from './drawing.js';
 
-export const DURATION = 33;
+// Reads one clock against the other: straight between the pairs, an ordinary pace past the last.
+const clock = (from, to) => (at) => {
+  const i = pace.findIndex((pair) => pair[from] > at);
+  if (i < 0) return pace.at(-1)[to] + at - pace.at(-1)[from];
+  const [a, b] = [pace[i - 1] || pace[0], pace[i]];
+  return lerp(a[to], b[to], seg(at, a[from], b[from]));
+};
+const pictureTime = clock(0, 1);
+export const filmTime = clock(1, 0);
+
+export const DURATION = filmTime(33);
 const INK = '#1b1b1a',
   CREAM = '#f9f8f3',
   BRICK = '#892b20',
@@ -42,14 +56,24 @@ let FONT = 'Outfit Variable',
 // screen shows more than the frame: L, T, RIGHT and B are its edges, and backgrounds
 // reach them.
 let c, W, H, wide, L, T, RIGHT, B, K, notes, grain, A, look;
+let now = 0; // film time of the moment being drawn
 
-// options: { width, height } of the canvas in its own pixels; notes, the rows of
-// fugue-notes.json; typed, to type the greeting (the homepage has already typed it); title
+// options: { width, height } of the canvas in its own pixels; notes, rows of
+// [start, length, pitch] in milliseconds; typed, to type the greeting (the homepage has already typed it); title
 // and lastTitle, { x, y, size, width, weight, letters } of the page's heading in canvas
 // pixels, letters being where each one starts; person, the middle of the page's photos; card, to end on Joseph's name and address.
 export function createFilm(context, options) {
   c = context;
-  notes = options.notes.map(([s, d, p]) => ({ s: s / 1000, e: (s + d) / 1000, p }));
+  notes = options.notes.map(([s, d, p]) => ({
+    s: pictureTime(s / 1000),
+    e: pictureTime((s + d) / 1000),
+    p,
+  }));
+  // Whole octaves, wide enough for what is played while the keyboard shows
+  const played = notes.filter(({ s }) => s > KEYS && s <= LAST + 0.05).map(({ p }) => p);
+  LOW = Math.min(48, Math.floor(Math.min(...played, lastNote) / 12) * 12);
+  HIGH = Math.max(LOW + 36, Math.ceil(Math.max(...played, lastNote) / 12) * 12);
+  NW = ((HIGH - LOW) / 12) * 7 + 1;
   grain = document.createElement('canvas');
   grain.width = grain.height = 256;
   const g = grain.getContext('2d'),
@@ -424,7 +448,7 @@ function sceneHi(t) {
     );
   }
   c.letterSpacing = '0px';
-  words(t, [lines.study[0], 9, lines.study[2]], {
+  words(now, [lines.study[0], 99, lines.study[2]], {
     size: at.sub,
     x: at.x + 4,
     y: at.y + at.size * 0.42 + at.sub * 0.9,
@@ -1471,12 +1495,10 @@ function stage() {
   cover(g);
 }
 const KB = () => (wide ? { x: 130, w: 1660, y: 640, h: 190 } : { x: 40, w: 1000, y: 830, h: 190 });
-const LOW = 48,
-  HIGH = 84,
-  whites = [0, 2, 4, 5, 7, 9, 11],
-  isBlack = (p) => ![0, 2, 4, 5, 7, 9, 11].includes(p % 12);
-const wIndex = (p) => Math.floor((p - LOW) / 12) * 7 + whites.indexOf(p % 12),
-  NW = 22;
+let LOW, HIGH, NW; // the keyboard's lowest and highest keys, and how many white ones it has
+const whites = [0, 2, 4, 5, 7, 9, 11],
+  isBlack = (p) => !whites.includes(p % 12);
+const wIndex = (p) => Math.floor((p - LOW) / 12) * 7 + whites.indexOf(p % 12);
 function keyBox(p) {
   const N = KB(),
     w = N.w / NW;
@@ -1495,12 +1517,12 @@ function piano(t, rise) {
   c.rect(L, T, RIGHT - L, y - T);
   c.clip();
   notes.forEach((n) => {
-    if (n.e < t || n.s > t + ahead || n.s < KEYS + 0.2) return;
+    if (n.e < t || n.s > t + ahead || n.s < KEYS + 0.2 || n.p < LOW || n.p > HIGH) return;
     const [x, w] = keyBox(n.p),
       bot = Math.min(y, y - (n.s - t) * sp),
       top = y - (n.e - t) * sp,
       on = n.s <= t,
-      red = n.s > LAST - 0.02 && n.s < LAST + 0.02 && n.p === 77,
+      red = Math.abs(n.s - LAST) < 0.03 && n.p === lastNote,
       col = red ? DOT : isBlack(n.p) ? '#c98f3c' : '#f4c56a';
     c.fillStyle = col;
     c.globalAlpha = (on ? 1 : 0.9) * seg(t, KEYS, KEYS + 0.5);
@@ -1519,7 +1541,7 @@ function piano(t, rise) {
   });
   notes.forEach((n, i) => {
     const q = (t - n.s) / 0.6;
-    if (q <= 0 || q >= 1 || n.s < KEYS) return;
+    if (q <= 0 || q >= 1 || n.s < KEYS || n.p < LOW || n.p > HIGH) return;
     const [x, w] = keyBox(n.p),
       r = rng(i);
     for (let j = 0; j < 6; j++) {
@@ -1662,7 +1684,7 @@ function note(x, y, s, col, a) {
   c.globalAlpha = 1;
 }
 const lastKey = () => {
-  const [x, w] = keyBox(77);
+  const [x, w] = keyBox(lastNote);
   return [x + w / 2, KB().y];
 };
 
@@ -1723,55 +1745,58 @@ function endDot(t) {
 
 // ---- the whole film ----
 // The color at the screen's edge, for the bars a phone puts above and below the page.
-function edge(t) {
+function edge(film) {
   const [, color] = [
-    [OPEN + 0.4, '#eef2ec'],
-    [E0 + 0.4, '#081320'],
-    [F0 + 0.4, '#f0ead9'],
-    [G0 + 0.4, '#3a0509'],
-    [END + 0.4, '#171029'],
+    [filmTime(OPEN) + 0.4, '#eef2ec'],
+    [filmTime(E0) + 0.4, '#081320'],
+    [filmTime(F0) + 0.4, '#f0ead9'],
+    [filmTime(G0) + 0.4, '#3a0509'],
+    [filmTime(END) + 0.4, '#171029'],
     [Infinity, '#eef2ec'],
-  ].find(([until]) => t < until);
+  ].find(([until]) => film < until);
   return color;
 }
-function render(t) {
+function render(film) {
+  const t = pictureTime(film),
+    [open, agent, check, track, music, end] = [OPEN, D0, E0, F0, G0, END].map(filmTime);
+  now = film;
   c.setTransform(K, 0, 0, K, -L * K, -T * K);
   c.globalAlpha = 1;
-  if (t < OPEN + 0.7) sceneHi(t);
-  if (t >= OPEN && t < D0) {
-    iris(t, OPEN, OPEN + 0.62, hiDot(t), () => sceneNeutrino(t));
+  if (film < open + 0.7) sceneHi(t);
+  if (film >= open && film < agent) {
+    iris(film, open, open + 0.62, hiDot(t), () => sceneNeutrino(t));
   }
-  if (t >= D0 && t < E0 + 0.7) agents(t);
-  if (t >= D0 && t < E0 + 0.2) dot(...agentDot(t), 15, 1, 0.5);
-  if (t >= E0 && t < F0 + 0.7) {
-    iris(t, E0, E0 + 0.6, agentDot(E0), () => sceneCheck(t));
+  if (film >= agent && film < check + 0.7) agents(t);
+  if (film >= agent && film < check + 0.2) dot(...agentDot(t), 15, 1, 0.5);
+  if (film >= check && film < track + 0.7) {
+    iris(film, check, check + 0.6, agentDot(E0), () => sceneCheck(t));
   }
-  if (t >= F0 && t < G0 + 0.7) {
+  if (film >= track && film < music + 0.7) {
     const from = checkDot(F0),
       r = trackDot(t),
-      k = io(seg(t, F0, F0 + 0.6)),
+      k = io(seg(film, track, track + 0.6)),
       at = [lerp(from[0], r[0], k), lerp(from[1], r[1], k)];
-    iris(t, F0, F0 + 0.6, from, () => sceneTrack(t));
-    if (t < G0) {
+    iris(film, track, track + 0.6, from, () => sceneTrack(t));
+    if (film < music) {
       circle(c, ...at, 15 + 6 * k, '#ffe9dc');
       dot(...at, 15);
     }
   }
-  if (t >= G0 && t < END + 0.7) {
+  if (film >= music && film < end + 0.7) {
     // On from its flight and into the bell of the saxophone
     const from = trackDot(t),
       [x, y, z] = saxAt(),
       bell = [x + 110 * z, y + 250 * z],
-      k = io(seg(t, G0, G0 + 0.6)),
+      k = io(seg(film, music, music + 0.6)),
       at = [lerp(from[0], bell[0], k), lerp(from[1], bell[1], k)],
-      size = 1 - inn(seg(t, G0 + 0.1, G0 + 0.6));
-    iris(t, G0, G0 + 0.6, at, () => sceneMusic(t));
+      size = 1 - inn(seg(film, music + 0.1, music + 0.6));
+    iris(film, music, music + 0.6, at, () => sceneMusic(t));
     if (size > 0) {
-      circle(c, ...at, (15 + 6 * (1 - seg(t, G0, G0 + 0.3))) * size, '#ffe9dc');
+      circle(c, ...at, (15 + 6 * (1 - seg(film, music, music + 0.3))) * size, '#ffe9dc');
       dot(...at, 15 * size);
     }
   }
-  if (t >= END) iris(t, END, END + 0.6, endDot(t), () => sceneEnd(t));
+  if (film >= end) iris(film, end, end + 0.6, endDot(t), () => sceneEnd(t));
   // It pops out of the last key, lands after the name and is the period again.
   const cool = look.card ? 1 : 1 - seg(t, 31.7, 32.3);
   if (t >= REST) period(true, cool);
@@ -1787,13 +1812,13 @@ function render(t) {
   }
 
   const LIGHT = '#eef6fb';
-  words(t, lines.neutrinos, { color: LIGHT });
-  words(t, lines.measure, { color: LIGHT });
-  words(t, lines.agents, { color: LIGHT });
-  words(t, lines.check, { color: '#2a2013' });
-  words(t, lines.hurdles, { color: '#fff4ee' });
-  words(t, lines.sax, { color: '#fff3dc' });
-  words(t, lines.piano, { color: '#fff3dc' });
+  words(film, lines.neutrinos, { color: LIGHT });
+  words(film, lines.measure, { color: LIGHT });
+  words(film, lines.agents, { color: LIGHT });
+  words(film, lines.check, { color: '#2a2013' });
+  words(film, lines.hurdles, { color: '#fff4ee' });
+  words(film, lines.sax, { color: '#fff3dc' });
+  words(film, lines.piano, { color: '#fff3dc' });
   c.globalAlpha = 1;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.fillStyle = c.createPattern(grain, 'repeat');

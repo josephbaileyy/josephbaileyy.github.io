@@ -73,7 +73,7 @@ set it to `true` to restore the section and its page-index link.
 
 ## The 30-second film
 
-"30 sec" on the homepage plays a 33-second animated introduction. It is drawn live in the
+"30 sec" on the homepage plays a 35-second animated introduction. It is drawn live in the
 browser, so there is no video file and nothing to render: edit, push to `main`, done.
 
 - **Words and times:** `content/intro-film.js`. Each line is `[appears, leaves, words]`, in
@@ -84,9 +84,14 @@ browser, so there is no video file and nothing to render: edit, push to `main`, 
 - **Joseph, the runner and the saxophone:** `js/film/drawing.js`.
 - **Playing it:** `js/components/intro-film.js` (pause, sound, skip, and handing the greeting
   over from the page and back).
-- **Sound:** `public/audio/intro-film-voice.m4a`, Joseph's voice over the first 33 seconds of
-  the same fugue recording as the Hobbies section. The piano alone is `public/audio/intro-film.m4a`. The scenes
-  are cut to it, and the falling notes come from `public/audio/fugue-notes.json`.
+- **Sound:** `public/audio/intro-film-pathetique-voice.m4a`, Joseph's voice over Joseph's own recording of
+  the slow movement of Beethoven's Pathétique Sonata (bars 1 to 8, December 30, 2026, cleaned of hum).
+  The piano alone is `public/audio/intro-film-pathetique.m4a`, and the falling notes come from
+  `public/audio/pathetique-notes.json`. The first version, over the Bach fugue, used
+  `intro-film-voice.m4a` and `intro-film.m4a`, which are still there.
+- **Another piece:** the scenes follow the music through `pace` in `content/intro-film.js`, pairs of
+  a second in the film and the time in the drawings that falls on it. Change those pairs, the line times,
+  `music`, `notes` and `lastNote`; no drawing has to change.
 
 To look at one moment, run `npm run dev`, press "30 sec" and pause.
 
@@ -95,12 +100,12 @@ the film plays with its sound off, then lay the reading over the piano, both sta
 The piano steps back while the voice speaks:
 
 ```sh
-ffmpeg -i v4/public/audio/intro-film.m4a -i voice.wav -filter_complex \
+ffmpeg -i v4/public/audio/intro-film-pathetique.m4a -i voice.wav -filter_complex \
   "[1]loudnorm=I=-18,aresample=48000,pan=stereo|c0=c0|c1=c0,asplit[v][key]; \
    [0]aresample=48000[p]; \
    [p][key]sidechaincompress=threshold=0.01:ratio=6:attack=80:release=600[m]; \
    [m][v]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9" \
-  -b:a 128k v4/public/audio/intro-film-voice.m4a
+  -b:a 128k v4/public/audio/intro-film-pathetique-voice.m4a
 ```
 
 ## Hidden-planet experiment

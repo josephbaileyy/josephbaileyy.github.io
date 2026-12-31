@@ -1,9 +1,9 @@
-// Plays the 30-second film over the homepage. The page's own greeting stays put while the
+// Plays the short film over the homepage. The page's own greeting stays put while the
 // photos fade: the film draws the same words in the same place, and at the end leaves them
 // where the whole page has them. The film itself is in js/film/film.js, its words in
 // content/intro-film.js.
 import { lines, notes } from '../../content/intro-film.js';
-import { createFilm } from '../film/film.js';
+import { createFilm, filmTime } from '../film/film.js';
 
 const icon = (path) =>
   `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}" fill="currentColor"/></svg>`;
@@ -19,7 +19,7 @@ const MUTED = icon(
 const SKIP = icon('M5 5l9 7-9 7zM15.5 5H19v14h-3.5z');
 
 const COVERED = 700; // milliseconds until the film hides the page
-const LEAVES = 32.6; // seconds: Joseph has gone, and the page comes back
+const LEAVES = filmTime(32.6); // seconds: Joseph has gone, and the page comes back
 const MOST_PIXELS = 2.6e6;
 
 // Fetched before it is needed, so a press plays at once.
