@@ -98,6 +98,13 @@ function scene({ line, pictures }) {
   return `<section><h2>${escape(line)}</h2><div class="project-pictures">${pictures.map(picture).join('')}</div></section>`;
 }
 
+// The main picture. One with an address opens it: the whole frame is the link.
+function frame({ svg, href, action }) {
+  return href
+    ? `<a class="research-frame" href="${escape(href)}" aria-label="${escape(action)}">${svg}</a>`
+    : `<div class="research-frame">${svg}</div>`;
+}
+
 // The longer text is folded, but it is in the page, so it can be searched and found.
 function details(items) {
   return `<details class="project-details"><summary>More about how it was done</summary><dl>${items
@@ -166,7 +173,7 @@ export function renderProjectPage(path) {
           <p class="project-about">${escape(page.about)}</p>
           ${links(page.links)}
         </header>
-        <figure class="research-visual ${figure.kind ?? 'research-grid'}"><div class="research-frame">${figure.svg}</div><figcaption>${figure.description ? `<span class="visually-hidden">${escape(figure.description)}</span>` : ''}${escape(figure.caption)}</figcaption></figure>
+        <figure class="research-visual ${figure.kind ?? 'research-grid'}">${frame(figure)}<figcaption>${figure.description ? `<span class="visually-hidden">${escape(figure.description)}</span>` : ''}${escape(figure.caption)}</figcaption></figure>
         <dl class="project-facts">${page.facts.map(([value, label]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
         ${page.scenes.map(scene).join('\n        ')}
         ${details([...page.details, ['How the pictures were made', page.figure.making]].filter(([, text]) => text))}

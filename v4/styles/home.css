@@ -3572,24 +3572,6 @@ footer nav {
   }
 }
 
-/* Each job in one line, with the rest folded (experienceList in content/home.js). */
-.work-more {
-  margin-top: 6px;
-  font-size: 15px;
-}
-.entry-points {
-  max-width: 70ch;
-  margin: 6px 0 0;
-  padding-left: 1.15em;
-  line-height: 1.55;
-}
-.entry-points li + li {
-  margin-top: 4px;
-}
-.entry-points li::marker {
-  color: var(--home-secondary);
-}
-
 /* Tiles: a picture, a title and one line, all one link (tileList in content/home.js). */
 .tiles {
   display: grid;
