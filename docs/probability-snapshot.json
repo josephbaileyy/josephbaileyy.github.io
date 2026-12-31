@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "662ce0ca22b2db09350c986d8debb709f8e43daa",
+  "sourceCommit": "cc3070585563bb819ac683cee7bd3978320a946a",
   "url": "https://josephrbailey.com/probability/",
   "files": [
     {
@@ -28,15 +28,15 @@
     },
     {
       "file": "content/section-1-1-3.js",
-      "sha256": "68eb84da6f49643381f20541755a220e83acf9b62b5078d8cc1ff6e4721a545e"
+      "sha256": "ad1ebe4e7357bbe57507ddad4815d46e6e53c21ad5bf3556667bb3dcd0c79853"
     },
     {
       "file": "content/section-1-2-1.js",
-      "sha256": "5d443ffabad79a877ceffe79da7e2c65caad06f4b4be0554f4358bbfa29f0425"
+      "sha256": "51c456c6ff8b38a4588bf15700b060b36cec937fd12b216e1f561b15d1794562"
     },
     {
       "file": "content/section-1-2-2.js",
-      "sha256": "e55299098b89232f5bb1ae84f27d3e7385052246f00d55a7aa2872e64649d128"
+      "sha256": "8d2722c89f30db79704e1910f974883aebf728f6cc3c8584d2d75db0fe526d74"
     },
     {
       "file": "content/section-1-2-3.js",
@@ -84,11 +84,11 @@
     },
     {
       "file": "content/section-2-2.js",
-      "sha256": "9434bb80f0628846656035b95507a31079289be9a5f50d84ef2245650bbc2c7c"
+      "sha256": "2dc2e0c0f6cc0ba13ece323f6e9243b01a36f146d67ead1a7a3a927ef04f80c1"
     },
     {
       "file": "content/section-2-3.js",
-      "sha256": "690593548a41f74f5220e8a395cc5929a3723b855c96e2b6a4f5b1d387b17627"
+      "sha256": "fd17154c713d4d85ce2fca435affccb37ee7417d2750de9743a319a9430641f1"
     },
     {
       "file": "content/section-3-1.js",
@@ -100,7 +100,7 @@
     },
     {
       "file": "content/section-3-3.js",
-      "sha256": "ba669830c3cfb16c31d73ae89e4ec6f195b09cd3a2a2e58d1b5ef1af6f414f96"
+      "sha256": "5efb8484afd4b3b6ecdd06979378e720048469690390e5469509fc4c8fbbea81"
     },
     {
       "file": "content/section-3-4.js",
@@ -164,7 +164,7 @@
     },
     {
       "file": "lecture-diagrams.js",
-      "sha256": "6bee64502805c0a460e9c9d4b0fc1721f2561408c8237e1676dc08edac2e7965"
+      "sha256": "86faf351093be25e5058ddf615cb7a16adb95bb20c02a0f48a6fa5328a0d760d"
     },
     {
       "file": "lecture-index.js",
@@ -180,7 +180,7 @@
     },
     {
       "file": "lectures/lecture-2.json",
-      "sha256": "7224d09dac04f5c458154769fab3a588fa224d5149ce6fac36c843686b11238c"
+      "sha256": "3ee8eedd329ca439eeaa20387e65c1c9da17a9470207f069de96483aa87dd5ae"
     },
     {
       "file": "lectures/lecture-3.json",
@@ -192,7 +192,7 @@
     },
     {
       "file": "lectures/lecture-5.json",
-      "sha256": "b13fb488c3439b965f2eaed8da1616142cb9d7f77e484d14b3792847dbcbd2df"
+      "sha256": "4c312b1f08210a0f756d3f0ce87bf89e33be8e791b101293c125a4ad25e92d39"
     },
     {
       "file": "lectures/lecture-6.json",
@@ -208,7 +208,7 @@
     },
     {
       "file": "lectures/lecture-notes.tex",
-      "sha256": "17f8834df2ba3dc8dafe5a54496464380f4f522b54b0a18d9328c475f2357c4f"
+      "sha256": "1be6823caf175679472f95e7e1a9c0dce6420fab04b3b398e383b81a29a8ef75"
     },
     {
       "file": "lectures/manifest.json",
@@ -1488,7 +1488,7 @@
     },
     {
       "file": "visuals-foundations.js",
-      "sha256": "d72cf67a42ef6608fbff1a19b7f457eccd54049c95eb967767297006a22098c8"
+      "sha256": "a910984e4dc1b73eeddcc25add2e74e4f6a77b63bf7c3538d5c5b14d6dec7f90"
     },
     {
       "file": "visuals-fubini.js",
@@ -1524,7 +1524,7 @@
     },
     {
       "file": "visuals-lln.js",
-      "sha256": "465afaf6945f432a3493df889baba8bfb30afd67a644af54bfd617554ae10d88"
+      "sha256": "004caefedc8c710b1afcb14ba3510e3e95775e8ec6c01456b1e46456fa6f83a4"
     },
     {
       "file": "visuals-pointwise.js",
