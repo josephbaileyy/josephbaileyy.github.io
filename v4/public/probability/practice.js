@@ -1,6 +1,6 @@
 import {entries} from './content/book.js?v=chapter3';
 import {toolPaths} from './practice-paths.js?v=2026-12-31';
-import {repairProblems} from './practice-problems.js?v=2026-12-31';
+import {repairProblems} from './practice-problems.js?v=2026-12-31b';
 import {examProblems} from './practice-exams.js';
 import {initStudy} from './study.js?v=practice1';
 import {hintOverflow} from './overflow-hint.js?v=review1';

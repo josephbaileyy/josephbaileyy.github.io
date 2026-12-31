@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "190603cc8600846302bbc9552f707bef37c78ff9",
+  "sourceCommit": "662ce0ca22b2db09350c986d8debb709f8e43daa",
   "url": "https://josephrbailey.com/probability/",
   "files": [
     {
@@ -252,7 +252,7 @@
     },
     {
       "file": "practice-problems.js",
-      "sha256": "16a280a7890eed91ebc8f56858d36589be9adb06d2a9f92604dc270fdc891342"
+      "sha256": "3182a58294542dad2e79b50ffe314bdb31a4a6d118063fcc8117772939cf0a38"
     },
     {
       "file": "practice.css",
@@ -260,11 +260,11 @@
     },
     {
       "file": "practice.html",
-      "sha256": "725f647f7058b62f28c3dbb61e7b4df95de69fe098095c97ec1ece653cfd2f09"
+      "sha256": "773649134e08af46dd76ffb7e677f30caffb9ed9f16a1a8a50f45701c83b7efb"
     },
     {
       "file": "practice.js",
-      "sha256": "080fbd2c3d756b035f3e5215e5b23f22a74b0dcc260a1315ad3bcdcb27b6aefc"
+      "sha256": "414febc65dfe04a6631b1360751fa0229a8d040c1a94321d3b2fe32987d1af86"
     },
     {
       "file": "print.css",
