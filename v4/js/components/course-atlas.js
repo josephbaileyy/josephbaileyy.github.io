@@ -12,11 +12,13 @@ export function mountCourseAtlas(root) {
     card.style.setProperty('--card-shift', '0px');
     const bounds = card.getBoundingClientRect();
     const margin = 12;
+    // Not innerWidth: a card past the edge widens that on phones, and then seems to fit.
+    const width = document.documentElement.clientWidth;
     const shift =
       bounds.left < margin
         ? margin - bounds.left
-        : bounds.right > innerWidth - margin
-          ? innerWidth - margin - bounds.right
+        : bounds.right > width - margin
+          ? width - margin - bounds.right
           : 0;
     card.style.setProperty('--card-shift', `${Math.round(shift)}px`);
   }
