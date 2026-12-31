@@ -62,24 +62,27 @@
   border-color: color-mix(in srgb, var(--accent) 22%, transparent);
   background: var(--tint);
 }
-/* The figures are drawn for a card half this wide, so their words need fewer units here. */
-.project-page .research-frame text {
-  font-size: 10px;
+/* The figure takes the homepage's rules for its words, buttons and 3D view, phone sizes
+   included, from .research-grid; only the two columns are not wanted here. */
+.project-page .research-visual {
+  display: block;
 }
-.project-page .research-frame .tick {
-  font-size: 9px;
+/* It is drawn for a card half this wide, so on wider screens its words need fewer units. */
+@media (min-width: 521px) {
+  .project-page .research-frame text {
+    font-size: 11px;
+  }
+  .project-page .research-frame .tick {
+    font-size: 10px;
+  }
 }
-.project-page .research-frame :is(.figure-replay, .figure-pause) svg {
-  width: 17px;
-  height: 17px;
-  padding: 0;
-}
-.project-page .amcvn-view :is(video, svg) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  padding: 0;
+@media (min-width: 701px) {
+  .project-page .research-frame text {
+    font-size: 10px;
+  }
+  .project-page .research-frame .tick {
+    font-size: 9px;
+  }
 }
 .project-page figcaption {
   margin-top: 10px;
@@ -192,16 +195,6 @@
   }
   .project-lede {
     font-size: 18px;
-  }
-  .project-page .research-frame > svg {
-    padding: 4px;
-    overflow: visible;
-  }
-  .project-page .research-frame text {
-    font-size: 15px;
-  }
-  .project-page .research-frame .tick {
-    font-size: 12.5px;
   }
   .project-page section,
   .project-details {
