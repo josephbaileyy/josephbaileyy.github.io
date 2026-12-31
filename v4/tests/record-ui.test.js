@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-it('navigates between map, typed link explanation, search, index, timeline and paths', async () => {
+it('navigates between map, typed link explanation, search, index and timeline', async () => {
   const data = JSON.parse(readFileSync('v4/public/learning/data/record.public.json'));
   data.entries = [
     {
       id: 'example',
       title: 'A synthetic project',
-      note: 'Demo',
+      note: 'I built a demo.',
       concepts: ['concept:fourier_transform'],
       kind: 'applied',
       when: '2025-Spring',
@@ -90,10 +90,12 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   canvas.onpointerup(event);
   expect(el('aside h1').textContent).toBe('Fourier transform');
   expect(el('aside article').textContent).toContain('A synthetic project');
-  // What the concept is comes before the work done with it.
+  // What was done with it comes before what it means.
   const about = el('aside .definition');
   expect(about.textContent).toBe(data.concepts['concept:fourier_transform'].summary);
-  expect(about.compareDocumentPosition(el('aside article'))).toBe(4);
+  expect(el('aside .did').textContent).toBe('I built a demo.');
+  expect(el('aside .did').compareDocumentPosition(about)).toBe(4);
+  expect(el('aside .met').textContent).toBe('Quantum Mechanics I, Spring 2025');
   // A one-way link is labeled from the open concept's side.
   const tie = (id) => el(`aside [data-link="concept:${id}"] small`).textContent;
   expect(tie('mode_expansion')).toBe('builds on this');
@@ -108,14 +110,6 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   expect(el('.reason').textContent).toContain('shares structure');
   el('dialog [data-id]').click();
   expect(el('aside h1').textContent).toBe('Characteristic function');
-  el('#route').click();
-  el('#query').value = 'fourier';
-  el('#query').oninput();
-  el('[data-to="concept:fourier_transform"]').click();
-  expect(el('dialog').open).toBe(false);
-  expect(location.search).toContain('to=fourier_transform');
-  expect(el('#detail').textContent).toContain('Path · 1 link');
-  paint();
   el('#dismiss').click();
   expect(el('#detail').hidden).toBe(true);
   el('[data-view="timeline"]').click();

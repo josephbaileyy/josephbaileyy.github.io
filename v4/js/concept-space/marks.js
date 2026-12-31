@@ -147,7 +147,39 @@ export function places(
       if (apart === Infinity) break;
     }
   }
-  return out;
+  // Every subject has its name somewhere: one with no stretch that wide gets it where most
+  // of its ideas sit.
+  for (const g of SUBJECTS.keys()) {
+    if (out.some((n) => n.group === g)) continue;
+    let top = -1;
+    for (let i = 0; i < W * H; i++)
+      if (own[i] === g && Math.abs(lat(Math.floor(i / W))) < 1.15 && !(rise[i] <= rise[top]))
+        top = i;
+    if (top < 0) continue;
+    const a = lat(Math.floor(top / W)),
+      b = lon(top % W);
+    const at = { x: Math.cos(a) * Math.sin(b), y: Math.sin(a), z: Math.cos(a) * Math.cos(b) };
+    out.push({ name: SUBJECTS[g].name, group: g, area: least, at });
+  }
+  // Two names never run into each other: the one on the smaller stretch goes, unless its
+  // subject has no other.
+  const size = ({ name }) => {
+    const rows = name.split('\n');
+    return [0.028 * Math.max(...rows.map((r) => r.length)), 0.05 * rows.length];
+  };
+  const meet = (p, q) => {
+    const [w, h] = size(p),
+      [v, k] = size(q);
+    const a = Math.asin(p.at.y),
+      b = Math.asin(q.at.y);
+    const turn = Math.atan2(p.at.x, p.at.z) - Math.atan2(q.at.x, q.at.z);
+    const side = Math.abs(((turn + 5 * Math.PI) % (2 * Math.PI)) - Math.PI);
+    return Math.abs(a - b) < h + k && side * Math.cos((a + b) / 2) < w + v;
+  };
+  const kept = [];
+  for (const n of out.sort((p, q) => q.area - p.area))
+    if (!kept.some((k) => k.group === n.group) || !kept.some((k) => meet(k, n))) kept.push(n);
+  return kept;
 }
 
 // Letters drawn as text at a new slant in every frame are slow, about 35 ms on a laptop.

@@ -60,3 +60,10 @@ export const landKey = ({ name }) => name.toLowerCase().replace(/[^a-z]+/g, '-')
 export const GROUND = SUBJECTS.map(({ color }) =>
   [1, 3, 5].map((i) => (parseInt(color.slice(i, i + 2), 16) / 255) ** 1.15),
 );
+
+// The subject most of a course's ideas are in.
+export function mainSubject(offering, nodes) {
+  const count = SUBJECTS.map(() => 0);
+  for (const id of offering.members) count[subjectOf(nodes.get(id))]++;
+  return count.indexOf(Math.max(...count));
+}

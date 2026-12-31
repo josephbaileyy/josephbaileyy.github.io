@@ -3687,6 +3687,14 @@ footer nav {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+/* Concept Space, a wide picture under the course chart. */
+.tile-wide {
+  margin-top: 36px;
+}
+.tile-wide .tile-picture {
+  aspect-ratio: 30 / 13;
+  --tint: #05070b;
+}
 .more-list {
   margin: 28px 0 0;
   color: var(--home-secondary);
@@ -3712,13 +3720,15 @@ footer nav {
     aspect-ratio: 4 / 3;
   }
   /* The stars get the whole width: they are worth more than a thumbnail. */
-  .tile-film .tile {
+  .tile-film .tile,
+  .tile-wide {
     display: block;
   }
-  .tile-film .tile-picture {
+  .tile-film .tile-picture,
+  .tile-wide .tile-picture {
     aspect-ratio: 12 / 7;
   }
-  .tile-film .tile-words {
+  :is(.tile-film, .tile-wide) .tile-words {
     margin-top: 10px;
   }
   .tile-picture text {

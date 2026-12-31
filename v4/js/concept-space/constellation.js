@@ -1,6 +1,6 @@
 import {
-  arrange,
   surface,
+  rooms,
   face,
   hemisphere,
   towards,
@@ -20,90 +20,9 @@ import {
   toMiddle,
 } from './globe.js';
 import { GROUND, SUBJECTS, firmness, subjectOf } from './subjects.js';
-import { createPlanet, terrain } from './planet.js';
+import { SPREAD, createPlanet, terrain } from './planet.js';
 import { SHORE, bead, pin, places, writePlace } from './marks.js';
 import { planGrowth, flight, beatAt, quarterOf, edgeKey, partial, glow, smooth } from './growth.js';
-// The embedding depends only on the undirected, reviewed graph. Positions
-// are a view: never written to the ledger, inferred from evidence or courses.
-export function embed(nodes) {
-  const ids = [...nodes.keys()].sort();
-  const index = new Map(ids.map((id, i) => [id, i]));
-  const adjacent = ids.map((id) =>
-    [...nodes.get(id).edges.keys()].map((k) => index.get(k)).sort((a, b) => a - b),
-  );
-  const n = ids.length;
-  if (!n) return new Map();
-  const points = new Map();
-  let seed = 73;
-  function random() {
-    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  }
-  // Use stable starting points independent of input file order.
-  const pos = new Float64Array(3 * n),
-    force = new Float64Array(3 * n),
-    velocity = new Float64Array(3 * n);
-  const extent = Math.cbrt(n);
-  for (let i = 0; i < pos.length; i++) pos[i] = (random() - 0.5) * extent;
-  function pair(i, j, spring, weight) {
-    const x = pos[i] - pos[j],
-      y = pos[i + 1] - pos[j + 1],
-      z = pos[i + 2] - pos[j + 2];
-    const d2 = 0.06 + x * x + y * y + z * z;
-    const f = spring ? 0.12 * (1 / Math.sqrt(d2) - 1) : weight / (d2 * Math.sqrt(d2));
-    force[i] += x * f;
-    force[i + 1] += y * f;
-    force[i + 2] += z * f;
-    force[j] -= x * f;
-    force[j + 1] -= y * f;
-    force[j + 2] -= z * f;
-  }
-  // Exact springs. Estimate repulsion with fresh pairs at each step rather
-  // than materializing every possible pair. Weak gravity stops islands drifting.
-  const samples = Math.min(n, 16);
-  const rounds = 260;
-  for (let t = 0; t < rounds; t++) {
-    force.fill(0);
-    for (let i = 0; i < n; i++) {
-      for (const j of adjacent[i]) if (j > i) pair(i * 3, j * 3, true);
-      for (let s = 0; s < samples; s++)
-        pair(i * 3, Math.floor(random() * n) * 3, false, (0.055 * n) / (2 * samples));
-    }
-    const cool = (1 - t / rounds) ** 1.4;
-    for (let i = 0; i < pos.length; i++) {
-      velocity[i] = velocity[i] * 0.72 + (force[i] - 0.009 * pos[i]) * cool;
-      pos[i] += Math.max(-0.3, Math.min(0.3, velocity[i]));
-    }
-  }
-  // Color comes from the place on the globe, smoothed through the links, so similar
-  // neighborhoods get similar colors. It stays put when the camera turns.
-  const globe = arrange(nodes);
-  let signal = Float64Array.from(ids.flatMap((id) => Object.values(globe.get(id))));
-  for (let pass = 0; pass < 3; pass++) {
-    const prev = signal;
-    signal = prev.map((x, i) => {
-      const neighbors = adjacent[Math.floor(i / 3)];
-      return neighbors.length
-        ? 0.5 *
-            (x + neighbors.reduce((sum, j) => sum + prev[3 * j + (i % 3)], 0) / neighbors.length)
-        : x;
-    });
-  }
-  let max = 0;
-  for (let i = 0; i < n; i++) max = Math.max(max, Math.hypot(...pos.subarray(i * 3, i * 3 + 3)));
-  for (let i = 0; i < n; i++) {
-    const [x, y, z] = pos.subarray(i * 3, i * 3 + 3).map((v) => v / (max || 1));
-    const [a, b, c] = signal.subarray(i * 3, i * 3 + 3);
-    const hue = 210 + (Math.atan2(b, a) * 180) / Math.PI;
-    const chroma = Math.min(0.15, 0.03 + 0.26 * Math.hypot(a, b));
-    const color = adjacent[i].length
-      ? 'oklch(' + (80 + c * 12) + '% ' + chroma + ' ' + hue + ')'
-      : '#b8c5d6';
-    points.set(ids[i], { x, y, z, color });
-  }
-  return points;
-}
-
 export function evidence(n) {
   const count = n.entries.length;
   const independent = n.entries.some((e) => e.kind === 'demonstrated' || e.kind === 'retained');
@@ -111,28 +30,7 @@ export function evidence(n) {
   return { count, independent, applied, radius: Math.sqrt(6 + 33 * count) };
 }
 
-export function project(points, width, height, camera) {
-  const { yaw, pitch, zoom, panX, panY } = camera;
-  const cy = Math.cos(yaw),
-    sy = Math.sin(yaw),
-    cx = Math.cos(pitch),
-    sx = Math.sin(pitch);
-  const visible = [];
-  const unit = 0.475 * Math.min(width, height) * zoom;
-  for (const [id, p] of points) {
-    const x = p.x * cy + p.z * sy,
-      z0 = p.z * cy - p.x * sy;
-    const y = p.y * cx - z0 * sx,
-      z = p.y * sx + z0 * cx;
-    const scale = 1 / (1 - z * 0.28);
-    const u = width / 2 + panX + x * unit * scale,
-      v = height / 2 + panY + y * unit * scale;
-    visible.push({ id, x: u, y: v, z, scale, color: p.color });
-  }
-  return visible.sort((a, b) => a.z - b.z);
-}
-
-export const homeCamera = () => ({ yaw: -0.5, pitch: 0, zoom: 1, panX: 0, panY: 0 });
+export const homeCamera = () => ({ zoom: 1, panX: 0, panY: 0 });
 
 // The nearest mark wins a crowded screen cell. Keep all documented,
 // selected and directly highlighted points, even when superimposed.
@@ -251,7 +149,7 @@ const CLOSE = 1.6;
 export function createMap(
   canvas,
   nodes,
-  points,
+  color,
   select,
   describe,
   explain,
@@ -274,7 +172,7 @@ export function createMap(
       metrics.get(b).count - metrics.get(a).count ||
       nodes.get(b).edges.size - nodes.get(a).edges.size,
   )[0];
-  const globe = face(surface(nodes, points), anchor);
+  const globe = face(surface(nodes, color), anchor);
   // Two well-separated marks pin the globe's rotation for the graticule.
   const reference = [
     anchor,
@@ -288,7 +186,8 @@ export function createMap(
   // The globe's ground: which subject holds which place. The canvas for it sits just
   // under this one. Without WebGL 2 a plain shaded sphere stands in.
   const groups = new Map([...nodes].map(([id, n]) => [id, subjectOf(n)]));
-  const soil = new Map([...nodes.keys()].map((id) => [id, firmness(nodes, id)]));
+  const own = rooms(nodes);
+  const soil = new Map([...nodes.keys()].map((id) => [id, firmness(nodes, id) * own.get(id) ** 2]));
   const raise = terrain(
     [...globe].map(([id, p]) => ({ id, x: p.x, y: p.y, z: p.z, group: groups.get(id) })),
     GROUND,
@@ -311,8 +210,7 @@ export function createMap(
     ground = null;
     schedule();
   });
-  let globeMode = true,
-    view = globe,
+  let view = globe,
     lines = [],
     link = null;
   let lastLand = 0,
@@ -320,7 +218,6 @@ export function createMap(
   let camera = homeCamera(),
     hover = null,
     focus = null,
-    route = [],
     group = null,
     // The game: who hears the next tap, the ideas shown so far and the pin just dropped.
     game = null,
@@ -348,8 +245,7 @@ export function createMap(
     if (!frame) frame = requestAnimationFrame(paint);
   }
   const calm = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
-  const whole = () =>
-    globeMode && !focus && !group && !game && !growth && !route.length && camera.zoom < CLOSE;
+  const whole = () => !focus && !group && !game && !growth && camera.zoom < CLOSE;
   // Turning slowly shows every land in time, with nothing to press. Taking hold of the
   // planet stops it. Closing a card or pressing reset lets it go again.
   function drift() {
@@ -430,7 +326,7 @@ export function createMap(
   // Bring picked concepts round from the far side. The turn is gradual, so it reads
   // as the same globe, but instant on load and with reduced motion.
   const outOfView = (from, ids) => towards(from, ids, horizon(LENS) + 0.15);
-  function bring(ids, angles = globeMode && outOfView(view, ids)) {
+  function bring(ids, angles = outOfView(view, ids)) {
     if (!angles) return false;
     const start = view,
       { panX, panY } = camera,
@@ -561,38 +457,35 @@ export function createMap(
     const highlightGroup = group && !active;
     // Seen whole, the planet only names its lands. Ideas are named once you go closer.
     const overview = whole() && !hover;
-    const path = new Set(route);
     const nearby = new Set(nodes.get(active)?.edges.keys());
     const shared = nodes.get(active)?.together;
 
     const circle = sphere(width, height, camera);
     stars(ctx, width, height);
     const now = growth && growthNow();
-    if (globeMode) {
-      // The globe stands in front of the stars.
-      ctx.save();
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.beginPath();
-      ctx.arc(circle.x, circle.y, circle.r, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.restore();
-      body(circle, {
-        width,
-        height,
-        ratio,
-        now,
-        still: Boolean((reading && land === null) || link),
-      });
-    } else planet?.clear();
-    const all = globeMode ? hemisphere(view, circle) : project(points, width, height, camera);
+    // The globe stands in front of the stars.
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(circle.x, circle.y, circle.r, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.restore();
+    body(circle, {
+      width,
+      height,
+      ratio,
+      now,
+      still: Boolean((reading && land === null) || link),
+    });
+    const all = hemisphere(view, circle);
     const byId = new Map(all.map((p) => [p.id, p]));
     const zoom = camera.zoom;
     const center = byId.get(focus);
     if (locate && reading) {
       const target = view.get(focus);
       let hint = '';
-      if (focus && globeMode && target.z < horizon(circle)) {
+      if (focus && target.z < horizon(circle)) {
         const directions = [
           'left',
           'up and left',
@@ -611,7 +504,7 @@ export function createMap(
         (center.x < 0 || center.y < 0 || center.x > width || center.y > height)
       ) {
         hint = 'Outside the view · Zoom out or pan';
-      } else if (group && globeMode && ![...group].some((id) => byId.has(id))) {
+      } else if (group && ![...group].some((id) => byId.has(id))) {
         hint = 'On the far side · Rotate the globe';
       }
       locate(hint);
@@ -627,18 +520,16 @@ export function createMap(
       p.name = n.name;
       p.focus = p.id === active || p.id === focus;
       // The concept with the most recorded work is the biggest mark, so it is always named.
-      p.lead = p.id === anchor && !active && !group && !route.length && !overview;
-      p.important =
-        p.focus || path.has(p.id) || (!route.length && (nearby.has(p.id) || shared?.has(p.id)));
+      p.lead = p.id === anchor && !active && !group && !overview;
+      p.important = p.focus || nearby.has(p.id) || Boolean(shared?.has(p.id));
       p.radius = Math.max(
         p.focus ? 6 : p.important ? 4 : 1,
         m.radius * (m.count ? 1 : Math.pow(zoom, 0.2) * p.scale),
       );
-      if (globeMode)
-        p.radius = Math.max(
-          p.focus ? 5 : p.important ? 3 : 0.8,
-          p.radius * Math.min(1, Math.max(0.48, circle.r / 360)) * 0.82 * p.k,
-        );
+      p.radius = Math.max(
+        p.focus ? 5 : p.important ? 3 : 0.8,
+        p.radius * Math.min(1, Math.max(0.48, circle.r / 360)) * 0.82 * p.k,
+      );
       const detail = Math.log2(zoom) + p.z;
       if (highlightGroup && !group.has(p.id)) {
         p.priority = 0;
@@ -665,7 +556,7 @@ export function createMap(
       p.alpha =
         p.important || highlightGroup
           ? 1
-          : active || route.length
+          : active
             ? p.count
               ? 0.53
               : 0.19
@@ -673,15 +564,15 @@ export function createMap(
               ? 0.99
               : Math.min(0.96, 0.63 + 0.28 * p.z + 0.12 * Math.log2(zoom));
       if (!p.important && !p.member) {
-        if (globeMode) p.alpha *= Math.min(1, 0.06 + 2.2 * p.z);
-        if (globeMode && p.z < 0.31) p.priority = 0;
+        p.alpha *= Math.min(1, 0.06 + 2.2 * p.z);
+        if (p.z < 0.31) p.priority = 0;
         else if (p.priority) p.priority += p.z * 2;
         if (reading) {
           p.priority = 0;
           p.alpha *= 0.34;
         }
       }
-      if (reading && p.important && !p.focus && center && !route.length)
+      if (reading && p.important && !p.focus && center)
         p.outward = [p.x - center.x, p.y - center.y];
       if (overview) p.priority = 0;
       if (hover === p.id && reading) {
@@ -722,21 +613,18 @@ export function createMap(
       }
     }
     if (!now) projected = resolveDetail(projected);
-    if (globeMode)
-      for (const place of game ? signs : names3d)
-        writePlace(ctx, place, orientation(globe, view, reference), circle, {
-          ratio,
-          alpha: now
-            ? now.back
-            : names * (1 - 0.8 * quiet) * (land === null ? 1 : place.group === land ? 0.6 : 0.22),
-          size: overview || now ? 1.25 : 1,
-          bright: place.group === over,
-        });
+    for (const place of game ? signs : names3d)
+      writePlace(ctx, place, orientation(globe, view, reference), circle, {
+        ratio,
+        alpha: now
+          ? now.back
+          : names * (1 - 0.8 * quiet) * (land === null ? 1 : place.group === land ? 0.6 : 0.22),
+        size: overview || now ? 1.25 : 1,
+        bright: place.group === over,
+      });
     const across = (a, b) =>
-      !globeMode
-        ? [a, b]
-        : // Links between subjects rise a little off the ground.
-          bow(a, b, circle, groups.get(a.id) === groups.get(b.id) ? 0 : LIFT);
+      // Links between subjects rise a little off the ground.
+      bow(a, b, circle, groups.get(a.id) === groups.get(b.id) ? 0 : LIFT);
     const sparks = [];
     const trail = (path) => {
       ctx.beginPath();
@@ -773,31 +661,22 @@ export function createMap(
           sparks.push([tip.x, tip.y, j.old || held ? 9 : 5, a.color, Math.min(a.alpha, 0.9)]);
         }
       }
-      if (
-        (!group || (group.has(a.id) && group.has(b.id))) &&
-        (!bright || reading || route.length || dashed)
-      ) {
+      if ((!group || (group.has(a.id) && group.has(b.id))) && (!bright || reading || dashed)) {
         for (let i = 1; i < path.length; i++) lines.push([path[i - 1], path[i], a.id, b.id]);
       }
       bright ||= traced;
-      const length = Math.hypot(a.x - b.x, a.y - b.y);
-      const depth = (a.scale + b.scale) / 2;
       ctx.globalAlpha = bright
         ? 0.94
-        : Math.min(0.53, 0.26 * depth ** 3 * Math.pow(zoom, 0.37)) *
-          Math.min(1, length / 16) *
-          (active || route.length ? 0.36 : 1);
+        : Math.min(0.67, 0.52 * Math.pow(zoom, 0.24)) *
+          Math.min(1, 0.1 + Math.min(a.z, b.z) * 2.7) *
+          (active || link ? 0.23 : 1);
       if (
+        bright &&
         reading &&
         !traced &&
         (link || (hover && hover !== focus && a.id !== hover && b.id !== hover))
       )
         ctx.globalAlpha = 0.23;
-      if (globeMode && !bright)
-        ctx.globalAlpha =
-          Math.min(0.67, 0.52 * Math.pow(zoom, 0.24)) *
-          Math.min(1, 0.1 + Math.min(a.z, b.z) * 2.7) *
-          (active || link ? 0.23 : 1);
       if (highlightGroup && !bright) ctx.globalAlpha *= 0.16;
       if (now?.dim) ctx.globalAlpha *= 1 - 0.85 * now.dim;
       if (heat > 0.02) {
@@ -825,8 +704,8 @@ export function createMap(
         ctx.strokeStyle = a.color;
         ctx.globalAlpha *= 0.55;
       }
-      const far = globeMode && !bright && groups.get(a.id) !== groups.get(b.id);
-      if (globeMode && !bright) ctx.globalAlpha = Math.min(1, ctx.globalAlpha * (far ? 2.1 : 1.15));
+      const far = !bright && groups.get(a.id) !== groups.get(b.id);
+      if (!bright) ctx.globalAlpha = Math.min(1, ctx.globalAlpha * (far ? 2.1 : 1.15));
       // A whole land or a long course has many links, so each one is finer.
       const many = land !== null || (group?.size ?? 0) > 40;
       if (many && bright && !traced) ctx.globalAlpha = 0.5;
@@ -836,9 +715,7 @@ export function createMap(
           ? 0.9
           : bright
             ? 1.6
-            : globeMode
-              ? 0.55 + 0.45 * Math.min(a.z, b.z)
-              : 0.7;
+            : 0.55 + 0.45 * Math.min(a.z, b.z);
       if (far) ctx.lineWidth = 1.1;
       if (dashed) ctx.setLineDash([4, 5]);
       trail(path);
@@ -847,10 +724,7 @@ export function createMap(
     // The game shows the subjects alone, so the lines step aside.
     for (const [a, b] of game ? [] : edges)
       stroke(byId.get(a), byId.get(b), highlightGroup && group.has(a) && group.has(b));
-    if (route.length) {
-      for (let i = 1; i < route.length; i++)
-        stroke(byId.get(route[i - 1]), byId.get(route[i]), true);
-    } else if (active) {
+    if (active) {
       for (const id of nearby) stroke(byId.get(active), byId.get(id), true);
       for (const id of shared.keys()) stroke(byId.get(active), byId.get(id), true, true);
     }
@@ -860,17 +734,16 @@ export function createMap(
     }
     // Lambert light for a mark on the globe's surface: 1 facing the light, 0 in shadow.
     const lit = (p) =>
-      globeMode
-        ? Math.max(
-            0,
-            ((p.x - circle.x) / circle.r) * LIGHT[0] +
-              ((p.y - circle.y) / circle.r) * LIGHT[1] +
-              p.z * LIGHT[2],
-          )
-        : 0.85;
+      Math.max(
+        0,
+        ((p.x - circle.x) / circle.r) * LIGHT[0] +
+          ((p.y - circle.y) / circle.r) * LIGHT[1] +
+          p.z * LIGHT[2],
+      );
     const orb = (p) => {
       const light = lit(p);
-      let r = Math.max(p.radius, globeMode ? 1.6 + 2.4 * p.z : 1.8);
+      let r = Math.max(p.radius, 1.6 + 2.4 * p.z);
+      if (!p.important) r *= p.count ? 1 : Math.max(0.6, own.get(p.id));
       if (p.come) {
         r *= now.size;
         if (growth.fine.has(p.id) && !p.chain) r *= 0.62 + 0.38 * now.back;
@@ -879,44 +752,7 @@ export function createMap(
         if (p.chain) glow(ctx, p.x, p.y, r * 3.4, p.color, 0.6 * p.chain * now.dim * p.alpha);
         r *= p.come.swell;
       }
-      if (globeMode) {
-        bead(ctx, p, r, { light, reading });
-        return rings(p, r);
-      }
-      ctx.globalAlpha = p.alpha;
-      if (p.focus) {
-        ctx.shadowBlur = ratio * 10;
-        ctx.shadowColor = p.color;
-      }
-      // Highlight sits toward the light; the far side falls into shadow.
-      const hx = p.x + LIGHT[0] * r * 0.45,
-        hy = p.y + LIGHT[1] * r * 0.45;
-      const g = ctx.createRadialGradient(hx, hy, r * 0.05, p.x, p.y, r);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.22, p.color);
-      g.addColorStop(0.7, p.color);
-      g.addColorStop(1, '#0b0f15');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, 2 * Math.PI);
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      // The planet's own terminator: marks turned away from the light dim.
-      // Marks with recorded work keep enough light to stand out from the background.
-      const shadow = Math.min(p.count ? 0.3 : 1, 0.72 * (1 - light) ** 2);
-      if (shadow > 0.01) {
-        ctx.globalAlpha = p.alpha * shadow;
-        ctx.fillStyle = '#05070b';
-        ctx.fill();
-      }
-      ctx.globalAlpha = p.alpha;
-      if (p.count && !p.applied && !p.independent) {
-        // Encountered only: a darker core keeps the hollow reading.
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r * 0.5, 0, 2 * Math.PI);
-        ctx.fillStyle = '#05070bcc';
-        ctx.fill();
-      }
+      bead(ctx, p, r, { light, reading });
       rings(p, r);
     };
     const rings = (p, r) => {
@@ -990,14 +826,14 @@ export function createMap(
       height,
       (s) => ctx.measureText(s).width,
       zoom,
-      [panel?.(), ...(globeMode ? (game ? signs : names3d).map((n) => n.box) : [])].filter(Boolean),
+      [panel?.(), ...(game ? signs : names3d).map((n) => n.box)].filter(Boolean),
       // Subject names take some of the room, so fewer concepts are named beside them.
-      globeMode ? 0.5 : 1,
+      0.5,
     );
     for (const { p, l, t, w, h } of labels) {
       ctx.globalAlpha = (p.important ? 1 : active ? 0.59 : 0.96) * names;
-      ctx.strokeStyle = globeMode ? 'rgba(4,9,17,.72)' : '#05070b';
-      ctx.lineWidth = globeMode ? 4 : 5;
+      ctx.strokeStyle = 'rgba(4,9,17,.72)';
+      ctx.lineWidth = 4;
       ctx.strokeText(p.name, l + w / 2, t + h / 2, w - 8);
       ctx.fillStyle = p.focus ? '#fff' : p.important || p.count ? '#e7edf7' : '#bfcfe4';
       ctx.fillText(p.name, l + w / 2, t + h / 2, w - 8);
@@ -1070,11 +906,9 @@ export function createMap(
     stopTurning();
     // Keep a picture of the full globe to fade out as the replay starts.
     const ghost = picture();
-    globeMode = true;
     names = 1;
     highlight(null);
     focus = group = land = null;
-    route = [];
     // The opening is one calm turn that slows to the planet's own pace.
     const path = brief
       ? (t) => [-(DRIFT * (plan.total - t) + 0.014 * (plan.total - t) ** 2), 0]
@@ -1314,7 +1148,7 @@ export function createMap(
     const sums = GROUND.map(() => 0);
     for (const [id, p] of view)
       sums[groups.get(id)] +=
-        soil.get(id) * Math.exp((at.x * p.x + at.y * p.y + at.z * p.z - 1) / 0.01);
+        soil.get(id) * Math.exp((at.x * p.x + at.y * p.y + at.z * p.z - 1) / SPREAD ** 2);
     game.pin = orientation(view, globe, reference)(at);
     game.hear(sums.indexOf(Math.max(...sums)));
   }
@@ -1388,12 +1222,7 @@ export function createMap(
     schedule();
   }
   function rotate(x, y) {
-    if (globeMode) {
-      view = turn(view, x, y);
-    } else {
-      camera.yaw += x;
-      camera.pitch += y;
-    }
+    view = turn(view, x, y);
   }
   function home() {
     stopGrowth();
@@ -1455,11 +1284,8 @@ export function createMap(
     } else if (p.pan) {
       camera.panX += x - p.x;
       camera.panY += y - p.y;
-    } else if (globeMode) {
-      view = dragGlobe(view, sphere(canvas.clientWidth, canvas.clientHeight, camera), p, { x, y });
     } else {
-      const step = 0.007 / camera.zoom;
-      rotate((x - p.x) * step, (p.y - y) * step);
+      view = dragGlobe(view, sphere(canvas.clientWidth, canvas.clientHeight, camera), p, { x, y });
     }
     // How fast the hand moves, evened out, so letting go can carry the turn on.
     const since = Math.max(1, e.timeStamp - (p.time ?? e.timeStamp - 16));
@@ -1491,7 +1317,7 @@ export function createMap(
   canvas.onpointerup = (e) => {
     const p = pointers.get(e.pointerId);
     pointers.delete(e.pointerId);
-    if (p?.moved && globeMode && !p.pan && !pointers.size && !p.pinched)
+    if (p?.moved && !p.pan && !pointers.size && !p.pinched)
       if (e.timeStamp - p.time < 70 && Math.hypot(p.vx, p.vy) > 0.12) coast(p);
     if (p && !p.moved) {
       highlight(null);
@@ -1545,7 +1371,6 @@ export function createMap(
       stopGrowth();
       highlight(null);
       focus = null;
-      route = [];
       group = members;
       land = g;
       // The stretch that was pressed, or the largest one. A subject with no stretch wide
@@ -1566,12 +1391,6 @@ export function createMap(
         panY: room.y,
       });
     },
-    mode(useGlobe) {
-      stopGrowth();
-      if (globeMode === useGlobe) return;
-      globeMode = useGlobe;
-      home();
-    },
     // The game waits for a tap on the globe. Null hands the globe back.
     ask(hear) {
       signs ??= places(field, globe, nodes, { least: 0.06, crowd: 99, apart: 0.95 });
@@ -1579,7 +1398,6 @@ export function createMap(
       schedule();
       if (!hear) return stopTurning();
       focus = group = land = null;
-      route = [];
       stopTurning();
       highlight(null);
       camera = homeCamera();
@@ -1625,25 +1443,30 @@ export function createMap(
     },
     // Selection is a highlight when the concept is in view. One on the far side
     // is turned to the front first. Dock details away from where the point ends up.
-    set(id, trail = [], members = null) {
+    set(id, members = null) {
       stopGrowth();
       group = members;
       focus = id;
-      route = trail;
       highlight(null);
       stopTurning();
       const leaving = land !== null && !id && !members;
       land = null;
       if (leaving) fly([0, 0], homeCamera(), drift);
-      const turned = bring(id ? [id] : members || []);
+      const { clientWidth: w, clientHeight: h } = canvas;
+      const seen = () => hemisphere(view, sphere(w, h, camera)).find((p) => p.id === id);
+      // Close in, an idea on the near side can still be off the edge.
+      const p = id && seen();
+      const off = p && (p.x < 40 || p.y < 40 || p.x > w - 40 || p.y > h - 40);
+      const turned = off ? bring([id], toMiddle(view.get(id))) : bring(id ? [id] : members || []);
       if (!id && !members) {
         free = true;
         spun = 0;
         drift();
       }
       schedule();
-      if (turned && id) return { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 };
-      return projected.find((p) => p.id === id);
+      if (turned && id) return { x: w / 2, y: h / 2 };
+      // Worked out afresh, since a page that opens on an idea hasn't drawn it yet.
+      return seen();
     },
   };
 }

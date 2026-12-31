@@ -58,4 +58,8 @@ export const works = [
     href: '/#athletics',
     picture: 'home/track-start.webp',
   },
+  // Subjects without a project show one of their ideas, drawn in pictures.js.
+  { concept: 'cube_symmetry_group', title: '24 ways to turn a cube', draw: 'cubes' },
+  { concept: 'fourier_series', title: 'A square, built from waves', draw: 'waves' },
+  { concept: 'dfa', title: 'A machine that reads', draw: 'machine' },
 ];
