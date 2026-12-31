@@ -151,7 +151,7 @@ describe('v4 production output', () => {
     expect(types).toEqual(['WebSite', 'ProfilePage', 'Person']);
     expect(about).toContain('url=./#experience');
     expect(html).toContain('Measuring how neutrinos hit atoms');
-    expect(html).toContain('WisdomTree Connect');
+    expect(html).toContain('competing tokenized funds');
     expect(html).toContain('BWV 847');
     expect(html).toContain('ry0rKeoQI0o');
     expect(html).toContain('youtu.be/Dt_AHK2O1kc?t=14');

@@ -49,6 +49,7 @@ try {
   const trackLink = page.locator('.intro-personal .track-link');
   const musicLink = page.locator('.intro-personal .music-link');
   assert.equal(await trackLink.innerText(), '400-meter hurdler');
+  assert.equal(await trackLink.getAttribute('href'), '#athletics');
   assert.equal(await musicLink.innerText(), 'variety of ensembles');
   assert.notEqual(
     await trackLink.evaluate((link) => getComputedStyle(link).color),
