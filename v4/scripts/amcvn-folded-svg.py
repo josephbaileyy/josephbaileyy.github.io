@@ -60,6 +60,8 @@ X = lambda ph: x0 + ph * (x1 - x0)
 Y = lambda v: y0 - (np.clip(v, lo, hi) - lo) / (hi - lo) * (y0 - y1)
 ACC, INK, RULE, MUTED = "#6b5fa0", "#1b1b1a", "#dedbd3", "#b8b4c8"
 acc = lambda prop: f'{prop}="{ACC}" style="{prop}: var(--accent, {ACC})"'
+# On phones the letters are larger (styles/home.css), so these words are left out there.
+wide = lambda words: f'<tspan class="on-wide">{words}</tspan>'
 parts = [
     f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="AM CVn brightness folded on the 1050-second period: {len(t)} images, binned means and a double-wave fit, over one cycle">'
     f'<defs><filter id="amcvn-shadow" filterUnits="userSpaceOnUse" x="-20" y="-20" width="520" height="320"><feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#1b1b1a" flood-opacity="0.22"/></filter>'
@@ -68,12 +70,12 @@ parts = [
 ]
 for v in (-4, -2, 0, 2, 4):
     parts.append(f'<line x1="{x0}" x2="{x1}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{RULE}"/>')
-    parts.append(f'<text x="{x0 - 8}" y="{Y(v) + 4:.1f}" text-anchor="end" class="tick">{v:+d}%</text>'.replace("+0%", "0%"))
+    parts.append(f'<text x="{x0 - 8}" y="{Y(v) + 4:.1f}" text-anchor="end" class="tick">{v:+d}{wide("%")}</text>'.replace("+0", "0"))
 # Groups and data-t (seconds since the first image) let js/components/amcvn-fold.js
 # replay the fold: dots start in time order across the night, then slide onto the cycle.
 span = float(t.max())
 parts.append('<g data-amcvn="fold-axis">')
-for minute, lab in ((0, "0"), (5, "5"), (10, "10"), (15, "15"), (17.5, "17.5 min")):
+for minute, lab in ((0, "0"), (5, "5"), (10, "10"), (15, "15"), (17.5, f"17.5{wide(' min')}")):
     parts.append(f'<text x="{X(minute / 17.5):.1f}" y="{y0 + 17}" text-anchor="middle" class="tick">{lab}</text>')
 parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">Time within the 17.5-minute cycle</text></g>')
 # The night's own time axis, shown only while the replay starts (opacity 0 when still).
@@ -82,7 +84,7 @@ parts.append(f'<g data-amcvn="time-axis" opacity="0">')
 for m in range(0, int(span // 60) + 1, 30):
     parts.append(f'<text x="{TX(m * 60):.1f}" y="{y0 + 17}" text-anchor="middle" class="tick">{m}</text>')
 parts.append(f'<text x="{x1}" y="{y0 + 17}" text-anchor="end" class="tick">{span / 60:.0f} min</text>')
-parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">AM CVn’s brightness in every image, through the night</text></g>')
+parts.append(f'<text x="{(x0 + x1) / 2:.0f}" y="{H - 12}" text-anchor="middle">AM CVn’s brightness{wide(" in every image,")} through the night</text></g>')
 parts.append(f'<g data-amcvn="dots" data-span="{span:.0f}" data-period="{P}">')
 for ph, v, tt in zip(phase, y, t):
     parts.append(f'<circle cx="{X(ph):.1f}" cy="{Y(v):.1f}" r="2.1" fill="{MUTED}" data-t="{tt:.0f}"/>')
@@ -90,13 +92,13 @@ parts.append("</g>")
 pts = " ".join(f"{X(g):.1f},{Y(m):.1f}" for g, m in zip(grid, model))
 parts.append(f'<g data-amcvn="fit"><polygon points="{pts} {X(1):.1f},{y0} {X(0):.1f},{y0}" fill="url(#amcvn-fade)"/>')
 parts.append(f'<polyline points="{pts}" fill="none" {acc("stroke")} stroke-width="2.4" filter="url(#amcvn-shadow)"/>')
-parts.append(f'<text x="{x1}" y="{y1 - 8}" text-anchor="end" {acc("fill")}>double-wave fit, 1050 s</text></g>')
+parts.append(f'<text x="{x1}" y="{y1 - 8}" text-anchor="end" {acc("fill")}>double-wave fit{wide(", 1050 s")}</text></g>')
 parts.append('<g data-amcvn="means">')
 for c, m, e in zip(centres, means, sems):
     parts.append(f'<line x1="{X(c):.1f}" x2="{X(c):.1f}" y1="{Y(m - e):.1f}" y2="{Y(m + e):.1f}" stroke="{INK}" stroke-width="1.3"/>')
     parts.append(f'<circle cx="{X(c):.1f}" cy="{Y(m):.1f}" r="3.8" fill="url(#amcvn-dot)" filter="url(#amcvn-shadow)"/>')
-parts.append(f'<text x="{x0}" y="{y1 - 8}">● mean of each tenth of a cycle</text></g>')
-parts.append(f'<text transform="translate(13 {(y0 + y1) / 2:.0f}) rotate(-90)" text-anchor="middle" class="tick">brighter →</text>')
+parts.append(f'<text x="{x0}" y="{y1 - 8}">● mean of each tenth{wide(" of a cycle")}</text></g>')
+parts.append(f'<text transform="translate(13 {(y0 + y1) / 2:.0f}) rotate(-90)" text-anchor="middle" class="tick"><tspan class="on-phone">% </tspan>brighter →</text>')
 parts.append("</svg>")
 out = Path(__file__).resolve().parent.parent / "content/amcvn-figure.js"
 out.write_text(

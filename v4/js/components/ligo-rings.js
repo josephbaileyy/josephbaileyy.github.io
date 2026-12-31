@@ -66,6 +66,11 @@ function prepare(svg) {
     round,
     curve,
     pen,
+    // Where the words start, measured because phones use larger letters.
+    keys: ['photo-key', 'fit-key'].map((name) => {
+      const [key] = parts(name);
+      return at(key, 'x')[0] - key.getComputedTextLength() - 2;
+    }),
     wipes: ['brightness', 'photo-key', 'fit', 'fit-key', 'answer'].map(drawn),
   };
 }
@@ -102,9 +107,9 @@ function frame(figure, ms) {
   const across = (start, length, from, to) => from + glide(since(start, length)) * (to - from);
   const edges = {
     brightness: reached < 1 ? x : width + 10,
-    'photo-key': across(SWEEP_START, KEY, 430, width + 10),
+    'photo-key': across(SWEEP_START, KEY, figure.keys[0], width + 10),
     fit: across(FIT_START, FIT, left - 2, width),
-    'fit-key': across(FIT_START, KEY, 390, width + 10),
+    'fit-key': across(FIT_START, KEY, figure.keys[1], width + 10),
     answer: across(ANSWER_START, ANSWER, 95, width - 95),
   };
   figure.wipes.forEach((part) => part.show(edges[part.name]));

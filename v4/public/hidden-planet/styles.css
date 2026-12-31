@@ -79,6 +79,7 @@ button, input { font: inherit; color: inherit; }
 .shell { width: min(720px, 100% - 2.5rem); margin: 0 auto; padding: 2rem 0 4rem; }
 .back { font: 600 1.05rem/1.6 var(--heading); text-decoration: none; color: var(--ink); }
 .back::before { content: '← '; }
+@media (pointer: coarse) { .back { display: inline-block; padding: 10px 0; margin: -10px 0; } }
 .intro h1 {
   font: 600 clamp(2rem, 6vw, 3rem)/1.1 var(--heading);
   letter-spacing: -0.02em;
@@ -202,6 +203,7 @@ svg .truth-label { fill: var(--ink); paint-order: stroke; stroke: var(--bg); str
   .planet-row button { justify-self: start; }
   /* The charts shrink to about half size here, so their labels grow to stay readable. */
   svg text, svg .tick { font-size: 21px; }
+  #view-six text, #view-sixty text { font-size: 23px; }
 }
 
 .results { display: grid; gap: 0.1rem; margin-top: 0.5rem; }
