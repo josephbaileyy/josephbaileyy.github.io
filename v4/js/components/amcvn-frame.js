@@ -25,6 +25,9 @@ const STAR = { x: 100.8, y: 62.5 }; // AM CVn in the photo
 const BAND = 120; // width of the window onto the flat
 const STAMP = 13; // radius of the star's cut-out as it crosses the night
 const ZOOM = 1.9;
+// Phones use larger letters (styles/home.css), so a caption can need two lines there, and
+// the photo then gives up a little of its lower edge, but still covers the axis behind it.
+const CAPTION = { width: 472, y: 268, lines: [253, 274], photo: 234 };
 
 const LOOK = 1900; // ms on the image as taken
 const SWEEP = 2800; // ms for the flat to cross it
@@ -112,6 +115,29 @@ export function createIntro({ svg, points, dots, timeAxis, left, right }) {
   });
   name.textContent = 'AM CVn';
   const caption = make('text', { x: 240, y: 268, 'text-anchor': 'middle' });
+  let shown = PHOTO.height; // how much of the photo's height there is
+  const wide = (words) => {
+    caption.textContent = words;
+    return caption.getComputedTextLength() > CAPTION.width;
+  };
+  let said = '';
+  const say = (words) => {
+    if (words === said) return;
+    said = words;
+    caption.setAttribute('y', shown < PHOTO.height ? 264 : CAPTION.y);
+    if (!wide(words)) return;
+    // Break after the first sentence, or else at the space nearest the middle.
+    const spaces = [...words.matchAll(/ /g)].map(({ index }) => index);
+    const middle = words.length / 2;
+    const near = spaces.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0];
+    const at = words.includes('. ') ? words.indexOf('. ') + 1 : near;
+    const lines = [words.slice(0, at), words.slice(at + 1)].map((line, i) => {
+      const part = make('tspan', { x: 240, y: CAPTION.lines[i] });
+      part.textContent = line;
+      return part;
+    });
+    caption.replaceChildren(...lines);
+  };
   const layer = make('g', { 'aria-hidden': 'true' }, photo, ring, name, caption);
   const clips = [frameClip, flatClip, cleanClip, dotsClip].map(({ node }) => node);
   const axisTitle = timeAxis.querySelector('text:not(.tick)');
@@ -134,12 +160,13 @@ export function createIntro({ svg, points, dots, timeAxis, left, right }) {
       svg.querySelector('defs').append(...clips);
       dots.setAttribute('clip-path', 'url(#amcvn-dots-clip)');
       svg.append(layer);
+      said = '';
+      shown = CAPTIONS.some(([, words]) => wide(words)) ? CAPTION.photo : PHOTO.height;
       this.frame(0);
     },
 
     frame(ms) {
-      const words = CAPTIONS.findLast(([from]) => ms >= from)[1];
-      if (caption.textContent !== words) caption.textContent = words;
+      say(CAPTIONS.findLast(([from]) => ms >= from)[1]);
       const titled = ms >= CIRCLE_START;
       caption.setAttribute('visibility', titled ? 'hidden' : 'visible');
       axisTitle.setAttribute('visibility', titled ? 'inherit' : 'hidden');
@@ -166,7 +193,7 @@ export function createIntro({ svg, points, dots, timeAxis, left, right }) {
         x: mix(0, centre.x - radius, close),
         y: mix(0, centre.y - radius, close),
         width: mix(PHOTO.width, 2 * radius, close),
-        height: mix(PHOTO.height, 2 * radius, close),
+        height: mix(shown, 2 * radius, close),
         rx: mix(6, radius, close),
       });
       const zoom = mix(1, ZOOM, close);
