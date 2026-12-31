@@ -1,0 +1,27 @@
+.ask { margin: 1.1rem 0 0; padding: 0.85rem 1.1rem; border: 1px solid var(--rule); border-radius: 16px 16px 16px 4px; background: var(--panel); }
+.scene { margin: 0.9rem 0 1.1rem; }
+.scene svg { display: block; width: 100%; height: auto; overflow: visible; }
+.scene text { font: 600 17px var(--font); fill: var(--ink); }
+#catch { margin: 0; padding: 0.9rem 1.1rem; border-left: 3px solid var(--warn); font: 600 1.25rem/1.35 var(--heading); text-wrap: balance; }
+.run { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; min-height: 2.4rem; margin: 0 0 1.1rem; padding: 0; list-style: none; }
+.run li { display: flex; align-items: center; gap: 0.5rem; animation: come 0.8s ease both; }
+.run li + li::before { content: '→'; color: #a8a49a; }
+.run span { padding: 0.3rem 0.8rem; border-radius: 999px; border: 1px solid var(--rule); background: var(--panel); }
+.run .went span { border-color: var(--warn); background: var(--warn); color: #fff; font-weight: 600; }
+.run .held span { border-color: #37553d; background: #37553d; color: #fff; font-weight: 600; }
+.reply { margin: 0 0 0.9rem; color: var(--muted); }
+.reply summary { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; list-style: none; }
+.reply summary::-webkit-details-marker { display: none; }
+.reply p { margin: 0; padding: 0.9rem 1.1rem; border-radius: 16px; background: #e3eef6; color: var(--ink); white-space: pre-line; }
+#guess { margin-top: 1.1rem; }
+.count { margin: 0.6rem 0 0.8rem; color: var(--muted); font-size: 1.1rem; }
+.count strong { color: var(--ink); font: 600 2.6rem/1.1 var(--heading); font-variant-numeric: tabular-nums; }
+.dots { display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 0.32rem; }
+.dots i { aspect-ratio: 1; border-radius: 50%; background: #e4e0d6; transition: background 0.9s; }
+.dots i.went { background: var(--warn); }
+.dots i.held { background: var(--green); }
+.pick { display: grid; grid-template-columns: repeat(3, 1fr); margin: 1.2rem 0 0; padding: 3px; border: 1px solid var(--rule); border-radius: 999px; background: var(--panel); }
+.pick button { min-height: 44px; padding: 0 0.3rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 0.95rem; cursor: pointer; }
+.pick button[aria-pressed='true'] { background: var(--ink); color: var(--panel); }
+@media (max-width: 560px) { .scene text { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .run li { animation: none; } .dots i { transition: none; } }

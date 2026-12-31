@@ -104,7 +104,7 @@ describe('v4 content integrity', () => {
     const demos = ['unfolding', 'hidden-planet', 'case-explorer'];
     demos.forEach((demo, i) => {
       const html = readFileSync(new URL(`../public/${demo}/index.html`, import.meta.url), 'utf8');
-      const next = [...html.matchAll(/<a class="try-next" href="([^"]+)"/g)].map(
+      const next = [...html.matchAll(/<a class="next"[^>]* href="([^"]+)"/g)].map(
         ([, href]) => href,
       );
       expect(next).toEqual([`/${demos[(i + 1) % demos.length]}/`]);
