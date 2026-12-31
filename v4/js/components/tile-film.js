@@ -1,17 +1,18 @@
-// The two stars of AM CVn, circling in their tile on the homepage.
+// The two stars of AM CVn, circling in their tile on the homepage and in the first picture of
+// their own page (scripts/amcvn-film/).
 //
-// The tile's picture is the film's first frame, so the film starts from it without a jump. It
-// is a small copy of the one that the project's own page ends on (scripts/amcvn-film/). It loads
-// only when the tile is near, runs only while it is on screen, and can be paused. With reduced
+// The still picture is a frame of the film, so the film starts from it without a jump: the
+// tile's from its first one, the page's from `from` seconds in. The film loads
+// only when the picture is near, runs only while it is on screen, and can be paused. With reduced
 // motion or data saving, or where the film can't play by itself, the picture stays.
 
 import { pauseButton } from './pause-button.js';
 
-const FILM = '/img/research/amcvn-tile.mp4';
+const FILM = '/img/research/amcvn-tile.mp4'; // a small copy, for the tile
 
-export function mountTileFilm(item) {
+export function mountTileFilm(item, { picture = '.tile-picture', src = FILM, from = 0 } = {}) {
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-  const still = item?.querySelector('.tile-picture img');
+  const still = item?.querySelector(`${picture} img`);
   if (
     !still ||
     !('IntersectionObserver' in window) ||
@@ -32,6 +33,7 @@ export function mountTileFilm(item) {
     film?.pause();
     film?.remove();
     button?.remove();
+    item.classList.remove('is-playing');
     film = null;
   };
 
@@ -45,6 +47,7 @@ export function mountTileFilm(item) {
     film.play().then(
       () => {
         if (button || !film) return;
+        item.classList.add('is-playing');
         button = pauseButton('film of the two stars', (held) => {
           paused = held;
           update();
@@ -69,7 +72,8 @@ export function mountTileFilm(item) {
       film.disablePictureInPicture = true;
       film.setAttribute('aria-hidden', 'true');
       film.addEventListener('error', destroy);
-      film.src = FILM;
+      film.src = src;
+      if (from) film.currentTime = from;
       still.after(film);
       update();
     },

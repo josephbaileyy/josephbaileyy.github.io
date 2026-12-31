@@ -1,8 +1,8 @@
 # The film of AM CVn in 3D
 
-The AM CVn card ends on `public/img/research/amcvn.mp4`: ten seconds, one cycle of the light,
+The AM CVn page's first picture plays `public/img/research/amcvn.mp4`: ten seconds, one cycle of the light,
 joined up with itself. No telescope can see this close, so it is a drawing, and the card says
-so. `js/components/amcvn-finale.js` plays it.
+so. `js/components/tile-film.js` plays it.
 
 **Measured.** Lengths are to scale, in units of the distance between the stars (about
 150,000 km), and the view is from the angle the system is thought to be tilted at. Both are

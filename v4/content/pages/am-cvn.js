@@ -23,29 +23,32 @@ export const amCvn = {
     svg: amcvnFolded,
     caption: 'Each gray dot is one of our images. The light rises twice in every cycle.',
     making:
-      'In the animation, the image before cleaning is rebuilt from the cleaned one, and the brighter stars’ colors come from star catalogs (AAVSO, AT-HYG), made stronger. It ends on a 3D drawing of the two stars, with their sizes, spacing and tilt from published measurements: a companion star feeds a hot disc of gas around a white dwarf. The disc’s changing shape is a computer simulation. It brightens twice per cycle, first the whole disc and then the spot where the companion’s gas lands. Those two flares are drawn from the measured double wave and a published model, not shown by the simulation. Two features are exaggerated: the disc is much more oval than the real one, and the changes in its light are much stronger.',
+      'In the animation, the image before cleaning is rebuilt from the cleaned one, and the brighter stars’ colors come from star catalogs (AAVSO, AT-HYG), made stronger. The picture of the two stars is a 3D drawing, with their sizes, spacing and tilt from published measurements: a companion star feeds a hot disc of gas around a white dwarf. The disc’s changing shape is a computer simulation. It brightens twice per cycle, first the whole disc and then the spot where the companion’s gas lands. Those two flares are drawn from the measured double wave and a published model, not shown by the simulation. Two features are exaggerated: the disc is much more oval than the real one, and the changes in its light are much stronger.',
   },
   facts: [
     ['1050 ± 7 s', 'the cycle we measured'],
     ['1051 s', 'the published cycle'],
     ['138 images', 'from one night'],
   ],
+  next: { href: '/hidden-planet/', title: 'Is there a hidden planet?' },
   // The page's story: one short line and one picture each.
   scenes: [
     {
       line: 'A white dwarf pulls gas off its companion.',
       pictures: [
         {
-          // One moment of img/research/amcvn.mp4 (scripts/amcvn-film/), 7.3 seconds in.
+          // One moment of the film, 7.3 seconds in; the film plays over it (js/components/tile-film.js).
+          film: ['/img/research/amcvn.mp4', 7.3],
           src: '/img/research/amcvn-stars.webp',
-          size: [1200, 460],
+          size: [1200, 700],
           alt: 'An orange star, drawn out to a point, spills a stream of gas onto a bright blue-white disc around a white dwarf',
-          caption: 'An illustration with exaggerated features.',
+          caption:
+            'The orange star feeds the disc. The white dwarf sits in its bright middle. An illustration, with exaggerated features.',
           // Words over the picture, placed in percent from its left and top.
           labels: [
-            ['companion star', 19.5, 74],
-            ['white dwarf', 54, 20],
-            ['disc of gas', 58, 80],
+            ['companion star', 19.5, 57.2],
+            ['white dwarf', 54, 21.7],
+            ['disc of gas', 58, 61.1],
           ],
         },
       ],

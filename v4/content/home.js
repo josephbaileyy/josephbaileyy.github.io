@@ -159,7 +159,7 @@ function researchLead() {
 // keeps this sentence and its link.
 function observatoryCard() {
   return `<aside class="observatory-card" data-observatory aria-labelledby="observatory-title">
-        <div class="observatory-head"><p class="observatory-heading" id="observatory-title">Live from mission control</p><p class="observatory-checked" data-observatory-checked hidden></p></div>
+        <div class="observatory-head"><p class="observatory-heading" id="observatory-title">Mission control</p><p class="observatory-checked" data-observatory-checked hidden></p></div>
         <p class="observatory-agents" data-observatory-agents>AI agents work on parts of this analysis. See what they’re doing now.</p>
         <a class="observatory-open" href="/status/" aria-label="Open mission control">Open <span aria-hidden="true">→</span></a>
       </aside>`;
@@ -269,10 +269,14 @@ function alsoList() {
   const shown = new Set(tiles.projects.map(({ id }) => id));
   const pages = { splora: './projects/splora/' };
   const names = projects
-    .filter(({ id }) => !shown.has(id) && id !== 'minerva-omnifold-pipeline')
+    // One without anything to open would be the only name here that isn't a link.
+    .filter(
+      ({ id, links: [main] }) =>
+        !shown.has(id) && id !== 'minerva-omnifold-pipeline' && (pages[id] ?? main),
+    )
     .map(({ id, title, links: [main] }) => {
       const href = pages[id] ?? main?.href;
-      return `<span id="${id}">${href ? link({ href, label: title }) : escape(title)}</span>`;
+      return `<span id="${id}">${link({ href, label: title })}</span>`;
     });
   return `<p class="more-list">Also: ${names.join(', ')}.</p>`;
 }
