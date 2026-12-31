@@ -3728,6 +3728,10 @@ footer nav {
   .tile-wide .tile-picture {
     aspect-ratio: 12 / 7;
   }
+  /* Keeps every name in the picture whole. */
+  .tile-wide img {
+    object-position: 25% 50%;
+  }
   :is(.tile-film, .tile-wide) .tile-words {
     margin-top: 10px;
   }
