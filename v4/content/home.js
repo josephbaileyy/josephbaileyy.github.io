@@ -239,16 +239,15 @@ const unfoldingCaption = `One collision, three times: a neutrino hits an atom an
 
 function researchLead(id) {
   const item = research.find((record) => record.id === id);
-  const { stats } = researchVisuals[id];
+  const [check] = researchVisuals[id].stats;
   return `<article id="${id}" class="research-lead">
       <figure class="research-visual research-visual--lead"><a class="research-frame unfolding-link" id="unfolding-explanation" href="./unfolding/">${unfoldingSchematic('wide')}${unfoldingSchematic('tall')}<span class="preview-caption">What is unfolding? Try the demo →</span></a><figcaption class="visually-hidden">${unfoldingCaption}</figcaption></figure>
-      <header class="entry-heading"><h3>${titleLink(lead.title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
+      <header class="entry-heading"><h3><a class="title-link" href="./research/neutrinos/">${lead.title}</a></h3><p class="entry-date">${escape(item.period)}</p></header>
       <div class="research-summary">
-        <p>${prose(lead.brief)}</p>
-        <p class="research-meta">${escape(lead.meta)}</p>
+        <p>Neutrinos slip through almost everything. I measure what happens when one doesn’t.</p>
+        <p class="lead-more"><a href="./research/neutrinos/">More about this →</a></p>
       </div>
-      <dl class="research-stats">${stats.map((stat) => `<div><dt>${escape(stat.label)}</dt><dd><span>${stat.value}</span>${stat.figure ?? ''}</dd></div>`).join('')}</dl>
-      ${links(researchEvidence(id, item))}
+      <dl class="research-stats"><div><dt>${escape(check.label)}</dt><dd><span>${check.value}</span></dd></div></dl>
       ${observatoryCard()}
     </article>`;
 }
@@ -261,33 +260,13 @@ function observatoryCard() {
   return `<aside class="observatory-card" data-observatory aria-labelledby="observatory-title">
         <div class="observatory-head"><p class="observatory-heading" id="observatory-title">Live from mission control</p><p class="observatory-checked" data-observatory-checked hidden></p></div>
         <p class="observatory-agents" data-observatory-agents>AI agents work on parts of this analysis. See what they’re doing now.</p>
+        <div class="observatory-progress" data-observatory-progress hidden></div>
         <a class="observatory-open" href="/status/" aria-label="Open mission control">Open <span aria-hidden="true">→</span></a>
       </aside>`;
 }
 
-function researchCard(id) {
-  const item = research.find((record) => record.id === id);
-  const { title, description, figure } = researchVisuals[id];
-  return `<li><article id="${id}" class="research-card">
-      <figure class="research-visual"><div class="research-frame">${figure.svg}</div><figcaption class="visually-hidden">${escape(figure.caption)}</figcaption></figure>
-      <header class="entry-heading"><h3>${titleLink(title, researchEvidence(id, item)[0])}</h3><p class="entry-date">${escape(item.period)}</p></header>
-      <p class="research-result">${escape(description)}</p>
-      ${links(researchEvidence(id, item))}
-    </article></li>`;
-}
-
-// Earlier research starts folded on phones, so Projects isn't many screens down.
-// This runs before the first paint. Without JavaScript the group stays open.
-const foldOnPhones = `<script>if (matchMedia('(max-width: 700px)').matches) document.getElementById('earlier-research').open = false;</script>`;
-
 function researchList() {
-  const cards = [
-    'x17-bump-hunting',
-    'collider-ml-slac',
-    'am-cvn-photometry',
-    'ligo-interferometry',
-  ];
-  return `${researchLead('minerva-omnifold')}<details class="earlier-research" id="earlier-research" open><summary class="group-label">Earlier research <span>SLAC, Jefferson Lab, Caltech LIGO</span></summary><ul class="research-grid">${cards.map(researchCard).join('')}</ul></details>${foldOnPhones}`;
+  return `${researchLead('minerva-omnifold')}<h3 class="group-label tiles-label">Earlier research</h3>${tileList('research')}`;
 }
 
 // A featured card's picture and title both open its first link, and the picture says where it
@@ -384,6 +363,102 @@ function projectList(items, featured = false) {
     .join('')}</ul>`;
 }
 
+// Everything but the lead is a tile: a picture, a title and one short line, and the whole tile
+// opens the project's page. A visitor can look instead of read; the rest is one press away.
+const tilePicture = {
+  photo: (src, alt = '') => `<img src="${src}" alt="${escape(alt)}" loading="lazy">`,
+  video: (src) =>
+    `<img src="${src}" alt="" loading="lazy"><span class="video-play" aria-hidden="true">▶</span>`,
+};
+const tiles = {
+  research: [
+    {
+      id: 'am-cvn-photometry',
+      href: './research/am-cvn/',
+      title: 'Measuring AM CVn, an ultra-compact binary star system',
+      line: 'Two stars circle each other every 17 minutes.',
+      place: 'Stanford',
+      picture: tilePicture.photo('./img/research/amcvn-stars.webp'),
+    },
+    {
+      id: 'collider-ml-slac',
+      href: './research/higgs-factory/',
+      title: 'Cutting the clutter at a Higgs factory',
+      line: 'Which particles to throw away to see a Higgs boson.',
+      place: 'SLAC',
+      picture: higgsEvent,
+    },
+    {
+      id: 'x17-bump-hunting',
+      href: './research/x17/',
+      title: 'Searching for the hypothetical X17 particle',
+      line: 'Finding a test signal hidden in simulated data.',
+      place: 'Jefferson Lab',
+      picture: x17Schematic,
+    },
+    {
+      id: 'ligo-interferometry',
+      href: './research/ligo-mirror/',
+      title: 'Measuring a mirror from one photo at Caltech LIGO',
+      line: 'Rings of light show how curved it is.',
+      picture: tilePicture.photo('./img/research/ligo-rings.webp'),
+    },
+  ],
+  projects: [
+    {
+      id: 'knowing-when-to-push-back',
+      href: './projects/due-diligence/',
+      title: 'Do Agents Do Due Diligence Yet?',
+      line: '18 guests, 16 cupcakes. Does the AI check before it orders?',
+      picture: cupcakeFigure(),
+    },
+    {
+      id: 'predict-own-success',
+      href: './projects/predict-own-success/',
+      title: 'Can a model predict its own success?',
+      line: 'Google’s AI expected to fail at a problem it solves 4 times in 5.',
+      picture: guessFigure(),
+    },
+    {
+      id: 'lord',
+      href: './projects/people-across-cameras/',
+      title: 'Does time information help track people across cameras?',
+      line: 'Not in our test. Averaging the frames did better.',
+      picture: camerasFigure(),
+    },
+    {
+      id: 'probability-notebook',
+      href: './probability/',
+      title: 'Probability, a visual notebook',
+      line: 'A graduate course in pictures you can move.',
+      picture: limitFigure(),
+    },
+    {
+      id: 'agentabstain-video',
+      href: 'https://youtu.be/UleaaV9NMxU',
+      title: 'Would You Shred This Receipt?',
+      line: 'A 10-minute video on when an AI agent should refuse.',
+      picture: tilePicture.video('./img/projects/agentabstain-thumbnail.webp'),
+    },
+    {
+      id: 'neutrino-video',
+      href: 'https://www.youtube.com/watch?v=AqWGbHiEFBw',
+      title: 'The Proton Hidden in Plastic',
+      line: 'A five-minute animated film.',
+      picture: tilePicture.video('./img/projects/neutrino-video.webp'),
+    },
+  ],
+};
+
+function tileList(group) {
+  return `<ul class="tiles tiles--${group}">${tiles[group]
+    .map(({ id, href, title, line, place, picture }) => {
+      const away = /^https?:/.test(href);
+      return `<li><a class="tile" id="${id}" href="${href}"${away ? ' target="_blank" rel="noopener noreferrer"' : ''}><span class="tile-picture">${picture}</span><span class="tile-words"><strong>${escape(title)}</strong><span>${escape(line)}</span>${place ? `<small>${escape(place)}</small>` : ''}</span></a></li>`;
+    })
+    .join('')}</ul>`;
+}
+
 export function raceIntervals(csv) {
   let previousDistance = 0;
   let previousTime = 0;
@@ -429,15 +504,14 @@ function personalList() {
         <span class="race-stamp"><strong>52.17</strong><span>400 m hurdles · ACC 2025</span></span>
       </a></div>
       <div class="life-copy"><h3>The 400-meter hurdles</h3>
-        <p>I compete in the 400-meter hurdles for Stanford’s NCAA Division I Track &amp; Field. My personal best is 52.17 seconds, which I ran at the 2025 ACC Championships.</p>
-        <p class="card-link">${link({ href: 'https://gostanford.com/sports/track-field/roster/player/joseph-bailey', label: 'Stanford Track & Field ↗' })}</p>
+        <p>I run for Stanford Track &amp; Field.</p>
       </div>
     </article>
     <article class="life-card music-card" id="music">
       <div class="music-visual" aria-hidden="true"><span class="music-symbol">♮</span><span class="music-word">a little<br><em>jazz &amp; classical.</em></span>
         <div class="piano-stage" data-piano-roll data-notes="${personal.piano.notes}"><canvas class="piano-roll" hidden></canvas><div class="piano-keys">${pianoKeys(...personal.piano.range)}</div></div>
       </div>
-      <div class="life-copy"><h3>Piano and saxophone</h3><p>${escape(personal.music)}</p><p class="card-link">${link({ href: personal.saxUrl, label: `${personal.saxCaption} ↗` })}</p>
+      <div class="life-copy"><h3>Piano and saxophone</h3><p>Classical piano and jazz on alto saxophone.</p><p class="card-link">${link({ href: personal.saxUrl, label: `${personal.saxCaption} ↗` })}</p>
         <figure class="piano-recording"><figcaption><strong>${escape(personal.piano.composer)} · ${escape(personal.piano.title)}</strong><span>${escape(personal.piano.collection)}</span></figcaption><audio controls preload="none" aria-label="Joseph performing Bach’s Fugue No. 2 in C minor, BWV 847"><source src="${personal.piano.src}" type="audio/mp4"><a href="${personal.piano.src}">Listen to the piano recording</a></audio></figure>
       </div>
     </article>
@@ -446,24 +520,14 @@ function personalList() {
 
 function experienceList() {
   const brief = {
-    wisdomtree: {
-      brief:
-        'In the Digital Assets division, I worked on WisdomTree Connect, the platform for WisdomTree’s tokenized funds (upwards of $1.2 billion in assets).',
-      points: [
-        'Produced the firm’s competitor analysis on tokenized money-market funds for its President and COO',
-        'Built a prototype that flags large on-chain redemptions and links cross-chain asset flows',
-      ],
-    },
-    polytec: {
-      brief:
-        'I wrote Python, MATLAB and Octave tools that customers used to analyze vibration data, and modeled and 3D-printed tools for the lab.',
-    },
+    wisdomtree: 'I worked on WisdomTree’s tokenized funds (upwards of $1.2 billion in assets).',
+    polytec: 'I wrote tools that customers used to analyze vibration data.',
   };
   return `<ul class="work-list">${experience
     .map(
       (item) => `<li><article id="${item.id}">
     <header class="entry-heading"><h3>${escape(item.role)} at ${item.id === 'wisdomtree' ? 'WisdomTree' : escape(item.org)}</h3><p class="entry-date">${escape(item.period)}</p></header>
-    <p>${escape(brief[item.id].brief)}</p>${points(brief[item.id].points)}
+    <p>${escape(brief[item.id])}</p>
   </article></li>`,
     )
     .join('')}</ul>`;
@@ -605,28 +669,18 @@ export function siteFooter(prefix = './') {
 }
 
 export function renderHome() {
-  const featured = [
-    'knowing-when-to-push-back',
-    'predict-own-success',
-    'lord',
-    'agentabstain-video',
-    'probability-notebook',
-  ];
-  // The neutrino code is linked from the lead research entry, so it isn't repeated here.
+  const shown = new Set(tiles.projects.map(({ id }) => id));
   const more = projects.filter(
-    (item) => !featured.includes(item.id) && item.id !== 'minerva-omnifold-pipeline',
+    (item) => !shown.has(item.id) && item.id !== 'minerva-omnifold-pipeline',
   );
   const sections = showNow
     ? [...homeSections.slice(0, 2), ['now', 'Now'], ...homeSections.slice(2)]
     : homeSections;
   const body = `<section id="research" aria-labelledby="research-heading">${sectionHeading('research')}${researchList()}</section>
-  <section id="projects" aria-labelledby="projects-heading">${sectionHeading('projects')}${projectList(
-    featured.map((id) => projects.find((item) => item.id === id)),
-    true,
-  )}<details class="explanation more-projects" id="more-projects"><summary>${more.length} more projects</summary><div class="explanation-body">${projectList(more)}</div></details></section>
+  <section id="projects" aria-labelledby="projects-heading">${sectionHeading('projects')}${tileList('projects')}<p class="more-list">Also: ${more.map((item) => (item.links[0] ? link({ ...item.links[0], label: item.title }) : escape(item.title))).join(', ')}.</p></section>
   ${showNow ? renderNow(escape) : ''}
   <section id="experience" aria-labelledby="experience-heading">${sectionHeading('experience')}${experienceList()}</section>
-  <section id="education" aria-labelledby="education-heading">${sectionHeading('education')}<p>${escape(education.degree)}, ${escape(education.school)}. ${escape(education.secondary)}. ${escape(education.period)}.</p><div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div>${renderCourseAtlas()}${conceptPreviewCard()}</section>
+  <section id="education" aria-labelledby="education-heading">${sectionHeading('education')}<p>${escape(education.degree)}, ${escape(education.school)}. ${escape(education.secondary)}. ${escape(education.period)}.</p><div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div>${renderCourseAtlas()}<p class="more-list">See how the ideas in them connect in <a href="./learning/space/">Concept Space</a>.</p></section>
   <section id="instruments" aria-labelledby="instruments-heading">${sectionHeading('instruments')}${personalList()}</section>`;
   return `<header class="introduction" id="top">${openingScript}
     <div class="intro-copy">${typedHeading()}${lengthPicker(body)}${glancePanel}

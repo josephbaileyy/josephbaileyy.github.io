@@ -36,7 +36,14 @@ export function summarize(status, now = Date.now()) {
   // The observatory calls a check-in stale after two missed heartbeats.
   const stale = heartbeat === null || now - heartbeat > 2 * interval * 60000;
 
+  // Every project's steps, in one count: what is finished, what is under way, what is left.
+  const steps = (Array.isArray(status.campaigns) ? status.campaigns : []).flatMap((campaign) =>
+    Array.isArray(campaign?.steps) ? campaign.steps : [],
+  );
+  const count = (state) => steps.filter((step) => step?.state === state).length;
+
   return {
+    steps: { all: steps.length, done: count('done'), running: count('running') },
     running,
     paused,
     stale,
@@ -45,10 +52,9 @@ export function summarize(status, now = Date.now()) {
 }
 
 // Short and countable: "12/14 agents active". Active means running; the total adds the paused ones.
-function agentsSentence({ running, paused, stale }) {
-  const total = running + paused;
-  const line = `${running}/${total} agent${total === 1 ? '' : 's'} active`;
-  return stale ? `${line} at the last check-in` : line;
+function agentsSentence({ running, stale }) {
+  const line = `${running} AI agent${running === 1 ? '' : 's'} working`;
+  return stale ? `${line} at the last check-in` : `${line} now`;
 }
 
 export function mountObservatory(card, fetchImpl = globalThis.fetch) {
@@ -67,6 +73,24 @@ export function mountObservatory(card, fetchImpl = globalThis.fetch) {
       dot.className = 'observatory-dot';
       dot.setAttribute('aria-hidden', 'true');
       agents.append(dot, agentsSentence(summary));
+
+      const progress = card.querySelector('[data-observatory-progress]');
+      if (progress && summary.steps.all) {
+        const { all, done, running } = summary.steps;
+        const words = document.createElement('p');
+        words.innerHTML = `<strong>${done}</strong> of ${all} steps done`;
+        const bar = document.createElement('div');
+        bar.className = 'observatory-steps';
+        bar.setAttribute('aria-hidden', 'true');
+        for (let i = 0; i < all; i++) {
+          const mark = document.createElement('i');
+          if (i < done) mark.className = 'is-done';
+          else if (i < done + running) mark.className = 'is-running';
+          bar.append(mark);
+        }
+        progress.replaceChildren(words, bar);
+        progress.hidden = false;
+      }
 
       const checked = card.querySelector('[data-observatory-checked]');
       if (summary.checked) {
