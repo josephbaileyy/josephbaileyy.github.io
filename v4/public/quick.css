@@ -72,11 +72,14 @@ h1 { font: 600 clamp(1.75rem, 7.4vw, 2.6rem)/1.12 var(--heading); letter-spacing
 .result b { color: var(--ink); white-space: nowrap; }
 .result .no { color: var(--warn); }
 .result .yes { color: var(--teal); }
+.small { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.95rem; }
 .either { display: grid; }
 .either > * { grid-area: 1 / 1; }
 .either .early { display: none; color: var(--muted); }
 .plays .either .early { display: block; }
 .moral { margin: 0.9rem 0 0; font: 600 1.2rem/1.3 var(--heading); text-wrap: balance; }
+/* Hidden from the first paint, so nothing flashes; without scripts every line shows. */
+@media (scripting: enabled) { [data-cue] { opacity: 0; } }
 .plays [data-cue] { opacity: 0; transition: opacity 0.9s; }
 .plays [data-cue].on { opacity: 1; }
 .plays [data-cue].off { opacity: 0; }

@@ -133,11 +133,13 @@ is linked there: `unfolding/long.html`, `hidden-planet/long.html` and `case-expl
 page's address as their canonical one. The demos link to each other in a loop. No build step.
 
 - **Which result would you trust?** (`unfolding/quick-unfolding.js`) reads the worked example in `unfolding/story.js`.
-  Result A is its first step (the guess) and Result B its last.
-- **Is there a hidden planet?** (`hidden-planet/quick-planet.js`) moves the planet round its orbit until the dots line
-  up. `search.js` holds the object's best orbit for each spot on the way; `node v4/scripts/hidden-planet-search.mjs` makes
+  Result A is its first step (the guess) and Result B its last. Each card opens on its total, which then splits into
+  the mistakes behind it, from slow particles to fast.
+- **Is there a hidden planet?** (`hidden-planet/quick-planet.js`) moves the planet round its orbit until the predicted
+  dots land on the ones that were seen; those never move. `search.js` holds the object's best orbit for each spot on the way; `node v4/scripts/hidden-planet-search.mjs` makes
   it from `data.json`. `orbits.js` holds the orbit maths for both planet pages.
-- **Will the AI check first?** (`case-explorer/quick-cases.js`) reads `quick-data.js`, which
+- **Will the AI check first?** (`case-explorer/quick-cases.js`) shows the shortage from the first frame, before any words
+  are read. It reads `quick-data.js`, which
   `node v4/scripts/case-explorer-quick-data.mjs` makes from `trials.js`; run it again if that file changes. Old links to one
   recorded run (`/case-explorer/#experiment=...`) go on to `runs.html`.
 

@@ -29,10 +29,10 @@
   <header class="bar"><a class="home" href="/">Joseph Bailey</a></header>
   <main>
     <h1>Which result would you trust?</h1>
-    <p class="sub">Two counts of the same made-up particles.</p>
+    <p class="sub">Two methods count the same 60,000 simulated particles. This is how far off each total is.</p>
     <div class="stage pair">
-      <div class="card"><span>Result A</span><small>total is off by</small><strong id="t-a">0.5%</strong><svg id="shape-a" viewBox="0 0 200 150" role="img" aria-label="Result A next to the right count, from slow particles to fast: far too many slow ones, too few medium ones"></svg></div>
-      <div class="card"><span>Result B</span><small>total is off by</small><strong id="t-b">3%</strong><svg id="shape-b" viewBox="0 0 200 150" role="img" aria-label="Result B next to the right count, from slow particles to fast: close to it everywhere"></svg></div>
+      <div class="card"><span>Result A</span><strong id="total-a">300</strong><small>too many</small><svg id="shape-a" viewBox="0 0 200 152" role="img" aria-label="A’s mistakes, from slow particles to fast: far too many slow ones, too few faster ones"></svg></div>
+      <div class="card"><span>Result B</span><strong id="total-b">1,820</strong><small>too many</small><svg id="shape-b" viewBox="0 0 200 152" role="img" aria-label="B’s mistakes, from slow particles to fast: a few too many at most speeds"></svg></div>
       <button type="button" id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="go" d="M8 5l11 7-11 7z"/><path class="again" d="M12 5V1.8L7 6l5 4.2V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"/></svg></button>
     </div>
     <div class="under">
@@ -41,11 +41,11 @@
         <button type="button" data-guess="b">Trust B</button>
       </div>
       <div class="said">
-        <div data-cue="verdict"><h2 id="answer">B is the better one.</h2><p>A counts too many slow particles and too few medium ones. They nearly cancel out, so its total looks fine.</p></div>
-        <p class="result" data-cue="worst">For the slowest particles, A is <b class="no" id="w-a">38%</b> off. B is never more than <b class="yes" id="w-b">5%</b> off.</p>
+        <div data-cue="a"><h2>A: <span id="all-a">4,040</span> mistakes</h2><p><span id="extra-a">2,170</span> too many, mostly slow ones, and <span id="missing-a">1,870</span> too few. Added up, they look like 300.</p></div>
+        <div data-cue="b"><h2>B: <span id="all-b">1,860</span> mistakes</h2><p><span id="extra-b">1,840</span> too many and <span id="missing-b">20</span> too few. Its total hides almost nothing.</p></div>
       </div>
     </div>
-    <p class="moral" data-cue="moral">A good total can hide big mistakes.</p>
+    <p class="moral" data-cue="moral"><span id="answer">B is better.</span> A good total can hide big mistakes.</p>
     <a class="next" data-cue="next" href="/hidden-planet/">
       <svg viewBox="0 0 88 58" aria-hidden="true"><rect width="88" height="58" fill="#0d1526"/><circle cx="44" cy="29" r="4.5" fill="#f5c56a"/><g fill="#dfe7f1"><circle cx="18.6" cy="23.2" r="1.9"/><circle cx="22.4" cy="18.8" r="1.9"/><circle cx="28.1" cy="15.2" r="1.9"/><circle cx="35.2" cy="12.9" r="1.9"/><circle cx="43.1" cy="12" r="1.9"/><circle cx="51" cy="12.6" r="1.9"/><circle cx="58.3" cy="14.6" r="1.9"/><circle cx="64.4" cy="17.8" r="1.9"/></g></svg>
       <span><small>Try next</small><strong>Is there a hidden planet?</strong></span>

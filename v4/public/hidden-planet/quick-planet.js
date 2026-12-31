@@ -6,7 +6,8 @@ import { $, ease, mix, scene } from '../quick.js';
 const canvas = $('sky');
 const ctx = canvas.getContext('2d');
 const RAD = Math.PI / 180;
-const MISS = 20; // each dot's miss from the line is drawn this many times larger
+const MISS = 20; // how far each prediction misses is drawn this many times larger
+const HALF = 13.5; // AU from the star to the edge of the picture
 const REAL = { m: 0.002, a: 9.5, e: 0.08, w: 200 * RAD };
 const NIGHT = { dot: '223,231,241', star: '245,197,106', planet: '69,201,189', off: '224,134,112' };
 
@@ -14,12 +15,15 @@ const NIGHT = { dot: '223,231,241', star: '245,197,106', planet: '69,201,189', o
 const SIX = [0.4, 3.4]; // six years of dots
 const ASK = 3.6;
 const MANY = [3.8, 6.8]; // the 14 planets that fit them
-const CLEAR = [9.2, 10.6];
+const CLEAR = [13.4, 14.6];
 const SIXTY = [10, 14.5]; // years 6 to 60
-const MISSES = [14.8, 16.4]; // a planet appears, and the dots show how badly it fits
-const SEARCH = [16.4, 23.4]; // it goes round its orbit until they line up
+const TRY = [14.8, 16.4]; // a planet appears, with the places it predicts
+const SEARCH = [16.4, 23.4]; // it goes round its orbit until those land on the dots
 
 let D;
+let paths;
+const rings = document.createElement('canvas');
+let sized;
 let real; // where the planet really is, in degrees along its orbit
 const tried = []; // for each spot of the search: where every dot should be if the planet were there
 const planetAt = (deg) => ({ ...REAL, M: deg * RAD - REAL.w });
@@ -28,9 +32,7 @@ const ringOf = (b) => Array.from({ length: 121 }, (_, i) => orbitPoint({ ...b, M
 function tryNext() {
   const [off, ...orbit] = spots[tried.length];
   const body = [planetAt(real + off)];
-  const at = simulate(body, orbit, D.obs60.map((o) => o[0]), 0.05);
-  const squares = D.obs60.reduce((sum, [, x, y], i) => sum + (x - at[i][0]) ** 2 + (y - at[i][1]) ** 2, 0);
-  tried.push({ at, miss: Math.sqrt(squares / at.length), line: simulate(body, orbit, Array.from({ length: 111 }, (_, i) => i * 0.1), 0.05) });
+  tried.push(simulate(body, orbit, D.obs60.map((o) => o[0]), 0.05));
 }
 
 function draw(time) {
@@ -46,9 +48,7 @@ function draw(time) {
   ctx.clearRect(0, 0, w, h);
   const size = Math.min(w, h);
   const px = size / 350;
-  const many = ease(MANY, time) - ease(CLEAR, time);
-  const half = mix(mix(6.4, 23.5, ease(MANY, time)), 11.6, ease(CLEAR, time));
-  const P = ([x, y]) => [w / 2 + (x / half) * (size / 2), h / 2 - (y / half) * (size / 2)];
+  const P = ([x, y]) => [w / 2 + (x / HALF) * (size / 2), h / 2 - (y / HALF) * (size / 2)];
   const disc = (p, r, color) => {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -60,77 +60,133 @@ function draw(time) {
     ctx.lineWidth = width;
     ctx.setLineDash(dash);
     ctx.beginPath();
-    points.forEach((p, i) => (i ? ctx.lineTo(...P(p)) : ctx.moveTo(...P(p))));
+    points.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p)));
     ctx.stroke();
     ctx.setLineDash([]);
   };
+  const font = getComputedStyle(document.documentElement).getPropertyValue('--font');
+  const small = w < 500 ? 14 : 16;
+  const say = (text, x, y, color, at = 'left', px_ = small) => {
+    ctx.font = `600 ${px_}px ${font}`;
+    ctx.textAlign = at;
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+  };
+  // A planet nobody has seen: a dashed circle with a question mark.
+  const maybe = (p, r, alpha) => {
+    disc(p, r, `rgba(8,12,22,${alpha})`);
+    ctx.strokeStyle = `rgba(${NIGHT.planet},${alpha})`;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.arc(p[0], p[1], r, 0, 7);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    say('?', p[0], p[1] + r * 0.5, `rgba(${NIGHT.planet},${alpha})`, 'center', r * 1.4);
+  };
+
+  // The candidates' rings only change with the size of the picture. All 14 together are kept as one picture.
+  if (sized !== `${w} ${h}`) {
+    sized = `${w} ${h}`;
+    rings.width = canvas.width;
+    rings.height = canvas.height;
+    const pen = rings.getContext('2d');
+    pen.scale(ratio, ratio);
+    pen.strokeStyle = `rgba(${NIGHT.planet},.2)`;
+    paths = D.candidates.map(({ ring }) => {
+      const path = new Path2D();
+      ring.forEach((p) => path.lineTo(...P(p)));
+      pen.stroke(path);
+      return path;
+    });
+  }
 
   const o = P([0, 0]);
-  const halo = ctx.createRadialGradient(...o, 0, ...o, 34 * px);
+  const halo = ctx.createRadialGradient(...o, 0, ...o, 26 * px);
   halo.addColorStop(0, `rgba(${NIGHT.star},.5)`);
   halo.addColorStop(1, `rgba(${NIGHT.star},0)`);
-  disc(o, 34 * px, halo);
+  disc(o, 26 * px, halo);
   disc(o, 6 * px, `rgb(${NIGHT.star})`);
+  say('star', o[0], o[1] + 24 * px, `rgb(${NIGHT.star})`, 'center');
 
-  ctx.font = `500 ${w < 500 ? 14 : 16}px ${getComputedStyle(document.documentElement).getPropertyValue('--font')}`;
-  const named = 1 - ease([MANY[0], MANY[0] + 1], time);
-  if (named) {
-    ctx.fillStyle = `rgba(${NIGHT.star},${named})`;
-    ctx.fillText('star', o[0] + 14 * px, o[1] + 5);
+  const many = ease(MANY, time);
+  const clear = 1 - ease(CLEAR, time);
+  const sixty = time >= SIXTY[0];
+  const year = sixty ? 6 + 54 * ease(SIXTY, time) : 6 * ease(SIX, time);
+  const upTo = sixty ? [...D.obs6, ...D.obs60.filter(([t]) => t > 6 && t <= year)] : D.obs6.filter(([t]) => t <= year);
+  const now = upTo.at(-1) ?? D.obs6[0];
+  const head = P([now[1], now[2]]);
+
+  // Before anyone has looked long enough, one hidden planet to wonder about.
+  const wonder = ease([0, 0.5], time) * (1 - ease([MANY[0], MANY[0] + 0.8], time));
+  if (wonder > 0) {
+    const at = P(orbitPoint({ ...REAL, M: -0.7 }, time / 6));
+    // The pull we would like to know about, as an arrow from the object towards it.
+    const [dx, dy] = [at[0] - head[0], at[1] - head[1]];
+    const far = Math.hypot(dx, dy);
+    const [ux, uy] = [dx / far, dy / far];
+    const tip = [head[0] + ux * (far - 22 * px), head[1] + uy * (far - 22 * px)];
+    const barb = (s) => [tip[0] - 9 * ux + s * 6 * uy, tip[1] - 9 * uy - s * 6 * ux];
+    trace([[head[0] + ux * 9 * px, head[1] + uy * 9 * px], tip], `rgba(${NIGHT.planet},${wonder})`, 2);
+    trace([barb(1), tip, barb(-1)], `rgba(${NIGHT.planet},${wonder})`, 2);
+    say('pull?', (head[0] + tip[0]) / 2 - 10 * Math.abs(uy) - 6, (head[1] + tip[1]) / 2 + 20 * Math.abs(ux), `rgba(${NIGHT.planet},${wonder})`, Math.abs(uy) > 0.5 ? 'right' : 'center');
+    maybe(at, 14 * px, wonder);
+    say('hidden planet?', Math.min(at[0], w - 56), at[1] - 22 * px, `rgba(${NIGHT.planet},${wonder})`, 'center');
   }
-  if (many > 0)
-    D.candidates.forEach(({ ring, body }, i) => {
-      const a = Math.min(1, Math.max(0, many * 5 - (i / 14) * 4)); // one after another
-      if (!a) return;
-      trace(ring, `rgba(${NIGHT.planet},${0.22 * a})`, 1);
-      disc(P(orbitPoint(body, Math.max(0, time - MANY[0]))), (2.4 + 50 * Math.sqrt(body.m)) * px, `rgba(${NIGHT.planet},${0.85 * a})`);
+  const whole = many === 1;
+  if (whole && clear > 0) {
+    ctx.globalAlpha = clear;
+    ctx.drawImage(rings, 0, 0, w, h);
+    ctx.globalAlpha = 1;
+  }
+  if (many * clear > 0)
+    D.candidates.forEach(({ body }, i) => {
+      const alpha = Math.min(1, Math.max(0, many * 5 - (i / 14) * 4)) * clear; // one after another
+      if (!alpha) return;
+      if (!whole) {
+        ctx.strokeStyle = `rgba(${NIGHT.planet},${0.2 * alpha})`;
+        ctx.lineWidth = 1;
+        ctx.stroke(paths[i]);
+      }
+      maybe(P(orbitPoint(body, Math.max(0, time - MANY[0]) / 2)), 9 * px, alpha);
     });
 
-  // The dots arrive in the order they were measured, first six years of them, then sixty.
-  const year = time < SIXTY[0] ? 6 * ease(SIX, time) : 6 + 54 * ease(SIXTY, time);
-  const late = ease([SIXTY[0], SIXTY[0] + 1], time);
-  let head = null;
-  if (late < 1)
-    for (const [t, x, y] of D.obs6) {
-      if (t > year) break;
-      head = P([x, y]);
-      disc(head, 1.7 * px, `rgba(${NIGHT.dot},${1 - late})`);
-    }
-  const bad = ease(MISSES, time);
-  if (late > 0) {
+  // What a planet in each spot would predict. The sightings themselves never move.
+  const shown = ease(TRY, time);
+  if (shown) {
     const s = ease(SEARCH, time) * (spots.length - 1);
     const a = tried[Math.floor(s)];
     const b = tried[Math.ceil(s)];
     const k = s % 1;
-    const far = bad ? bad * Math.min(1, mix(a.miss, b.miss, k) / 0.03) : 0;
-    const dot = NIGHT.dot.split(',').map((v, j) => Math.round(mix(+v, +NIGHT.off.split(',')[j], far)));
-    if (bad) {
-      const glow = ease([SEARCH[1] - 0.6, SEARCH[1] + 0.8], time);
-      trace(D.ring, `rgba(${NIGHT.planet},${0.35 * bad})`, 1.2, [3, 5]);
-      trace(a.line.map(([x, y], i) => [mix(x, b.line[i][0], k), mix(y, b.line[i][1], k)]), `rgba(${NIGHT.planet},${(0.55 + 0.35 * glow) * bad})`, 1.3 + 1.2 * glow);
-    }
-    const grow = mix(1, MISS, bad);
-    D.obs60.forEach(([t, x, y], i) => {
-      if (t > year) return;
-      const mx = mix(a.at[i][0], b.at[i][0], k);
-      const my = mix(a.at[i][1], b.at[i][1], k);
-      head = P([mx + grow * (x - mx), my + grow * (y - my)]);
-      disc(head, 1.7 * px, `rgba(${dot},${late})`);
+    D.obs60.forEach(([, x, y], i) => {
+      const mx = mix(a[i][0], b[i][0], k);
+      const my = mix(a[i][1], b[i][1], k);
+      disc(P([x + MISS * shown * (mx - x), y + MISS * shown * (my - y)]), 2.6 * px, `rgba(${NIGHT.off},${shown})`);
     });
-    if (bad) {
-      const p = P(orbitPoint(planetAt(mix(real + spots[0][0], real, ease(SEARCH, time))), 0));
-      disc(p, 21 * px, `rgba(${NIGHT.planet},${0.2 * bad})`);
-      disc(p, 11 * px, `rgba(${NIGHT.planet},${bad})`);
-      ctx.fillStyle = `rgba(${NIGHT.planet},${bad})`;
-      ctx.textAlign = 'center';
-      ctx.fillText(time < SEARCH[1] ? 'planet?' : 'planet', p[0], p[1] + 36 * px);
-      ctx.textAlign = 'left';
+    trace(D.ring.map(P), `rgba(${NIGHT.planet},${0.35 * shown})`, 1.2, [3, 5]);
+    const p = P(orbitPoint(planetAt(mix(real + spots[0][0], real, ease(SEARCH, time))), 0));
+    const found = time >= SEARCH[1];
+    disc(p, 18 * px, `rgba(${NIGHT.planet},${0.2 * shown})`);
+    disc(p, 10 * px, `rgba(${NIGHT.planet},${shown})`);
+    say(found ? 'planet' : 'planet?', p[0], p[1] + 32 * px, `rgba(${NIGHT.planet},${shown})`, 'center');
+  }
+  for (const [, x, y] of upTo) disc(P([x, y]), 1.6 * px, `rgb(${NIGHT.dot})`);
+  if (!shown) {
+    disc(head, 5 * px, `rgb(${NIGHT.dot})`);
+    if (wonder > 0) {
+      const out = Math.hypot(head[0] - o[0], head[1] - o[1]);
+      say('object', head[0] + ((head[0] - o[0]) / out) * 32, head[1] + ((head[1] - o[1]) / out) * 20 + 5, `rgba(${NIGHT.dot},${wonder})`, 'center');
     }
   }
-  if (head && ((year > 0 && year < 6) || (year > 6 && year < 60))) disc(head, 4 * px, `rgb(${NIGHT.dot})`);
-
-  ctx.fillStyle = `rgba(${NIGHT.dot},.75)`;
-  ctx.fillText(`Year ${Math.round(year)}, simulated`, 16, h - 18);
+  if (shown) {
+    disc([20, 21], 4, `rgba(${NIGHT.dot},${shown})`);
+    say('seen', 30, 26, `rgba(${NIGHT.dot},${shown})`);
+    disc([82, 21], 4, `rgba(${NIGHT.off},${shown})`);
+    say('predicted', 92, 26, `rgba(${NIGHT.off},${shown})`);
+  }
+  ctx.fillStyle = 'rgba(8,12,22,.8)';
+  ctx.fillRect(8, h - 34, small * 8.6, 26);
+  say(`Year ${Math.round(year)}, simulated`, 14, h - 16, `rgba(${NIGHT.dot},.75)`);
 }
 
 fetch('./data.json').then((r) => r.json()).then((data) => {
@@ -143,10 +199,10 @@ fetch('./data.json').then((r) => r.json()).then((data) => {
   D.ring = ringOf(REAL);
   const redraw = scene({
     end: 26,
-    cues: { six: 4.6, sixty: 14.8, found: 23.6, ai: 25, next: 25.5 },
+    cues: { six: 4.6, sixty: 14.8, found: 23.4, moral: 25, next: 25.5 },
     ask: { at: ASK, wait: 6 },
     guess(value) {
-      $('answer').textContent = `${value === 'unsure' ? 'Right, nobody' : 'Nobody'} can tell. The dots could mean no planet, or any of 14.`;
+      $('answer').textContent = `${value === 'unsure' ? 'Right, you can’t' : 'Can’t'} tell yet. It could be in many places, or not there at all.`;
     },
     draw,
     // One spot a frame, long before the search needs them, so the picture stays smooth.

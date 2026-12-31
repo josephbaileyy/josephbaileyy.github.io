@@ -6,6 +6,6 @@
 .card strong { font: 600 clamp(2.1rem, 10vw, 3.2rem)/1.15 var(--heading); }
 .card svg { display: block; width: 100%; height: auto; margin-top: 0.5rem; overflow: visible; }
 .card text { font: 500 13px var(--font); fill: var(--muted); }
-.card .note { fill: var(--warn); font-weight: 600; }
+.card .note { fill: #c0492f; font-weight: 600; }
 .pair #play { top: 0.3rem; bottom: auto; }
 @media (max-width: 560px) { .card text { font-size: 18px; } }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import quick from '../public/case-explorer/quick-data.js';
 import spots from '../public/hidden-planet/search.js';
-import { A, B } from '../public/unfolding/story.js';
+import { A, B, surplus } from '../public/unfolding/story.js';
 
 const file = (name) => new URL(`../public/${name}`, import.meta.url);
 const read = (name) => readFileSync(file(name), 'utf8');
@@ -66,8 +66,21 @@ describe('the short demos', () => {
   it('quotes the neutrino example’s own numbers', () => {
     expect(((A.total - 1) * 100).toFixed(1)).toBe('0.5');
     expect(((B.total - 1) * 100).toFixed(1)).toBe('3.0');
-    expect(Math.round(Math.abs(A.worst) * 100)).toBe(38);
-    expect(Math.round(Math.abs(B.worst) * 100)).toBe(5);
+    const tens = (n) => (Math.round(n / 10) * 10).toLocaleString('en-US');
+    const html = read('unfolding/index.html');
+    for (const [name, result] of [
+      ['a', A],
+      ['b', B],
+    ]) {
+      const { extra, missing } = surplus(result.coarse);
+      for (const [what, n] of [
+        ['total', extra - missing],
+        ['all', extra + missing],
+        ['extra', extra],
+        ['missing', missing],
+      ])
+        expect(html, `${name} ${what}`).toContain(`id="${what}-${name}">${tens(n)}<`);
+    }
   });
 
   it('counts the same runs as the paper', () => {
