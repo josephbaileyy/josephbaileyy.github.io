@@ -1,59 +1,94 @@
-// Steps that swap in place. Anything with data-step shows only at its steps ("2" or "2 3").
-export const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The short demos are scenes that play by themselves. Everything on screen follows from the scene's time,
+// so it can pause, start over, or stand finished for people who ask for less motion.
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const $ = (id) => document.getElementById(id);
+export const mix = (a, b, f) => a + (b - a) * f;
+// How far t is through [start, end], eased, from 0 to 1.
+export const ease = ([start, end], t) => {
+  const f = Math.min(1, Math.max(0, (t - start) / (end - start)));
+  return f * f * (3 - 2 * f);
+};
 
-export function steps(count, enter = {}) {
-  const parts = [...document.querySelectorAll('[data-step]')];
-  const list = $('where');
-  let at = 0;
-  let seen = 0;
-  const marks = Array.from({ length: count }, (_, i) => {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-label', `Step ${i + 1} of ${count}`);
-    b.addEventListener('click', () => go(i + 1));
-    li.append(b);
-    list.append(li);
-    return b;
-  });
-  function go(step, quietly) {
-    const from = at;
-    at = step;
-    seen = Math.max(seen, step);
-    for (const part of parts) {
-      const on = part.dataset.step.split(' ').includes(String(step));
-      if (on && part.hidden && !quietly) part.classList.add('now');
-      part.hidden = !on;
+// end: the scene's length in seconds.
+// cues: { name: seconds } for when each [data-cue] line appears. Lines stay once they are there.
+// ask: { at, wait }: the scene stands still at `at` for up to `wait` seconds so a visitor can guess, then goes on
+//   with or without one. The guesses are the [data-guess] buttons inside #guess.
+// guess(value or null): called when a guess is made, and with null when the scene starts over.
+// draw(time): draws the picture. prepare(time): work to do a little of each frame.
+export function scene({ end, cues, ask, guess = () => {}, draw, prepare = () => {} }) {
+  const button = $('play');
+  const asked = $('guess');
+  const choices = [...document.querySelectorAll('[data-guess]')];
+  const lines = [...document.querySelectorAll('[data-cue]')];
+  let time = 0;
+  let waited = 0;
+  let playing = false;
+  let last = 0;
+
+  function show() {
+    for (const line of lines) {
+      line.classList.toggle('on', time >= cues[line.dataset.cue]);
+      if (line.dataset.until) line.classList.toggle('off', time >= cues[line.dataset.until]);
     }
-    marks.forEach((b, i) => {
-      b.disabled = i + 1 > seen;
-      if (i + 1 === step) b.setAttribute('aria-current', 'step');
-      else b.removeAttribute('aria-current');
-    });
-    if (!quietly) {
-      window.scrollTo({ top: 0 });
-      parts.find((p) => !p.hidden && p.matches('.say *, .say'))?.querySelector('h1, h2')?.focus({ preventScroll: true });
-    }
-    enter[step]?.(from);
+    const open = time <= ask.at;
+    if (!open && asked.contains(document.activeElement)) button.focus({ preventScroll: true });
+    asked.classList.toggle('open', open);
+    for (const b of choices) b.disabled = !open;
+    draw(time);
   }
-  return { go, get at() { return at; } };
-}
-
-// Runs draw(0..1) over ms, eased, and stops an earlier run with the same key.
-const running = new Map();
-export function tween(key, ms, draw, done) {
-  running.get(key)?.();
-  let live = true;
-  running.set(key, () => { live = false; });
-  if (calm || ms <= 0) { draw(1); done?.(); return; }
-  const start = performance.now();
-  const tick = (now) => {
-    if (!live) return;
-    const f = Math.min(1, Math.max(0, (now - start) / ms));
-    draw(f * f * (3 - 2 * f));
-    if (f < 1) requestAnimationFrame(tick);
-    else done?.();
-  };
-  requestAnimationFrame(tick);
+  function label() {
+    const says = playing ? 'Pause' : time >= end ? 'Play again' : 'Play';
+    button.dataset.does = says;
+    button.setAttribute('aria-label', says);
+  }
+  function pick(value) {
+    for (const b of choices) b.setAttribute('aria-pressed', String(b.dataset.guess === value));
+    guess(value);
+  }
+  function tick(now) {
+    if (!playing) return;
+    // A slow frame or a hidden tab holds the scene back instead of skipping part of it.
+    const step = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (time < ask.at) time = Math.min(ask.at, time + step);
+    else if (time === ask.at && waited < ask.wait) {
+      // Someone moving through the guesses by keyboard gets as long as they need.
+      if (!asked.querySelector(':focus-visible')) waited += step;
+    } else time = Math.min(end, time + step);
+    prepare(time);
+    show();
+    if (time >= end) playing = false;
+    if (playing) requestAnimationFrame(tick);
+    else label();
+  }
+  function play(on) {
+    if (on && time >= end) {
+      time = 0;
+      waited = 0;
+      pick(null);
+    }
+    if (on && !playing) {
+      last = performance.now();
+      requestAnimationFrame(tick);
+    }
+    playing = on;
+    label();
+  }
+  button.addEventListener('click', () => play(!playing));
+  for (const b of choices)
+    b.addEventListener('click', () => {
+      pick(b.dataset.guess);
+      waited = ask.wait;
+      play(true);
+    });
+  document.documentElement.classList.add('plays');
+  pick(null);
+  if (calm) {
+    prepare(end);
+    time = end;
+  }
+  show();
+  label();
+  if (!calm) play(true);
+  return () => draw(time);
 }

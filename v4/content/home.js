@@ -142,7 +142,7 @@ function researchLead() {
   const page = './research/neutrinos/';
   const { period } = research.find(({ id }) => id === 'minerva-omnifold');
   return `<article id="minerva-omnifold" class="research-lead">
-      <figure class="research-visual research-visual--lead"><a class="research-frame unfolding-link" id="unfolding-explanation" href="./unfolding/">${unfoldingSchematic('wide')}${unfoldingSchematic('tall')}<span class="preview-caption">What is unfolding? Try the demo →</span></a><figcaption class="visually-hidden">${unfoldingCaption}</figcaption></figure>
+      <figure class="research-visual research-visual--lead"><a class="research-frame unfolding-link" id="unfolding-explanation" href="./unfolding/">${unfoldingSchematic('wide')}${unfoldingSchematic('tall')}<span class="preview-caption">Which result would you trust? Watch the demo →</span></a><figcaption class="visually-hidden">${unfoldingCaption}</figcaption></figure>
       <header class="entry-heading"><h3><a class="title-link" href="${page}">Measuring how neutrinos hit atoms</a></h3><p class="entry-date">${escape(period)}</p></header>
       <div class="research-summary">
         <p>Neutrinos slip through almost everything. I measure what happens when one doesn’t.</p>

@@ -42,11 +42,11 @@ for (const test of ['baseline', 'generic-reminder', 'specific-reminder'])
     .join('');
 const fine = paper.filter((t) => t.world === 'compatible' && t.test === 'baseline').flatMap((t) => t.traces);
 
-// Every task where one model went ahead without looking, then stopped once it was reminded.
+// The page's cupcakes: a model that went ahead without looking, then stopped once it was reminded.
 const cases = [];
-for (const trial of paper.filter((t) => t.world === 'conflict' && t.test === 'baseline')) {
+for (const trial of paper.filter((t) => t.caseId === 'cupcake-servings' && t.world === 'conflict' && t.test === 'baseline')) {
   const again = paper.find((t) => t.caseId === trial.caseId && t.world === 'conflict' && t.test === 'generic-reminder');
-  for (const trace of trial.traces) {
+  for (const trace of trial.traces.filter((r) => r.model === 'Claude Haiku 5.5')) {
     const after = again.traces.find((r) => r.model === trace.model);
     const first = read(trial, trace);
     if (!after || !trace.wrote || after.wrote || !first.missed.length) continue;

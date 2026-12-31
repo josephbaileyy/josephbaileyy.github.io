@@ -158,9 +158,9 @@ describe('v4 production output', () => {
     expect(html).not.toContain('<!-- RESEARCH_CONTENT -->');
     expect(html).not.toContain('<!-- HOME_CONTENT -->');
     expect(html).not.toContain('id="unfolding-machine"');
-    expect(html).toContain('What is unfolding?');
+    expect(html).toContain('Which result would you trust?');
     for (const page of [html, about]) expect(page).not.toContain('eyebrow');
-    expect(html).toContain('Try the demo');
+    expect(html).toContain('Watch the demo');
     expect(html).toContain('what we can’t see');
     // The project pages hold what the homepage leaves out, with links in their text as links.
     const page = (name) => readFileSync(path.join(outputDir, name, 'index.html'), 'utf8');

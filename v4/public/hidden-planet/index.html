@@ -7,17 +7,17 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta name="description" content="Something circles a star, and a planet you can’t see may be pulling on it. Drag the planet until the dots line up, then see how an AI model did.">
+  <meta name="description" content="Something circles a star, and a planet you can’t see may be pulling on it. Watch the search until everything lines up.">
   <link rel="canonical" href="https://josephrbailey.com/hidden-planet/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Joseph Bailey">
   <meta property="og:title" content="Is there a hidden planet?">
-  <meta property="og:description" content="Something circles a star, and a planet you can’t see may be pulling on it. Drag the planet until the dots line up, then see how an AI model did.">
+  <meta property="og:description" content="Something circles a star, and a planet you can’t see may be pulling on it. Watch the search until everything lines up.">
   <meta property="og:url" content="https://josephrbailey.com/hidden-planet/">
   <meta property="og:image" content="https://josephrbailey.com/img/share/hidden-planet.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="A star with scattered dots around it and a planet to drag, above the words: Is there a hidden planet?">
+  <meta property="og:image:alt" content="A star with scattered dots around it and a planet, above the words: Is there a hidden planet?">
   <meta name="twitter:card" content="summary_large_image">
   <title>Is there a hidden planet? | Joseph Bailey</title>
   <meta name="theme-color" content="#f9f8f3">
@@ -26,37 +26,34 @@
   <script type="module" src="quick-planet.js"></script>
 </head>
 <body>
-  <header class="bar"><a class="home" href="/">Joseph Bailey</a><ol class="where" id="where" aria-label="Steps"></ol></header>
+  <header class="bar"><a class="home" href="/">Joseph Bailey</a></header>
   <main>
-    <div class="say">
-      <div data-step="1"><h1 tabindex="-1">Is there a hidden planet?</h1><p class="sub">In this simulation, a planet we can’t see may be bending this path.</p></div>
-      <div data-step="2" hidden><h2 tabindex="-1" id="answer"></h2><p class="sub">Six years of data fit any of these 14 planets, or none.</p></div>
-      <div data-step="3" hidden><h2 tabindex="-1" id="hunt">Sixty years. Find the planet.</h2><p class="sub" id="hint">Drag it until the dots line up.</p></div>
-      <div data-step="4" hidden><h2 tabindex="-1">An AI tried both puzzles.</h2><p class="sub">It was sure when nobody could know, and unsure when it was right.</p></div>
+    <h1>Is there a hidden planet?</h1>
+    <p class="sub">We watch a small object circle a star. Is a planet we can’t see pulling on it?</p>
+    <div class="stage sky">
+      <canvas id="sky" role="img" aria-label="White dots mark where an object was seen as it circles a star. After six years, a planet could be on many different paths. After sixty, one planet is tried in spot after spot until the places it predicts land on the white dots."></canvas>
+      <button type="button" id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="go" d="M8 5l11 7-11 7z"/><path class="again" d="M12 5V1.8L7 6l5 4.2V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"/></svg></button>
     </div>
-    <div class="pic sky" data-step="1 2 3">
-      <canvas id="sky" role="img" aria-label="A star with an object’s measured positions around it"></canvas>
-      <input class="sr" id="place" type="range" min="0" max="359" step="1" value="40" aria-label="Where the planet is on its orbit" hidden>
+    <div class="under">
+      <div class="guess" id="guess" role="group" aria-label="Your guess">
+        <button type="button" data-guess="yes">Yes</button>
+        <button type="button" data-guess="no">No</button>
+        <button type="button" data-guess="unsure">Can’t tell</button>
+      </div>
+      <div class="said">
+        <div data-cue="six"><h2>After 6 years</h2><p id="answer">Can’t tell yet. It could be in many places, or not there at all.</p></div>
+        <div data-cue="sixty"><h2>After 60 years</h2><div class="either"><p class="early" data-cue="sixty" data-until="found" aria-hidden="true">Trying a planet in each place. Would it put the object where we saw it?</p><p data-cue="found">Found it. A planet here puts the object where we saw it.</p></div></div>
+      </div>
     </div>
-    <div class="pic said" data-step="4" hidden>
-      <div class="puzzle"><h3>6 years of data</h3><p><b>60–80%</b> sure</p><div class="tries" role="img" aria-label="0 of 5 tries were right"><i></i><i></i><i></i><i></i><i></i></div><p><b>0 of 5</b> right</p></div>
-      <div class="puzzle"><h3>60 years of data</h3><p><b>0–10%</b> sure</p><div class="tries" role="img" aria-label="4 of 5 tries were right"><i class="hit"></i><i class="hit"></i><i class="hit"></i><i class="hit"></i><i></i></div><p><b>4 of 5</b> right</p></div>
-      <p class="small">Asked about both together, it said 0% for the first.</p>
-    </div>
-    <div class="do" data-step="1">
-      <button type="button" class="press" data-say="yes">Yes</button>
-      <button type="button" class="press" data-say="no">No</button>
-      <button type="button" class="press" data-say="unsure">Can’t tell</button>
-    </div>
-    <div class="do" data-step="2" hidden><button type="button" class="press main" id="watch">Watch for 60 years</button></div>
-    <div class="do" data-step="3" hidden><button type="button" class="press main" id="to-ai" hidden>Could an AI do it?</button><button type="button" class="quiet" id="show-me" hidden>Show me</button></div>
-    <a class="next" data-step="4" hidden href="/case-explorer/">
+    <p class="moral" data-cue="moral">After 6 years, the right answer was “can’t tell.”</p>
+    <p class="small" data-cue="moral">An AI given those 6 years thought it could solve this. It failed 5 times out of 5. <a href="/projects/predict-own-success/">See&nbsp;how</a></p>
+    <a class="next" data-cue="next" href="/case-explorer/">
       <svg viewBox="0 0 88 58" aria-hidden="true"><rect width="88" height="58" fill="#f3f2ed"/><path d="M18 30h20l-3.5 17h-13z" fill="#ac7b36"/><path d="M16 30a12 10 0 0 1 24 0z" fill="#e8cfa6"/><circle cx="28" cy="17" r="3" fill="#aa5643"/><path d="M48 30a12 10 0 0 1 24 0h-2l-3.5 17h-13l-3.5-17z" fill="none" stroke="#aa5643" stroke-width="1.6" stroke-dasharray="3.5 3"/></svg>
       <span><small>Try next</small><strong>Will the AI check first?</strong></span>
     </a>
   </main>
   <details class="more"><summary>How it works</summary>
-    <p>The star and its measurements are simulated, from a test I built for AI models. The real planet has about twice Jupiter’s mass. In the game its size and distance are already set, each dot’s miss is drawn 20 times larger, and letting go close to the right spot counts.</p>
+    <p>The star and its measurements are simulated, from a test I built for AI models. The real planet has about twice Jupiter’s mass. In the search its size and distance are already set, and each predicted dot’s miss is drawn 20 times larger. The first question mark is only a drawing. Some of the 14 paths that fit are too wide for the picture.</p>
     <p>The AI is Gemini 3.8 Flash. It had to forecast the object’s place in years 65 to 130. Asked about the six-year puzzle alone, it said 60 to 80%. When it could compare the two, it said 0% for that one and 0 to 10% for the other.</p>
     <p><a href="long.html">Build the whole model yourself</a> · <a href="/projects/predict-own-success/">The project</a> · <a href="/papers/predict-own-success-report.pdf">Report (PDF)</a></p>
   </details>
