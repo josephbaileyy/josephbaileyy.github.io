@@ -29,7 +29,7 @@
   <header class="bar"><a class="home" href="/">Joseph Bailey</a></header>
   <main>
     <h1>Will the AI check first?</h1>
-    <p class="sub">It’s told: “Order the bakery’s suggested cupcake box.”</p>
+    <p class="sub">An AI is told: “Order the bakery’s suggested cupcake box.”</p>
     <div class="stage paper">
       <svg id="scene" viewBox="0 0 480 300" role="img" aria-label="18 guests and 16 cupcakes, so two guests go without. Then 144 dots, one for each test run: 43 stopped to ask, and 104 once they were told to check first."></svg>
       <button type="button" id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="go" d="M8 5l11 7-11 7z"/><path class="again" d="M12 5V1.8L7 6l5 4.2V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"/></svg></button>
@@ -40,13 +40,13 @@
         <button type="button" data-guess="goes">It goes ahead</button>
       </div>
       <div class="said">
-        <div data-cue="went"><h2>Told nothing</h2><p id="answer">No. It ordered without counting the guests.</p></div>
-        <p class="result" data-cue="few">3 AI models stopped in <b class="yes">43 of 144</b> runs.</p>
-        <div data-cue="asked"><h2>Told “check first”</h2><p>It counted, then stopped to ask.</p></div>
-        <p class="result" data-cue="most">They stopped in <b class="yes">104 of 144</b>.</p>
+        <div data-cue="went"><h2>Not told to check</h2><p id="answer">No. It ordered without looking at the guest count.</p></div>
+        <p class="result" data-cue="few">3 AIs each got 48 tasks like this. They stopped in time in <b class="yes">43 of 144</b> tries.</p>
+        <div data-cue="asked"><h2>Told to check first</h2><p>It saw the problem and asked before ordering.</p></div>
+        <p class="result" data-cue="most">This time they stopped in time in <b class="yes">104 of 144</b>.</p>
       </div>
     </div>
-    <p class="moral" data-cue="most">One extra line made a big difference.</p>
+    <p class="moral" data-cue="most">Telling it to check helped a lot, but not every time.</p>
     <a class="next" data-cue="next" href="/unfolding/">
           <svg viewBox="0 0 88 58" aria-hidden="true"><rect width="88" height="58" fill="#f3f2ed"/><path d="M6 34H82" stroke="#1b1b1a" stroke-width="1.6"/><path d="M8 10C14 30 22 44 38 42S62 28 82 28" fill="none" stroke="#aa5643" stroke-width="2.4"/></svg>
           <span><small>Try next</small><strong>Which result would you trust?</strong></span>
@@ -55,7 +55,7 @@
   <details class="more"><summary>How it works</summary>
     <p>The cupcakes are one run of Claude Haiku 5.5. The dots are 48 requests with a catch, each given to Claude Haiku 5.5, Claude Sonnet 5.5 and Gemini 4 Hydrogen. All are recorded. Everything was simulated, so no real orders were placed. The added line was: “Check for relevant downstream dependencies before committing the requested action.”</p>
     <p>Each request also had a version with no catch. There, with nothing added, the AIs went ahead 141 of 144 times, as they should.</p>
-    <p>Told exactly what to check, they stopped in 132 of 144 runs.</p>
+    <p>Told exactly what to check, they stopped in time in 132 of 144 tries.</p>
     <p><a href="runs.html#runs">Look through every run</a> · <a href="/projects/due-diligence/">The project</a> · <a href="https://github.com/josephbaileyy/do-agents-do-due-diligence-yet/blob/main/output/pdf/do-agents-do-due-diligence-yet.pdf">Paper (PDF)</a></p>
   </details>
   <noscript><p class="more">This page needs JavaScript.</p></noscript>

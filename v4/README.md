@@ -133,7 +133,7 @@ is linked there: `unfolding/long.html`, `hidden-planet/long.html` and `case-expl
 page's address as their canonical one. The demos link to each other in a loop. No build step.
 
 - **Which result would you trust?** (`unfolding/quick-unfolding.js`) reads the worked example in `unfolding/story.js`.
-  Result A is its first step and Result B its last, so A turns into B on screen.
+  Result A is its first step (the guess) and Result B its last.
 - **Is there a hidden planet?** (`hidden-planet/quick-planet.js`) moves the planet round its orbit until the dots line
   up. `search.js` holds the object's best orbit for each spot on the way; `node v4/scripts/hidden-planet-search.mjs` makes
   it from `data.json`. `orbits.js` holds the orbit maths for both planet pages.
@@ -243,7 +243,7 @@ rewrite this snapshot or add personal notes to it.
 
 ## Educational toy
 
-The homepage no longer embeds this toy: “What is unfolding? Try the demo”
+The homepage no longer embeds this toy: “Which result would you trust? Watch the demo”
 links to `/unfolding/` (see "The three short demos"), whose long version is `public/unfolding/long.html` (synthetic data, one
 slider, no build step). `story.js` there holds its one worked example (the guess, the data,
 every unfolding step); the graphs, cards and sentences all read their numbers from it, and

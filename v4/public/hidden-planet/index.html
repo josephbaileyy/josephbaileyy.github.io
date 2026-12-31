@@ -29,7 +29,7 @@
   <header class="bar"><a class="home" href="/">Joseph Bailey</a></header>
   <main>
     <h1>Is there a hidden planet?</h1>
-    <p class="sub">In this simulation, a planet we can’t see may be pulling on the dots.</p>
+    <p class="sub">Each dot is a sighting of one object circling a star. Is a planet pulling it?</p>
     <div class="stage sky">
       <canvas id="sky" role="img" aria-label="Dots circle a star. After six years, any of 14 planets could explain them. After sixty, one planet moves round its orbit until every dot lines up."></canvas>
       <button type="button" id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="go" d="M8 5l11 7-11 7z"/><path class="again" d="M12 5V1.8L7 6l5 4.2V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"/></svg></button>
@@ -41,13 +41,13 @@
         <button type="button" data-guess="unsure">Can’t tell</button>
       </div>
       <div class="said">
-        <div data-cue="six"><h2>After 6 years</h2><p id="answer">Nobody can tell. 14 planets fit.</p></div>
-        <p class="result" data-cue="ai">Shown only this, an AI was <b>60–80% sure</b> and got <b class="no">0 of 5</b>.</p>
-        <div data-cue="sixty"><h2>After 60 years</h2><div class="either"><p class="early" data-cue="sixty" data-until="found" aria-hidden="true">Searching its orbit.</p><p data-cue="found">Yes, there it is.</p></div></div>
-        <p class="result" data-cue="ai">It was <b>0–10% sure</b> and got <b class="yes">4 of 5</b>.</p>
+        <div data-cue="six"><h2>After 6 years</h2><p id="answer">Nobody can tell. The dots could mean no planet, or one of 14 possible ones.</p></div>
+        <p class="result" data-cue="ai">Given these 6 years, an AI predicted where the object goes next. It was <b>60–80% sure</b>, and right <b class="no">0 of 5</b> times.</p>
+        <div data-cue="sixty"><h2>After 60 years</h2><div class="either"><p class="early" data-cue="sixty" data-until="found" aria-hidden="true">Looking for the planet.</p><p data-cue="found">Found it. With the planet here, all the dots line up.</p></div></div>
+        <p class="result" data-cue="ai">With 60 years it was <b>0–10% sure</b>, but right <b class="yes">4 of 5</b> times.</p>
       </div>
     </div>
-    <p class="moral" data-cue="ai">Sure when nobody could know, unsure when it was right.</p>
+    <p class="moral" data-cue="ai">The AI was sure when nobody could know, unsure when it was right.</p>
     <a class="next" data-cue="next" href="/case-explorer/">
       <svg viewBox="0 0 88 58" aria-hidden="true"><rect width="88" height="58" fill="#f3f2ed"/><path d="M18 30h20l-3.5 17h-13z" fill="#ac7b36"/><path d="M16 30a12 10 0 0 1 24 0z" fill="#e8cfa6"/><circle cx="28" cy="17" r="3" fill="#aa5643"/><path d="M48 30a12 10 0 0 1 24 0h-2l-3.5 17h-13l-3.5-17z" fill="none" stroke="#aa5643" stroke-width="1.6" stroke-dasharray="3.5 3"/></svg>
       <span><small>Try next</small><strong>Will the AI check first?</strong></span>

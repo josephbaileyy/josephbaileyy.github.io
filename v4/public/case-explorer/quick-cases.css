@@ -1,3 +1,4 @@
 .paper { border: 1px solid var(--rule); background: var(--panel); }
 .paper svg#scene { display: block; width: 100%; height: auto; max-height: 44vh; max-height: 44svh; }
 #scene text { font: 600 20px var(--font); fill: var(--ink); }
+#scene .key { font-weight: 500; font-size: 19px; }

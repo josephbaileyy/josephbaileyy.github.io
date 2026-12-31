@@ -7,12 +7,12 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta name="description" content="One result’s total is off by 0.5%, the other’s by 3%. See which one to trust, and watch the wrong one get fixed. A short demo of how physicists undo detector blur.">
+  <meta name="description" content="One result’s total is off by 0.5%, the other’s by 3%. See which one to trust, and how a good total can hide big mistakes.">
   <link rel="canonical" href="https://josephrbailey.com/unfolding/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Joseph Bailey">
   <meta property="og:title" content="Which result would you trust?">
-  <meta property="og:description" content="One result’s total is off by 0.5%, the other’s by 3%. See which one to trust, and watch the wrong one get fixed. A short demo of how physicists undo detector blur.">
+  <meta property="og:description" content="One result’s total is off by 0.5%, the other’s by 3%. See which one to trust, and how a good total can hide big mistakes.">
   <meta property="og:url" content="https://josephrbailey.com/unfolding/">
   <meta property="og:image" content="https://josephrbailey.com/img/share/which-result.jpg">
   <meta property="og:image:width" content="1200">
@@ -29,30 +29,30 @@
   <header class="bar"><a class="home" href="/">Joseph Bailey</a></header>
   <main>
     <h1>Which result would you trust?</h1>
-    <p class="sub">Both count the same simulated particles.</p>
-    <div class="stage">
-    <div class="pair" id="guess" role="group" aria-label="Your guess">
-      <button type="button" class="card" data-guess="a"><span>Result A</span><small>total is off by</small><strong id="t-a">0.5%</strong><svg id="shape-a" viewBox="0 0 200 130" aria-hidden="true"></svg></button>
-      <button type="button" class="card" data-guess="b"><span>Result B</span><small>total is off by</small><strong id="t-b">3%</strong><svg id="shape-b" viewBox="0 0 200 130" aria-hidden="true"></svg></button>
-    </div>
+    <p class="sub">Two counts of the same made-up particles.</p>
+    <div class="stage pair">
+      <div class="card"><span>Result A</span><small>total is off by</small><strong id="t-a">0.5%</strong><svg id="shape-a" viewBox="0 0 200 150" role="img" aria-label="Result A next to the right count, from slow particles to fast: far too many slow ones, too few medium ones"></svg></div>
+      <div class="card"><span>Result B</span><small>total is off by</small><strong id="t-b">3%</strong><svg id="shape-b" viewBox="0 0 200 150" role="img" aria-label="Result B next to the right count, from slow particles to fast: close to it everywhere"></svg></div>
       <button type="button" id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="go" d="M8 5l11 7-11 7z"/><path class="again" d="M12 5V1.8L7 6l5 4.2V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"/></svg></button>
     </div>
     <div class="under">
+      <div class="guess" id="guess" role="group" aria-label="Your guess">
+        <button type="button" data-guess="a">Trust A</button>
+        <button type="button" data-guess="b">Trust B</button>
+      </div>
       <div class="said">
-        <div data-cue="verdict"><h2 id="answer">It’s B.</h2><p>A’s mistakes cancel out.</p></div>
-        <p class="result" data-cue="worst">At its worst spot, A is <b class="no" id="w-a">38%</b> off and B <b class="yes" id="w-b">5%</b>.</p>
-        <div class="wide" data-cue="fix"><h2>A can be fixed.</h2><p>What the detector saw turns it into B.</p></div>
+        <div data-cue="verdict"><h2 id="answer">B is the better one.</h2><p>A counts too many slow particles and too few medium ones. They nearly cancel out, so its total looks fine.</p></div>
+        <p class="result" data-cue="worst">For the slowest particles, A is <b class="no" id="w-a">38%</b> off. B is never more than <b class="yes" id="w-b">5%</b> off.</p>
       </div>
     </div>
-    <p class="moral" data-cue="moral">A total is one number. A measurement is a shape.</p>
-    <p class="small" data-cue="moral">In my own work, 182 of my 205 neutrino results land within 10% of the published ones.</p>
+    <p class="moral" data-cue="moral">A good total can hide big mistakes.</p>
     <a class="next" data-cue="next" href="/hidden-planet/">
       <svg viewBox="0 0 88 58" aria-hidden="true"><rect width="88" height="58" fill="#0d1526"/><circle cx="44" cy="29" r="4.5" fill="#f5c56a"/><g fill="#dfe7f1"><circle cx="18.6" cy="23.2" r="1.9"/><circle cx="22.4" cy="18.8" r="1.9"/><circle cx="28.1" cy="15.2" r="1.9"/><circle cx="35.2" cy="12.9" r="1.9"/><circle cx="43.1" cy="12" r="1.9"/><circle cx="51" cy="12.6" r="1.9"/><circle cx="58.3" cy="14.6" r="1.9"/><circle cx="64.4" cy="17.8" r="1.9"/></g></svg>
       <span><small>Try next</small><strong>Is there a hidden planet?</strong></span>
     </a>
   </main>
   <details class="more"><summary>How it works</summary>
-    <p>The collisions here are made up, so the truth is known. A detector misses some particles and blurs the rest. Unfolding starts from a guess and corrects it, step by step, until it agrees with what the detector recorded.</p>
+    <p>The collisions here are made up, so the truth is known. A detector misses some particles and blurs the rest. Unfolding starts from a guess and corrects it, step by step, until it agrees with what the detector recorded. A is that first guess, and B is the finished result.</p>
     <p>B stays about 3% high everywhere, mostly because the beam was stronger than assumed. That moves every point together, so the shape is still right.</p>
     <p><a href="long.html">See the full graphs</a> · <a href="/research/neutrinos/">My neutrino work</a> · <a href="/papers/neutrino-unfolding.pdf">Paper (PDF)</a></p>
   </details>

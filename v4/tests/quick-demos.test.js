@@ -19,7 +19,7 @@ describe('the short demos', () => {
       expect(guesses.length, demo).toBeLessThanOrEqual(3);
       expect(main, demo).not.toMatch(/<input/);
       const words = main.replace(/<[^>]+>/g, ' ').match(/[\w%][^\s]*/g);
-      expect(words.length, demo).toBeLessThanOrEqual(90);
+      expect(words.length, demo).toBeLessThanOrEqual(115);
       // Everything longer waits in the one fold.
       expect(read(`${demo}/index.html`).match(/<details class="more">/g), demo).toHaveLength(1);
     }

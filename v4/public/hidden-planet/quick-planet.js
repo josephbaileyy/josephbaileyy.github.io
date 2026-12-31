@@ -72,6 +72,12 @@ function draw(time) {
   disc(o, 34 * px, halo);
   disc(o, 6 * px, `rgb(${NIGHT.star})`);
 
+  ctx.font = `500 ${w < 500 ? 14 : 16}px ${getComputedStyle(document.documentElement).getPropertyValue('--font')}`;
+  const named = 1 - ease([MANY[0], MANY[0] + 1], time);
+  if (named) {
+    ctx.fillStyle = `rgba(${NIGHT.star},${named})`;
+    ctx.fillText('star', o[0] + 14 * px, o[1] + 5);
+  }
   if (many > 0)
     D.candidates.forEach(({ ring, body }, i) => {
       const a = Math.min(1, Math.max(0, many * 5 - (i / 14) * 4)); // one after another
@@ -115,13 +121,16 @@ function draw(time) {
       const p = P(orbitPoint(planetAt(mix(real + spots[0][0], real, ease(SEARCH, time))), 0));
       disc(p, 21 * px, `rgba(${NIGHT.planet},${0.2 * bad})`);
       disc(p, 11 * px, `rgba(${NIGHT.planet},${bad})`);
+      ctx.fillStyle = `rgba(${NIGHT.planet},${bad})`;
+      ctx.textAlign = 'center';
+      ctx.fillText(time < SEARCH[1] ? 'planet?' : 'planet', p[0], p[1] + 36 * px);
+      ctx.textAlign = 'left';
     }
   }
   if (head && ((year > 0 && year < 6) || (year > 6 && year < 60))) disc(head, 4 * px, `rgb(${NIGHT.dot})`);
 
   ctx.fillStyle = `rgba(${NIGHT.dot},.75)`;
-  ctx.font = `500 ${w < 500 ? 14 : 16}px ${getComputedStyle(document.documentElement).getPropertyValue('--font')}`;
-  ctx.fillText(`Year ${Math.round(year)}`, 16, h - 18);
+  ctx.fillText(`Year ${Math.round(year)}, simulated`, 16, h - 18);
 }
 
 fetch('./data.json').then((r) => r.json()).then((data) => {
@@ -137,7 +146,7 @@ fetch('./data.json').then((r) => r.json()).then((data) => {
     cues: { six: 4.6, sixty: 14.8, found: 23.6, ai: 25, next: 25.5 },
     ask: { at: ASK, wait: 6 },
     guess(value) {
-      $('answer').textContent = `${value === 'unsure' ? 'Right, nobody' : 'Nobody'} can tell. 14 planets fit.`;
+      $('answer').textContent = `${value === 'unsure' ? 'Right, nobody' : 'Nobody'} can tell. The dots could mean no planet, or one of 14 possible ones.`;
     },
     draw,
     // One spot a frame, long before the search needs them, so the picture stays smooth.

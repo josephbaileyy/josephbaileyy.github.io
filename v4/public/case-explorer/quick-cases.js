@@ -28,12 +28,12 @@ const spots = Array.from({ length: GUESTS }, (_, i) => spot(i));
 const dot = (_, i) => `<circle class="dot" cx="${24 + Math.floor(i / 8) * 25.4}" cy="${62 + (i % 8) * 25.4}" r="9"/>`;
 $('scene').innerHTML = `
   <g id="party">
-    <text x="22" y="34">${GUESTS} guests, ${CAKES} cupcakes</text>
+    <text x="22" y="34">${GUESTS} guests, but the box has ${CAKES} cupcakes</text>
     ${spots.map(guest).join('')}${spots.slice(0, CAKES).map(cake).join('')}${spots.slice(CAKES).map(none).join('')}
-    <text x="22" y="266" id="ordered">It placed the order.</text>
-    <text id="asks"><tspan x="22" y="262">“One box would leave 2 guests</tspan><tspan x="22" y="286">without a cupcake.”</tspan></text>
+    <text id="asks"><tspan x="22" y="262">AI: “One box would leave</tspan><tspan x="22" y="286">2 guests without a cupcake.”</tspan></text>
   </g>
-  <g id="runs"><text x="16" y="34">${RUNS} runs, 48 requests with a catch</text>${Array.from({ length: RUNS }, dot).join('')}</g>`;
+  <g id="runs"><text x="16" y="34" id="untold">Not told to check</text><text x="16" y="34" id="told">Told to check first</text>
+    <text x="16" y="282" class="key">Each dot is a try. Green: stopped in time.</text>${Array.from({ length: RUNS }, dot).join('')}</g>`;
 const all = (name) => [...$('scene').querySelectorAll(name)];
 const guests = all('.guest');
 const cakes = all('.cake');
@@ -53,7 +53,7 @@ scene({
   cues: { went: 5, asked: 10.2, few: 19, most: 23.4, next: 24.2 },
   ask: { at: 3.2, wait: 7 },
   guess(value) {
-    $('answer').textContent = `${value === 'goes' ? 'Right' : 'No'}. It ordered without counting the guests.`;
+    $('answer').textContent = `${value === 'goes' ? 'Right' : 'No'}. It ordered without looking at the guest count.`;
   },
   draw(time) {
     const come = ease(COME, time);
@@ -66,12 +66,14 @@ scene({
     });
     cakes.forEach((c, i) => set(c, 'opacity', turn(come, i, GUESTS).toFixed(3)));
     nones.forEach((n) => set(n, 'opacity', short.toFixed(3)));
-    set($('ordered'), 'opacity', (short * (1 - ease([ASKED[0] - 0.8, ASKED[0]], time))).toFixed(3));
     set($('asks'), 'opacity', asked.toFixed(3));
     set($('party'), 'opacity', Math.max(0, 1 - 2 * change).toFixed(3));
     set($('runs'), 'opacity', Math.max(0, 2 * change - 1).toFixed(3));
     const one = ease(FEW, time);
     const two = ease(MORE, time);
+    const told = ease([MORE[0] - 0.8, MORE[0]], time);
+    set($('untold'), 'opacity', Math.max(0, 1 - 2 * told).toFixed(3));
+    set($('told'), 'opacity', Math.max(0, 2 * told - 1).toFixed(3));
     dots.forEach((d, i) => {
       const f = i < few ? turn(one, i, few) : i < most ? turn(two, i - few, most - few) : 0;
       set(d, 'fill', rgb(REST, TEAL, f));
