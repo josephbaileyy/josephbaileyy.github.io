@@ -22,7 +22,7 @@ export const newLinks = [
   [
     'maximum_likelihood',
     'relative_entropy',
-    'The most likely model is the one with the least relative entropy from the data.',
+    'The model that makes the data most likely has the least relative entropy from the data.',
   ],
   [
     'dynamic_programming',
@@ -344,7 +344,7 @@ export const lookalikes = [
   [
     'gaussian_integers',
     'gaussian_integral',
-    'Only Gauss is shared. One is the numbers a + bi, the other is the area under a bell curve.',
+    'Only Gauss is shared. One is the numbers a + bi with whole a and b, the other is the area under a bell curve.',
   ],
   [
     'schwarz_lemma',

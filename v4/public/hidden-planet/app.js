@@ -377,7 +377,7 @@ import {
       })
       .join('');
     $('result-out').textContent =
-      'Passing needs every forecast in years 65 to 130 within 0.02 AU. With six years nobody can pin the planet down, yet Gemini was sure. With sixty, it found the planet and doubted itself.';
+      'Passing needs every forecast in years 65 to 130 within 0.02 AU. With six years nobody can pin the planet down, yet Gemini, shown only this problem, guessed 60 to 80%. With sixty, it found the planet and doubted itself.';
   }
   function pct(est) {
     const lo = Math.round(Math.min(...est) * 100);

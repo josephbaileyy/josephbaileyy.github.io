@@ -12,7 +12,7 @@ export const higgsFactory = {
     image: '/img/share/higgs-factory.jpg',
     alt: 'A drawing of particles flying out from a collision, above the words: Cutting the clutter at a Higgs factory',
   },
-  lede: 'A proposed collider would make pairs of Higgs bosons, buried in extra collisions. I tested which particles to throw away.',
+  lede: 'A proposed collider would make pairs of Higgs bosons, mixed with extra collisions. I tested which particles to throw away.',
   about:
     'SLAC, June 2024 to January 2025, with Santiago Ampudia Castelazo, Tim Barklow and Prof. Ariel Schwartzman',
   links: [{ label: 'Poster (PDF)', href: '/papers/xcc-pileup-poster.pdf' }],
@@ -40,7 +40,7 @@ export const higgsFactory = {
       ],
     },
     {
-      line: 'Extra collisions bury them.',
+      line: 'Extra collisions add clutter.',
       pictures: [
         {
           src: '/img/research/higgs-alone.webp',

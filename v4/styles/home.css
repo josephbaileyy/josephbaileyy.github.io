@@ -3267,6 +3267,12 @@ footer nav {
   min-height: 100svh;
   overflow: hidden;
 }
+/* The first swipe up only opens the page, so it lands on the introduction. Without this the
+   same finger, and its glide, would scroll on past it. The next swipe scrolls as usual. */
+[data-opening],
+[data-opening] body {
+  touch-action: pan-x pinch-zoom;
+}
 @media (max-width: 640px), (min-height: 640px) {
   /* One still screen. A short, wide window can scroll to the rest of the photos. */
   [data-opening] {
