@@ -104,7 +104,7 @@ void main() {
 
 const WIDE = 512,
   TALL = 256;
-const SPREAD = 0.1; // how far one concept's ground reaches, in radians
+export const SPREAD = 0.115; // how far one concept's ground reaches, in radians
 const wave = (n, f) => Float32Array.from({ length: n }, (_, i) => f((i + 0.5) / n - 0.5));
 const EAST = wave(WIDE, (t) => Math.sin(t * 2 * Math.PI)),
   NORTH = wave(WIDE, (t) => Math.cos(t * 2 * Math.PI)),
@@ -149,8 +149,8 @@ export function terrain(marks, colors) {
   }
   return (weigh) => {
     for (const [i, mark] of marks.entries()) {
-      // Eighths are fine enough to look smooth.
-      const weight = Math.round(8 * weigh(mark)) / 8;
+      // Sixteenths are fine enough to look smooth.
+      const weight = Math.round(16 * weigh(mark)) / 16;
       if (weight === had[i]) continue;
       patch(mark, weight - had[i]);
       had[i] = weight;

@@ -264,6 +264,10 @@ function tileList(group) {
     .join('')}</ul>`;
 }
 
+// Under the course chart, the same courses as a planet.
+const conceptSpaceTile = () =>
+  `<a class="tile tile-wide" id="concept-space" href="./learning/space/"><span class="tile-picture">${tilePicture.photo('./img/home/concept-space-planet.webp')}</span><span class="tile-words"><strong>Concept Space</strong><span>The ideas from my courses, as a planet to explore.</span></span></a>`;
+
 // Projects without a tile, by name only. Each keeps its id, so older links to it still land.
 function alsoList() {
   const shown = new Set(tiles.projects.map(({ id }) => id));
@@ -471,7 +475,7 @@ export function renderHome() {
   <section id="projects" aria-labelledby="projects-heading">${sectionHeading('projects')}${tileList('projects')}${alsoList()}</section>
   ${showNow ? renderNow(escape) : ''}
   <section id="experience" aria-labelledby="experience-heading">${sectionHeading('experience')}${experienceList()}</section>
-  <section id="education" aria-labelledby="education-heading">${sectionHeading('education')}<p>${escape(education.degree)}, ${escape(education.school)}. ${escape(education.secondary)}. ${escape(education.period)}.</p><div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div>${renderCourseAtlas()}<p class="more-list">See how the ideas in them connect in <a href="./learning/space/">Concept Space</a>.</p></section>
+  <section id="education" aria-labelledby="education-heading">${sectionHeading('education')}<p>${escape(education.degree)}, ${escape(education.school)}. ${escape(education.secondary)}. ${escape(education.period)}.</p><div class="about-honors"><h3>Honors</h3><ul>${education.honors.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div>${renderCourseAtlas()}${conceptSpaceTile()}</section>
   <section id="instruments" aria-labelledby="instruments-heading">${sectionHeading('instruments')}${personalList()}</section>`;
   return `<header class="introduction" id="top">${openingScript}
     <div class="intro-copy">${typedHeading()}${lengthPicker(body)}${glancePanel}

@@ -40,11 +40,8 @@
       <button id="find" data-icon="search" aria-label="Search concepts">
         <span>Search concepts</span><kbd>/</kbd>
       </button>
-      <button data-view="index" data-icon="index" aria-label="Concept index">
-        <span>Index</span>
-      </button>
-      <button data-view="timeline" data-icon="time" aria-label="Timeline">
-        <span>Timeline</span>
+      <button data-view="timeline" data-icon="book" aria-label="Courses">
+        <span>Courses</span>
       </button>
       <button id="help" data-icon="help" aria-label="Guide" title="Guide"></button>
     </header>
@@ -53,14 +50,10 @@
         <canvas
           id="chart"
           tabindex="0"
-          aria-label="3D concept graph. Drag or use arrow keys to rotate. Use plus and minus to zoom. Search or open the index to select a concept by name."
+          aria-label="3D concept graph. Drag or use arrow keys to rotate. Use plus and minus to zoom. Search to open a concept or a subject by name."
         ></canvas>
         <div id="totals" role="status">Loading record…</div>
-        <div class="modes" role="group" aria-label="Graph layout">
-          <button id="globe" aria-pressed="true">Globe</button>
-          <button id="space" aria-pressed="false">Space</button>
-        </div>
-        <button id="play">Path game</button>
+        <button id="play">Play a game</button>
         <div id="growth" hidden>
           <div class="when">
             <h2></h2>
@@ -78,7 +71,7 @@
         </div>
         <output id="hint"></output>
         <div class="bottom">
-          <button id="key" aria-label="How to read the graph"></button>
+          <button id="watch" data-icon="play">Watch it grow</button>
           <div class="zoom">
             <button data-icon="minus" id="less" aria-label="Zoom out"></button>
             <button data-icon="plus" id="more" aria-label="Zoom in"></button>
@@ -87,7 +80,7 @@
         </div>
       </section>
       <aside id="detail" aria-label="Concept details" hidden></aside>
-      <aside id="game" aria-label="Path game" hidden></aside>
+      <aside id="game" aria-label="Where does it live?" hidden></aside>
     </main>
     <dialog aria-labelledby="dialogTitle">
       <div class="dhead">

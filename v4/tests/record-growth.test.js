@@ -53,6 +53,16 @@ describe('concept growth', () => {
       expect(plan.seen.get(earlier) <= plan.seen.get(later)).toBe(true);
     }
   });
+  it('squeezes the same story into the opening', () => {
+    const brief = planGrowth(nodes, 10);
+    expect(brief.settle).toBe(10);
+    expect(brief.trace).toBe(null);
+    expect(brief.beats.map((b) => b.q)).toEqual(plan.beats.map((b) => b.q));
+    for (const [id, b] of brief.born) {
+      expect(b.at > 0 && b.at < 10).toBe(true);
+      expect(b.from).toBe(plan.born.get(id).from);
+    }
+  });
   it('cuts a line at a share of its length', () => {
     const path = [
       { x: 0, y: 0 },

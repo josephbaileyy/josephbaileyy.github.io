@@ -59,18 +59,6 @@ function chronology(when) {
     (s) => ({ Winter: '01', Spring: '04', Summer: '06', Autumn: '09' })[s],
   );
 }
-export function pathBetween(nodes, start, end) {
-  const parents = new Map([[start, null]]);
-  for (const id of parents.keys()) {
-    if (id === end) {
-      const route = [];
-      for (let k = id; k; k = parents.get(k)) route.push(k);
-      return route.reverse();
-    }
-    for (const next of nodes.get(id).edges.keys()) if (!parents.has(next)) parents.set(next, id);
-  }
-  return [];
-}
 export function matches(n, q) {
   const norm = (s) =>
     s

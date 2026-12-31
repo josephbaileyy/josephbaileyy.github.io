@@ -1,14 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
-import { indexRecord, matches, pathBetween } from '../js/concept-space/record.js';
+import { indexRecord, matches } from '../js/concept-space/record.js';
 import {
-  embed,
   evidence,
-  project,
   homeCamera,
   resolveDetail,
   placeLabels,
 } from '../js/concept-space/constellation.js';
+import { arrange, disk, hemisphere } from '../js/concept-space/globe.js';
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
 const data = read('../public/learning/data/record.public.json'),
   legacy = read('./fixtures/archived-concepts.json');
@@ -40,8 +39,7 @@ describe('public knowledge record', () => {
       expect(text.length).toBeLessThanOrEqual(150);
     }
   });
-  it('finds shortest reviewed paths in either direction without changing the statement', () => {
-    expect(pathBetween(nodes, other, start)).toEqual([other, start]);
+  it('keeps the direction of a reviewed link and finds a concept by its other names', () => {
     expect(nodes.get(other).edges.get(start)[0].source).toBe(start);
     expect(matches(nodes.get(start), 'Fourier integral')).toBe(true);
     expect(matches(nodes.get(start), 'physics330')).toBe(true);
@@ -69,8 +67,8 @@ describe('public knowledge record', () => {
     expect(matches(n, 'music181')).toBe(true);
     expect(n.entries).toEqual([]);
     expect(n.together.size).toBe(0);
-    expect(pathBetween(indexed.nodes, start, other)).toEqual([]);
-    expect(embed(indexed.nodes)).toEqual(embed(indexRecord({ ...data, links: [] }).nodes));
+    const bare = indexRecord({ ...data, links: [], entries: [], offerings: [] });
+    expect(arrange(indexed.nodes)).toEqual(arrange(bare.nodes));
   });
   it('keeps co-use distinct, supports isolated topics and rejects proposed relations', () => {
     const fixture = {
@@ -81,44 +79,33 @@ describe('public knowledge record', () => {
     };
     const index = indexRecord(fixture).nodes;
     expect(index.get(start).together.has(other)).toBe(true);
-    expect(pathBetween(index, start, other)).toEqual([]);
-    expect(embed(index).get('concept:group').color).toBe('#b8c5d6');
+    expect(index.get(start).edges.size).toBe(0);
     expect(() =>
       indexRecord({ ...fixture, links: [{ ...data.links[0], status: 'proposed' }] }),
     ).toThrow();
   });
-  it('derives positions and color from links alone and preserves them on rotation', () => {
-    const points = embed(nodes);
+  it('derives positions from links and courses, not from order or subject', () => {
+    const points = arrange(nodes);
     const changed = new Map(
-      [...nodes]
-        .reverse()
-        .map(([k, v]) => [k, { ...v, domain: 'new subject', courses: [], entries: [] }]),
+      [...nodes].reverse().map(([k, v]) => [k, { ...v, domain: 'new subject', courses: [] }]),
     );
-    expect(embed(changed)).toEqual(points);
+    expect(arrange(changed)).toEqual(points);
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
     const mean = (arr) => arr.reduce((sum, n) => sum + n, 0) / arr.length;
     const all = [...points.values()];
     const linked = data.links.map((e) => dist(points.get(e.source), points.get(e.target)));
     expect(mean(linked)).toBeLessThan(mean(all.map((p, i) => dist(p, all[(i + 73) % all.length]))));
-    const camera = homeCamera();
     for (const [w, h] of [
       [390, 490],
       [1120, 720],
     ]) {
-      const before = project(points, w, h, camera);
-      const after = project(points, w, h, { ...camera, yaw: 0.8 });
-      for (const p of before) {
-        expect(Number.isFinite(p.x + p.y + p.z)).toBe(true);
-        expect(after.find((q) => q.id === p.id).color).toBe(p.color);
-      }
-      expect(after[0].id).not.toBe(before[0].id);
-      const labelPoints = before.map((p) => ({
+      const shown = hemisphere(points, disk(w, h, homeCamera())).map((p) => ({
         ...p,
         priority: 1,
         radius: 4,
         name: nodes.get(p.id).name,
       }));
-      const labels = placeLabels(labelPoints, w, h, (s) => s.length * 8, 1);
+      const labels = placeLabels(shown, w, h, (s) => s.length * 8, 1);
       expect(labels.length).toBeGreaterThan(0);
       for (const [i, a] of labels.entries())
         for (const b of labels.slice(i + 1)) {
