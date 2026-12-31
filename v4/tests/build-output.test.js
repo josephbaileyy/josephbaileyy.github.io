@@ -126,6 +126,7 @@ describe('v4 production output', () => {
     ].forEach((asset) => expect(files, asset).toContain(asset));
 
     expect(files.filter((file) => file.startsWith('learning/')).sort()).toEqual([
+      'learning/data/places.json',
       'learning/data/record.public.json',
       'learning/index.html',
       'learning/space/atlas.html',
