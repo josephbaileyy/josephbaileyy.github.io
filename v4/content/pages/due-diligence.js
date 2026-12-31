@@ -36,7 +36,7 @@ export const dueDiligence = {
   },
   facts: [
     ['48', 'everyday requests'],
-    ['3', 'AI models'],
+    ['3 AI models', 'Claude Haiku, Claude Sonnet and Gemini'],
     ['864', 'test runs'],
   ],
   scenes: [

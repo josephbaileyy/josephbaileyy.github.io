@@ -81,7 +81,7 @@ function shown({ src, size, alt, svg, bars }) {
 }
 
 function picture(item) {
-  const { caption, labels = [], href, action } = item;
+  const { caption, labels = [], href, action, film } = item;
   const words = labels
     .map(
       ([text, x, y, side]) =>
@@ -91,7 +91,8 @@ function picture(item) {
   const more = href
     ? ` <a href="${escape(href)}" target="_blank" rel="noopener noreferrer">${escape(action)}</a>`
     : '';
-  return `<figure><div class="project-picture">${shown(item)}${words}</div><figcaption>${escape(caption)}${more}</figcaption></figure>`;
+  const moving = film ? ` data-film="${film[0]}" data-from="${film[1]}"` : '';
+  return `<figure${moving}><div class="project-picture">${shown(item)}${words}</div><figcaption>${escape(caption)}${more}</figcaption></figure>`;
 }
 
 function scene({ line, pictures }) {
@@ -121,16 +122,14 @@ function links(items) {
     .join('')}</ul>`;
 }
 
-// The page after this one, so the end of a page isn't a dead end.
+// The page after this one, so the end of a page isn't a dead end. A page can name its own
+// (`next`), when something else on the site suits its visitors better.
 function next(page) {
   const [group] = page.path.split('/');
   const at = projectPages.indexOf(page);
   const following = projectPages[(at + 1) % projectPages.length];
-  return `<nav class="project-next" aria-label="More work">${
-    following === page
-      ? ''
-      : `<a href="/${following.path}/"><small>Next</small>${escape(following.title)} <span aria-hidden="true">→</span></a>`
-  }<a href="/#${group}">All ${groups[group].toLowerCase()}</a></nav>`;
+  const { href, title } = page.next ?? { href: `/${following.path}/`, title: following.title };
+  return `<nav class="project-next" aria-label="More work"><a href="${href}"><small>Next</small>${escape(title)} <span aria-hidden="true">→</span></a><a href="/#${group}">All ${groups[group].toLowerCase()}</a></nav>`;
 }
 
 export function renderProjectPage(path) {

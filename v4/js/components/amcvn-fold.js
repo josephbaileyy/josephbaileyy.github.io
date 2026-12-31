@@ -11,17 +11,15 @@
 //   2. every image slides smoothly into its place in one cycle;
 //   3. the means are drawn one by one from left to right;
 //   4. the fit line is drawn from left to right, and its shading runs down to the axis.
-//   5. a circle opens on the finished curve onto the star itself, in 3D, which stays and
-//      keeps moving (amcvn-finale.js).
+// It ends on the finished curve. The stars themselves move in the page's first picture below.
 // A button in the corner then plays it again (figure-turns.js, which also keeps it from
 // playing at the same time as the X17 card). Nothing fades. The drop shadows on the fit and means are left off while the
 // figure moves, since redrawing them every frame makes phones stutter, and come
-// back at the end, when the figure is exactly the still one, before the circle opens.
+// back at the end, when the figure is exactly the still one.
 //
 // Without JavaScript or with reduced motion, the still figure is all there is.
 
 import { INTRO, createIntro, glide, loadFrames } from './amcvn-frame.js';
-import { FINALE, createFinale, loadFinale } from './amcvn-finale.js';
 import { mountFigureTurn } from './figure-turns.js';
 
 const PATIENCE = 3000; // ms to wait for the opening's pictures once the card is in view
@@ -36,7 +34,6 @@ const FOLD_START = HOLD;
 const DRAW_START = FOLD_START + FOLD + PAUSE;
 const LINE_START = DRAW_START + DRAW + BEAT;
 const SHADE_START = LINE_START + LINE + BEAT;
-const REST = 700; // ms on the finished curve before the circle opens
 const END = SHADE_START + SHADE;
 const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2);
 const clamp = (u) => Math.max(0, Math.min(1, u));
@@ -204,9 +201,6 @@ export function mountAmcvnFold(root) {
   let opening = false; // true while the pictures are up
   let pictures = false; // true once they have loaded
   let used = false; // true once it has played
-  let film = null; // the 3D view's film, once it has loaded
-  let finale = null; // the 3D view, while it is there
-  let folded = false; // true once the curve is finished and the 3D view has its turn
 
   const open = () => {
     opening = true;
@@ -220,15 +214,6 @@ export function mountAmcvnFold(root) {
     closeOpening();
     finish(figure);
   };
-  const prepareFinale = () => {
-    if (finale || !film) return;
-    finale = createFinale(svg, figure.group('fit').querySelector('polyline'), film);
-  };
-  const closeFinale = () => {
-    finale?.destroy();
-    finale = null;
-    folded = false;
-  };
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 
   let arrive;
@@ -239,7 +224,6 @@ export function mountAmcvnFold(root) {
     // The card shows the opening's dark frame until its pictures are in, so someone who
     // jumps straight to it sees the opening too.
     reset() {
-      closeFinale();
       start(figure);
       if (used ? pictures : !saveData) open();
     },
@@ -253,7 +237,6 @@ export function mountAmcvnFold(root) {
     begin() {
       used = true;
       if (!pictures) closeOpening();
-      prepareFinale();
       return opening ? -INTRO : 0;
     },
     frame(ms) {
@@ -262,26 +245,13 @@ export function mountAmcvnFold(root) {
         return;
       }
       closeOpening();
-      if (ms < END) {
-        prepareFinale();
-        frame(figure, ms);
-        return;
-      }
-      if (!folded) settle();
-      folded = true;
-      finale?.frame(Math.max(0, ms - END - REST));
+      if (ms < END) frame(figure, ms);
+      else settle();
     },
-    // It ends on the 3D view; without one, or once motion is turned off, on the curve.
-    finish() {
-      if (!folded) settle();
-      if (finale && folded && !reduce?.matches) finale.live();
-      else closeFinale();
-    },
+    finish: settle,
     // On another card's turn it shows the finished light curve, as the other cards do.
     wait: settle,
-    get end() {
-      return finale ? END + REST + FINALE : END;
-    },
+    end: END,
   });
 
   // Fetch the opening's pictures when the card is a screen or so away.
@@ -296,11 +266,6 @@ export function mountAmcvnFold(root) {
         })
         .catch(() => {})
         .finally(arrive);
-      loadFinale()
-        .then((loadedFilm) => {
-          film = loadedFilm;
-        })
-        .catch(() => {});
     },
     { rootMargin: '100% 0px' },
   );

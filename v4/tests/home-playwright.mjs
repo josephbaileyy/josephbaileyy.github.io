@@ -173,8 +173,8 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({ path: `${shotsDir}/race-320.png`, fullPage: true });
 
-  await page.goto(new URL('#systems-security', baseUrl).href);
-  assert.equal(await page.locator('#systems-security').isVisible(), true);
+  await page.goto(new URL('#lol-match-prediction', baseUrl).href);
+  assert.equal(await page.locator('#lol-match-prediction').isVisible(), true);
   await page.goto(new URL('#experience', baseUrl).href);
   assert.equal(new URL(page.url()).pathname, '/');
   assert.equal(await page.locator('#experience article').count(), 2);
