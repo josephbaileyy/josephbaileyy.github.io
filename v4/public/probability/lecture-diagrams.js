@@ -82,7 +82,7 @@ const diagrams={
 `)+String.raw`\begin{center}\small Added schematic on uniform $(0,1]$: row $k$ partitions the space into $((j-1)/k,j/k]$. Each active interval has probability $1/k$; a complete row visits each outcome once.\end{center}`
  },
  'product-slices':{
-  html:figure('lecture-product-slices','A fixed vertical slice through disjoint rectangles','Three rectangles occupy disjoint vertical bands. A red line at one fixed x crosses each rectangle. On the right, the three resulting disjoint y intervals are shown on a common vertical axis.',`
+  html:figure('lecture-product-slices','A fixed vertical slice through disjoint rectangles','Three rectangles occupy disjoint horizontal bands. A red line at one fixed x crosses each rectangle. On the right, the three resulting disjoint y intervals are shown on a common vertical axis.',`
    <g fill="#233b2d" text-anchor="middle"><text x="175" y="18">disjoint rectangles</text><text x="380" y="18">section at this x</text></g>
    <g fill="#e2ebf2" stroke="#1b4f7a" stroke-width="1.3">
     <rect x="70" y="42" width="140" height="32"/><rect x="120" y="96" width="140" height="27"/><rect x="85" y="145" width="105" height="23"/>

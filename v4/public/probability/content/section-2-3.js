@@ -29,7 +29,7 @@ proof:r`Right continuity makes the supremum over $\mathbb R$ equal to that over 
 after:r`The source records the sharper Dvoretzky–Kiefer–Wolfowitz bound $\mathbf P(D_n>\epsilon)\le2e^{-2n\epsilon^2}$ as an additional result without proof. The theorem itself requires no continuity of $F_X$.`},
 {n:'2.3.7',type:'Example',title:'Renewal times and their inverse count',page:89,deps:['2.3.3'],
 statement:r`For i.i.d. positive finite waiting times $\tau_i$, let $T_0=0$, $T_n=\sum_{k=1}^n\tau_k$ and $$N_t=\sup\{n\ge0:T_n\le t\}.$$ Interpret $T_n$ as the time of arrival n and $N_t$ as the number of arrivals by time t.`,
-plain:r`The arrival-time curve and counting curve are inverses in a discrete sense: T at the current count is below t, while the next arrival is above it.`,visual:'lln-renewal',caption:'Move time t and inspect the two neighboring arrival times that trap it.',
+plain:r`The arrival-time curve and counting curve are inverses in a discrete sense: T at the current count is at or below t, while the next arrival is above it.`,visual:'lln-renewal',caption:'Move time t and inspect the two neighboring arrival times that trap it.',
 after:r`The strong law gives $T_n/n\to\mathbf E\tau_1>0$, possibly infinity, so $T_n\to\infty$ and $N_t$ is finite almost surely for each finite t.`},
 {n:'2.3.8',type:'Exercise',title:'Invert the strong law to get the renewal rate',page:89,deps:['2.3.3','2.3.7'],
 statement:r`In 2.3.7: (a) prove $T_n/n\to\mathbf E\tau_1$ a.s. and deduce $N_t/t\to1/\mathbf E\tau_1$ a.s., with $1/\infty=0$; (b) prove the same conclusion with limit $1/\mathbf E\tau_2$ if the positive finite first waiting time has a different law from the i.i.d. later waiting times.`,
