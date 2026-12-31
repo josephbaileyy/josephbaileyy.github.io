@@ -2,7 +2,8 @@ import '../../styles/record.css';
 import { indexRecord, matches, pathBetween } from './record.js';
 import { createMap, embed, evidence } from './constellation.js';
 import { quarterName, verb } from './growth.js';
-import { SUBJECTS, subjectOf } from './subjects.js';
+import { SUBJECTS, landKey, subjectOf } from './subjects.js';
+import { works } from './works.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) =>
@@ -35,6 +36,7 @@ const download = snapshot
   ? URL.createObjectURL(new Blob([snapshot.textContent], { type: 'application/json' }))
   : '../data/record.public.json';
 const portfolio = snapshot ? 'https://josephrbailey.com' : '';
+const assets = snapshot?.dataset.assets;
 const dialog = $('dialog'),
   detail = $('#detail'),
   host = $('#chart');
@@ -66,6 +68,7 @@ let nodes,
   map,
   sorted,
   id,
+  land = null,
   game,
   route = [];
 const context = (n) =>
@@ -144,6 +147,88 @@ function explain(e) {
     '</small></section>'
   );
 }
+// One land: how much is on it, what came out of it, and the courses it came from.
+const shortTitle = (title) =>
+  courseTitle(title.replace(/^(Physics|CS|Math) \d+\w*: /i, '')).replace(
+    /^writing & rhetoric \d: /i,
+    '',
+  );
+function landView(g) {
+  const subject = SUBJECTS[g],
+    members = new Set(sorted.filter((n) => subjectOf(n) === g).map((n) => n.id));
+  const name = subject.name.replace('\n', ' ');
+  // The projects that used the most of its ideas, three at most.
+  const shared = ({ entry, concept }) =>
+    (entries.find((e) => e.id === entry)?.concepts ?? ['concept:' + concept]).filter((k) =>
+      members.has(k),
+    ).length;
+  const made = works
+    .filter(shared)
+    .sort((a, b) => shared(b) - shared(a))
+    .slice(0, 3);
+  const courses = [...offerings.values()]
+    .filter((o) => o.source !== 'research')
+    .map((o) => [o, [...o.members].filter((k) => members.has(k)).length])
+    .filter(([, count]) => count > 2)
+    .sort((a, b) => b[1] - a[1]);
+  detail.hidden = false;
+  detail.className = 'land';
+  detail.innerHTML =
+    '<div class="top"><h1 tabindex="-1"><i style="--c:' +
+    subject.color +
+    '"></i>' +
+    name +
+    '</h1><span>' +
+    members.size +
+    ' ideas</span><button id="dismiss" aria-label="Back to the whole planet">' +
+    icon('close') +
+    '</button></div>' +
+    (made.length
+      ? '<ul class="works">' +
+        made
+          .map(
+            (w) =>
+              '<li><a href="' +
+              (portfolio || '../..') +
+              w.href +
+              '"><i style="background-image:url(' +
+              (assets ?? '../../img/') +
+              w.picture +
+              ');background-position-x:' +
+              (w.across ?? 50) +
+              '%"' +
+              (w.picture.startsWith('share/') ? ' class="card"' : '') +
+              '></i><span>' +
+              esc(w.title) +
+              '</span></a></li>',
+          )
+          .join('') +
+        '</ul>'
+      : '') +
+    '<div class="learned">' +
+    courses
+      .slice(0, 4)
+      .map(
+        ([o]) =>
+          '<button class="row" data-course="' +
+          o.key +
+          '"><span>' +
+          esc(shortTitle(o.title)) +
+          '</span><small>' +
+          esc(o.code) +
+          '</small></button>',
+      )
+      .join('') +
+    '</div>';
+  detail.scrollTop = 0;
+  $('#dismiss').onclick = () => go(null);
+  const phone = host.clientWidth <= 800;
+  map.land(g, members, {
+    x: phone ? 0 : -Math.min(190, host.clientWidth * 0.12),
+    y: phone ? -host.clientHeight * 0.2 : 0,
+  });
+  document.title = name + ' · Concept Space';
+}
 function courseTitle(title) {
   if (title !== title.toUpperCase()) return title;
   return title.toLowerCase().replace(/\b[a-z]+\b/g, (word, i) => {
@@ -175,11 +260,8 @@ const sources = {
 };
 function quarters() {
   open(
-    'Timeline',
-    '<div class="switch"><strong>Quarters</strong><button data-view="work">Recorded work</button>' +
-      '<button class="action" data-view="grow">' +
-      icon('play') +
-      'Watch it grow</button></div>' +
+    'Courses',
+    '<div class="switch"><strong>Quarters</strong><button data-view="work">Recorded work</button></div>' +
       '<input id="courseSearch" type="search" aria-label="Filter courses" placeholder="Course, quarter or concept"><div id="courseList"></div>',
   );
   const filter = $('#courseSearch');
@@ -295,12 +377,12 @@ function courseView(key) {
     rows.join('');
   detail.scrollTop = 0;
   $('#dismiss').onclick = () => go(null);
-  $('#key').classList.remove('reading');
   highlightMap(null, [], members);
   document.title = name + ' · Concept Space';
   return true;
 }
 function highlightMap(key, trail, members = null) {
+  detail.classList.remove('land');
   const point = map.set(key, trail, members);
   detail.classList.toggle('left', Boolean(point && point.x > host.clientWidth / 2));
   detail.classList.toggle('above', Boolean(point && point.y > host.clientHeight / 2));
@@ -388,7 +470,7 @@ function renderDetail() {
           n.courses.map((c) => esc(c.toUpperCase().replace(/^(\D+)(\d)/, '$1 $2'))).join(' · ') +
           '</p></section>'
         : '');
-  $('#dismiss').onclick = () => go(null);
+  $('#dismiss').onclick = () => (land === null ? go(null) : go(null, null, null, false, land));
   if ($('#route')) $('#route').onclick = () => search(true);
   if (snapshot) $('#copy').hidden = true;
   else
@@ -411,9 +493,10 @@ function renderDetail() {
 function guide() {
   open(
     'Reading the map',
-    '<p>Each dot is a concept. The more of my work it comes up in, the bigger the dot.</p>' +
+    '<p>Pick a land to see what I made and learned there. Pick a dot to see one idea.</p>' +
+      '<p>The more of my work an idea comes up in, the bigger its dot.</p>' +
       '<p>Color is the subject. Each stretch of land is a place where ideas from one subject hold together.</p>' +
-      '<p>A ring is a concept I studied but haven’t used in a project or exercise. A bigger filled dot is one I have used. The smallest dots are topics from my courses.' +
+      '<p>A ring is an idea I studied but haven’t used in a project or exercise. A bigger filled dot is one I have used. The smallest dots are topics from my courses.' +
       (sorted.some((n) => evidence(n).independent)
         ? ' An extra ring means I showed it on my own.</p>'
         : '</p>') +
@@ -451,8 +534,25 @@ function search(path = false) {
             )
             .join('')
         : '';
+    // Subjects come first, so typing "physics" offers the land and not only its ideas.
+    const lands = path
+      ? ''
+      : SUBJECTS.map((s, i) => [s, i])
+          .filter(([s]) => s.name.replace('\n', ' ').toLowerCase().includes(exact))
+          .map(
+            ([s, i]) =>
+              '<button class="row" data-land="' +
+              i +
+              '"><i style="--c:' +
+              s.color +
+              '"></i><span>' +
+              esc(s.name.replace('\n', ' ')) +
+              '</span><small>Subject</small></button>',
+          )
+          .join('');
     $('#results').innerHTML =
-      courses +
+      lands +
+        courses +
         list
           .slice(0, 40)
           .map((n) => row(n, context(n), path ? 'to' : 'id'))
@@ -478,14 +578,10 @@ function showPath(to) {
     );
 }
 function browse(view) {
-  if (view === 'grow') {
-    dialog.close();
-    return watch();
-  }
   if (view === 'timeline' && offerings.size) return quarters();
   const timeline = view !== 'index';
   open(
-    timeline ? 'Timeline' : 'Concept index',
+    timeline ? 'Courses' : 'Concept index',
     (timeline && offerings.size
       ? '<div class="switch"><button data-view="timeline">Quarters</button><strong>Recorded work</strong></div>'
       : '') +
@@ -533,7 +629,8 @@ function play(on) {
   id = selection = null;
   route = [];
   detail.hidden = true;
-  $('#globe').click();
+  land = null;
+  map.set(null);
   document.title = 'Path game · Concept Space · Joseph Bailey';
   loading ??= import('./game.js').then(({ createGame }) =>
     createGame({ nodes, map, dot, icon, relation, open, leave: () => go(null) }),
@@ -555,8 +652,10 @@ function render() {
   selection = params.get('course');
   if (!id && selection && courseView(selection)) return;
   selection = null;
+  const place = SUBJECTS.findIndex((s) => landKey(s) === params.get('land'));
+  if (!id && place >= 0) return landView((land = place));
+  if (!id) land = null;
   renderDetail();
-  $('#key').classList.toggle('reading', Boolean(id));
   highlightMap(id, route);
   document.title = id
     ? nodes.get(id).name + ' · Concept Space · Joseph Bailey'
@@ -567,13 +666,14 @@ function render() {
     open('No reviewed path', '<p>This path is unavailable.</p>');
   else if (['index', 'timeline'].includes(params.get('view'))) browse(params.get('view'));
 }
-function go(key, to = null, course = null, playing = false) {
+function go(key, to = null, course = null, playing = false, place = null) {
   dialog.close();
   const params = new URLSearchParams();
   if (course) params.set('course', course);
   if (key) params.set('c', key.slice(8));
   if (to) params.set('to', to.slice(8));
   if (playing) params.set('play', '1');
+  if (place !== null) params.set('land', landKey(SUBJECTS[place]));
   // Standalone files can have opaque origins, which restrict pushState.
   if (snapshot) {
     if (location.hash.slice(1) !== params.toString()) {
@@ -584,10 +684,13 @@ function go(key, to = null, course = null, playing = false) {
   restoreView();
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-course],[data-view],[data-id],[data-link],[data-to]');
+  const b = e.target.closest(
+    '[data-course],[data-view],[data-id],[data-link],[data-to],[data-land]',
+  );
   if (!b || !nodes) return;
   const d = b.dataset;
   if (d.course) go(null, null, d.course);
+  if (d.land) go(null, null, null, false, Number(d.land));
   if (d.id) go(d.id);
   if (d.view) browse(d.view);
   if (d.link) showLink(d.link);
@@ -598,10 +701,11 @@ function restoreView() {
   dialog.close();
   render();
   if (!document.body.classList.contains('playing'))
-    (id || selection ? $('#detail h1') : host).focus({ preventScroll: true });
+    (id || selection || land !== null ? $('#detail h1') : host).focus({ preventScroll: true });
 }
 window.addEventListener(snapshot ? 'hashchange' : 'popstate', restoreView);
-$('#help').onclick = $('#key').onclick = guide;
+$('#help').onclick = guide;
+$('#watch').onclick = () => nodes && watch();
 $('#close').onclick = () => dialog.close();
 // A press that starts and ends outside the window closes it.
 const outside = (e) => {
@@ -624,14 +728,16 @@ document.onkeydown = (e) => {
   }
   if (e.key === 'Escape') {
     if (!$('#growth').hidden) $('#leave').click();
-    else if (id || selection || document.body.classList.contains('playing')) go(null);
+    else if (id && land !== null) go(null, null, null, false, land);
+    else if (id || selection || land !== null || document.body.classList.contains('playing'))
+      go(null);
   }
 };
 // Replay the record quarter by quarter, with one plain line about what each builds on.
 // On a first visit it plays by itself and any touch, click, scroll or key ends it. From
 // the timeline it comes with pause and a slider.
 function watch(auto = false) {
-  if (id || selection) {
+  if (id || selection || land !== null) {
     // A standalone file clears the selection a moment later, through its hash.
     if (snapshot) window.addEventListener('hashchange', () => watch(), { once: true });
     go(null);
@@ -652,10 +758,15 @@ function watch(auto = false) {
     if (shown === (tracing ? 'trace' : i)) return;
     shown = tracing ? 'trace' : i;
     const { q, pair, fine } = beats[i];
-    $('.when h2').textContent = tracing ? nodes.get(trace.id).name : quarterName(q);
+    const named = quarterName(q);
+    $('.when h2').textContent = tracing
+      ? nodes.get(trace.id).name
+      : auto
+        ? named.split(' ')[1]
+        : named;
     $('.when .line').innerHTML = tracing
       ? 'rests on ' + (trace.depth.size - 1) + ' other ideas, back to ' + trace.name
-      : pair
+      : pair && !auto
         ? name(pair[0]) +
           ' ' +
           verb(nodes.get(pair[0]).edges.get(pair[1])[0], pair[0]) +
@@ -684,11 +795,10 @@ function watch(auto = false) {
       $('main').classList.remove('growing');
       if (panel.contains(document.activeElement)) host.focus({ preventScroll: true });
     },
+    auto ? 10 : 0,
   );
   if (!replay) return;
   const { beats, trace, total } = replay.plan;
-  for (const button of document.querySelectorAll('.modes button'))
-    button.setAttribute('aria-pressed', String(button.id === 'globe'));
   when.max = total;
   // A tick for each quarter, and the year under the first one that falls in it.
   let year = null;
@@ -705,6 +815,9 @@ function watch(auto = false) {
   $('main').classList.add('growing');
   $('#leave').innerHTML = auto ? 'Skip' : icon('close');
   $('#leave').ariaLabel = auto ? 'Skip to the full map' : 'Back to the full map';
+  $('.when .scope').textContent = auto
+    ? 'Autumn 2026 is recorded in finer detail'
+    : 'Recorded in finer detail than earlier quarters';
   if (auto) for (const s of signals) document.addEventListener(s, interrupt, true);
   playing(true);
   pause.onclick = () => {
@@ -726,10 +839,9 @@ function watch(auto = false) {
   if (!auto) pause.focus({ preventScroll: true });
 }
 // Play it once for someone who opens the map itself, not a link to something in it.
-// It waits a moment, so the whole globe is seen before it starts over from nothing.
 function welcome() {
   const params = new URLSearchParams(snapshot ? location.hash.slice(1) : location.search);
-  if (['c', 'to', 'course', 'view', 'play'].some((k) => params.has(k))) return;
+  if (['c', 'to', 'course', 'view', 'play', 'land'].some((k) => params.has(k))) return;
   if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true) return;
   const key = 'concept-space-grown';
   try {
@@ -747,7 +859,7 @@ function welcome() {
   const wait = setTimeout(() => {
     cancel();
     watch(true);
-  }, 1400);
+  }, 0);
   for (const s of signals) document.addEventListener(s, cancel, true);
 }
 async function start() {
@@ -760,21 +872,10 @@ async function start() {
     (a, b) => b.entries.length - a.entries.length || a.name.localeCompare(b.name),
   );
   points = embed(nodes);
-  const documented = sorted.filter((n) => n.entries.length).length;
   $('#totals').textContent =
     (snapshot ? 'Local preview · ' : '') +
     nodes.size +
-    ' concepts from my courses and projects · ' +
-    data.links.length +
-    ' links';
-  $('#key').innerHTML =
-    '<span class="overviewKey"><span class="spectrum"></span>Same color, same subject' +
-    (documented
-      ? '<span class="sizes">•••</span>Bigger, more work<span class="ring"></span>Ring, studied but not used'
-      : '') +
-    '</span><span class="focusKey"><i></i>Direct link' +
-    (documented ? '<i></i>Same work' : '') +
-    '</span>';
+    ' ideas from my courses and projects. Pick a land.';
   // The map colors by subject, not by place.
   for (const [k, p] of points) p.color = SUBJECTS[subjectOf(nodes.get(k))].color;
   map = createMap(
@@ -783,7 +884,9 @@ async function start() {
     points,
     (k) => {
       if (document.body.classList.contains('playing')) return game?.pick(k);
-      if (k || id || selection) go(k);
+      // Letting go of an idea steps back to the land it was opened from.
+      if (!k && id && land !== null) go(null, null, null, false, land);
+      else if (k || id || selection || land !== null) go(k);
     },
     (k) => {
       $('#hint').textContent = Array.isArray(k)
@@ -812,14 +915,10 @@ async function start() {
         b: box.bottom - map.top,
       };
     },
+    (g) => {
+      if (!document.body.classList.contains('playing')) go(null, null, null, false, g);
+    },
   );
-  for (const layout of ['globe', 'space']) {
-    $('#' + layout).onclick = () => {
-      map.mode(layout === 'globe');
-      for (const button of document.querySelectorAll('.modes button'))
-        button.setAttribute('aria-pressed', String(button.id === layout));
-    };
-  }
   $('#more').onclick = () => map.scale(1.35);
   $('#less').onclick = () => map.scale(1 / 1.35);
   $('#fit').onclick = () => map.home();

@@ -16,10 +16,12 @@ import {
   bow,
   lens,
   horizon,
+  grab,
+  toMiddle,
 } from './globe.js';
 import { GROUND, firmness, subjectOf } from './subjects.js';
 import { createPlanet, terrain } from './planet.js';
-import { bead, places, writePlace } from './marks.js';
+import { SHORE, bead, places, writePlace } from './marks.js';
 import { planGrowth, flight, beatAt, quarterOf, edgeKey, partial, glow, smooth } from './growth.js';
 // The embedding depends only on the undirected, reviewed graph. Positions
 // are a view: never written to the ledger, inferred from evidence or courses.
@@ -252,7 +254,22 @@ const LIGHT = (() => {
   return v.map((x) => x / d);
 })();
 
-export function createMap(canvas, nodes, points, select, describe, explain, locate, panel) {
+// A turn takes this many radians a second, so once around is about a minute and a half.
+const DRIFT = 0.07;
+// Closer than this, the map is for ideas. Further out it is for whole lands.
+const CLOSE = 1.6;
+
+export function createMap(
+  canvas,
+  nodes,
+  points,
+  select,
+  describe,
+  explain,
+  locate,
+  panel,
+  visit = () => {},
+) {
   const ctx = canvas.getContext('2d');
   const edges = [];
   const metrics = new Map();
@@ -287,11 +304,8 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     [...globe].map(([id, p]) => ({ id, x: p.x, y: p.y, z: p.z, group: groups.get(id) })),
     GROUND,
   );
-  const names3d = places(
-    raise(({ id }) => soil.get(id)),
-    globe,
-    nodes,
-  );
+  const field = raise(({ id }) => soil.get(id));
+  const names3d = places(field, globe, nodes);
   const under = canvas.cloneNode();
   for (const name of ['id', 'tabindex', 'aria-label']) under.removeAttribute(name);
   under.setAttribute('aria-hidden', 'true');
@@ -310,6 +324,8 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     view = globe,
     lines = [],
     link = null;
+  let lastLand = 0,
+    tapped = null;
   let camera = homeCamera(),
     hover = null,
     focus = null,
@@ -325,10 +341,99 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     // The last moment of a replay cut short, fading out over the full map.
     parting = null,
     // 0 to 1: how much of the names is showing.
-    names = 1;
+    names = 1,
+    // The land that is open, the one under the mouse, and how far the others have dimmed.
+    land = null,
+    over = null,
+    dimmed = 0,
+    touched = null,
+    // The planet turns by itself until someone takes hold of it.
+    free = true,
+    spinning = 0,
+    spun = 0;
   const pointers = new Map();
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
+  }
+  const calm = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+  const whole = () =>
+    globeMode && !focus && !group && !game && !growth && !route.length && camera.zoom < CLOSE;
+  // Turning slowly shows every land in time, with nothing to press. Taking hold of the
+  // planet stops it. Closing a card or pressing reset lets it go again.
+  function drift() {
+    if (spinning || calm()) return;
+    let last = null;
+    const step = (now) => {
+      spinning = 0;
+      if (!free || turning || !whole() || spun > 4 * Math.PI) return;
+      const dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (over === null && !document.hidden) {
+        view = turn(view, DRIFT * dt, 0);
+        spun += DRIFT * dt;
+        schedule();
+      }
+      spinning = requestAnimationFrame(step);
+    };
+    spinning = requestAnimationFrame(step);
+  }
+  function hold() {
+    free = false;
+    stopTurning();
+  }
+  // Glide to a turn, a zoom and a place on screen, all together.
+  function fly([yaw, pitch], to, then) {
+    stopTurning();
+    const start = view,
+      from = { ...camera },
+      began = globalThis.performance.now(),
+      still = !painted || calm();
+    const step = (now) => {
+      const t = still ? 1 : Math.min(1, Math.max(0, (now - began) / 900));
+      const k = t * t * (3 - 2 * t);
+      view = turn(start, yaw * k, pitch * k);
+      for (const key of ['panX', 'panY', 'zoom'])
+        camera[key] = from[key] + (to[key] - from[key]) * k;
+      turning = t < 1 ? requestAnimationFrame(step) : 0;
+      schedule();
+      if (t === 1) then?.();
+    };
+    step(began);
+  }
+  const cellAt = (p) => {
+    const col = Math.floor((Math.atan2(p.x, p.z) / (2 * Math.PI) + 0.5) * field.wide),
+      row = Math.floor((Math.asin(Math.max(-1, Math.min(1, p.y))) / Math.PI + 0.5) * field.tall);
+    return Math.min(field.tall - 1, row) * field.wide + (col % field.wide);
+  };
+  const heightAt = (p, g) => {
+    const i = cellAt(p);
+    return field.owner[i] === g ? field.pixels[4 * i + 3] : 0;
+  };
+  // Which land is at a place on screen. A finger is wide, so look a little around it too.
+  function landAt(x, y) {
+    touched = null;
+    const name = names3d.find(({ box }) => box && x > box.l && x < box.r && y > box.t && y < box.b);
+    if (name) {
+      touched = name.at;
+      return name.group;
+    }
+    const circle = sphere(canvas.clientWidth, canvas.clientHeight, camera);
+    const back = orientation(view, globe, reference);
+    for (const [dx, dy] of [
+      [0, 0],
+      [12, 0],
+      [-12, 0],
+      [0, 12],
+      [0, -12],
+    ]) {
+      if (Math.hypot(x + dx - circle.x, y + dy - circle.y) > circle.r) continue;
+      const p = back(grab({ x: x + dx, y: y + dy }, circle));
+      const i = cellAt(p);
+      if (field.pixels[4 * i + 3] <= SHORE) continue;
+      touched = p;
+      return field.owner[i];
+    }
+    return null;
   }
   // Bring picked concepts round from the far side. The turn is gradual, so it reads
   // as the same globe, but instant on load and with reduced motion.
@@ -389,6 +494,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       t,
       beat,
       back,
+      brief: plan.brief,
       // A few dots need to be larger to hold the screen than many do.
       size: 1 + 0.75 * (1 - smooth(t / (0.72 * plan.settle))),
       dim: tracing ? smooth((t - trace.start) / 0.7) * (1 - back) : 0,
@@ -410,12 +516,30 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       graticule(ctx, circle, orientation(globe, view, reference));
       return;
     }
-    const key = now ? Math.floor(now.t * 8) : 'all';
+    // An open land keeps its color while the others fall back.
+    const wanted = land === null ? 0 : 1;
+    if (dimmed !== wanted) {
+      dimmed = calm() ? wanted : wanted ? Math.min(1, dimmed + 0.125) : Math.max(0, dimmed - 0.125);
+      schedule();
+    }
+    if (land !== null) lastLand = land;
+    const key = now
+      ? Math.floor(now.t * (now.brief ? 14 : 8))
+      : dimmed
+        ? lastLand + ':' + dimmed
+        : 'all';
     if (ground !== key) {
       ground = key;
       const { born } = growth?.plan ?? {};
       const come = (id) => (now ? smooth((now.t - born.get(id).at) / 1.2) : 1);
-      planet.ground(raise(({ id }) => soil.get(id) * come(id)).pixels);
+      let { pixels } = raise(({ id }) => soil.get(id) * come(id));
+      if (!now && dimmed) {
+        pixels = pixels.slice();
+        for (let i = 0; i < field.owner.length; i++)
+          if (field.owner[i] !== lastLand)
+            for (let c = 0; c < 3; c++) pixels[4 * i + c] *= 1 - 0.82 * dimmed;
+      }
+      planet.ground(pixels);
     }
     const axes = [
       { x: 1, y: 0, z: 0 },
@@ -446,6 +570,8 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     const active = reading ? focus : hover || focus;
     lines = [];
     const highlightGroup = group && !active;
+    // Seen whole, the planet only names its lands. Ideas are named once you go closer.
+    const overview = whole() && !hover;
     const path = new Set(game ? [...route, ...game.ends, ...game.trail] : route);
     const nearby = new Set(game?.ways ?? nodes.get(active)?.edges.keys());
     const shared = game ? new Map() : nodes.get(active)?.together;
@@ -462,7 +588,13 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       ctx.arc(circle.x, circle.y, circle.r, 0, 2 * Math.PI);
       ctx.fill();
       ctx.restore();
-      body(circle, { width, height, ratio, now, still: Boolean(reading || link) });
+      body(circle, {
+        width,
+        height,
+        ratio,
+        now,
+        still: Boolean((reading && land === null) || link),
+      });
     } else planet?.clear();
     const all = globeMode ? hemisphere(view, circle) : project(points, width, height, camera);
     const byId = new Map(all.map((p) => [p.id, p]));
@@ -506,7 +638,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       p.name = n.name;
       p.focus = p.id === active || p.id === focus;
       // The concept with the most recorded work is the biggest mark, so it is always named.
-      p.lead = p.id === anchor && !active && !group && !route.length;
+      p.lead = p.id === anchor && !active && !group && !route.length && !overview;
       p.important =
         p.focus || path.has(p.id) || (!route.length && (nearby.has(p.id) || shared?.has(p.id)));
       p.radius = Math.max(
@@ -541,6 +673,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       if (highlightGroup) {
         p.priority += 10;
         p.member = true;
+        p.strong = land !== null;
         p.radius = Math.max(4, p.radius);
       }
       p.alpha =
@@ -565,7 +698,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       if (reading && p.important && !p.focus && center && !route.length)
         p.outward = [p.x - center.x, p.y - center.y];
       // Before an answer the globe names nothing: where two ideas sit gives them away.
-      if (asking) p.priority = 0;
+      if (asking || overview) p.priority = 0;
       if (hover === p.id && reading) {
         p.priority = 3e6;
         p.alpha = 1;
@@ -595,7 +728,11 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       for (const place of names3d)
         writePlace(ctx, place, orientation(globe, view, reference), circle, {
           ratio,
-          alpha: now ? now.back : names * (1 - 0.8 * quiet),
+          alpha: now
+            ? now.back
+            : names * (1 - 0.8 * quiet) * (land === null ? 1 : place.group === land ? 0.6 : 0.22),
+          size: overview || now ? 1.25 : 1,
+          bright: place.group === over,
         });
     const across = (a, b) =>
       !globeMode
@@ -692,13 +829,18 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       }
       const far = globeMode && !bright && groups.get(a.id) !== groups.get(b.id);
       if (globeMode && !bright) ctx.globalAlpha = Math.min(1, ctx.globalAlpha * (far ? 2.1 : 1.15));
+      // A whole land or a long course has many links, so each one is finer.
+      const many = land !== null || (group?.size ?? 0) > 40;
+      if (many && bright && !traced) ctx.globalAlpha = 0.5;
       ctx.lineWidth = traced
         ? 2.5
-        : bright
-          ? 1.6
-          : globeMode
-            ? 0.55 + 0.45 * Math.min(a.z, b.z)
-            : 0.7;
+        : bright && many
+          ? 0.9
+          : bright
+            ? 1.6
+            : globeMode
+              ? 0.55 + 0.45 * Math.min(a.z, b.z)
+              : 0.7;
       if (far) ctx.lineWidth = 1.1;
       if (dashed) ctx.setLineDash([4, 5]);
       trail(path);
@@ -909,6 +1051,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   function captions(now, byId, width, height, size) {
     const { plan } = growth,
       b = plan.beats[now.beat];
+    if (plan.brief) return;
     const phone = width < 540;
     const write = (id, alpha, below, sub = '') => {
       const p = byId.get(id);
@@ -955,8 +1098,8 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   }
   // Replay the record from its first quarter. `tell` hears the time on every frame and
   // `done` runs once, when the replay ends or something else takes over the map.
-  function grow(tell, done) {
-    const plan = planGrowth(nodes);
+  function grow(tell, done, brief = 0) {
+    const plan = planGrowth(nodes, brief);
     if (!plan) return null;
     stopGrowth();
     stopTurning();
@@ -965,9 +1108,12 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     globeMode = true;
     names = 1;
     highlight(null);
-    focus = group = null;
+    focus = group = land = null;
     route = [];
-    const path = flight(plan, globe);
+    // The opening is one calm turn that slows to the planet's own pace.
+    const path = brief
+      ? (t) => [-(DRIFT * (plan.total - t) + 0.014 * (plan.total - t) ** 2), 0]
+      : flight(plan, globe);
     const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
     const marks = new Map();
     for (const [id, n] of nodes)
@@ -1162,8 +1308,22 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     if (finished) requestAnimationFrame(fade);
     schedule();
     done(finished);
+    drift();
   }
   function hit(x, y) {
+    if (whole() || land !== null) {
+      const g = landAt(x, y);
+      if (g !== null && g !== land) return 'land:' + g;
+      // Inside an open land the nearest idea answers. A miss does nothing, so a finger
+      // that lands beside a dot doesn't close the land.
+      if (g !== null) {
+        const [near] = projected
+          .filter((p) => group.has(p.id) && Math.hypot(x - p.x, y - p.y) < 24)
+          .sort((a, b) => Math.hypot(x - a.x, y - a.y) - Math.hypot(x - b.x, y - b.y));
+        const label = labels.find((b) => x >= b.l && x <= b.l + b.w && y >= b.t && y <= b.t + b.h);
+        return label?.p.id ?? near?.id ?? 'ground';
+      }
+    }
     const label = labels.find((b) => x >= b.l && x <= b.l + b.w && y >= b.t && y <= b.t + b.h);
     if (label) return label.p.id;
     let result = null,
@@ -1180,10 +1340,16 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     return result || connectionAt(lines, x, y);
   }
   function highlight(id) {
+    const g = String(id).startsWith('land:') ? Number(id.slice(5)) : null;
+    if (g !== null || id === 'ground') id = null;
+    if (over !== g) {
+      over = g;
+      schedule();
+    }
+    canvas.style.cursor = id || g !== null ? 'pointer' : 'grab';
     if ((hover === id && !link) || (link && link[0] === id?.[0] && link[1] === id?.[1])) return;
     link = Array.isArray(id) ? id : null;
     hover = link ? null : id;
-    canvas.style.cursor = id ? 'pointer' : 'grab';
     describe(id);
     schedule();
   }
@@ -1212,8 +1378,11 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     stopTurning();
     camera = homeCamera();
     view = globe;
+    free = true;
+    spun = 0;
     highlight(null);
     schedule();
+    drift();
   }
   function pinch() {
     const [a, b] = [...pointers.values()];
@@ -1222,13 +1391,13 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   canvas.onwheel = (e) => {
     if (e.metaKey) return;
     e.preventDefault();
-    stopTurning();
+    hold();
     highlight(null);
     scale(Math.exp(-e.deltaY * 0.0018), e.offsetX, e.offsetY);
   };
   canvas.oncontextmenu = (e) => e.preventDefault();
   canvas.onpointerdown = (e) => {
-    stopTurning();
+    hold();
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, {
       x: e.offsetX,
@@ -1236,6 +1405,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       startX: e.offsetX,
       startY: e.offsetY,
       target: hit(e.offsetX, e.offsetY),
+      spot: touched,
       pan: e.shiftKey || e.button !== 0,
     });
     if (pointers.size > 1) for (const p of pointers.values()) p.moved = p.pinched = true;
@@ -1304,7 +1474,11 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     if (p && !p.moved) {
       highlight(null);
       if (Array.isArray(p.target)) explain(...p.target);
-      else select(p.target);
+      else if (p.target === 'ground') return;
+      else if (String(p.target).startsWith('land:')) {
+        tapped = p.spot;
+        visit(Number(p.target.slice(5)));
+      } else select(p.target);
     }
   };
   canvas.onpointerleave = () => highlight(null);
@@ -1318,7 +1492,7 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
     }[e.key];
     if (delta) {
       e.preventDefault();
-      stopTurning();
+      hold();
       if (growth) growth.grabbed = true;
       rotate(...delta);
       schedule();
@@ -1329,10 +1503,41 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
   };
   new ResizeObserver(schedule).observe(canvas);
   document.fonts?.ready.then(schedule);
+  drift();
   return {
     home,
-    scale,
+    scale(f) {
+      free = false;
+      scale(f);
+    },
     grow,
+    // Go to a land: its nearest named stretch comes to the middle, clear of the card,
+    // and its ideas light up. Null steps back out to the whole planet.
+    land(g, members, room = { x: 0, y: 0 }) {
+      stopGrowth();
+      highlight(null);
+      focus = null;
+      route = [];
+      group = members;
+      land = g;
+      // The stretch that was pressed, or the largest one. A subject with no stretch wide
+      // enough for its name is met where most of its ideas sit together.
+      const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+      const wide = names3d.filter((p) => p.group === g).sort((a, b) => b.area - a.area);
+      let near = tapped ? wide.find((p) => dot(p.at, tapped) > 0.85) : wide[0];
+      if (!near) {
+        const own = [...members].map((id) => globe.get(id));
+        const high = (p) => heightAt(p, g);
+        near = { at: tapped ?? own.reduce((a, b) => (high(b) > high(a) ? b : a)), area: 0.12 };
+      }
+      tapped = null;
+      const reach = Math.sqrt(near.area / Math.PI);
+      fly(toMiddle(orientation(globe, view, reference)(near.at)), {
+        zoom: Math.min(1.9, Math.max(1.2, 0.8 / reach)),
+        panX: room.x,
+        panY: room.y,
+      });
+    },
     mode(useGlobe) {
       stopGrowth();
       if (globeMode === useGlobe) return;
@@ -1362,7 +1567,15 @@ export function createMap(canvas, nodes, points, select, describe, explain, loca
       route = trail;
       highlight(null);
       stopTurning();
+      const leaving = land !== null && !id && !members;
+      land = null;
+      if (leaving) fly([0, 0], homeCamera(), drift);
       const turned = bring(id ? [id] : members || []);
+      if (!id && !members) {
+        free = true;
+        spun = 0;
+        drift();
+      }
       schedule();
       if (turned && id) return { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 };
       return projected.find((p) => p.id === id);

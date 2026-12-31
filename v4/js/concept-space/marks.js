@@ -10,7 +10,7 @@ const disc = (ctx, x, y, r) => {
 // One concept on a globe with depth. A hollow mark is studied but not used.
 export function bead(ctx, p, r, { light, reading }) {
   const hollow = p.count && !p.applied && !p.independent;
-  const strong = p.focus || p.important;
+  const strong = p.focus || p.important || p.strong;
   // Lights on the ground: pale against their own land, brighter on the night side.
   const night = 1 - smooth(light / 0.7);
   if (p.count || strong)
@@ -32,7 +32,7 @@ export function bead(ctx, p, r, { light, reading }) {
 
 // Where each subject's name goes: one on every stretch of its land wide enough to hold it,
 // at the spot where it covers the fewest marks.
-const SHORE = 0.34;
+export const SHORE = 0.34;
 export function places({ pixels, owner, wide, tall }, globe, nodes) {
   // A coarse map is enough to find the pieces.
   const step = 4,
@@ -113,6 +113,7 @@ export function places({ pixels, owner, wide, tall }, globe, nodes) {
     out.push({
       name,
       group: g,
+      area,
       at: { x: Math.cos(a) * Math.sin(b), y: Math.sin(a), z: Math.cos(a) * Math.cos(b) },
     });
   }
@@ -153,7 +154,7 @@ function sheetFor(place) {
 
 // Write a name on the ground, letter by letter, so it bends with the globe. It stays
 // level however the globe is turned. Sets the box that other names keep clear of.
-export function writePlace(ctx, place, rotate, circle, { ratio, alpha }) {
+export function writePlace(ctx, place, rotate, circle, { ratio, alpha, size: grown = 1, bright }) {
   const p = rotate(place.at);
   place.box = null;
   const seen = smooth((facing(circle, p.z) - 0.14) / 0.3) * alpha;
@@ -161,7 +162,7 @@ export function writePlace(ctx, place, rotate, circle, { ratio, alpha }) {
   const sheet = sheetFor(place);
   if (!sheet) return;
   const { x, y, r, eye } = circle;
-  const size = Math.min(34, Math.max(11.5, 0.062 * r));
+  const size = grown * Math.min(34, Math.max(11.5, 0.062 * r));
   const part = size / UNIT;
   ctx.save();
   const box = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
@@ -192,7 +193,7 @@ export function writePlace(ctx, place, rotate, circle, { ratio, alpha }) {
     const px = x + q.x * r * k,
       py = y + q.y * r * k;
     ctx.setTransform(ratio * a, ratio * b, ratio * c, ratio * d, ratio * px, ratio * py);
-    ctx.globalAlpha = seen * smooth(facing(circle, q.z) / 0.25) * 0.9;
+    ctx.globalAlpha = seen * smooth(facing(circle, q.z) / 0.25) * (bright ? 1 : 0.9);
     const { at, across } = sheet.cells.get(letter);
     const [w, tall] = [across * part, sheet.image.height * part];
     ctx.drawImage(sheet.image, at, 0, across, sheet.image.height, -w / 2, -tall / 2, w, tall);

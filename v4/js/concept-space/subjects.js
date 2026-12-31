@@ -53,6 +53,9 @@ export function firmness(nodes, id) {
   return Math.min(1, 0.42 + 0.22 * kin.length);
 }
 
+// The name a land goes by in an address, such as ?land=machine-learning.
+export const landKey = ({ name }) => name.toLowerCase().replace(/[^a-z]+/g, '-');
+
 // The same colors as parts from 0 to 1, a little deepened, for painting the ground.
 export const GROUND = SUBJECTS.map(({ color }) =>
   [1, 3, 5].map((i) => (parseInt(color.slice(i, i + 2), 16) / 255) ** 1.15),

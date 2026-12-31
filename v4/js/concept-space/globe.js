@@ -175,6 +175,9 @@ export function towards(points, ids, least = SHOWN) {
   return [Math.atan2(-best.x, best.z), Math.atan2(best.y, Math.hypot(best.x, best.z))];
 }
 
+// How far to turn so a place seen now comes to the middle.
+export const toMiddle = ({ x, y, z }) => [Math.atan2(-x, z), Math.atan2(y, Math.hypot(x, z))];
+
 // How far to turn so a set of points sits around the middle, nearest the first ones
 // listed twice. Any two points end up in view unless they are exactly opposite.
 export function centered(points, ids) {
@@ -202,7 +205,7 @@ export const facing = (circle, z) => (z - horizon(circle)) / (1 - horizon(circle
 
 // Unproject a pointer onto the front of the sphere. Rotate the grabbed
 // surface point to the next pointer location by the shortest arc.
-function grab(p, circle) {
+export function grab(p, circle) {
   const x = (p.x - circle.x) / circle.r,
     y = (p.y - circle.y) / circle.r;
   const { eye } = circle;

@@ -64,18 +64,17 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   };
   await import('../js/concept-space/explore.js');
   await vi.waitFor(() =>
-    expect(el('#totals').textContent).toContain(Object.keys(data.concepts).length + ' concepts'),
+    expect(el('#totals').textContent).toContain(Object.keys(data.concepts).length + ' ideas'),
   );
   expect(el('#detail').hidden).toBe(true);
   paint();
   expect(ctx.arc).toHaveBeenCalled();
-  expect(el('#globe').getAttribute('aria-pressed')).toBe('true');
-  el('#space').click();
-  paint();
-  expect(el('#space').getAttribute('aria-pressed')).toBe('true');
-  el('#globe').click();
+  // Seen whole, the planet names only its lands.
+  expect(ctx.fillText).not.toHaveBeenCalled();
   // Move the globe off its starting orientation and zoom before selecting.
   canvas.onkeydown({ key: 'ArrowLeft', preventDefault() {} });
+  // Closer in, ideas get their names and can be picked.
+  el('#more').click();
   el('#more').click();
   ctx.arc.mockClear();
   ctx.fillText.mockClear();
@@ -119,7 +118,8 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   paint();
   el('#dismiss').click();
   expect(el('#detail').hidden).toBe(true);
-  el('[data-view="index"]').click();
+  el('[data-view="timeline"]').click();
+  el('[data-view="work"]').click();
   el('#kind').value = 'applied';
   el('#kind').dispatchEvent(new Event('input', { bubbles: true }));
   expect(document.querySelectorAll('#list button')).toHaveLength(1);
@@ -163,5 +163,24 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   paint();
   expect(el('#locationHint').textContent).toBe('');
   expect(ctx.arc.mock.calls.at(-1).slice(0, 2).map(Math.round)).toEqual([620, 390]);
+  // A subject is a land: search offers it first, and its card shows courses.
+  el('#find').click();
+  el('#query').value = 'quantum';
+  el('#query').oninput();
+  expect(el('#results button').dataset.land).toBe('3');
+  el('#results button').click();
+  paint();
+  expect(location.search).toBe('?land=quantum');
+  expect(el('#detail h1').textContent).toBe('Quantum');
+  // Closing an idea opened from a land steps back to the land, then to the whole planet.
+  el('#find').click();
+  el('#query').value = 'fatou';
+  el('#query').oninput();
+  el('#results button').click();
+  expect(el('#detail h1').textContent).toBe(data.concepts['concept:fatou_lemma'].name);
+  el('#dismiss').click();
+  expect(el('#detail h1').textContent).toBe('Quantum');
+  el('#dismiss').click();
+  expect(el('#detail').hidden).toBe(true);
   vi.unstubAllGlobals();
 });

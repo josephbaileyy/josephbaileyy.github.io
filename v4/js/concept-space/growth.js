@@ -63,7 +63,8 @@ const shuffle = (id) => {
   return (Math.imul(h, 2654435761) >>> 0) / 4294967296;
 };
 
-export function planGrowth(nodes) {
+// `brief` squeezes the whole story into that many seconds, for the opening.
+export function planGrowth(nodes, brief = 0) {
   const seen = new Map();
   for (const [id, n] of nodes) seen.set(id, firstSeen(n));
   const quarters = [...new Set(seen.values())].filter(Boolean).sort((a, b) => a - b);
@@ -116,6 +117,13 @@ export function planGrowth(nodes) {
         old: seen.get(from) < seen.get(to),
       });
     }
+  if (brief) {
+    const k = brief / clock;
+    for (const b of born.values()) for (const key of ['at', 'travel']) b[key] *= k;
+    for (const j of joined.values()) for (const key of ['start', 'end']) j[key] *= k;
+    for (const b of beats) for (const key of ['start', 'length']) b[key] *= k;
+    return { beats, born, joined, trace: null, settle: brief, total: brief + SETTLE, seen, brief };
+  }
   const trace = longestReach(nodes, seen, beats.at(-1).ids);
   let settle = clock;
   if (trace) {
