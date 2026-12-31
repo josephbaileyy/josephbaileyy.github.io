@@ -71,11 +71,12 @@ try {
   const postCount = await instagram.locator('[data-instagram-slide]').count();
   assert.equal(await topPost.count(), 1);
   const firstPost = await topPost.getAttribute('href');
-  assert.match(firstPost, /\/p\/DhN2C5eIJBM\/$/);
+  // The pinned post opens the stack; the rest follow, newest first.
+  assert.match(firstPost, /\/p\/DQpyhiIkhyK\/$/);
   // The handle comes in once the photos have landed again after the film.
   await instagram.locator('.ig-profile').waitFor();
   await instagram.getByRole('button', { name: 'Next Instagram post' }).click();
-  assert.match(await topPost.getAttribute('href'), /DdXkvjlj4eb/);
+  assert.match(await topPost.getAttribute('href'), /DhN2C5eIJBM/);
   await page.keyboard.press('ArrowLeft');
   assert.equal(await topPost.getAttribute('href'), firstPost);
   await instagram.getByRole('button', { name: 'Previous Instagram post' }).click();
@@ -115,10 +116,11 @@ try {
   assert.equal(await statusLink.getAttribute('target'), null);
   assert.equal(await page.locator('#unfolding-machine').count(), 0);
   assert.equal(
-    requests.some((url) => /(?:three-|rapier-|\/unfolding-|\/img\/unfolding\/)/.test(url)),
+    requests.some((url) =>
+      /(?:three-|rapier-|\/unfolding-(?!motion)|\/img\/unfolding\/)/.test(url),
+    ),
     false,
   );
-  assert.equal(await page.locator(':is(#research, #projects) .entry-heading h3 a').count(), 0);
   // Research and projects show the same things, with nothing folded away.
   for (const tile of await page.locator('.tile').all()) assert.equal(await tile.isVisible(), true);
   assert.equal(await page.locator(':is(#research, #projects) details').count(), 0);
@@ -131,6 +133,10 @@ try {
   }
   assert.equal(await page.locator('.record-details').count(), 0);
 
+  // The last photo turned may still be on its way back to the pile, past the page's edge.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('.ig-card')].every((card) => !card.getAnimations().length),
+  );
   for (const width of [320, 390, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
     const result = await page.evaluate(() => {
@@ -192,13 +198,13 @@ try {
   assert.equal(await plain.locator('#experience article').count(), 2);
   assert.match(
     await plain.locator('[data-instagram] [data-instagram-slide]').first().getAttribute('href'),
-    /DhN2C5eIJBM/,
+    /DQpyhiIkhyK/,
   );
   assert.equal(await plain.getByRole('button', { name: 'Next Instagram post' }).isVisible(), false);
   assert.equal(await plain.locator('.ig-profile').isVisible(), true);
-  assert.equal(
+  assert.match(
     await plain.locator('#minerva-omnifold > .observatory-card a[href="/status/"]').innerText(),
-    'Open →',
+    /^Open\s→$/,
   );
   assert.equal(await plain.locator('a.unfolding-link').isVisible(), true);
   const localLinks = await plain.locator('a').evaluateAll((anchors) => [

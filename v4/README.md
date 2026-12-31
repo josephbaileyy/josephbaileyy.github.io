@@ -215,9 +215,8 @@ rewrite this snapshot or add personal notes to it.
   to 960 × 540. The video card links directly to the published YouTube film;
   it loads no embedded player or third-party script.
 - `public/img/projects/agentabstain-video.webp` is the AgentAbstain video's opening
-  slide, rendered from the slides PDF in `public/agentabstain/` at 960 × 540. Its
-  featured card links to `/agentabstain/`; _The Proton Hidden in Plastic_ now sits
-  under More projects.
+  slide, rendered from the slides PDF in `public/agentabstain/` at 960 × 540. The
+  homepage tile uses `agentabstain-thumbnail.webp`.
 - The music card links to the user-supplied Chino Hills HS 2023 indoor drumline
   show and includes the confirmed piano performance of Bach's Fugue No. 2 in
   C minor, BWV 847 (The Well-Tempered Clavier, Book I). The native audio player
