@@ -276,10 +276,7 @@ function researchCard(id) {
     </article></li>`;
 }
 
-// Earlier research starts folded on phones, so Projects isn't many screens down.
-// This runs before the first paint. Without JavaScript the group stays open.
-const foldOnPhones = `<script>if (matchMedia('(max-width: 700px)').matches) document.getElementById('earlier-research').open = false;</script>`;
-
+// Earlier research starts open on every screen, as the projects do.
 function researchList() {
   const cards = [
     'x17-bump-hunting',
@@ -287,7 +284,7 @@ function researchList() {
     'am-cvn-photometry',
     'ligo-interferometry',
   ];
-  return `${researchLead('minerva-omnifold')}<details class="earlier-research" id="earlier-research" open><summary class="group-label">Earlier research <span>SLAC, Jefferson Lab, Caltech LIGO</span></summary><ul class="research-grid">${cards.map(researchCard).join('')}</ul></details>${foldOnPhones}`;
+  return `${researchLead('minerva-omnifold')}<details class="earlier-research" id="earlier-research" open><summary class="group-label">Earlier research <span>SLAC, Jefferson Lab, Caltech LIGO</span></summary><ul class="research-grid">${cards.map(researchCard).join('')}</ul></details>`;
 }
 
 // A featured card's picture and title both open its first link, and the picture says where it

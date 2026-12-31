@@ -28,7 +28,7 @@ with the section in view marked, and none marked above the first section (`js/co
 and opens on the introduction (Notes pages keep a row with a link home); Probability, Concept Space and the CV are linked
 from the footer (the CV also from the introduction, and Probability from its project card). Research leads with
 the neutrino work (a full-width unfolding schematic whose button opens the demo, three headline numbers, a small drawing of the cross section as an area that scatters neutrinos, and the observatory card; in `lead.brief`, `[words](https://…)` makes a link), then “Earlier research”, a disclosure that
-starts open on laptops and folded on phones: a grid of four cards, each with a short description and labeled evidence links.
+starts open: a grid of four cards, each with a short description and labeled evidence links.
 On phones the words inside the research and project pictures are larger (about 12 to 14 px on screen): `.on-wide` words are left
 out, `.on-phone` ones take their place, and a label's `--phone` says where it moves (`styles/home.css`).
 All research figures share the site palette and carry no visible caption or kind tag (each is labelled well enough to stand alone, and the full description stays for screen readers):
