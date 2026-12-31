@@ -30,10 +30,38 @@ export function bead(ctx, p, r, { light, reading }) {
   }
 }
 
+// The pin a guess drops, falling into place as `fall` runs from 1 to 0.
+export function pin(ctx, x, y, { fall, right }) {
+  const head = y - 24 - 70 * fall;
+  ctx.globalAlpha = 0.5 * (1 - fall);
+  ctx.fillStyle = '#02050a';
+  ctx.beginPath();
+  ctx.ellipse(x, y, 7, 3, 0, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.globalAlpha = 1 - 0.6 * fall;
+  ctx.fillStyle = right ? '#7ff0dc' : '#ffd27d';
+  ctx.beginPath();
+  ctx.moveTo(x, head + 24);
+  ctx.bezierCurveTo(x - 3, head + 14, x - 11, head + 9, x - 11, head);
+  ctx.arc(x, head, 11, Math.PI, 0);
+  ctx.bezierCurveTo(x + 11, head + 9, x + 3, head + 14, x, head + 24);
+  ctx.fill();
+  ctx.fillStyle = '#0a1420';
+  disc(ctx, x, head, 4.2);
+  ctx.fill();
+}
+
 // Where each subject's name goes: one on every stretch of its land wide enough to hold it,
 // at the spot where it covers the fewest marks.
 export const SHORE = 0.34;
-export function places({ pixels, owner, wide, tall }, globe, nodes) {
+// `least` is the smallest stretch that gets a name, `crowd` how much a name may cover, and
+// `apart` lets a long stretch carry its name again that far on.
+export function places(
+  { pixels, owner, wide, tall },
+  globe,
+  nodes,
+  { least = 0.1, crowd = 15, apart = Infinity } = {},
+) {
   // A coarse map is enough to find the pieces.
   const step = 4,
     W = wide / step,
@@ -89,11 +117,11 @@ export function places({ pixels, owner, wide, tall }, globe, nodes) {
         piece.push(j);
       }
     }
-    if (area < 0.1) continue;
+    if (area < least) continue;
     const { name } = SUBJECTS[g];
     const rows = name.split('\n');
     const half = 0.026 * Math.max(...rows.map((r) => r.length));
-    let best = null;
+    const spots = [];
     for (const i of piece) {
       const y = Math.floor(i / W),
         a = lat(y),
@@ -106,16 +134,18 @@ export function places({ pixels, owner, wide, tall }, globe, nodes) {
         const side = Math.abs(((d - b + 5 * Math.PI) % (2 * Math.PI)) - Math.PI);
         if (side * Math.cos(a) < half + 0.02) cost += weight;
       }
-      if (!best || cost < best.cost) best = { cost, a, b };
+      if (cost <= crowd) spots.push({ cost, a, b });
     }
-    if (!best || best.cost > 15) continue;
-    const { a, b } = best;
-    out.push({
-      name,
-      group: g,
-      area,
-      at: { x: Math.cos(a) * Math.sin(b), y: Math.sin(a), z: Math.cos(a) * Math.cos(b) },
-    });
+    spots.sort((p, q) => p.cost - q.cost);
+    const named = [];
+    for (const { a, b } of spots) {
+      const at = { x: Math.cos(a) * Math.sin(b), y: Math.sin(a), z: Math.cos(a) * Math.cos(b) };
+      if (named.some((n) => n.x * at.x + n.y * at.y + n.z * at.z > Math.cos(Math.min(3.2, apart))))
+        continue;
+      named.push(at);
+      out.push({ name, group: g, area, at });
+      if (apart === Infinity) break;
+    }
   }
   return out;
 }

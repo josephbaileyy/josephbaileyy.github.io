@@ -4,8 +4,6 @@ import {
   face,
   hemisphere,
   towards,
-  centered,
-  closeUp,
   disk,
   dragGlobe,
   turn,
@@ -16,12 +14,14 @@ import {
   bow,
   lens,
   horizon,
+  facing,
+  between,
   grab,
   toMiddle,
 } from './globe.js';
-import { GROUND, firmness, subjectOf } from './subjects.js';
+import { GROUND, SUBJECTS, firmness, subjectOf } from './subjects.js';
 import { createPlanet, terrain } from './planet.js';
-import { SHORE, bead, places, writePlace } from './marks.js';
+import { SHORE, bead, pin, places, writePlace } from './marks.js';
 import { planGrowth, flight, beatAt, quarterOf, edgeKey, partial, glow, smooth } from './growth.js';
 // The embedding depends only on the undirected, reviewed graph. Positions
 // are a view: never written to the ledger, inferred from evidence or courses.
@@ -153,16 +153,7 @@ export function resolveDetail(projected) {
 
 // Pick labels by projected screen space, so detailed neighborhoods resolve
 // continuously as they grow. Never hide a selected point for its depth.
-export function placeLabels(
-  points,
-  width,
-  height,
-  measure,
-  zoom,
-  avoid = [],
-  bare = false,
-  share = 1,
-) {
+export function placeLabels(points, width, height, measure, zoom, avoid = [], share = 1) {
   const boxes = [],
     labels = [];
   const ordered = points
@@ -193,12 +184,11 @@ export function placeLabels(
     }
     for (const [l, t] of ways) {
       if (l < 5 || l + w > width - 5 || t < 4 || t + h > height - 5) continue;
-      // The page's own controls sit in the corners, except during the game.
+      // The page's own controls sit in the corners.
       if (
-        !bare &&
-        ((t < 90 && l < 180) ||
-          (t < 45 && l < 390) ||
-          (t + h > height - 70 && (l < 320 || l + w > width - 160)))
+        (t < 90 && l < 180) ||
+        (t < 45 && l < 390) ||
+        (t + h > height - 70 && (l < 320 || l + w > width - 160))
       )
         continue;
       // Leave out names that would run under an open panel.
@@ -208,7 +198,6 @@ export function placeLabels(
       if (
         !p.focus &&
         !p.lead &&
-        !p.end &&
         obstacles.some(
           (q) =>
             q !== p &&
@@ -306,6 +295,8 @@ export function createMap(
   );
   const field = raise(({ id }) => soil.get(id));
   const names3d = places(field, globe, nodes);
+  // The game asks for a subject, so there every one has its name on the globe.
+  let signs = null;
   const under = canvas.cloneNode();
   for (const name of ['id', 'tabindex', 'aria-label']) under.removeAttribute(name);
   under.setAttribute('aria-hidden', 'true');
@@ -331,6 +322,7 @@ export function createMap(
     focus = null,
     route = [],
     group = null,
+    // The game: who hears the next tap, the ideas shown so far and the pin just dropped.
     game = null,
     projected = [],
     labels = [],
@@ -438,11 +430,10 @@ export function createMap(
   // Bring picked concepts round from the far side. The turn is gradual, so it reads
   // as the same globe, but instant on load and with reduced motion.
   const outOfView = (from, ids) => towards(from, ids, horizon(LENS) + 0.15);
-  function bring(ids, find = outOfView, close = camera.zoom) {
-    const angles = globeMode && find(view, ids);
+  function bring(ids, angles = globeMode && outOfView(view, ids)) {
     if (!angles) return false;
     const start = view,
-      { panX, panY, zoom } = camera,
+      { panX, panY } = camera,
       began = globalThis.performance.now(),
       still =
         !painted || (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true);
@@ -452,7 +443,6 @@ export function createMap(
       view = turn(start, angles[0] * k, angles[1] * k);
       camera.panX = panX * (1 - k);
       camera.panY = panY * (1 - k);
-      camera.zoom = zoom + (close - zoom) * k;
       turning = t < 1 ? requestAnimationFrame(step) : 0;
       schedule();
     };
@@ -565,16 +555,15 @@ export function createMap(
     }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const asking = game && !game.ends.length;
-    const reading = focus || group || (game && !asking);
+    const reading = focus || group;
     const active = reading ? focus : hover || focus;
     lines = [];
     const highlightGroup = group && !active;
     // Seen whole, the planet only names its lands. Ideas are named once you go closer.
     const overview = whole() && !hover;
-    const path = new Set(game ? [...route, ...game.ends, ...game.trail] : route);
-    const nearby = new Set(game?.ways ?? nodes.get(active)?.edges.keys());
-    const shared = game ? new Map() : nodes.get(active)?.together;
+    const path = new Set(route);
+    const nearby = new Set(nodes.get(active)?.edges.keys());
+    const shared = nodes.get(active)?.together;
 
     const circle = sphere(width, height, camera);
     stars(ctx, width, height);
@@ -650,8 +639,6 @@ export function createMap(
           p.focus ? 5 : p.important ? 3 : 0.8,
           p.radius * Math.min(1, Math.max(0.48, circle.r / 360)) * 0.82 * p.k,
         );
-      p.end = game?.ends.includes(p.id);
-      if (p.end) p.radius = Math.max(7, p.radius);
       const detail = Math.log2(zoom) + p.z;
       if (highlightGroup && !group.has(p.id)) {
         p.priority = 0;
@@ -662,9 +649,7 @@ export function createMap(
       p.priority = p.focus
         ? 1e6
         : p.important
-          ? p.end
-            ? 5e5
-            : 1e5
+          ? 1e5
           : p.count
             ? (p.lead ? 1000 : 100 * (1 + Number(p.applied || p.independent))) + Math.log1p(p.count)
             : !showWork || detail > 1
@@ -676,6 +661,7 @@ export function createMap(
         p.strong = land !== null;
         p.radius = Math.max(4, p.radius);
       }
+      if (game) p.priority = 0;
       p.alpha =
         p.important || highlightGroup
           ? 1
@@ -697,8 +683,7 @@ export function createMap(
       }
       if (reading && p.important && !p.focus && center && !route.length)
         p.outward = [p.x - center.x, p.y - center.y];
-      // Before an answer the globe names nothing: where two ideas sit gives them away.
-      if (asking || overview) p.priority = 0;
+      if (overview) p.priority = 0;
       if (hover === p.id && reading) {
         p.priority = 3e6;
         p.alpha = 1;
@@ -723,9 +708,22 @@ export function createMap(
       }
       projected.push(p);
     }
+    if (game) {
+      const age = game.pin && calm() ? 9 : (performance.now() - game.began) / 1000;
+      for (const p of projected) {
+        const shown = game.shown.has(p.id) && (!game.pin || age > 1);
+        if (!shown) {
+          p.alpha *= 0.45;
+          continue;
+        }
+        const name = game.shown.get(p.id);
+        Object.assign(p, { name, important: true, lead: true, priority: 1e5, alpha: 1 });
+        p.radius = Math.max(6, p.radius);
+      }
+    }
     if (!now) projected = resolveDetail(projected);
-    if (globeMode && !asking)
-      for (const place of names3d)
+    if (globeMode)
+      for (const place of game ? signs : names3d)
         writePlace(ctx, place, orientation(globe, view, reference), circle, {
           ratio,
           alpha: now
@@ -846,11 +844,9 @@ export function createMap(
       trail(path);
       if (dashed) ctx.setLineDash([]);
     };
-    for (const [a, b] of edges)
+    // The game shows the subjects alone, so the lines step aside.
+    for (const [a, b] of game ? [] : edges)
       stroke(byId.get(a), byId.get(b), highlightGroup && group.has(a) && group.has(b));
-    if (game)
-      for (let i = 1; i < game.trail.length; i++)
-        stroke(byId.get(game.trail[i - 1]), byId.get(game.trail[i]), true, route.length > 0);
     if (route.length) {
       for (let i = 1; i < route.length; i++)
         stroke(byId.get(route[i - 1]), byId.get(route[i]), true);
@@ -932,13 +928,7 @@ export function createMap(
         ctx.strokeStyle = p.color;
         ctx.stroke();
       }
-      if (p.end) {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r + 5, 0, 2 * Math.PI);
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#fff';
-        ctx.stroke();
-      } else if (p.focus) {
+      if (p.focus) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, r + 7, 0, 2 * Math.PI);
         ctx.lineWidth = 1.5;
@@ -978,6 +968,7 @@ export function createMap(
     for (const p of projected) if (!p.count && !p.important && !p.member) orb(p);
     for (const p of projected) if ((p.count || p.important || p.member) && !p.focus) orb(p);
     for (const p of projected) if (p.focus) orb(p);
+    if (game?.pin) drop(circle);
     const size = width < 540 ? 13 : 15;
     ctx.font = '500 ' + size + 'px Outfit, sans-serif';
     ctx.textAlign = 'center';
@@ -993,39 +984,13 @@ export function createMap(
       }
       return;
     }
-    // In the game, an end on the far side is named at the edge nearest to it.
-    const beyond = [];
-    for (const id of game?.ends || []) {
-      const { x, y, color } = view.get(id);
-      if (!globeMode || byId.has(id)) continue;
-      const d = Math.hypot(x, y) || 1;
-      const p = { id, name: nodes.get(id).name, x: circle.x + (x / d) * circle.r, z: 0, color };
-      Object.assign(p, { y: circle.y + (y / d) * circle.r, radius: 5, important: true });
-      beyond.push({ ...p, end: true, priority: 9e5 });
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      const turnTo = Math.atan2(y, x);
-      for (const [side, out] of [
-        [-1, 0],
-        [0, 7],
-        [1, 0],
-      ])
-        ctx.lineTo(
-          p.x + Math.cos(turnTo) * out - Math.sin(turnTo) * side * 7,
-          p.y + Math.sin(turnTo) * out + Math.cos(turnTo) * side * 7,
-        );
-      ctx.stroke();
-    }
     labels = placeLabels(
-      [...projected, ...beyond],
+      projected,
       width,
       height,
       (s) => ctx.measureText(s).width,
       zoom,
-      [panel?.(), ...(globeMode ? names3d.map((n) => n.box) : [])].filter(Boolean),
-      Boolean(game),
+      [panel?.(), ...(globeMode ? (game ? signs : names3d).map((n) => n.box) : [])].filter(Boolean),
       // Subject names take some of the room, so fewer concepts are named beside them.
       globeMode ? 0.5 : 1,
     );
@@ -1311,6 +1276,7 @@ export function createMap(
     drift();
   }
   function hit(x, y) {
+    if (game) return null;
     if (whole() || land !== null) {
       const g = landAt(x, y);
       if (g !== null && g !== land) return 'land:' + g;
@@ -1330,7 +1296,7 @@ export function createMap(
       min = Infinity;
     for (const p of projected) {
       if (group && !group.has(p.id)) continue;
-      if ((focus || game) && !p.important) continue;
+      if (focus && !p.important) continue;
       const d = Math.hypot(x - p.x, y - p.y);
       if (d < Math.max(10, p.radius + 4) && d < min) {
         min = d;
@@ -1339,6 +1305,62 @@ export function createMap(
     }
     return result || connectionAt(lines, x, y);
   }
+  // A place kept on the globe, as it now faces the viewer.
+  const place = (at) => orientation(globe, view, reference)(at);
+  // Which subject holds the ground under a tap: the same sum that colors the land.
+  function guess(x, y) {
+    const at = grab({ x, y }, sphere(canvas.clientWidth, canvas.clientHeight, camera));
+    if (!game.hear || at.outside) return;
+    const sums = GROUND.map(() => 0);
+    for (const [id, p] of view)
+      sums[groups.get(id)] +=
+        soil.get(id) * Math.exp((at.x * p.x + at.y * p.y + at.z * p.z - 1) / 0.01);
+    game.pin = orientation(view, globe, reference)(at);
+    game.hear(sums.indexOf(Math.max(...sums)));
+  }
+  function drop(circle) {
+    const age = calm() ? 9 : (performance.now() - game.began) / 1000;
+    const spot = (u) => {
+      const k = circle.r * lens(circle, u.z);
+      return { u, x: circle.x + u.x * k, y: circle.y + u.y * k, z: facing(circle, u.z) };
+    };
+    const [id] = game.shown.keys();
+    const from = spot(place(game.pin)),
+      to = spot(view.get(id));
+    const run = smooth((age - 0.35) / 0.75);
+    const color = SUBJECTS[groups.get(id)].color;
+    if (run > 0) {
+      // A line from the far side comes in over the edge.
+      const path = partial(bow(from, to, circle, 0.16), run);
+      path.at(-1).z ??= path.at(-2).z;
+      const front = ({ x, y, z }) =>
+        z > horizon(circle) && Math.hypot(x - circle.x, y - circle.y) <= circle.r;
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (const [i, p] of path.entries())
+        if (i && front(p) && front(path[i - 1])) {
+          ctx.moveTo(path[i - 1].x, path[i - 1].y);
+          ctx.lineTo(p.x, p.y);
+        }
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.lineCap = 'butt';
+      if (run < 1 && front(path.at(-1))) glow(ctx, path.at(-1).x, path.at(-1).y, 22, color, 1);
+    }
+    // A ring spreads from the idea as the line lands.
+    const ring = (age - 1) / 0.7;
+    if (ring > 0 && ring < 1 && to.z > 0) {
+      ctx.globalAlpha = 1 - ring;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3 * (1 - ring) + 0.5;
+      ctx.beginPath();
+      ctx.arc(to.x, to.y, 8 + 46 * smooth(ring), 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+    if (from.z > 0) pin(ctx, from.x, from.y, { fall: 1 - smooth(age / 0.28), right: game.right });
+  }
   function highlight(id) {
     const g = String(id).startsWith('land:') ? Number(id.slice(5)) : null;
     if (g !== null || id === 'ground') id = null;
@@ -1346,7 +1368,7 @@ export function createMap(
       over = g;
       schedule();
     }
-    canvas.style.cursor = id || g !== null ? 'pointer' : 'grab';
+    canvas.style.cursor = id || g !== null || game?.hear ? 'pointer' : 'grab';
     if ((hover === id && !link) || (link && link[0] === id?.[0] && link[1] === id?.[1])) return;
     link = Array.isArray(id) ? id : null;
     hover = link ? null : id;
@@ -1473,7 +1495,8 @@ export function createMap(
       if (e.timeStamp - p.time < 70 && Math.hypot(p.vx, p.vy) > 0.12) coast(p);
     if (p && !p.moved) {
       highlight(null);
-      if (Array.isArray(p.target)) explain(...p.target);
+      if (game) guess(e.offsetX, e.offsetY);
+      else if (Array.isArray(p.target)) explain(...p.target);
       else if (p.target === 'ground') return;
       else if (String(p.target).startsWith('land:')) {
         tapped = p.spot;
@@ -1500,6 +1523,11 @@ export function createMap(
     if (e.key === '+' || e.key === '=') scale(1.3);
     if (e.key === '-') scale(1 / 1.3);
     if (e.key === 'Home') home();
+    // From the keyboard, the arrows turn the globe and Enter taps its middle.
+    if (e.key === 'Enter' && game?.hear) {
+      e.preventDefault();
+      guess(canvas.clientWidth / 2, canvas.clientHeight / 2);
+    }
   };
   new ResizeObserver(schedule).observe(canvas);
   document.fonts?.ready.then(schedule);
@@ -1544,19 +1572,56 @@ export function createMap(
       globeMode = useGlobe;
       home();
     },
-    // The path game's view: the two ends ringed, the trail so far, the idea you're on
-    // with its links, and at the finish the shortest path. Null hands the globe back.
-    play(state) {
-      game = state && { trail: [], ...state };
-      focus = state?.at ?? null;
-      route = state?.best ?? [];
-      group = null;
-      highlight(null);
-      stopTurning();
-      // Close neighbors would overlap at full size, so the view leans in to spread them.
-      if (state?.look) bring(state.look, centered, closeUp(view, state.look));
-      else camera = homeCamera();
+    // The game waits for a tap on the globe. Null hands the globe back.
+    ask(hear) {
+      signs ??= places(field, globe, nodes, { least: 0.06, crowd: 99, apart: 0.95 });
+      game = hear && { hear, shown: new Map() };
       schedule();
+      if (!hear) return stopTurning();
+      focus = group = land = null;
+      route = [];
+      stopTurning();
+      highlight(null);
+      camera = homeCamera();
+      schedule();
+    },
+    // Then a line runs from the pin to where the idea really is.
+    reveal(id, word, right) {
+      Object.assign(game, {
+        hear: null,
+        shown: new Map([[id, word]]),
+        right,
+        began: performance.now(),
+      });
+      stopTurning();
+
+      // The pin lands first, then the globe turns along with the line.
+      const turnTo = game;
+      setTimeout(
+        () => game === turnTo && bring([id], between(place(game.pin), view.get(id))),
+        calm() ? 0 : 320,
+      );
+      const tick = () => {
+        schedule();
+        if (game?.pin && performance.now() - game.began < 1800) requestAnimationFrame(tick);
+      };
+      tick();
+    },
+    // At the end the globe turns by itself, past every idea from the round.
+    finish(words) {
+      game = { hear: null, shown: new Map(words) };
+      highlight(null);
+      schedule();
+      if (calm()) return;
+      let last = performance.now();
+      const spin = (now) => {
+        view = turn(view, Math.min(50, now - last) * 0.00025, 0);
+        last = now;
+        turning = game ? requestAnimationFrame(spin) : 0;
+        schedule();
+      };
+      stopTurning();
+      turning = requestAnimationFrame(spin);
     },
     // Selection is a highlight when the concept is in view. One on the far side
     // is turned to the front first. Dock details away from where the point ends up.

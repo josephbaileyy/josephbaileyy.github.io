@@ -56,18 +56,9 @@ Run `python3 scripts/sync-record.py /path/to/private-checkout` from this reposit
 
 Each concept opens with a short description. Where the ledger has none, `v4/content/concept-descriptions.json` supplies one, and the sync command writes it into the released file. The ledger's own summary always wins. After editing a description, run `python3 scripts/sync-record.py` with no path to refill the current file. The command lists any concept that still has none. Keep them to about 150 characters of plain words, so a phone shows the whole description.
 
-## Path game
+## Where does it live?
 
-`?play=1`, or the Path game button, asks about five pairs of concepts. Every pair opens with the same question: is the connection real? Code: `v4/js/concept-space/pairs.js` picks the pairs and `game.js` draws them. The globe stays unmarked until the answer, because close points would give a link away.
-
-- **Linked:** two directly linked concepts. The player recalls why, then checks the link's own explanation.
-- **Path:** two concepts from different subjects, two to four links apart, where a shortest path runs one way throughout, so one leads to the other. The player finds a way across, choosing from at most five next steps, and then sees the shortest path.
-- **New:** a real connection the record lacks. Saying yes keeps it in a list to copy.
-- **Lookalike:** two concepts that only sound related.
-
-The last two come from `v4/content/concept-game.js`. They were written for the game, aren't reviewed links and never enter the record. A pair stops being offered once the record joins it within four links.
-
-Concepts last seen longer ago come up more often. A forgotten pair returns the next day. A remembered one rests for 6 days, then 18, then 54. Opening a description before answering counts as needing a refresh. Answers and kept links stay in the browser's local storage and are never sent anywhere.
+`?play=1`, or the "Play a game" button, shows five words, one at a time. The visitor turns the globe and taps the subject each belongs to. A pin drops, a line runs to the idea's real place and one line says what it means. Code: `v4/js/concept-space/game.js`, with the drawing in `constellation.js`. The words are in `v4/content/where-words.js`: one easy word opens each round, and no subject comes up twice. A tap counts for the subject that colors the ground there, summed the same way as `terrain`. In the game every subject's land carries its name, and links step aside. Nothing is saved or sent.
 
 ## Retired study atlas
 

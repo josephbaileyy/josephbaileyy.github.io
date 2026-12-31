@@ -178,21 +178,11 @@ export function towards(points, ids, least = SHOWN) {
 // How far to turn so a place seen now comes to the middle.
 export const toMiddle = ({ x, y, z }) => [Math.atan2(-x, z), Math.atan2(y, Math.hypot(x, z))];
 
-// How far to turn so a set of points sits around the middle, nearest the first ones
-// listed twice. Any two points end up in view unless they are exactly opposite.
-export function centered(points, ids) {
-  const group = ids.map((id) => points.get(id));
-  const mid = (k) => group.reduce((s, p) => s + p[k], 0);
-  const { x, y, z } = unit({ x: mid('x'), y: mid('y'), z: mid('z') });
-  return [Math.atan2(-x, z), Math.atan2(y, Math.hypot(x, z))];
-}
-
-// The zoom that spreads those points over about half the globe's usual width.
-export function closeUp(points, ids) {
-  const group = new Map(ids.map((id) => [id, points.get(id)]));
-  const faced = turn(group, ...centered(points, ids)).values();
-  const reach = Math.max(...[...faced].map((p) => (p.z > 0 ? Math.hypot(p.x, p.y) : 1)));
-  return Math.min(2.6, Math.max(1, 0.5 / (reach || 1)));
+// How far to turn so two places on the globe both show, midway between them, or only the
+// second one when they are too far apart to share a side.
+export function between(a, b) {
+  const near = a.x * b.x + a.y * b.y + a.z * b.z > -0.17;
+  return toMiddle(near ? { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z } : b);
 }
 
 // How much larger something at depth z is drawn. Without an `eye` the globe is seen from
@@ -261,6 +251,8 @@ export function bow(a, b, circle, lift = 0) {
     const z = (a.u.z * p + b.u.z * q) * out,
       k = out * circle.r * lens(circle, z);
     path.push({
+      // How far round the ground below it is, so the part behind the globe can be hidden.
+      z: z / out,
       x: circle.x + (a.u.x * p + b.u.x * q) * k,
       y: circle.y + (a.u.y * p + b.u.y * q) * k,
     });

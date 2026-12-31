@@ -621,8 +621,9 @@ function browse(view) {
   $('.filters').oninput = update;
   update();
 }
-// The game loads the first time it's opened, and keeps its place if you leave it.
+// The game loads the first time it's opened.
 let loading;
+const playing = () => document.body.classList.contains('playing');
 function play(on) {
   document.body.classList.toggle('playing', on);
   if (!on) return game?.stop();
@@ -631,13 +632,13 @@ function play(on) {
   detail.hidden = true;
   land = null;
   map.set(null);
-  document.title = 'Path game · Concept Space · Joseph Bailey';
+  document.title = 'Where does it live? · Concept Space · Joseph Bailey';
   loading ??= import('./game.js').then(({ createGame }) =>
-    createGame({ nodes, map, dot, icon, relation, open, leave: () => go(null) }),
+    createGame({ nodes, map, icon, leave: () => go(null) }),
   );
   loading.then((g) => {
     game = g;
-    if (document.body.classList.contains('playing')) game.start();
+    if (playing()) game.start();
   });
 }
 function render() {
@@ -666,13 +667,13 @@ function render() {
     open('No reviewed path', '<p>This path is unavailable.</p>');
   else if (['index', 'timeline'].includes(params.get('view'))) browse(params.get('view'));
 }
-function go(key, to = null, course = null, playing = false, place = null) {
+function go(key, to = null, course = null, game = false, place = null) {
   dialog.close();
   const params = new URLSearchParams();
   if (course) params.set('course', course);
   if (key) params.set('c', key.slice(8));
   if (to) params.set('to', to.slice(8));
-  if (playing) params.set('play', '1');
+  if (game) params.set('play', '1');
   if (place !== null) params.set('land', landKey(SUBJECTS[place]));
   // Standalone files can have opaque origins, which restrict pushState.
   if (snapshot) {
@@ -700,7 +701,7 @@ function restoreView() {
   if (!nodes) return;
   dialog.close();
   render();
-  if (!document.body.classList.contains('playing'))
+  if (!playing())
     (id || selection || land !== null ? $('#detail h1') : host).focus({ preventScroll: true });
 }
 window.addEventListener(snapshot ? 'hashchange' : 'popstate', restoreView);
@@ -729,8 +730,7 @@ document.onkeydown = (e) => {
   if (e.key === 'Escape') {
     if (!$('#growth').hidden) $('#leave').click();
     else if (id && land !== null) go(null, null, null, false, land);
-    else if (id || selection || land !== null || document.body.classList.contains('playing'))
-      go(null);
+    else if (id || selection || land !== null || playing()) go(null);
   }
 };
 // Replay the record quarter by quarter, with one plain line about what each builds on.
@@ -883,7 +883,6 @@ async function start() {
     nodes,
     points,
     (k) => {
-      if (document.body.classList.contains('playing')) return game?.pick(k);
       // Letting go of an idea steps back to the land it was opened from.
       if (!k && id && land !== null) go(null, null, null, false, land);
       else if (k || id || selection || land !== null) go(k);
@@ -896,7 +895,6 @@ async function start() {
           : '';
     },
     (a, b) => {
-      if (document.body.classList.contains('playing')) return game?.pick(a, b);
       if (a === id) showLink(b, a);
       else showLink(a, b);
     },
