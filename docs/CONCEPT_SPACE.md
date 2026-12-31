@@ -1,6 +1,6 @@
 # Concept Space
 
-The default reader at [/learning/space/](https://josephrbailey.com/learning/space/) uses one static resource, `learning/data/record.public.json`. A concept ID is shared across the map, index and timeline. Links such as `?c=fatou_lemma` still work. The planet opens on the most frequently documented concept with at least three connections, using node degree to break ties. Drag to rotate, zoom to resolve crowded regions, or shift-drag to pan. Selecting a point brings up what Joseph did with it, what it means and what it connects to.
+The default reader at [/learning/space/](https://josephrbailey.com/learning/space/) uses one static resource, `learning/data/record.public.json`. A concept ID is shared across the map, index and timeline. Links such as `?c=fatou_lemma` still work. The planet opens on the most frequently documented concept with at least three connections, using node degree to break ties. Drag to rotate, zoom to resolve crowded regions, or shift-drag to pan. Selecting a point brings up what it is, what Joseph did with it and what it connects to.
 
 ## Lands
 
@@ -18,7 +18,7 @@ Every subject has its name at least once on the whole planet. One with no stretc
 
 ## An idea's card
 
-It opens with the course where the idea was met and, in Joseph's words, what was done with it: the latest entry that starts with "I" or "My". What the idea means waits behind a press, unless there is no such entry. Then come five connections, and the rest is folded.
+It opens with one plain sentence that needs no background. Under it is what Joseph did with the idea, in their words (the latest entry that starts with "I" or "My"), and the course where they met it. Then come three linked ideas, each with the reason for the link, and the rest is folded. The plainest reasons come first (`heavy` in `explore.js` counts long words and symbols), and one of the three reaches another subject whenever there is one. Pressing one goes straight to that idea. **In detail** holds the exact wording.
 
 ## Reading the graph
 
@@ -73,6 +73,10 @@ Choose a quarter or course in Courses, or type a course code in Search. The high
 ## Refresh
 
 Run `python3 scripts/sync-record.py /path/to/private-checkout` from this repository, then `npm test` and `npm run build`. This command only accepts the public export, and works out the places too. After changing `arrange` in `globe.js` or anything in `untangle.js`, run `node scripts/arrange-record.mjs`, which takes about ten seconds. No ledger is required on the hosting service. Use `node scripts/record-preview.mjs /path/to/private-checkout` for a standalone private review after staging in the ledger. It never writes the preview into the site. The checked-in curriculum snapshot is independent of the personal entry release list.
+
+### Plain sentences
+
+`v4/content/concept-plain.json` has one plain sentence for each idea whose description is long, technical or full of symbols, and for the ones people open most. The sync command writes it into the released file as `plain`. An idea without one opens with its description. Write them the way the game talks: everyday words, no symbols, under about 130 characters.
 
 ### Descriptions
 

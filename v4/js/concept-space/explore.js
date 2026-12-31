@@ -48,20 +48,6 @@ const kind = (k) =>
   ({ demonstrated: 'Demonstrated independently', encountered: 'Studied' })[k] ||
   k[0].toUpperCase() + k.slice(1);
 const pretty = (s) => s.replaceAll('_', ' ');
-// What a linked concept is to the open one. Most links run one way, so each type has a
-// label for either end: [the linked concept is the target, it is the source].
-const relations = {
-  prerequisite: ['builds on this', 'comes first'],
-  application: ['uses this', 'used here'],
-  used_in_proof: ['proved with this', 'helps prove this'],
-  generalizes: ['special case', 'more general'],
-  implies: ['follows from this', 'implies this'],
-  equivalent_formulation: ['equivalent', 'equivalent'],
-  shares_structure: ['similar', 'similar'],
-  counterexample: ['has its limits here', 'shows its limits'],
-};
-const relation = (e, from) => relations[e.type]?.[e.source === from ? 0 : 1] ?? pretty(e.type);
-
 let nodes,
   offerings,
   selection,
@@ -142,11 +128,25 @@ function explain(e) {
     esc(e.rationale) +
     '</p>' +
     (e.conditions ? '<p>' + esc(e.conditions) + '</p>' : '') +
-    '<small>' +
-    (e.status === 'verified' ? 'Human verified' : 'Agent reviewed') +
-    '</small></section>'
+    '</section>'
   );
 }
+// How hard a sentence looks: its long words and symbols, and whether it runs on.
+const heavy = (s) =>
+  Math.floor(s.length / 70) +
+  s.split(/\s+/).filter((w) => w.length > 10 || /[^\p{Script=Latin}\d\s.,:;’'"“”()?!%+-]/u.test(w))
+    .length;
+// A linked idea, with the reason for the link under its name.
+const tie = (n, e) =>
+  '<button class="row tie" data-id="' +
+  n.id +
+  '">' +
+  dot(n) +
+  '<span>' +
+  esc(n.name) +
+  '<small>' +
+  esc(e.rationale) +
+  '</small></span></button>';
 // One land: how much is on it, what came out of it, and the courses it came from.
 const shortTitle = (title) =>
   courseTitle(title.replace(/^(Physics|CS|Math) \d+\w*: /i, '')).replace(
@@ -420,10 +420,18 @@ function renderDetail() {
     return;
   }
   const n = nodes.get(id);
-  const links = [...n.edges].map(([k, es]) => row(nodes.get(k), relation(es[0], id), 'link'));
+  // The plainest reasons come first, and among equals the ones that reach another subject.
+  // One of the three in view reaches another subject whenever there is one.
+  const near = (k) => Number(subjectOf(nodes.get(k)) === subjectOf(n));
+  const order = [...n.edges]
+    .map(([k, es]) => [k, es[0], heavy(es[0].rationale)])
+    .sort((a, b) => a[2] - b[2] || near(a[0]) - near(b[0]));
+  const far = order.findIndex(([k]) => !near(k));
+  if (far > 2) order.splice(2, 0, ...order.splice(far, 1));
+  const links = order.map(([k, e]) => tie(nodes.get(k), e));
   const shared = [...n.together].map(([k, e]) => row(nodes.get(k), date(e.when), 'link')).join('');
-  // It opens with where I met the idea and what I did with it. What it means waits behind a
-  // press, unless there is nothing of mine to say first.
+  // It opens with what the idea is, in one plain sentence. Then come what I did with it and
+  // why it connects to others. The exact wording waits behind a press.
   const did = n.entries.find((e) => /^(I|My)\b/.test(e.note));
   const met =
     n.offerings.find((o) => did && o.work.includes(did)) ??
@@ -443,6 +451,11 @@ function renderDetail() {
     '<h1 tabindex="-1">' +
     esc(n.name) +
     '</h1>' +
+    '<p class="plain">' +
+    esc(n.plain ?? n.summary ?? '') +
+    '</p>' +
+    tiles(made) +
+    (did ? '<p class="did">' + esc(did.note) + '</p>' : '') +
     (met
       ? '<button class="action met" data-course="' +
         met.key +
@@ -452,26 +465,22 @@ function renderDetail() {
         date(met.when) +
         '</button>'
       : '') +
-    tiles(made) +
-    (did ? '<p class="did">' + esc(did.note) + '</p>' : '') +
-    (n.summary
-      ? did || made.length
-        ? '<details class="means"><summary>What it means</summary><p class="definition">' +
-          esc(n.summary) +
-          '</p></details>'
-        : '<p class="definition">' + esc(n.summary) + '</p>'
-      : '') +
     (links.length
       ? '<section><h2>Connects to</h2>' +
-        links.slice(0, 5).join('') +
-        (links.length > 5
+        links.slice(0, 3).join('') +
+        (links.length > 3
           ? '<details><summary>' +
-            (links.length - 5) +
+            (links.length - 3) +
             ' more</summary>' +
-            links.slice(5).join('') +
+            links.slice(3).join('') +
             '</details>'
           : '') +
         '</section>'
+      : '') +
+    (n.plain && n.summary
+      ? '<details class="all"><summary>In detail</summary><p class="definition">' +
+        esc(n.summary) +
+        '</p></details>'
       : '') +
     (n.entries.length
       ? '<details class="all"><summary>All my work with it</summary>' +
@@ -544,6 +553,7 @@ function guide() {
       (sorted.some((n) => evidence(n).independent)
         ? ' An extra ring means I showed it on my own.</p>'
         : '</p>') +
+      '<p>An AI agent has checked the reason for every connection.</p>' +
       '<h3>What decides where an idea goes</h3>' +
       '<p>Each idea tries spots nearby and moves only if this total gets smaller.</p>' +
       '<div class="sum">' +
@@ -928,7 +938,10 @@ async function start() {
           : '';
     },
     (a, b) => {
-      if (a === id) showLink(b, a);
+      // A line from the open idea leads to its other end, whose reason is already on the card.
+      const next = a === id ? b : b === id ? a : null;
+      if (next && nodes.get(id).edges.has(next)) go(next);
+      else if (a === id) showLink(b, a);
       else showLink(a, b);
     },
     (text) => {

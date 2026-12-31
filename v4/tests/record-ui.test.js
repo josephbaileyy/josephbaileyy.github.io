@@ -92,15 +92,21 @@ it('navigates between map, typed link explanation, search, index and timeline', 
   canvas.onpointerup(event);
   expect(el('aside h1').textContent).toBe('Fourier transform');
   expect(el('aside article').textContent).toContain('A synthetic project');
-  // What was done with it comes before what it means.
-  const about = el('aside .definition');
-  expect(about.textContent).toBe(data.concepts['concept:fourier_transform'].summary);
+  // One plain sentence comes first, then what was done with it, and the exact wording last.
+  const { plain, summary } = data.concepts['concept:fourier_transform'];
+  const about = el('aside .plain');
+  expect(about.textContent).toBe(plain);
   expect(el('aside .did').textContent).toBe('I built a demo.');
-  expect(el('aside .did').compareDocumentPosition(about)).toBe(4);
+  expect(about.compareDocumentPosition(el('aside .did'))).toBe(4);
+  expect(el('aside .definition').textContent).toBe(summary);
   expect(el('aside .met').textContent).toBe('Quantum Mechanics I, Spring 2025');
-  // A one-way link is labeled from the open concept's side.
-  const tie = (id) => el(`aside [data-link="concept:${id}"] small`).textContent;
-  expect(tie('mode_expansion')).toBe('builds on this');
+  // Each linked idea says why it's linked.
+  const why = data.links.find((l) =>
+    ['source', 'target'].every((k) =>
+      ['concept:fourier_transform', 'concept:mode_expansion'].includes(l[k]),
+    ),
+  );
+  expect(el('aside [data-id="concept:mode_expansion"] small').textContent).toBe(why.rationale);
   paint();
   expect(ctx.arc.mock.calls[0]).toEqual(disk);
   // The focus ring is the final arc and should surround a point already in view.
@@ -108,9 +114,8 @@ it('navigates between map, typed link explanation, search, index and timeline', 
   expect(before.has(x + ',' + y)).toBe(true);
   const after = coordinates();
   expect([...before].filter((p) => after.has(p)).length).toBeGreaterThan(before.size * 0.95);
-  el('[data-link="concept:characteristic_function"]').click();
-  expect(el('.reason').textContent).toContain('shares structure');
-  el('dialog [data-id]').click();
+  el('aside [data-id="concept:characteristic_function"]').click();
+  expect(el('dialog').open).toBeFalsy();
   expect(el('aside h1').textContent).toBe('Characteristic function');
   el('#dismiss').click();
   expect(el('#detail').hidden).toBe(true);

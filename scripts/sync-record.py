@@ -32,7 +32,12 @@ if args.ledger:
 for key, concept in data["concepts"].items():
     if key in descriptions and (not args.ledger or not concept.get("summary")):
         concept["summary"] = descriptions[key]
-for key in sorted(descriptions.keys() - data["concepts"].keys()):
+# One plain sentence for each idea whose description is technical. It opens the idea's card.
+plain = json.loads((root.parent / "content/concept-plain.json").read_text("utf-8"))
+for key, concept in data["concepts"].items():
+    if key in plain:
+        concept["plain"] = plain[key]
+for key in sorted((descriptions.keys() | plain.keys()) - data["concepts"].keys()):
     print("No such concept:", key)
 for key, concept in data["concepts"].items():
     if not concept.get("summary"):
