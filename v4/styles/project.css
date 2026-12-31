@@ -199,6 +199,11 @@
   height: auto;
   max-height: 340px;
 }
+.project-drawing .cross-section {
+  max-width: 380px;
+  margin-inline: auto;
+  stroke-width: 1.2;
+}
 .project-page svg .counted {
   fill: var(--accent);
 }

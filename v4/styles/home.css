@@ -3662,12 +3662,6 @@ footer nav {
 .tiles--research .tile-picture text {
   display: none;
 }
-#ligo-interferometry .tile-picture {
-  background: #0b2b28;
-}
-#ligo-interferometry .tile-picture img {
-  object-fit: contain;
-}
 #knowing-when-to-push-back {
   --tint: #e2f0ed;
 }
