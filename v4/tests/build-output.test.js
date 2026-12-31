@@ -96,7 +96,7 @@ describe('v4 production output', () => {
       'img/home/with-camera.jpg',
       'img/home/joseph-bailey.jpg',
       'img/home/share.jpg',
-      'img/home/concept-space-planet-2.webp',
+      'img/home/concept-space-planet-3.webp',
       'img/home/amcvn-fit.png',
       'img/share/unfolding.jpg',
       'img/share/case-explorer.jpg',
