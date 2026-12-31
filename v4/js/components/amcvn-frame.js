@@ -15,9 +15,9 @@
 // the stars' colors are ones measured elsewhere, made stronger; scripts/amcvn-frames.py
 // says where each picture and color comes from. Nothing fades: edges move.
 
-const dusty = './img/research/amcvn-dusty.webp';
-const flat = './img/research/amcvn-flat.webp';
-const clean = './img/research/amcvn-clean.webp';
+const dusty = '/img/research/amcvn-dusty.webp';
+const flat = '/img/research/amcvn-flat.webp';
+const clean = '/img/research/amcvn-clean.webp';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PHOTO = { width: 480, height: 244 };

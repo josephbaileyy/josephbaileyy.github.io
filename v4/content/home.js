@@ -18,7 +18,7 @@ import { glancePanel, lengthPicker, middleScript, openingScript, typedHeading } 
 import { ligoDiagram, x17Schematic } from './research-figures.js';
 import { camerasFigure, cupcakeFigure, guessFigure, limitFigure } from './project-figures.js';
 
-const escape = (value) =>
+export const escape = (value) =>
   String(value).replace(
     /[&<>"']/g,
     (character) =>
@@ -38,7 +38,7 @@ function titleLink(text, target) {
 }
 
 // A sentence that may name something worth opening: [DUNE](https://…) becomes a link.
-function prose(text) {
+export function prose(text) {
   return String(text)
     .split(/(\[[^\]]+\]\([^)\s]+\))/)
     .map((part) => {
@@ -73,7 +73,7 @@ const crossSectionFigure = `<svg class="cross-section" viewBox="0 0 116 48" aria
 
 // One real figure per project. The cards for earlier research are a title, a figure and a
 // description in Joseph's own words.
-const researchVisuals = {
+export const researchVisuals = {
   'minerva-omnifold': {
     stats: [
       {
