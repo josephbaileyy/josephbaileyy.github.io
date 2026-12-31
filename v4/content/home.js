@@ -317,7 +317,7 @@ function pianoKeys(low, high) {
 function personalList() {
   return `<div class="personal-grid">
     <article class="life-card track-card" id="athletics">
-      <div class="photo-frame"><a class="life-photo" href="https://gostanford.com/sports/track-field/roster/player/joseph-bailey" target="_blank" rel="noopener noreferrer" aria-label="Joseph’s Stanford Track & Field profile">
+      <div class="photo-frame"><a class="life-photo" href="${personal.trackUrl}" target="_blank" rel="noopener noreferrer" aria-label="Joseph’s Stanford Track & Field profile">
         <img src="./img/home/track-start.webp" alt="Joseph Bailey in his Stanford uniform at the start line against a red backdrop" width="1672" height="941" loading="lazy">
         <span class="race-stamp"><strong>52.17</strong><span>400 m hurdles · ACC 2025</span></span>
       </a></div>
@@ -336,31 +336,21 @@ function personalList() {
   </div>`;
 }
 
-// Each job in one line, with the rest of it folded.
+// Each job in one line that says what Joseph did there. The rest is on the CV.
 function experienceList() {
-  const brief = {
-    wisdomtree: {
-      line: 'I worked on WisdomTree’s tokenized funds (upwards of $1.2 billion in assets).',
-      more: [
-        'Worked on WisdomTree Connect, the funds’ platform, in the Digital Assets division',
-        'Produced the firm’s competitor analysis on tokenized money-market funds for its President and COO',
-        'Built a prototype that flags large on-chain redemptions and links cross-chain asset flows',
-      ],
-    },
-    polytec: {
-      line: 'I wrote tools that customers used to analyze vibration data.',
-      more: ['Wrote them in Python, MATLAB and Octave', 'Modeled and 3D-printed tools for the lab'],
-    },
+  const did = {
+    wisdomtree:
+      'I compared competing tokenized funds for the President and COO, and built a prototype that flags large redemptions.',
+    polytec:
+      'I wrote Python and MATLAB programs that customers used to analyze vibration data, and 3D-printed lab tools.',
   };
   return `<ul class="work-list">${experience
-    .map(({ id, role, org, period }) => {
-      const { line, more } = brief[id];
-      return `<li><article id="${id}">
+    .map(
+      ({ id, role, org, period }) => `<li><article id="${id}">
     <header class="entry-heading"><h3>${escape(role)} at ${id === 'wisdomtree' ? 'WisdomTree' : escape(org)}</h3><p class="entry-date">${escape(period)}</p></header>
-    <p>${escape(line)}</p>
-    <details class="work-more"><summary>What I did</summary><ul class="entry-points">${more.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></details>
-  </article></li>`;
-    })
+    <p>${escape(did[id])}</p>
+  </article></li>`,
+    )
     .join('')}</ul>`;
 }
 
@@ -487,7 +477,7 @@ export function renderHome() {
       )}</p><p class="intro-personal">${escape(personal.outside)
         .replace(
           '{track}',
-          `<a class="personal-link track-link" href="${personal.trackUrl}" target="_blank" rel="noopener noreferrer">400-meter hurdler</a>`,
+          `<a class="personal-link track-link" href="#athletics">400-meter hurdler</a>`,
         )
         .replace(
           '{sax}',
