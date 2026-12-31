@@ -45,3 +45,19 @@ describe('course chart keyboard use', () => {
     expect(stops()).toEqual(['A1']);
   });
 });
+
+describe('course cards on narrow screens', () => {
+  it('moves a card inside the screen, even when the card has widened the window', () => {
+    document.body.innerHTML = `<div data-course-atlas><ol class="atlas-quarters">${column(['A1'])}</ol></div>`;
+    mountCourseAtlas(document.querySelector('[data-course-atlas]'));
+    const card = document.querySelector('.course-card');
+    card.getBoundingClientRect = () => ({ left: 118, right: 402 });
+    Object.defineProperty(document.documentElement, 'clientWidth', {
+      value: 375,
+      configurable: true,
+    });
+    Object.defineProperty(window, 'innerWidth', { value: 402, configurable: true });
+    document.querySelector('.course-dot-mark').click();
+    expect(card.style.getPropertyValue('--card-shift')).toBe('-39px');
+  });
+});
