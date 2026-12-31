@@ -1,13 +1,5 @@
-.sky { position: relative; max-width: min(100%, 56vh); max-width: min(100%, 56svh); }
-.sky canvas { aspect-ratio: 1; border-radius: 18px; background: #080c16; touch-action: pan-y; }
-.sky.hunting canvas { touch-action: none; cursor: grab; }
-.sky.hunting:has(input:focus-visible) canvas { outline: 2px solid var(--blue); outline-offset: 3px; }
-.said { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
-.said .small { grid-column: 1 / -1; margin: 0; }
-.puzzle { padding: 1.1rem 1rem; border: 1px solid var(--rule); border-radius: 16px; background: var(--panel); }
-.puzzle h3 { margin: 0 0 0.8rem; font: 600 1rem/1.3 var(--heading); }
-.puzzle p { margin: 0; color: var(--muted); }
-.puzzle b { display: block; color: var(--ink); font: 600 clamp(1.7rem, 7.5vw, 2.4rem)/1.15 var(--heading); }
-.tries { display: flex; gap: 0.35rem; margin: 1.2rem 0 0.5rem; }
-.tries i { width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px solid var(--warn); }
-.tries i.hit { background: var(--teal); border-color: var(--teal); }
+.sky { background: #080c16; }
+.sky canvas { display: block; width: 100%; height: min(100vw - 2.5rem, 40vh); height: min(100vw - 2.5rem, 40svh); min-height: 230px; }
+.sky #play { color: #b9c2ce; }
+.sky #play:hover { color: #fff; }
+.sky #play:focus-visible { outline-color: #dfe7f1; }

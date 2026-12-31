@@ -124,18 +124,22 @@ ffmpeg -i v4/public/audio/intro-film-pathetique.m4a -i voice.wav -filter_complex
 
 ## The three short demos
 
-`/unfolding/`, `/hidden-planet/` and `/case-explorer/` each take four steps, and each step is one picture, one line and
-one thing to press. Steps swap in place (`public/quick.js`, `public/quick.css`; an element's `data-step` says when it
-shows), so a step fits one phone screen. Longer text goes in the one "How it works" fold, and the fuller page each demo
-grew from is linked there: `unfolding/long.html`, `hidden-planet/long.html` and `case-explorer/runs.html`. Those keep
-the short page's address as their canonical one. The demos link to each other in a loop. No build step.
+`/unfolding/`, `/hidden-planet/` and `/case-explorer/` each play by themselves: one picture, and a few lines that appear
+under it and stay. Nobody has to press anything. A visitor may make one guess at the start; the scene waits a few
+seconds for it and goes on either way. `public/quick.js` runs all three (pause, replay, the guess, and a finished still
+picture for people who ask for less motion), and `public/quick.css` holds their look. Each page's own script only draws
+the picture for a given time. Longer text goes in the one "How it works" fold, and the fuller page each demo grew from
+is linked there: `unfolding/long.html`, `hidden-planet/long.html` and `case-explorer/runs.html`. Those keep the short
+page's address as their canonical one. The demos link to each other in a loop. No build step.
 
 - **Which result would you trust?** (`unfolding/quick-unfolding.js`) reads the worked example in `unfolding/story.js`.
-- **Is there a hidden planet?** (`hidden-planet/quick-planet.js`) sets the planet's mass, distance and oval, and lets the
-  visitor drag it round its orbit; the object's orbit is refitted as they drag. Near the right spot the page finishes the
-  move. Two other spots on the orbit fit better than their neighbors, and the hint says there is a better one.
-  `orbits.js` holds the orbit maths for both planet pages.
-- **Will the AI check first?** (`case-explorer/quick-cases.js`) reads `quick-data.js`, which
+  Result A is its first step (the guess) and Result B its last. Each card opens on its total, which then splits into
+  the mistakes behind it, from slow particles to fast.
+- **Is there a hidden planet?** (`hidden-planet/quick-planet.js`) moves the planet round its orbit until the predicted
+  dots land on the ones that were seen; those never move. `search.js` holds the object's best orbit for each spot on the way; `node v4/scripts/hidden-planet-search.mjs` makes
+  it from `data.json`. `orbits.js` holds the orbit maths for both planet pages.
+- **Will the AI check first?** (`case-explorer/quick-cases.js`) shows the shortage from the first frame, before any words
+  are read. It reads `quick-data.js`, which
   `node v4/scripts/case-explorer-quick-data.mjs` makes from `trials.js`; run it again if that file changes. Old links to one
   recorded run (`/case-explorer/#experiment=...`) go on to `runs.html`.
 
@@ -241,7 +245,7 @@ rewrite this snapshot or add personal notes to it.
 
 ## Educational toy
 
-The homepage no longer embeds this toy: “What is unfolding? Try the demo”
+The homepage no longer embeds this toy: “Which result would you trust? Watch the demo”
 links to `/unfolding/` (see "The three short demos"), whose long version is `public/unfolding/long.html` (synthetic data, one
 slider, no build step). `story.js` there holds its one worked example (the guess, the data,
 every unfolding step); the graphs, cards and sentences all read their numbers from it, and
