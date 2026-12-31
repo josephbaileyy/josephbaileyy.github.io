@@ -1,5 +1,5 @@
 import { glow, smooth } from './growth.js';
-import { lens, facing } from './globe.js';
+import { lens, facing, rooms } from './globe.js';
 import { SUBJECTS } from './subjects.js';
 
 const disc = (ctx, x, y, r) => {
@@ -10,7 +10,7 @@ const disc = (ctx, x, y, r) => {
 // One concept on a globe with depth. A hollow mark is studied but not used.
 export function bead(ctx, p, r, { light, reading }) {
   const hollow = p.count && !p.applied && !p.independent;
-  const strong = p.focus || p.important;
+  const strong = p.focus || p.important || p.strong;
   // Lights on the ground: pale against their own land, brighter on the night side.
   const night = 1 - smooth(light / 0.7);
   if (p.count || strong)
@@ -30,10 +30,38 @@ export function bead(ctx, p, r, { light, reading }) {
   }
 }
 
+// The pin a guess drops, falling into place as `fall` runs from 1 to 0.
+export function pin(ctx, x, y, { fall, right }) {
+  const head = y - 24 - 70 * fall;
+  ctx.globalAlpha = 0.5 * (1 - fall);
+  ctx.fillStyle = '#02050a';
+  ctx.beginPath();
+  ctx.ellipse(x, y, 7, 3, 0, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.globalAlpha = 1 - 0.6 * fall;
+  ctx.fillStyle = right ? '#7ff0dc' : '#ffd27d';
+  ctx.beginPath();
+  ctx.moveTo(x, head + 24);
+  ctx.bezierCurveTo(x - 3, head + 14, x - 11, head + 9, x - 11, head);
+  ctx.arc(x, head, 11, Math.PI, 0);
+  ctx.bezierCurveTo(x + 11, head + 9, x + 3, head + 14, x, head + 24);
+  ctx.fill();
+  ctx.fillStyle = '#0a1420';
+  disc(ctx, x, head, 4.2);
+  ctx.fill();
+}
+
 // Where each subject's name goes: one on every stretch of its land wide enough to hold it,
 // at the spot where it covers the fewest marks.
-const SHORE = 0.34;
-export function places({ pixels, owner, wide, tall }, globe, nodes) {
+export const SHORE = 0.34;
+// `least` is the smallest stretch that gets a name, `crowd` how much a name may cover, and
+// `apart` lets a long stretch carry its name again that far on.
+export function places(
+  { pixels, owner, wide, tall },
+  globe,
+  nodes,
+  { least = 0.1, crowd = 15, apart = 1.2 } = {},
+) {
   // A coarse map is enough to find the pieces.
   const step = 4,
     W = wide / step,
@@ -54,15 +82,17 @@ export function places({ pixels, owner, wide, tall }, globe, nodes) {
         (((Math.floor((b / (2 * Math.PI) + 0.5) * W) % W) + W) % W)
     ];
   // The marks a name on each row could cover, by how many lines the name has.
+  const room = rooms(nodes);
   const marks = [...globe].map(([id, p]) => [
     Math.asin(p.y),
     Math.atan2(p.x, p.z),
-    nodes.get(id).entries.length ? 2.2 : 0.7,
+    nodes.get(id).entries.length ? 2.2 : 0.5 * room.get(id) ** 2,
   ]);
   const inRow = [1, 2].map((lines) =>
     Array.from({ length: H }, (_, y) => marks.filter(([a]) => Math.abs(a - lat(y)) < 0.05 * lines)),
   );
   const seen = new Uint8Array(W * H),
+    stretches = [],
     out = [];
   for (let start = 0; start < W * H; start++) {
     if (seen[start] || own[start] < 0) continue;
@@ -89,11 +119,11 @@ export function places({ pixels, owner, wide, tall }, globe, nodes) {
         piece.push(j);
       }
     }
-    if (area < 0.1) continue;
+    if (area < least) continue;
     const { name } = SUBJECTS[g];
     const rows = name.split('\n');
     const half = 0.026 * Math.max(...rows.map((r) => r.length));
-    let best = null;
+    const spots = [];
     for (const i of piece) {
       const y = Math.floor(i / W),
         a = lat(y),
@@ -106,15 +136,54 @@ export function places({ pixels, owner, wide, tall }, globe, nodes) {
         const side = Math.abs(((d - b + 5 * Math.PI) % (2 * Math.PI)) - Math.PI);
         if (side * Math.cos(a) < half + 0.02) cost += weight;
       }
-      if (!best || cost < best.cost) best = { cost, a, b };
+      if (cost <= crowd) spots.push({ cost, a, b });
     }
-    if (!best || best.cost > 15) continue;
-    const { a, b } = best;
-    out.push({
-      name,
-      group: g,
-      at: { x: Math.cos(a) * Math.sin(b), y: Math.sin(a), z: Math.cos(a) * Math.cos(b) },
+    spots.sort((p, q) => p.cost - q.cost);
+    stretches.push({ name, group: g, area, spots });
+  }
+  // The widest stretch is named first, and two names never run into each other.
+  const size = (name) => {
+    const rows = name.split('\n');
+    return [0.031 * Math.max(...rows.map((r) => r.length)), 0.06 * rows.length];
+  };
+  const spot = (a, b) => ({
+    x: Math.cos(a) * Math.sin(b),
+    y: Math.sin(a),
+    z: Math.cos(a) * Math.cos(b),
+  });
+  const meets = (name, a, b) => {
+    const [w, h] = size(name);
+    return out.some((n) => {
+      const [v, k] = size(n.name),
+        c = Math.asin(n.at.y);
+      const side = Math.abs(
+        ((b - Math.atan2(n.at.x, n.at.z) + 5 * Math.PI) % (2 * Math.PI)) - Math.PI,
+      );
+      return Math.abs(a - c) < h + k && side * Math.cos((a + c) / 2) < w + v;
     });
+  };
+  for (const { name, group, area, spots } of stretches.sort((p, q) => q.area - p.area)) {
+    const named = [];
+    for (const { a, b } of spots) {
+      const at = spot(a, b);
+      if (named.some((n) => n.x * at.x + n.y * at.y + n.z * at.z > Math.cos(Math.min(3.2, apart))))
+        continue;
+      if (meets(name, a, b)) continue;
+      named.push(at);
+      out.push({ name, group, area, at });
+    }
+  }
+  // Every subject has its name somewhere: one with no stretch that wide gets it where most
+  // of its ideas sit.
+  for (const g of SUBJECTS.keys()) {
+    if (out.some((n) => n.group === g)) continue;
+    let top = -1;
+    for (let i = 0; i < W * H; i++)
+      if (own[i] === g && Math.abs(lat(Math.floor(i / W))) < 1.15 && !(rise[i] <= rise[top]))
+        top = i;
+    if (top < 0) continue;
+    const at = spot(lat(Math.floor(top / W)), lon(top % W));
+    out.push({ name: SUBJECTS[g].name, group: g, area: least, at });
   }
   return out;
 }
@@ -153,7 +222,7 @@ function sheetFor(place) {
 
 // Write a name on the ground, letter by letter, so it bends with the globe. It stays
 // level however the globe is turned. Sets the box that other names keep clear of.
-export function writePlace(ctx, place, rotate, circle, { ratio, alpha }) {
+export function writePlace(ctx, place, rotate, circle, { ratio, alpha, size: grown = 1, bright }) {
   const p = rotate(place.at);
   place.box = null;
   const seen = smooth((facing(circle, p.z) - 0.14) / 0.3) * alpha;
@@ -161,7 +230,7 @@ export function writePlace(ctx, place, rotate, circle, { ratio, alpha }) {
   const sheet = sheetFor(place);
   if (!sheet) return;
   const { x, y, r, eye } = circle;
-  const size = Math.min(34, Math.max(11.5, 0.062 * r));
+  const size = grown * Math.min(34, Math.max(11.5, 0.062 * r));
   const part = size / UNIT;
   ctx.save();
   const box = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
@@ -192,7 +261,7 @@ export function writePlace(ctx, place, rotate, circle, { ratio, alpha }) {
     const px = x + q.x * r * k,
       py = y + q.y * r * k;
     ctx.setTransform(ratio * a, ratio * b, ratio * c, ratio * d, ratio * px, ratio * py);
-    ctx.globalAlpha = seen * smooth(facing(circle, q.z) / 0.25) * 0.9;
+    ctx.globalAlpha = seen * smooth(facing(circle, q.z) / 0.25) * (bright ? 1 : 0.9);
     const { at, across } = sheet.cells.get(letter);
     const [w, tall] = [across * part, sheet.image.height * part];
     ctx.drawImage(sheet.image, at, 0, across, sheet.image.height, -w / 2, -tall / 2, w, tall);

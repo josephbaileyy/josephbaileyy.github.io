@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-it('navigates between map, typed link explanation, search, index, timeline and paths', async () => {
+it('navigates between map, typed link explanation, search, index and timeline', async () => {
   const data = JSON.parse(readFileSync('v4/public/learning/data/record.public.json'));
   data.entries = [
     {
       id: 'example',
       title: 'A synthetic project',
-      note: 'Demo',
+      note: 'I built a demo.',
       concepts: ['concept:fourier_transform'],
       kind: 'applied',
       when: '2025-Spring',
@@ -64,18 +64,17 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   };
   await import('../js/concept-space/explore.js');
   await vi.waitFor(() =>
-    expect(el('#totals').textContent).toContain(Object.keys(data.concepts).length + ' concepts'),
+    expect(el('#totals').textContent).toContain(Object.keys(data.concepts).length + ' ideas'),
   );
   expect(el('#detail').hidden).toBe(true);
   paint();
   expect(ctx.arc).toHaveBeenCalled();
-  expect(el('#globe').getAttribute('aria-pressed')).toBe('true');
-  el('#space').click();
-  paint();
-  expect(el('#space').getAttribute('aria-pressed')).toBe('true');
-  el('#globe').click();
+  // Seen whole, the planet names only its lands.
+  expect(ctx.fillText).not.toHaveBeenCalled();
   // Move the globe off its starting orientation and zoom before selecting.
   canvas.onkeydown({ key: 'ArrowLeft', preventDefault() {} });
+  // Closer in, ideas get their names and can be picked.
+  el('#more').click();
   el('#more').click();
   ctx.arc.mockClear();
   ctx.fillText.mockClear();
@@ -91,10 +90,12 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   canvas.onpointerup(event);
   expect(el('aside h1').textContent).toBe('Fourier transform');
   expect(el('aside article').textContent).toContain('A synthetic project');
-  // What the concept is comes before the work done with it.
+  // What was done with it comes before what it means.
   const about = el('aside .definition');
   expect(about.textContent).toBe(data.concepts['concept:fourier_transform'].summary);
-  expect(about.compareDocumentPosition(el('aside article'))).toBe(4);
+  expect(el('aside .did').textContent).toBe('I built a demo.');
+  expect(el('aside .did').compareDocumentPosition(about)).toBe(4);
+  expect(el('aside .met').textContent).toBe('Quantum Mechanics I, Spring 2025');
   // A one-way link is labeled from the open concept's side.
   const tie = (id) => el(`aside [data-link="concept:${id}"] small`).textContent;
   expect(tie('mode_expansion')).toBe('builds on this');
@@ -109,17 +110,10 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   expect(el('.reason').textContent).toContain('shares structure');
   el('dialog [data-id]').click();
   expect(el('aside h1').textContent).toBe('Characteristic function');
-  el('#route').click();
-  el('#query').value = 'fourier';
-  el('#query').oninput();
-  el('[data-to="concept:fourier_transform"]').click();
-  expect(el('dialog').open).toBe(false);
-  expect(location.search).toContain('to=fourier_transform');
-  expect(el('#detail').textContent).toContain('Path · 1 link');
-  paint();
   el('#dismiss').click();
   expect(el('#detail').hidden).toBe(true);
-  el('[data-view="index"]').click();
+  el('[data-view="timeline"]').click();
+  el('[data-view="work"]').click();
   el('#kind').value = 'applied';
   el('#kind').dispatchEvent(new Event('input', { bubbles: true }));
   expect(document.querySelectorAll('#list button')).toHaveLength(1);
@@ -163,5 +157,24 @@ it('navigates between map, typed link explanation, search, index, timeline and p
   paint();
   expect(el('#locationHint').textContent).toBe('');
   expect(ctx.arc.mock.calls.at(-1).slice(0, 2).map(Math.round)).toEqual([620, 390]);
+  // A subject is a land: search offers it first, and its card shows courses.
+  el('#find').click();
+  el('#query').value = 'quantum';
+  el('#query').oninput();
+  expect(el('#results button').dataset.land).toBe('3');
+  el('#results button').click();
+  paint();
+  expect(location.search).toBe('?land=quantum');
+  expect(el('#detail h1').textContent).toBe('Quantum');
+  // Closing an idea opened from a land steps back to the land, then to the whole planet.
+  el('#find').click();
+  el('#query').value = 'fatou';
+  el('#query').oninput();
+  el('#results button').click();
+  expect(el('#detail h1').textContent).toBe(data.concepts['concept:fatou_lemma'].name);
+  el('#dismiss').click();
+  expect(el('#detail h1').textContent).toBe('Quantum');
+  el('#dismiss').click();
+  expect(el('#detail').hidden).toBe(true);
   vi.unstubAllGlobals();
 });

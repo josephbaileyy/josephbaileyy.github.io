@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { indexRecord } from '../js/concept-space/record.js';
-import { embed, connectionAt, homeCamera } from '../js/concept-space/constellation.js';
+import { connectionAt, homeCamera } from '../js/concept-space/constellation.js';
 import {
   surface,
   turn,
@@ -13,19 +13,19 @@ import {
   towards,
 } from '../js/concept-space/globe.js';
 
-import { SUBJECTS } from '../js/concept-space/subjects.js';
+import { SUBJECTS, subjectOf } from '../js/concept-space/subjects.js';
 
 const data = JSON.parse(readFileSync('v4/public/learning/data/record.public.json'));
 const { nodes, offerings } = indexRecord(data);
-const base = embed(nodes);
-const globe = surface(nodes, base);
+const color = (n) => SUBJECTS[subjectOf(n)].color;
+const globe = surface(nodes, color);
 const circle = disk(1220, 690, homeCamera());
 
 it('separates graph positions on a stable sphere, independent of input order', () => {
-  expect(surface(nodes, new Map([...base].reverse()))).toEqual(globe);
+  expect(surface(new Map([...nodes].reverse()), color)).toEqual(globe);
   for (const [id, p] of globe) {
     expect(Math.hypot(p.x, p.y, p.z)).toBeCloseTo(1, 10);
-    expect(p.color).toBe(base.get(id).color);
+    expect(p.color).toBe(color(nodes.get(id)));
   }
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
   const points = [...globe.values()];

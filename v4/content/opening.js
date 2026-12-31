@@ -26,7 +26,7 @@ export const glancePanel = `<section class="glance" aria-label="At a glance"><dl
 // something to explore, not read.
 export function readingMinutes(html) {
   const text = html
-    .replace(/class="course-atlas[\s\S]*?(?=<p class="more-list")/, '')
+    .replace(/class="course-atlas[\s\S]*?(?=<a class="tile tile-wide")/, '')
     .replace(/<(svg|script|style|audio)\b[\s\S]*?<\/\1>/g, ' ')
     .replace(/<(\w+)[^>]*class="[^"]*visually-hidden[^"]*"[^>]*>[\s\S]*?<\/\1>/g, ' ')
     .replace(/<[^>]+>/g, ' ')
