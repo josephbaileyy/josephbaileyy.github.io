@@ -408,6 +408,7 @@ function highlightMap(key, members = null) {
   const point = map.set(key, members);
   detail.classList.toggle('left', Boolean(point && point.x > host.clientWidth / 2));
   detail.classList.toggle('above', Boolean(point && point.y > host.clientHeight / 2));
+  map.center(key);
   if (!detail.hidden)
     detail
       .querySelector('h1')
@@ -549,13 +550,14 @@ function guide() {
   open(
     'Reading the map',
     '<p>Drag to turn the planet, scroll or pinch to zoom. Pick a land, a dot or a line to see what it is.</p>' +
+      '<p>Left alone, the planet lights one idea at a time and a few it connects to. Pick any idea to see all of its connections.</p>' +
       '<p>Color is the subject. The more of my work an idea comes up in, the bigger its dot. A ring is an idea I studied but haven’t used yet.' +
       (sorted.some((n) => evidence(n).independent)
         ? ' An extra ring means I showed it on my own.</p>'
         : '</p>') +
       '<p>An AI agent has checked the reason for every connection.</p>' +
       '<h3>What decides where an idea goes</h3>' +
-      '<p>Each idea tries spots nearby and moves only if this total gets smaller.</p>' +
+      '<p>Ideas trade places until the ones that connect sit close together. Then each tries spots nearby, and moves only if this total gets smaller.</p>' +
       '<div class="sum">' +
       sketch(
         'lines crossed',
@@ -574,7 +576,6 @@ function guide() {
         patch(3) + patch(39) + spots(3.4, ...grid(2, 18, 13)) + spots(1.9, ...grid(4, 54, 6.4)),
       ) +
       '<p>A course I wrote down in more detail gets no extra ground. So a land shows how much I studied, not how finely I noted it.</p></div>' +
-      '<p>The longest lines are faint until you pick one of their ideas.</p>' +
       '<a href="' +
       download +
       '" download="record.json">Download graph data</a>',

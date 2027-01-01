@@ -71,8 +71,21 @@ it('navigates between map, typed link explanation, search, index and timeline', 
   expect(el('#detail').hidden).toBe(true);
   paint();
   expect(ctx.arc).toHaveBeenCalled();
-  // Seen whole, the planet names only its lands.
-  expect(ctx.fillText).not.toHaveBeenCalled();
+  // Seen whole, the planet names its lands, and the one idea that is lit with a few it links to.
+  for (let i = 0; i < 4; i++) paint();
+  ctx.fillText.mockClear();
+  paint();
+  const lit = ctx.fillText.mock.calls.map(([text]) => text);
+  expect(lit.length).toBeGreaterThan(1);
+  expect(lit.length).toBeLessThanOrEqual(8);
+  const around = new Map(Object.entries(data.concepts).map(([id, c]) => [id, [c.name]]));
+  for (const { source, target } of data.links) {
+    around.get(source).push(data.concepts[target].name);
+    around.get(target).push(data.concepts[source].name);
+  }
+  expect(
+    [...around.values()].some((names) => lit.every((row) => names.some((n) => n.includes(row)))),
+  ).toBe(true);
   // Move the globe off its starting orientation and zoom before selecting.
   canvas.onkeydown({ key: 'ArrowLeft', preventDefault() {} });
   // Closer in, ideas get their names and can be picked.
@@ -83,9 +96,6 @@ it('navigates between map, typed link explanation, search, index and timeline', 
   paint();
   const label = ctx.fillText.mock.calls.find(([name]) => name === 'Fourier transform');
   expect(label).toBeTruthy();
-  const coordinates = () => new Set(ctx.arc.mock.calls.slice(1).map(([x, y]) => x + ',' + y));
-  const before = coordinates();
-  const disk = ctx.arc.mock.calls[0];
   ctx.arc.mockClear();
   const event = { offsetX: label[1], offsetY: label[2], pointerId: 1, button: 0 };
   canvas.onpointerdown(event);
@@ -108,12 +118,10 @@ it('navigates between map, typed link explanation, search, index and timeline', 
   );
   expect(el('aside [data-id="concept:mode_expansion"] small').textContent).toBe(why.rationale);
   paint();
-  expect(ctx.arc.mock.calls[0]).toEqual(disk);
-  // The focus ring is the final arc and should surround a point already in view.
+  // The focus ring is the final arc. The picked idea has come to the middle of the map.
   const [x, y] = ctx.arc.mock.calls.at(-1);
-  expect(before.has(x + ',' + y)).toBe(true);
-  const after = coordinates();
-  expect([...before].filter((p) => after.has(p)).length).toBeGreaterThan(before.size * 0.95);
+  expect(x).toBeCloseTo(620, 0);
+  expect(y).toBeCloseTo(390, 0);
   el('aside [data-id="concept:characteristic_function"]').click();
   expect(el('dialog').open).toBeFalsy();
   expect(el('aside h1').textContent).toBe('Characteristic function');

@@ -38,7 +38,7 @@ export const homeCamera = () => ({ zoom: 1, panX: 0, panY: 0 });
 // The whole planet shows the ideas with the most work and links, and more come up as you
 // zoom in. Each subject gives the same share of its ideas, so none is thinned out for
 // being small. Rank 0 comes first; with a small record every idea fits and nothing waits.
-export const ROOM = 520;
+export const ROOM = 260;
 export function ranks(nodes, groups) {
   const bySubject = new Map();
   for (const id of nodes.keys())
@@ -52,8 +52,8 @@ export function ranks(nodes, groups) {
   return new Map([...share].sort((a, b) => a[1] - b[1]).map(([id], i) => [id, i]));
 }
 // 1 when an idea has its place at this zoom, 0 when it waits for a closer look.
-export function shown(rank, zoom, width = 1280) {
-  const room = ROOM * (width < 540 ? 0.7 : 1);
+export function shown(rank, zoom, width = 1280, room = ROOM) {
+  room *= width < 540 ? 0.7 : 1;
   const limit = room * Math.pow(Math.max(1, zoom), 1.6);
   return Math.min(1, Math.max(0, 1 + (4 * (limit - rank)) / limit));
 }
@@ -157,8 +157,8 @@ export function connectionAt(lines, x, y) {
 const LENS = { eye: 3.6, fit: 0.985 };
 // How high a link between two subjects climbs, for each radian it spans.
 const LIFT = 0.2;
-// The longer a line, the fainter it is, so the few that run over many others stay quiet
-// until one of their ideas is picked. Up to PLAIN radians it keeps its full strength.
+// While the map grows, a longer line is a fainter one, so the few that run over many others
+// stay quiet. Up to PLAIN radians a line keeps its full strength.
 const PLAIN = 0.2;
 export function hush(a, b) {
   const angle = Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
@@ -170,8 +170,13 @@ const LIGHT = (() => {
   return v.map((x) => x / d);
 })();
 
-// A turn takes this many radians a second, so once around is about a minute and a half.
-const DRIFT = 0.07;
+// A turn takes this many radians a second, so once around is about three minutes.
+const DRIFT = 0.035;
+// The light rests this long on one idea, in seconds, and the last part of it is fading out.
+const STAY = 7;
+const LEAVE = 0.9;
+// Left alone this long, in seconds, the planet and its light come to rest.
+const REST = 90;
 // Closer than this, the map is for ideas. Further out it is for whole lands.
 const CLOSE = 1.6;
 
@@ -217,6 +222,12 @@ export function createMap(
   const groups = new Map([...nodes].map(([id, n]) => [id, subjectOf(n)]));
   const own = rooms(nodes);
   const rank = ranks(nodes, groups);
+  const inLand = new Map();
+  for (const g of SUBJECTS.keys())
+    [...rank.keys()]
+      .filter((id) => groups.get(id) === g)
+      .sort((a, b) => rank.get(a) - rank.get(b))
+      .forEach((id, i) => inLand.set(id, i));
   const soil = new Map([...nodes.keys()].map((id) => [id, firmness(nodes, id) * own.get(id) ** 2]));
   const raise = terrain(
     [...globe].map(([id, p]) => ({ id, x: p.x, y: p.y, z: p.z, group: groups.get(id) })),
@@ -269,32 +280,60 @@ export function createMap(
     // The planet turns by itself until someone takes hold of it.
     free = true,
     spinning = 0,
-    spun = 0;
+    // When someone last touched the page.
+    stirred = performance.now(),
+    // The idea whose connections are lit while nothing is picked, and the one opened before.
+    lit = null,
+    waited = 0,
+    last = null;
   const pointers = new Map();
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
   }
   const calm = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
   const whole = () => !focus && !group && !game && !growth && camera.zoom < CLOSE;
-  // Turning slowly shows every land in time, with nothing to press. Taking hold of the
-  // planet stops it. Closing a card or pressing reset lets it go again.
+  const resting = () => performance.now() - stirred > 1000 * REST;
+  // Turning slowly shows every land in time, with nothing to press, and one idea after the
+  // other lights up. Taking hold of the planet stops the turning but not the light. Closing a
+  // card or pressing reset lets it go again. Nothing moves while the page is out of sight, or
+  // once it has been left alone for a while. Phones get half the pictures a second.
   function drift() {
     if (spinning || calm()) return;
+    const pace = globalThis.matchMedia?.('(pointer: coarse)').matches ? 30 : 12;
     let last = null;
     const step = (now) => {
       spinning = 0;
-      if (!free || turning || !whole() || spun > 4 * Math.PI) return;
-      const dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
-      last = now;
-      if (over === null && !document.hidden) {
-        view = turn(view, DRIFT * dt, 0);
-        spun += DRIFT * dt;
+      if (turning || !whole() || calm() || document.hidden) return;
+      const idle = resting();
+      if (idle && steady()) {
+        lit.asleep = true;
+        return;
+      }
+      if (last === null || now - last >= pace) {
+        const dt = last === null ? 0 : Math.min(0.1, (now - last) / 1000);
+        last = now;
+        if (free && !idle && over === null) view = turn(view, DRIFT * dt, 0);
+        // Asked for before the next step, so that both come round in every frame.
         schedule();
       }
       spinning = requestAnimationFrame(step);
     };
     spinning = requestAnimationFrame(step);
   }
+  // Any sign of a visitor wakes the planet where it stopped.
+  function stir() {
+    const slept = resting() && !document.hidden;
+    stirred = performance.now();
+    if (slept) schedule();
+  }
+  for (const type of ['pointermove', 'pointerdown', 'keydown', 'wheel'])
+    globalThis.addEventListener(type, stir, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    stirred = performance.now();
+    if (document.hidden) return;
+    if (lit) lit.ends = Math.max(lit.ends, stirred + 3000);
+    schedule();
+  });
   function hold() {
     free = false;
     stopTurning();
@@ -318,6 +357,11 @@ export function createMap(
     };
     step(began);
   }
+  // Where a place on the globe shows on screen.
+  const onScreen = (u, circle) => {
+    const k = circle.r * lens(circle, u.z);
+    return { u, x: circle.x + u.x * k, y: circle.y + u.y * k, z: facing(circle, u.z) };
+  };
   const cellAt = (p) => {
     const col = Math.floor((Math.atan2(p.x, p.z) / (2 * Math.PI) + 0.5) * field.wide),
       row = Math.floor((Math.asin(Math.max(-1, Math.min(1, p.y))) / Math.PI + 0.5) * field.tall);
@@ -353,11 +397,286 @@ export function createMap(
     }
     return null;
   }
+  const font = (size, weight = 500) => `${weight} ${size}px Outfit, sans-serif`;
+  // One idea at a time: the light rests on it, draws its links to a few others, names them
+  // all, then goes along one of those links to the next. Everything is chosen when the light
+  // arrives, so no name hops or blinks while it stays.
+  const steady = () => {
+    const now = performance.now();
+    return lit && now - lit.began > 2200 && now < lit.ends - 1000 * LEAVE;
+  };
+  const meets = (a, b, air = 0) =>
+    a.l < b.r + air && a.r > b.l - air && a.t < b.b + air && a.b > b.t - air;
+  // Long names take two rows, split as evenly as the words allow.
+  function rowsOf(name) {
+    const words = name.split(' ');
+    if (name.length < 17 || words.length < 2) return [name];
+    const ways = words
+      .slice(1)
+      .map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]);
+    const long = (rows) => Math.max(...rows.map((row) => row.length));
+    return ways.reduce((a, b) => (long(b) < long(a) ? b : a));
+  }
+  // The sides of a dot its name can take: how much of its width and height to shift by.
+  const SIDES = [
+    [0, 1],
+    [0, -1],
+    [1, 0],
+    [-1, 0],
+    [0.8, 0.9],
+    [-0.8, 0.9],
+    [0.8, -0.9],
+    [-0.8, -0.9],
+  ];
+  function nameBox(p, name, side) {
+    const air = 11;
+    const x = p.x + side[0] * (name.w / 2 + air),
+      y = p.y + side[1] * (name.h / 2 + air);
+    return { l: x - name.w / 2, r: x + name.w / 2, t: y - name.h / 2, b: y + name.h / 2 };
+  }
+  // The heading and the buttons sit in the corners.
+  const fits = (b, width, height) =>
+    b.l > 8 &&
+    b.r < width - 8 &&
+    b.t > (width < 540 ? 110 : 48) &&
+    b.b < height - 12 &&
+    !(b.t < 100 && b.l < 160) &&
+    !(b.b > height - 74 && (b.l < 180 || b.r > width - 170));
+  // Where an idea shows now and at the end of a stay, since the planet turns on meanwhile.
+  const course = (u, circle) =>
+    (free && !calm() ? [0, DRIFT * (STAY - LEAVE)] : [0]).map((a) =>
+      onScreen(turn(new Map([['', u]]), a, 0).get(''), circle),
+    );
+  function begin(id, { from = null, side = null, ahead = true, ...seat }) {
+    const { seen, circle, width, height, dots, grounds } = seat;
+    const phone = width < 540;
+    ctx.font = font((phone ? 13 : 15) + 2, 600);
+    const size = (k) => {
+      const rows = rowsOf(nodes.get(k).name);
+      return {
+        rows,
+        w: Math.max(...rows.map((row) => ctx.measureText(row).width)) + 8,
+        h: rows.length * (phone ? 18 : 21),
+      };
+    };
+    const later = (k) => course(view.get(k), circle);
+    const taken = [];
+    // How much a name would cover from here: dots, names on the ground and lit lines.
+    const cover = (k, at, name, where, lines) => {
+      let sum = 0;
+      for (const [t, p] of at.entries()) {
+        const box = nameBox(p, name, where);
+        if (!fits(box, width, height)) return Infinity;
+        for (const other of taken) {
+          if (meets(box, other.boxes[t], 8)) return Infinity;
+          const q = other.at[t];
+          if (meets(box, { l: q.x, r: q.x, t: q.y, b: q.y }, 9)) return Infinity;
+        }
+        for (const [d, spots] of dots)
+          if (
+            d !== k &&
+            meets(box, { l: spots[t].x, r: spots[t].x, t: spots[t].y, b: spots[t].y }, 5)
+          )
+            sum += 1;
+        for (const ground of grounds) if (meets(box, ground[t])) sum += 4;
+        for (const line of lines)
+          for (let i = 1; i < 12; i++) {
+            const x = line[0][t].x + ((line[1][t].x - line[0][t].x) * i) / 12,
+              y = line[0][t].y + ((line[1][t].y - line[0][t].y) * i) / 12;
+            if (meets(box, { l: x, r: x, t: y, b: y }, 3)) sum += 1;
+          }
+      }
+      return sum / at.length;
+    };
+    const seatAt = (k, at, name, sides, lines) => {
+      const costs = sides.map((where) => cover(k, at, name, where, lines));
+      const least = Math.min(...costs);
+      const where = sides[costs.indexOf(least)];
+      return { id: k, at, name, side: where, least, boxes: at.map((p) => nameBox(p, name, where)) };
+    };
+    const reaches = (k) => Number(groups.get(k) !== groups.get(id));
+    const near = [...nodes.get(id).edges.keys()]
+      .filter((k) => k !== from && view.get(k).z > 0.5)
+      .map((k) => ({ k, at: later(k), name: size(k) }))
+      .sort(
+        (a, b) =>
+          Number(seen.has(a.k)) - Number(seen.has(b.k)) ||
+          reaches(b.k) - reaches(a.k) ||
+          rank.get(a.k) - rank.get(b.k),
+      );
+    const home = { at: later(id), name: size(id) };
+    // Try the idea's own name on every side, and keep the one that leaves most room for the
+    // names around it.
+    let best = null;
+    for (const where of side ? [side] : SIDES) {
+      taken.length = 0;
+      const own = seatAt(id, home.at, home.name, [where], []);
+      if (own.least === Infinity) continue;
+      taken.push(own);
+      const lines = [];
+      let score = -own.least;
+      for (const { k, at, name } of near) {
+        if (taken.length > (phone ? 2 : 3)) break;
+        // Ends that sit almost on top of the idea can't be told from it.
+        if (Math.hypot(at[0].x - home.at[0].x, at[0].y - home.at[0].y) < (phone ? 24 : 34))
+          continue;
+        const line = [home.at, at];
+        // The line to it may not run through a name that is already there.
+        const through = taken.some((other) =>
+          at.some((_, t) =>
+            Array.from({ length: 11 }, (_, i) => (i + 1) / 12).some((f) => {
+              const x = home.at[t].x + (at[t].x - home.at[t].x) * f,
+                y = home.at[t].y + (at[t].y - home.at[t].y) * f;
+              return meets(other.boxes[t], { l: x, r: x, t: y, b: y }, 2);
+            }),
+          ),
+        );
+        if (through) continue;
+        const end = seatAt(k, at, name, SIDES, [...lines, line]);
+        if (end.least > 2) continue;
+        taken.push(end);
+        lines.push(line);
+        score += 4 - end.least;
+      }
+      if (!best || score > best.score) best = { score, names: [...taken] };
+    }
+    if (!best) return null;
+    const ends = best.names.slice(1).map((n) => n.id);
+    // It goes on to an idea that will still face the viewer and has room for names of its own,
+    // rather in another subject.
+    const next =
+      ahead &&
+      ends
+        .filter((k) => {
+          const p = view.get(k);
+          return nodes.get(k).edges.size > 3 && !seen.has(k) && p.z > 0.68 && (!free || p.x < 0.25);
+        })
+        .sort((a, b) => reaches(b) - reaches(a) || rank.get(a) - rank.get(b))
+        .find((k) => {
+          const side = best.names.find((n) => n.id === k).side;
+          return (
+            begin(k, { ...seat, from: id, side, ahead: false })?.names.length > (phone ? 1 : 2)
+          );
+        });
+    if (ahead) seen.add(id);
+    const began = performance.now();
+    return {
+      id,
+      from,
+      next,
+      ends: began + 1000 * STAY,
+      leave: 1000 * LEAVE,
+      began,
+      seen,
+      names: best.names.map(({ id: k, name, side: where }) => ({ id: k, ...name, side: where })),
+      show: new Map(),
+      drawn: began,
+      asleep: false,
+    };
+  }
+  function light(circle, width, height) {
+    const now = performance.now();
+    const held = [...pointers.values()].some((p) => p.moved) || turning;
+    const facesUs = (id) => view.get(id).z > 0.55;
+    const inView = (id) => smooth((view.get(id).z - 0.15) / 0.25);
+    if (lit?.asleep && !resting()) Object.assign(lit, { asleep: false, ends: now + 3000 });
+    // Turned away, an idea goes out at once and the light finds one that faces the viewer.
+    if (lit && !facesUs(lit.id) && lit.ends - now > 300)
+      Object.assign(lit, { ends: now + 300, leave: 300, next: null, asleep: false });
+    if (lit?.next && view.get(lit.next).z < 0.62 && now < lit.ends - lit.leave) lit.next = null;
+    const over = lit && !lit.asleep && now > lit.ends && !(calm() && facesUs(lit.id));
+    if (!lit || over) {
+      const dark = { strength: new Map(), links: [], names: [] };
+      if (held) return dark;
+      const seen = lit && lit.seen.size < 60 ? lit.seen : new Set();
+      const dots = [...rank]
+        .filter(([id, r]) => shown(r, camera.zoom, width) && view.get(id).z > 0.25)
+        .map(([id]) => [id, course(view.get(id), circle)]);
+      const grounds = names3d
+        .filter((n) => n.box)
+        .map(({ at, box }) => {
+          const way = course(place(at), circle);
+          return way.map(({ x, y }) => {
+            const [dx, dy] = [x - way[0].x, y - way[0].y];
+            return { l: box.l + dx, r: box.r + dx, t: box.t + dy, b: box.b + dy };
+          });
+        });
+      // The very first frame hasn't written the names on the ground yet.
+      if (!grounds.length && waited++ < 3) {
+        schedule();
+        return dark;
+      }
+      waited = 0;
+      const at = { seen, circle, width, height, dots, grounds };
+      const next = lit?.next;
+      lit =
+        next &&
+        begin(next, { ...at, from: lit.id, side: lit.names.find((n) => n.id === next)?.side });
+      // Nowhere to go on to, so it starts somewhere new, near the middle and a little to the
+      // left of it, since the planet turns to the right.
+      if (!lit) {
+        const score = (id) => {
+          const p = view.get(id);
+          return (
+            3 * p.z -
+            (free ? 4 * Math.max(0, p.x) : 0) +
+            0.5 *
+              Math.min(
+                4,
+                [...nodes.get(id).edges.keys()].filter((k) => groups.get(k) !== groups.get(id))
+                  .length,
+              ) +
+            0.1 * Math.min(8, nodes.get(id).edges.size)
+          );
+        };
+        const few = [...nodes.keys()]
+          .filter((id) => nodes.get(id).edges.size > 3 && !seen.has(id) && view.get(id).z > 0.75)
+          .sort((a, b) => score(b) - score(a))
+          .slice(0, 60);
+        for (const id of few) {
+          const other = begin(id, at);
+          if (other && !(lit?.names.length >= other.names.length)) lit = other;
+          if (lit?.names.length > 2) break;
+        }
+      }
+      if (!lit) return dark;
+    }
+    const age = calm() ? 9 : (now - lit.began) / 1000;
+    const out = calm() || lit.asleep ? 1 : 1 - smooth(1 - (lit.ends - now) / lit.leave);
+    const come = lit.from ? 1 : smooth(age / 0.7);
+    const strength = new Map([[lit.id, come * (lit.next ? 1 : out) * inView(lit.id)]]),
+      links = [],
+      names = [];
+    for (const [i, { id }] of lit.names.entries()) {
+      if (!i) continue;
+      const stays = (id === lit.next ? 1 : out) * inView(id);
+      strength.set(id, stays * smooth((age - 0.7) / 0.7));
+      links.push([lit.id, id, smooth(age / 1.2), stays * come]);
+    }
+    if (lit.from && age < 1) {
+      const left = 1 - smooth(age);
+      strength.set(lit.from, left);
+      links.push([lit.from, lit.id, 1, left]);
+    }
+    // Every name keeps its side. If the visitor turns the planet so that it would leave the
+    // screen or run into another, it fades.
+    const ease = calm() ? 1 : Math.min(1, (now - lit.drawn) / 250);
+    lit.drawn = now;
+    for (const name of lit.names) {
+      const box = nameBox(onScreen(view.get(name.id), circle), name, name.side);
+      const clear = fits(box, width, height) && !names.some((n) => meets(box, n.box, 2));
+      const was = lit.show.get(name.id) ?? 1;
+      const show = was + Math.max(-ease, Math.min(ease, Number(clear) - was));
+      lit.show.set(name.id, show);
+      const own = name.id === lit.id ? come * out * inView(lit.id) : strength.get(name.id);
+      names.push({ id: name.id, rows: name.rows, box, strength: show * own });
+    }
+    return { strength, links, names, id: lit.id, swell: lit.from ? smooth(age / 0.6) : 1 };
+  }
   // Bring picked concepts round from the far side. The turn is gradual, so it reads
   // as the same globe, but instant on load and with reduced motion.
   const outOfView = (from, ids) => towards(from, ids, horizon(LENS) + 0.15);
-  function bring(ids, angles = outOfView(view, ids)) {
-    if (!angles) return false;
+  function bring(angles) {
     const start = view,
       { panX, panY } = camera,
       began = globalThis.performance.now(),
@@ -373,7 +692,6 @@ export function createMap(
       schedule();
     };
     step(began);
-    return true;
   }
   function stopTurning() {
     if (turning) cancelAnimationFrame(turning);
@@ -482,13 +800,12 @@ export function createMap(
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
     const reading = focus || group;
-    const active = reading ? focus : hover || focus;
+    const active = reading ? focus || hover : hover || focus;
     lines = [];
     const highlightGroup = group && !active;
     // Seen whole, the planet only names its lands. Ideas are named once you go closer.
     const overview = whole() && !hover;
     const nearby = new Set(nodes.get(active)?.edges.keys());
-    const shared = nodes.get(active)?.together;
 
     const circle = sphere(width, height, camera);
     stars(ctx, width, height);
@@ -512,6 +829,25 @@ export function createMap(
     const byId = new Map(all.map((p) => [p.id, p]));
     const zoom = camera.zoom;
     const center = byId.get(focus);
+    // Names on the globe come in one size, a little larger for the few that are lit.
+    const phone = width < 540,
+      size = phone ? 13 : 15;
+    const shine = whole() && !hover ? light(circle, width, height) : null;
+    if (shine) drift();
+    // After a look elsewhere it starts again at an idea that faces the viewer.
+    else if (!hover) lit = null;
+    // Marks step aside for the names on the ground and the ones beside the lit ideas.
+    const boxes = [
+      ...(!now && (!reading || land !== null) ? names3d : [])
+        .filter((n) => n.box)
+        .map((n) => ({ ...n.box, hide: 0.88 })),
+      ...(shine?.names ?? []).map((n) => ({ ...n.box, hide: 0.92 * n.strength })),
+    ];
+    const aside = (p) =>
+      boxes.reduce((least, b) => {
+        const d = Math.hypot(Math.max(b.l - p.x, 0, p.x - b.r), Math.max(b.t - p.y, 0, p.y - b.b));
+        return Math.min(least, 1 - b.hide * (1 - smooth((d - 3) / 9)));
+      }, 1);
     if (locate && reading) {
       const target = view.get(focus);
       let hint = '';
@@ -551,7 +887,7 @@ export function createMap(
       p.focus = p.id === active || p.id === focus;
       // The concept with the most recorded work is the biggest mark, so it is always named.
       p.lead = p.id === anchor && !active && !group && !overview;
-      p.important = p.focus || nearby.has(p.id) || Boolean(shared?.has(p.id));
+      p.important = p.focus || nearby.has(p.id);
       p.radius = Math.max(
         p.focus ? 6 : p.important ? 4 : 1,
         m.radius * (m.count ? 1 : Math.pow(zoom, 0.2) * p.scale),
@@ -579,8 +915,7 @@ export function createMap(
       if (highlightGroup) {
         p.priority += 10;
         p.member = true;
-        p.strong = land !== null;
-        p.radius = Math.max(4, p.radius);
+        p.radius = Math.max(2.4, p.radius);
       }
       if (game) p.priority = 0;
       p.alpha =
@@ -599,7 +934,7 @@ export function createMap(
         else if (p.priority) p.priority += p.z * 2;
         if (reading) {
           p.priority = 0;
-          p.alpha *= 0.34;
+          p.alpha *= group?.has(p.id) ? 0.6 : 0.34;
         }
       }
       if (reading && p.important && !p.focus && center)
@@ -607,12 +942,31 @@ export function createMap(
       if (overview) p.priority = 0;
       if (!now && !p.important && !p.member && !game?.shown.has(p.id) && hover !== p.id) {
         const due = shown(rank.get(p.id), zoom, width);
+        if (!reading) p.alpha *= smooth((p.z - 0.1) / 0.4);
+        if (!due && !shine?.strength.has(p.id)) {
+          p.hidden = true;
+          continue;
+        }
+        p.alpha *= due * (reading ? 1 : aside(p));
+        if (due < 1) p.priority = 0;
+      }
+      // An open land shows its main ideas first, and more as you come closer.
+      if (land !== null && p.member && !now) {
+        const due = shown(inLand.get(p.id), zoom / 1.3, width, phone ? 68 : 94) * aside(p);
         if (!due) {
           p.hidden = true;
           continue;
         }
-        p.alpha *= due;
+        p.alpha *= due * smooth((p.z - 0.02) / 0.25);
         if (due < 1) p.priority = 0;
+      }
+      // The idea you came from keeps its name.
+      if (p.id === last && p.important && !p.focus) p.priority = 5e5;
+      if (shine) {
+        const s = shine.strength.get(p.id) ?? 0;
+        p.alpha = p.alpha * (1 - s) * 0.8 + s;
+        p.strong = s > 0.5;
+        if (s) p.radius = Math.max(p.radius, (p.id === shine.id ? 4.5 + 2 * shine.swell : 4.5) * s);
       }
       if (hover === p.id && reading) {
         p.priority = 3e6;
@@ -661,6 +1015,22 @@ export function createMap(
         size: overview || now ? 1.25 : 1,
         bright: place.group === over,
       });
+    ctx.font = font(size);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    if (!now && !shine)
+      labels = placeLabels(
+        projected,
+        width,
+        height,
+        (s) => ctx.measureText(s).width,
+        zoom,
+        [panel?.(), ...(game ? signs : names3d).map((n) => n.box)].filter(Boolean),
+        // Subject names take some of the room, so fewer concepts are named beside them.
+        land === null ? 0.5 : 1,
+      );
+    const named = new Set(labels.map(({ p }) => p?.id));
     const across = (a, b) =>
       // Links between subjects rise a little off the ground.
       bow(a, b, circle, groups.get(a.id) === groups.get(b.id) ? 0 : LIFT);
@@ -671,9 +1041,17 @@ export function createMap(
       for (let i = 1; i < path.length; i++) ctx.lineTo(path[i].x, path[i].y);
       ctx.stroke();
     };
-    const stroke = (a, b, bright, dashed = false) => {
-      if (!a || !b || (!bright && (reading || a.hidden || b.hidden))) return;
-      const traced = link && link.includes(a.id) && link.includes(b.id);
+    const tint = (a, b) => {
+      const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+      grad.addColorStop(0, a.color);
+      grad.addColorStop(1, b.color);
+      return grad;
+    };
+    // There is no web of lines: one shows because an idea at its end is picked or pointed
+    // at, or while the map grows.
+    const stroke = (a, b, bright) => {
+      if (!a || !b || (!bright && (a.hidden || b.hidden))) return;
+      const traced = Boolean(link?.includes(a.id) && link.includes(b.id));
       let path = across(a, b);
       let heat = 0;
       if (now) {
@@ -700,31 +1078,22 @@ export function createMap(
           sparks.push([tip.x, tip.y, j.old || held ? 9 : 5, a.color, Math.min(a.alpha, 0.9)]);
         }
       }
-      if ((!group || (group.has(a.id) && group.has(b.id))) && (!bright || reading || dashed)) {
+      if (bright && (!group || (group.has(a.id) && group.has(b.id)))) {
         for (let i = 1; i < path.length; i++) lines.push([path[i - 1], path[i], a.id, b.id]);
       }
-      bright ||= traced;
       ctx.globalAlpha = bright
         ? 0.94
         : Math.min(0.67, 0.52 * Math.pow(zoom, 0.24)) *
           Math.min(1, 0.1 + Math.min(a.z, b.z) * 2.7) *
-          (active || link ? 0.23 : 1);
-      if (
-        bright &&
-        reading &&
-        !traced &&
-        (link || (hover && hover !== focus && a.id !== hover && b.id !== hover))
-      )
-        ctx.globalAlpha = 0.23;
-      if (highlightGroup && !bright) ctx.globalAlpha *= 0.16;
-      if (now?.dim) ctx.globalAlpha *= 1 - 0.85 * now.dim;
+          hush(a.u, b.u);
+      // A lit line without a name at its end stays behind the ones that have one.
+      if (bright && !traced && (link || !named.has(b.id))) ctx.globalAlpha *= 0.4;
+      // At the end of the replay the lines go, and the light takes over.
+      if (now) ctx.globalAlpha *= (1 - 0.85 * now.dim) * (1 - now.back);
       if (heat > 0.02) {
         // Fade toward the horizon like everything else.
         const rim = Math.min(1, 0.15 + Math.min(a.z, b.z) * 2.5);
-        const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-        grad.addColorStop(0, a.color);
-        grad.addColorStop(1, b.color);
-        ctx.strokeStyle = grad;
+        ctx.strokeStyle = tint(a, b);
         ctx.globalAlpha = Math.max(
           ctx.globalAlpha * 0.55,
           0.95 * heat * rim * (1 - 0.85 * now.dim),
@@ -733,48 +1102,31 @@ export function createMap(
         trail(path);
         return;
       }
-      // Background links are thin and quiet; highlighted links carry node colours.
-      if (bright) {
-        const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-        grad.addColorStop(0, a.color);
-        grad.addColorStop(1, b.color);
-        ctx.strokeStyle = grad;
-      } else {
-        ctx.strokeStyle = a.color;
-        ctx.globalAlpha *= 0.55;
-      }
-      const far = !bright && groups.get(a.id) !== groups.get(b.id);
-      if (!bright) ctx.globalAlpha = Math.min(1, ctx.globalAlpha * (far ? 2.1 : 1.15));
-      // A whole land or a long course has many links, so each one is finer.
-      const many = land !== null || (group?.size ?? 0) > 40;
-      if (many && bright && !traced) ctx.globalAlpha = 0.5;
-      // Lines of the idea being read keep their full strength, however long.
-      if (!traced && (!bright || (many && !active))) ctx.globalAlpha *= hush(a.u, b.u);
-      ctx.lineWidth = traced
-        ? 2.5
-        : bright && many
-          ? 0.9
-          : bright
-            ? 1.6
-            : 0.55 + 0.45 * Math.min(a.z, b.z);
-      if (far) ctx.lineWidth = 1.1;
-      if (dashed) ctx.setLineDash([4, 5]);
+      // Links that stay back are thin; lit ones carry the colors of both their ideas.
+      const far = groups.get(a.id) !== groups.get(b.id);
+      ctx.strokeStyle = bright ? tint(a, b) : a.color;
+      if (!bright) ctx.globalAlpha = Math.min(1, ctx.globalAlpha * (far ? 1.155 : 0.6325));
+      ctx.lineWidth = traced ? 2.5 : bright ? 1.6 : far ? 1.1 : 0.55 + 0.45 * Math.min(a.z, b.z);
       trail(path);
-      if (dashed) ctx.setLineDash([]);
     };
-    // The game shows the subjects alone, so the lines step aside.
-    for (const [a, b] of game ? [] : edges)
-      stroke(byId.get(a), byId.get(b), highlightGroup && group.has(a) && group.has(b));
-    if (active) {
-      for (const id of nearby) stroke(byId.get(active), byId.get(id), true);
-      for (const id of shared.keys()) stroke(byId.get(active), byId.get(id), true, true);
+    for (const [from, to, share, strength] of shine?.links ?? []) {
+      const a = byId.get(from),
+        b = byId.get(to);
+      if (!a || !b || strength < 0.02) continue;
+      const path = partial(across(a, b), share);
+      ctx.strokeStyle = tint(a, b);
+      ctx.lineWidth = 1.9;
+      ctx.globalAlpha = 0.95 * strength * Math.min(1, 0.15 + Math.min(a.z, b.z) * 3);
+      trail(path);
+      const tip = path.at(-1);
+      if (share < 1) sparks.push([tip.x, tip.y, 10, b.color, strength]);
     }
-    // Keep a hovered co-use line selectable after leaving its source dot.
-    if (link && !reading && nodes.get(link[0]).together.has(link[1])) {
-      stroke(byId.get(link[0]), byId.get(link[1]), true, true);
-    }
+    if (now) for (const [a, b] of edges) stroke(byId.get(a), byId.get(b), false);
+    if (active) for (const id of nearby) stroke(byId.get(active), byId.get(id), true);
+    // A line the mouse has moved onto stays, though it has left the dot.
+    else if (link) stroke(byId.get(link[0]), byId.get(link[1]), true);
     // Lambert light for a mark on the globe's surface: 1 facing the light, 0 in shadow.
-    const lit = (p) =>
+    const sunny = (p) =>
       Math.max(
         0,
         ((p.x - circle.x) / circle.r) * LIGHT[0] +
@@ -782,7 +1134,7 @@ export function createMap(
           p.z * LIGHT[2],
       );
     const orb = (p) => {
-      const light = lit(p);
+      const light = sunny(p);
       let r = Math.max(p.radius, 1.6 + 2.4 * p.z);
       if (!p.important) r *= p.count ? 1 : Math.max(0.6, own.get(p.id));
       if (p.come) {
@@ -793,7 +1145,7 @@ export function createMap(
         if (p.chain) glow(ctx, p.x, p.y, r * 3.4, p.color, 0.6 * p.chain * now.dim * p.alpha);
         r *= p.come.swell;
       }
-      bead(ctx, p, r, { light, reading });
+      bead(ctx, p, r, { light, reading: reading && !p.member });
       rings(p, r);
     };
     const rings = (p, r) => {
@@ -823,10 +1175,7 @@ export function createMap(
           share = now.reach(d);
         if (!a || !b || share <= 0) continue;
         const path = partial(across(a, b), share);
-        const grad = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-        grad.addColorStop(0, a.color);
-        grad.addColorStop(1, b.color);
-        ctx.strokeStyle = grad;
+        ctx.strokeStyle = tint(a, b);
         ctx.lineWidth = 2;
         ctx.globalAlpha = 0.95 * now.dim * Math.min(1, 0.2 + Math.min(a.z, b.z) * 3);
         trail(path);
@@ -846,11 +1195,6 @@ export function createMap(
     for (const p of projected) if ((p.count || p.important || p.member) && !p.focus) orb(p);
     for (const p of projected) if (p.focus) orb(p);
     if (game?.pin) drop(circle);
-    const size = width < 540 ? 13 : 15;
-    ctx.font = '500 ' + size + 'px Outfit, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
     if (now) {
       labels = [];
       captions(now, byId, width, height, size);
@@ -861,17 +1205,29 @@ export function createMap(
       }
       return;
     }
-    labels = placeLabels(
-      projected,
-      width,
-      height,
-      (s) => ctx.measureText(s).width,
-      zoom,
-      [panel?.(), ...(game ? signs : names3d).map((n) => n.box)].filter(Boolean),
-      // Subject names take some of the room, so fewer concepts are named beside them.
-      0.5,
-    );
-    for (const { p, l, t, w, h } of labels) {
+    if (shine) {
+      ctx.font = font(size + 2, 600);
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(4,9,17,.8)';
+      labels = [];
+      for (const { id, rows, box, strength } of shine.names) {
+        if (strength < 0.02) continue;
+        ctx.globalAlpha = strength * names;
+        const tall = (box.b - box.t) / rows.length;
+        for (const [draw, color] of [
+          ['strokeText', ''],
+          ['fillText', id === shine.id ? '#fff' : '#d3deec'],
+        ]) {
+          if (color) ctx.fillStyle = color;
+          for (const [i, row] of rows.entries())
+            ctx[draw](row, (box.l + box.r) / 2, box.t + (i + 0.5) * tall);
+        }
+        if (strength > 0.4)
+          labels.push({ id, l: box.l, t: box.t, w: box.r - box.l, h: box.b - box.t });
+      }
+      ctx.font = font(size);
+    }
+    for (const { p, l, t, w, h } of shine ? [] : labels) {
       ctx.globalAlpha = (p.important ? 1 : active ? 0.59 : 0.96) * names;
       ctx.strokeStyle = 'rgba(4,9,17,.72)';
       ctx.lineWidth = 4;
@@ -1155,6 +1511,13 @@ export function createMap(
   function hit(x, y) {
     if (game) return null;
     if (whole() || land !== null) {
+      // The names and dots lit on the planet open their ideas.
+      if (lit && whole()) {
+        const name = labels.find((b) => x >= b.l && x <= b.l + b.w && y >= b.t && y <= b.t + b.h);
+        const dot = projected.find((p) => p.strong && Math.hypot(x - p.x, y - p.y) < 14);
+        const id = name?.id ?? name?.p.id ?? dot?.id;
+        if (id) return id;
+      }
       const g = landAt(x, y);
       if (g !== null && g !== land) return 'land:' + g;
       // Inside an open land the nearest idea answers. A miss does nothing, so a finger
@@ -1199,13 +1562,9 @@ export function createMap(
   }
   function drop(circle) {
     const age = calm() ? 9 : (performance.now() - game.began) / 1000;
-    const spot = (u) => {
-      const k = circle.r * lens(circle, u.z);
-      return { u, x: circle.x + u.x * k, y: circle.y + u.y * k, z: facing(circle, u.z) };
-    };
     const [id] = game.shown.keys();
-    const from = spot(place(game.pin)),
-      to = spot(view.get(id));
+    const from = onScreen(place(game.pin), circle),
+      to = onScreen(view.get(id), circle);
     const run = smooth((age - 0.35) / 0.75);
     const color = SUBJECTS[groups.get(id)].color;
     if (run > 0) {
@@ -1275,7 +1634,6 @@ export function createMap(
     camera = homeCamera();
     view = globe;
     free = true;
-    spun = 0;
     highlight(null);
     schedule();
     drift();
@@ -1449,6 +1807,33 @@ export function createMap(
         panY: room.y,
       });
     },
+    // Whatever is picked comes to the middle of the open space, close enough for the ideas
+    // around it to spread out.
+    center(id) {
+      if (!id) return;
+      const { clientWidth: w, clientHeight: h } = canvas;
+      const box = panel?.();
+      const room = { l: 0, r: w, t: 0, b: h };
+      if (box && box.r - box.l < w * 0.7) room.l = box.r;
+      else if (box) room.b = box.t;
+      const wide = room.r - room.l,
+        tall = room.b - room.t;
+      const at = view.get(id);
+      const angles = [...nodes.get(id).edges.keys()]
+        .map((k) => view.get(k))
+        .map((p) => Math.acos(Math.min(1, p.x * at.x + p.y * at.y + p.z * at.z)))
+        .filter((a) => a < 1)
+        .sort((a, b) => a - b);
+      const reach = Math.max(0.12, angles[Math.floor(0.85 * (angles.length - 1))] ?? 0.3);
+      const one = sphere(w, h, homeCamera());
+      const spread = one.r * Math.sin(reach) * lens(one, Math.cos(reach));
+      const zoom = Math.min(2, Math.max(1, (0.36 * Math.min(wide, tall)) / spread));
+      fly(toMiddle(at), {
+        zoom,
+        panX: (room.l + room.r - w) / 2,
+        panY: (room.t + room.b - h) / 2,
+      });
+    },
     // The game waits for a tap on the globe. Null hands the globe back.
     ask(hear) {
       signs ??= places(field, globe, nodes, { least: 0.06, crowd: 99, apart: 0.95 });
@@ -1474,7 +1859,7 @@ export function createMap(
       // The pin lands first, then the globe turns along with the line.
       const turnTo = game;
       setTimeout(
-        () => game === turnTo && bring([id], between(place(game.pin), view.get(id))),
+        () => game === turnTo && bring(between(place(game.pin), view.get(id))),
         calm() ? 0 : 320,
       );
       const tick = () => {
@@ -1499,32 +1884,23 @@ export function createMap(
       stopTurning();
       turning = requestAnimationFrame(spin);
     },
-    // Selection is a highlight when the concept is in view. One on the far side
-    // is turned to the front first. Dock details away from where the point ends up.
+    // Light up an idea, or the members of a course, or nothing. Dock details away from the
+    // place this returns. An idea then comes to the middle with `center`. A course only turns
+    // when more of it shows from another side.
     set(id, members = null) {
       stopGrowth();
+      stopTurning();
+      highlight(null);
+      last = id && id !== focus ? focus : id ? last : null;
+      const leaving = !id && !members && (focus || land !== null);
       group = members;
       focus = id;
-      highlight(null);
-      stopTurning();
-      const leaving = land !== null && !id && !members;
       land = null;
-      if (leaving) fly([0, 0], homeCamera(), drift);
-      const { clientWidth: w, clientHeight: h } = canvas;
-      const seen = () => hemisphere(view, sphere(w, h, camera)).find((p) => p.id === id);
-      // Close in, an idea on the near side can still be off the edge.
-      const p = id && seen();
-      const off = p && (p.x < 40 || p.y < 40 || p.x > w - 40 || p.y > h - 40);
-      const turned = off ? bring([id], toMiddle(view.get(id))) : bring(id ? [id] : members || []);
-      if (!id && !members) {
-        free = true;
-        spun = 0;
-        drift();
-      }
+      if (!id && !members) free = true;
+      if (leaving) fly([0, 0], homeCamera());
+      if (members) fly(outOfView(view, members) ?? [0, 0], homeCamera());
       schedule();
-      if (turned && id) return { x: w / 2, y: h / 2 };
-      // Worked out afresh, since a page that opens on an idea hasn't drawn it yet.
-      return seen();
+      return id ? { x: canvas.clientWidth, y: 0 } : null;
     },
   };
 }

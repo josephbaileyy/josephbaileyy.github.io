@@ -6,7 +6,15 @@ The default reader at [/learning/space/](https://josephrbailey.com/learning/spac
 
 Seen whole, the planet names only its lands, and a press anywhere on one opens it (`?land=physics`). The planet turns that stretch to the front, the other lands dim, and a card shows up to three projects as pictures, then its courses. A course belongs to the subject most of its ideas are in, so each one counts once. `js/concept-space/works.js` lists the projects by their entry in the record, so a project only shows on a land when that entry used an idea that lives there. Pressing an idea inside a land opens the idea, and closing it steps back to the land. Search offers subjects too, which is the way in from a keyboard.
 
-Left alone, the planet turns slowly by itself, twice round at most. A touch, scroll or key stops it, closing a card or resetting the view starts it again, and it stays still with reduced motion.
+Left alone, the planet turns slowly by itself. A touch, scroll or key stops the turning, closing a card or resetting the view starts it again, and it stays still with reduced motion.
+
+### One idea at a time
+
+There is no web of lines on the globe. Seen whole, one idea is lit, with links to up to three others (two on a phone) and all their names. After seven seconds the light goes along one of those links to the next idea (`light` and `begin` in `constellation.js`). The names and their sides are chosen once, when the light arrives, so that none covers a dot, a land's name or another name by the end of the stay either. An idea whose names find no room is left out. When someone turns the planet and the lit idea no longer faces them, it goes out and one near the middle lights up. Pressing a lit dot or name opens the idea.
+
+After 90 seconds with no sign of a visitor, or while the page is out of sight, the planet and the light stop and nothing is repainted. A moving mouse, a touch or a key wakes them. With reduced motion, one still example shows.
+
+Everywhere else, lines show only for the idea that is picked or under the mouse. Every link can be reached by picking its idea.
 
 A subject with no project gets a small drawing of one of its ideas instead: a cube's turns, a square wave built from sines, a machine reading a word. They are in `pictures.js`, play once when the card opens and rest on their last frame, which is all that shows with reduced motion.
 
@@ -24,17 +32,23 @@ It opens with one plain sentence that needs no background. Under it is what Jose
 
 Every pair of linked-up points moves toward an angle set by the number of links between them, so a direct connection never spans the globe. Separate pieces only keep clear of each other, and short-range repulsion then evens out crowded spots. Most points have two or three connections but about six neighbors, so some close points are still unlinked. The layout is the same every time for the same record. Edits can move existing points. Working it out takes a phone a second or more, so `scripts/arrange-record.mjs` does it ahead and saves the places in `learning/data/places.json`. If that file doesn't fit the record, the page works the places out itself, without the next step.
 
-### Fewer lines crossing
+### Short lines
 
-That script then runs `untangle` (`js/concept-space/untangle.js`), one rule with one score. An idea's score is how many other lines its own lines cross, plus how long they are, plus how much it crowds its neighbors. Each idea in turn tries 16 spots nearby and moves only if its score drops. After eight turns each, the lines cross about half as often. No link is dropped, and the result is the same every time. The weights are at the top of the file: `LENGTH` keeps links from stretching across the globe, and `CROWD` keeps ideas apart. The guide on the page explains the same sum, so change both together.
+That script then runs `untangle` (`js/concept-space/untangle.js`), which aims for short lines: what an idea links to should sit beside it. It works from coarse to fine.
 
-The longer a line, the fainter it is drawn (`hush` in `constellation.js`), since the longest ones cross the most. Picking an idea shows all of its links at full strength.
+1. Every two ideas push each other away, and linked ones pull together (`gather`).
+2. Ideas trade places whenever that makes their lines shorter. Long lines count extra (`trade`).
+3. Each idea tries 16 spots nearby and moves only if its score drops: the lines its own lines cross, how long they are, and how much it crowds its neighbors (`nudge`).
+
+Steps 2 and 3 take four turns. For 64 of 100 ideas the nearest dot is then one they link to. No link is dropped, and the result is the same every time. The weights are at the top of the file. The guide on the page explains steps 2 and 3, so change both together. Some lines stay long: an idea has room for about six neighbors, some have sixteen links, and links between subjects can't all be short.
+
+While the map grows, a longer line is a fainter one (`hush` in `constellation.js`), since the longest ones cross the most.
 
 Globe shows the front of the sphere through a lens 3.6 radii away (`lens` in `globe.js`), so the middle stands nearer than the edge. The outline stays exactly on the circle. Connections between visible endpoints follow great-circle arcs, and those between two subjects rise a little off the ground. The renderer tests clicks against the same segments it draws. Each drag rotates the sphere from the grabbed surface point to the pointer, and a flick carries the turn on for a moment unless the visitor prefers reduced motion.
 
-The whole planet shows about 500 ideas, fewer on a phone: the ones with the most work and links, the same share from every subject (`ranks` and `shown` in `constellation.js`). The rest come up while zooming in. An open land, a course, a search or a neighbor shows every idea it holds, whatever the zoom.
+The whole planet shows about 260 ideas, fewer on a phone: the ones with the most work and links, the same share from every subject (`ranks` and `shown` in `constellation.js`). The rest come up while zooming in. An open land shows its main ideas first and the rest as you come closer. A course, a search or a neighbor shows every idea it holds, whatever the zoom.
 
-Selecting a point or course that is in view changes emphasis only. One on the far side of the globe is turned to the front first, gradually, or at once on load and with reduced motion. The inspector floats on the opposite side of the selected point and the canvas keeps its size. A direction hint helps locate a selection that is later dragged to the far side or out of the view. Selecting a point never zooms. Opening a land does.
+A picked idea comes to the middle of the space beside its card, close enough for the ideas around it to spread out, and the one you came from keeps its name. This is gradual, or at once on load and with reduced motion. A course is shown on the whole planet, turned to the side that holds most of it. A direction hint helps locate a selection that is later dragged to the far side or out of the view.
 
 Color is the subject. `subjects.js` gathers the record's subject labels into eight groups whose colors stay apart for common kinds of color blindness. A new label joins the last group until it is listed there, and a test fails to say so. The picture on the homepage (`img/home/concept-space-planet-3.webp`) is a still of the planet, so take it again when the planet has changed much.
 
@@ -62,7 +76,7 @@ Each offering says what its topics rest on. `atlas` and `materials` courses were
 
 Version 1 contains a dictionary of concepts keyed by permanent ID, reviewed links, and dated entries. **Course coverage** indicates a curricular association. **Encountered** (shown as “Studied”) and **Applied** describe documented occasions, possibly guided or collaborative. **Demonstrated independently** and **Retained** require specific assessments, with retention tested again later. Absence of a record leaves ability unknown.
 
-A solid connection carries a typed claim and any conditions. Select the connection for its original direction and explanation. Dashed lines join topics in the same work. Layout, colors and search indexes are computed here. Other readers can use the JSON directly.
+A solid connection carries a typed claim and any conditions. Select the connection for its original direction and explanation. Topics from the same work are listed on an idea’s card, without a line. Layout, colors and search indexes are computed here. Other readers can use the JSON directly.
 
 ### Quarter navigation
 
@@ -72,7 +86,7 @@ Choose a quarter or course in Courses, or type a course code in Search. The high
 
 ## Refresh
 
-Run `python3 scripts/sync-record.py /path/to/private-checkout` from this repository, then `npm test` and `npm run build`. This command only accepts the public export, and works out the places too. After changing `arrange` in `globe.js` or anything in `untangle.js`, run `node scripts/arrange-record.mjs`, which takes about ten seconds. No ledger is required on the hosting service. Use `node scripts/record-preview.mjs /path/to/private-checkout` for a standalone private review after staging in the ledger. It never writes the preview into the site. The checked-in curriculum snapshot is independent of the personal entry release list.
+Run `python3 scripts/sync-record.py /path/to/private-checkout` from this repository, then `npm test` and `npm run build`. This command only accepts the public export, and works out the places too. After changing `arrange` in `globe.js` or anything in `untangle.js`, run `node scripts/arrange-record.mjs`, which takes about a minute. No ledger is required on the hosting service. Use `node scripts/record-preview.mjs /path/to/private-checkout` for a standalone private review after staging in the ledger. It never writes the preview into the site. The checked-in curriculum snapshot is independent of the personal entry release list.
 
 ### Plain sentences
 

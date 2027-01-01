@@ -18,7 +18,6 @@ import {
   bow,
   face,
   towards,
-  pack,
   unpack,
   arrange,
 } from '../js/concept-space/globe.js';
@@ -146,24 +145,61 @@ const given = (list) => {
   unpack(again, list);
   return arrange(again);
 };
-it('is sent places that match the record, and works them out when they do not fit', () => {
+it('is sent places that fit the record, and works them out when they do not', () => {
+  // Working them out again takes a minute, so what makes a good map is checked below instead.
   // Out of date? Run node scripts/arrange-record.mjs.
-  const fresh = pack(nodes, untangle(nodes, arrange(nodes)));
-  expect(sent).toHaveLength(fresh.length);
-  const off = sent.reduce((sum, v, i) => sum + Math.abs(v - fresh[i]), 0) / fresh.length;
-  expect(off).toBeLessThan(5);
+  expect(sent).toHaveLength(3 * nodes.size);
   expect(given(sent.slice(3))).toEqual(arrange(nodes));
-}, 90_000);
-it('untangles the lines without stranding a link or a subject', () => {
+});
+it('puts linked ideas side by side without stranding a link', () => {
   const places = given(sent);
-  expect(places.size).toBe(nodes.size);
-  expect(crossings(nodes, places)).toBeLessThan(0.6 * crossings(nodes, arrange(nodes)));
+  const angle = (a, b) => Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
+  const linked = [...nodes].filter(([, n]) => n.edges.size);
+  const beside = linked.filter(([id, n]) => {
+    let [best, near] = [Infinity, null];
+    for (const [k, p] of places) {
+      const d = k === id ? Infinity : angle(places.get(id), p);
+      if (d < best) [best, near] = [d, k];
+    }
+    return n.edges.has(near);
+  });
+  expect(beside.length / linked.length).toBeGreaterThan(0.6);
+  expect(crossings(nodes, places)).toBeLessThan(0.45 * crossings(nodes, arrange(nodes)));
   const spans = data.links
-    .map(({ source, target }) => [places.get(source), places.get(target)])
-    .map(([a, b]) => Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z)))
+    .map(({ source, target }) => angle(places.get(source), places.get(target)))
     .sort((a, b) => a - b);
   expect(spans[Math.floor(spans.length * 0.9)]).toBeLessThan(0.4);
   expect(spans.at(-1)).toBeLessThan(1);
+});
+it('works the places out the same way every time, links pulling ideas together', () => {
+  // Two rings of ideas with one link between them.
+  const ids = Array.from({ length: 24 }, (_, i) => 'n' + i);
+  const pairs = ids
+    .map((_, i) => [i, i < 12 ? (i + 1) % 12 : 12 + ((i + 1) % 12)])
+    .concat([[0, 12]]);
+  const small = () =>
+    new Map(
+      ids.map((id, i) => [
+        id,
+        {
+          entries: [],
+          offerings: [],
+          edges: new Map(
+            pairs.filter((p) => p.includes(i)).map(([a, b]) => [ids[a === i ? b : a], []]),
+          ),
+        },
+      ]),
+    );
+  const places = untangle(small(), { trades: 2e4 });
+  expect(untangle(small(), { trades: 2e4 })).toEqual(places);
+  const angle = (a, b) => Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z));
+  const mean = (list) => list.reduce((sum, v) => sum + v, 0) / list.length;
+  const every = ids.flatMap((a, i) =>
+    ids.slice(i + 1).map((b) => angle(places.get(a), places.get(b))),
+  );
+  expect(mean(pairs.map(([a, b]) => angle(places.get(ids[a]), places.get(ids[b]))))).toBeLessThan(
+    0.7 * mean(every),
+  );
 });
 it('counts a crossing where two lines meet, and none at a shared idea', () => {
   const spot = (x, y) => ({ x, y, z: Math.sqrt(1 - x * x - y * y) });
