@@ -266,7 +266,7 @@ function tileList(group) {
 
 // Under the course chart, the same courses as a planet.
 const conceptSpaceTile = () =>
-  `<a class="tile tile-wide" id="concept-space" href="./learning/space/"><span class="tile-picture">${tilePicture.photo('./img/home/concept-space-planet-3.webp')}</span><span class="tile-words"><strong>Concept Space</strong><span>The ideas from my courses, as a planet to explore.</span></span></a>`;
+  `<a class="tile tile-wide" id="concept-space" href="./learning/space/"><span class="tile-picture">${tilePicture.photo('./img/home/concept-space-planet-4.webp')}</span><span class="tile-words"><strong>Concept Space</strong><span>The ideas from my courses, as a planet to explore.</span></span></a>`;
 
 // Projects without a tile, by name only. Each keeps its id, so older links to it still land.
 function alsoList() {
